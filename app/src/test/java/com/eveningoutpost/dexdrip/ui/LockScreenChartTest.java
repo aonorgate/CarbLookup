@@ -228,6 +228,35 @@ public class LockScreenChartTest extends RobolectricTestWithConfig {
         assertThat(result.getWidth()).isEqualTo(400);
     }
 
+    @Test
+    public void joinedToNext_breaksOnlyAtGaps() {
+        final long t = 1_000_000_000L;
+        final List<LockScreenChart.Point> points = Arrays.asList(
+                new LockScreenChart.Point(t, 100),
+                new LockScreenChart.Point(t + 5 * Constants.MINUTE_IN_MS, 110),
+                new LockScreenChart.Point(t + 60 * Constants.MINUTE_IN_MS, 120),
+                new LockScreenChart.Point(t + 65 * Constants.MINUTE_IN_MS, 130));
+
+        final boolean[] joined = LockScreenChart.joinedToNext(points);
+
+        assertThat(joined).asList().containsExactly(true, false, true, false).inOrder();
+    }
+
+    @Test
+    public void addToWallpaper_drawsWithGlucoseLineOn() {
+        Pref.setBoolean(LockScreenChart.PREF_ENABLED, true);
+        Pref.setBoolean(com.eveningoutpost.dexdrip.utilitymodels.GlucoseLine.PREF_ENABLED, true);
+        try {
+            seed(JoH.tsl() - 15 * Constants.MINUTE_IN_MS, 120);
+            seed(JoH.tsl() - 10 * Constants.MINUTE_IN_MS, 200);
+            seed(JoH.tsl() - 5 * Constants.MINUTE_IN_MS, 60);
+            final Bitmap wall = Bitmap.createBitmap(400, 800, Bitmap.Config.ARGB_8888);
+            assertThat(LockScreenChart.addToWallpaper(wall, false)).isNotNull();
+        } finally {
+            Pref.setBoolean(com.eveningoutpost.dexdrip.utilitymodels.GlucoseLine.PREF_ENABLED, false);
+        }
+    }
+
     private static void seed(final long timestamp, final double mgdl) {
         final BgReading bg = new BgReading();
         bg.timestamp = timestamp;

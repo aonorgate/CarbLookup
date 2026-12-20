@@ -758,6 +758,9 @@ public class BgGraphBuilder {
                 case "icon":
                     item.setBitmapScale(item.getBitmapScale() / 3);
                     break;
+                case GlucoseLine.TAG:
+                    item.setStrokeWidth(Math.max(1, item.getStrokeWidth() / 2));
+                    break;
             }
         }
 
@@ -823,7 +826,8 @@ public class BgGraphBuilder {
             lines.add(lowLine());
             lines.add(predictiveLowLine());
 
-            if (prefs.getBoolean("show_filtered_curve", true)) {
+            final boolean glucoseAsLine = GlucoseLine.isEnabled();
+            if (!glucoseAsLine && prefs.getBoolean("show_filtered_curve", true)) {
                 // use autosplit here too
                 final ArrayList<Line> filtered_lines = filteredLines();
 
@@ -836,9 +840,13 @@ public class BgGraphBuilder {
             lines.add(remoteValuesLine()); // TODO conditional ?
             lines.add(backFillValuesLine()); // TODO conditional ?
             lines.add(badValuesLine());
-            lines.add(inRangeValuesLine());
-            lines.add(lowValuesLine());
-            lines.add(highValuesLine());
+            if (glucoseAsLine) {
+                lines.addAll(glucoseLines(GlucoseLine.width()));
+            } else {
+                lines.add(inRangeValuesLine());
+                lines.add(lowValuesLine());
+                lines.add(highValuesLine());
+            }
 
             List<Line> extra_lines = extraLines();
             for (Line eline : extra_lines) {
@@ -905,6 +913,14 @@ public class BgGraphBuilder {
         inRangeValuesLine.setPointRadius(pointSize);
         inRangeValuesLine.setHasPoints(true);
         return inRangeValuesLine;
+    }
+
+    // glucose readings joined as a line, coloured like the dots
+    public List<Line> glucoseLines(final int strokeWidth) {
+        return GlucoseLine.build(lowValues, getCol(X.color_low_values),
+                inRangeValues, getCol(X.color_inrange_values),
+                highValues, getCol(X.color_high_values),
+                (double) GlucoseLine.GAP_MS / FUZZER, strokeWidth);
     }
 
     private Line backFillValuesLine() {

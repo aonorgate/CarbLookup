@@ -451,6 +451,19 @@
                     android:summary="@string/grid_glucose_lines_visible"
                     android:title="@string/show_graph_glucose_lines" />
                 <CheckBoxPreference
+                    android:defaultValue="false"
+                    android:key="bg_chart_line"
+                    android:summary="@string/summary_bg_chart_line"
+                    android:title="@string/title_bg_chart_line" />
+                <ListPreference
+                    android:defaultValue="3"
+                    android:dependency="bg_chart_line"
+                    android:entries="@array/bg_chart_line_width_entries"
+                    android:entryValues="@array/bg_chart_line_width_values"
+                    android:key="bg_chart_line_width"
+                    android:summary="%s"
+                    android:title="@string/title_bg_chart_line_width" />
+                <CheckBoxPreference
                     android:defaultValue="true"
                     android:key="show_filtered_curve"
                     android:summary="@string/useful_for_noise_and_missed_readings"

@@ -2487,4 +2487,19 @@
     <string name="reminder_dose_auto_checkbox">Log automatically when due</string>
     <string name="reminder_dose_auto_warning">The dose will be logged even if you miss it. Use Undo on the notification if it was not taken.</string>
     <string name="reminder_dose_no_insulins">No insulin types available</string>
+    <string name="title_bg_chart_line">Draw glucose as a line</string>
+    <string name="summary_bg_chart_line">Join readings with a line in the high, in range and low dot colours, instead of dots. Used on the main chart, notification and widget charts and the lock screen chart. Hides the thin filtered plot.</string>
+    <string name="title_bg_chart_line_width">Glucose line thickness</string>
+    <string-array name="bg_chart_line_width_entries" translatable="false">
+        <item>Thin</item>
+        <item>Medium</item>
+        <item>Thick</item>
+        <item>Extra thick</item>
+    </string-array>
+    <string-array name="bg_chart_line_width_values" translatable="false">
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>6</item>
+    </string-array>
 </resources>

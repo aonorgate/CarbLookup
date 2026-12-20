@@ -12,6 +12,7 @@ import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.utilitymodels.ColorCache;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
+import com.eveningoutpost.dexdrip.utilitymodels.GlucoseLine;
 import com.eveningoutpost.dexdrip.utilitymodels.Inevitable;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.ui.activities.NumberWallPreview;
@@ -150,6 +151,8 @@ public class LockScreenWallPaper {
                 case PREF_TEXT_SHADOW_COLOR:
                 case LockScreenChart.PREF_ENABLED:
                 case LockScreenChart.PREF_POSITION:
+                case GlucoseLine.PREF_ENABLED:
+                case GlucoseLine.PREF_WIDTH:
                     hardRefreshFromPreferenceChange();
                     break;
 

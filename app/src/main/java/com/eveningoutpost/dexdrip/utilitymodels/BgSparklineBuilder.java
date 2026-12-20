@@ -198,11 +198,16 @@ public class BgSparklineBuilder {
     public Bitmap build() {
         List<Line> lines = new ArrayList<>();
         bgGraphBuilder.defaultLines(true); // simple mode
-        lines.add(bgGraphBuilder.inRangeValuesLine());
-        lines.add(bgGraphBuilder.lowValuesLine());
-        lines.add(bgGraphBuilder.highValuesLine());
+        final boolean glucoseAsLine = GlucoseLine.isEnabled();
+        if (glucoseAsLine) {
+            lines.addAll(bgGraphBuilder.glucoseLines(Math.max(1, GlucoseLine.width() * 2 / 3)));
+        } else {
+            lines.add(bgGraphBuilder.inRangeValuesLine());
+            lines.add(bgGraphBuilder.lowValuesLine());
+            lines.add(bgGraphBuilder.highValuesLine());
+        }
 
-        if (showFiltered) {
+        if (showFiltered && !glucoseAsLine) {
             for (Line line : bgGraphBuilder.filteredLines()) {
                 line.setHasPoints(false);
                 lines.add(line);

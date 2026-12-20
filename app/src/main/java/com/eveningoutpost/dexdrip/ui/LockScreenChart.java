@@ -12,6 +12,7 @@ import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.utilitymodels.ColorCache;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
+import com.eveningoutpost.dexdrip.utilitymodels.GlucoseLine;
 import com.eveningoutpost.dexdrip.utilitymodels.Notifications;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.xdrip;
@@ -250,11 +251,46 @@ public class LockScreenChart {
         final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
         dot.setShadowLayer(2 * density, 0, 0, shadowColor);
         final float radius = 3.5f * density;
+        if (GlucoseLine.isEnabled()) {
+            final float width = GlucoseLine.width() * density;
+            final Paint bgLine = new Paint(Paint.ANTI_ALIAS_FLAG);
+            bgLine.setStyle(Paint.Style.STROKE);
+            bgLine.setStrokeWidth(width);
+            bgLine.setStrokeCap(Paint.Cap.ROUND);
+            bgLine.setStrokeJoin(Paint.Join.ROUND);
+            bgLine.setShadowLayer(2 * density, 0, 0, shadowColor);
+            final boolean[] joined = joinedToNext(points);
+            for (int i = 0; i < points.size(); i++) {
+                final Point p = points.get(i);
+                final float x = xFor(p.timestamp, start, end, plotLeft, plotRight);
+                final float y = yFor(p.mgdl, range[0], range[1], plotTop, plotBottom);
+                final int color = colorFor(p.mgdl, lowMgdl, highMgdl, inRangeColor, highColor, lowColor);
+                if (joined[i]) {
+                    final Point n = points.get(i + 1);
+                    bgLine.setColor(color);
+                    canvas.drawLine(x, y, xFor(n.timestamp, start, end, plotLeft, plotRight),
+                            yFor(n.mgdl, range[0], range[1], plotTop, plotBottom), bgLine);
+                } else if (i == 0 || !joined[i - 1]) {
+                    dot.setColor(color); // a lone reading between gaps
+                    canvas.drawCircle(x, y, Math.max(radius, width / 2), dot);
+                }
+            }
+            return;
+        }
         for (final Point p : points) {
             dot.setColor(colorFor(p.mgdl, lowMgdl, highMgdl, inRangeColor, highColor, lowColor));
             canvas.drawCircle(xFor(p.timestamp, start, end, plotLeft, plotRight),
                     yFor(p.mgdl, range[0], range[1], plotTop, plotBottom), radius, dot);
         }
+    }
+
+    /** For each reading, whether the line carries on to the next one (no gap in the data). */
+    static boolean[] joinedToNext(final List<Point> points) {
+        final boolean[] joined = new boolean[points.size()];
+        for (int i = 0; i + 1 < points.size(); i++) {
+            joined[i] = points.get(i + 1).timestamp - points.get(i).timestamp <= GlucoseLine.GAP_MS;
+        }
+        return joined;
     }
 
     /** "Last reading 17:05", in the phone's 12 or 24 hour style. */
