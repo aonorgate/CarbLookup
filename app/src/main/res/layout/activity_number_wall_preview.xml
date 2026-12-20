@@ -5,6 +5,8 @@
 
     <data>
 
+        <import type="android.view.View" />
+
         <variable
             name="vm"
             type="com.eveningoutpost.dexdrip.ui.activities.NumberWallPreview.ViewModel" />
@@ -99,6 +101,17 @@
                     app:progressString="@={sprefs[vm.PREF_numberwall_s_param]}"
                     tools:layout_editor_absoluteX="0dp" />
 
+                <SeekBar
+                    android:id="@+id/chartPositionSeekBar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="20dp"
+                    android:max="100"
+                    android:thumb="@drawable/ic_chart_areaspline_grey600_48dp"
+                    android:thumbTint="@color/accent_material_dark"
+                    android:visibility="@{safeUnbox(prefs[vm.PREF_numberwall_chart]) &amp;&amp; !safeUnbox(prefs[vm.PREF_numberwall_multi_param]) ? View.VISIBLE : View.GONE, default = gone}"
+                    app:progressString="@={sprefs[vm.PREF_numberwall_chart_y_param]}" />
+
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -141,6 +154,21 @@
                         android:onClick="@{() -> prefs.togglebool(vm.PREF_numberwall_multi_param)}"
                         android:scaleType="fitCenter"
                         android:src="@{safeUnbox(prefs[vm.PREF_numberwall_multi_param]) ? @drawable/multi_numbers : @drawable/numbers, default = @drawable/multi_numbers}" />
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" >
+                    </Space>
+                    <ImageButton
+                        android:id="@+id/chartToggleButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:alpha="@{safeUnbox(prefs[vm.PREF_numberwall_chart]) ? 1.0f : 0.35f, default = 0.35}"
+                        android:contentDescription="@string/title_number_wall_chart"
+                        android:onClick="@{() -> prefs.togglebool(vm.PREF_numberwall_chart)}"
+                        android:scaleType="fitCenter"
+                        app:srcCompat="@drawable/ic_chart_areaspline_grey600_48dp" />
 
                 </LinearLayout>
 

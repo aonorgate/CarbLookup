@@ -657,6 +657,12 @@
                     android:key="number_wall_on_lockscreen"
                     android:summary="@string/summary_number_wall_on_lockscreen"
                     android:title="@string/enable" />
+                <CheckBoxPreference
+                    android:defaultValue="false"
+                    android:dependency="number_wall_on_lockscreen"
+                    android:key="number_wall_chart"
+                    android:summary="@string/summary_number_wall_chart"
+                    android:title="@string/title_number_wall_chart" />
 
                 <PreferenceCategory
                     android:key="gap_before_force_text_color"

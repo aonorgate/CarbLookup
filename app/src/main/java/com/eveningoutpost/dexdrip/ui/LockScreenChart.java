@@ -1,0 +1,268 @@
+package com.eveningoutpost.dexdrip.ui;
+
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.DashPathEffect;
+import android.graphics.Paint;
+import android.graphics.RectF;
+
+import com.eveningoutpost.dexdrip.models.BgReading;
+import com.eveningoutpost.dexdrip.models.JoH;
+import com.eveningoutpost.dexdrip.models.UserError;
+import com.eveningoutpost.dexdrip.utilitymodels.ColorCache;
+import com.eveningoutpost.dexdrip.utilitymodels.Constants;
+import com.eveningoutpost.dexdrip.utilitymodels.Pref;
+import com.eveningoutpost.dexdrip.xdrip;
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+
+import static com.eveningoutpost.dexdrip.ui.helpers.BitmapUtil.getScreenDensity;
+import static com.eveningoutpost.dexdrip.utilitymodels.ColorCache.getCol;
+
+/**
+ * Draws a chart of the last few hours of glucose readings on to the number wall
+ * lock screen wallpaper, below the number.
+ * <p>
+ * Only used when the number wall is a single number (not tiled), so the chart has
+ * somewhere to sit. All glucose values here are mg/dL; only the labels are converted.
+ */
+public class LockScreenChart {
+
+    private static final String TAG = "LockScreenChart";
+
+    public static final String PREF_ENABLED = "number_wall_chart";
+    public static final String PREF_POSITION = "numberwall_chart_y_param";
+
+    public static final int HOURS = 4;
+    public static final int DEFAULT_POSITION = 62; // percent of the free vertical space above the chart
+
+    static final double FLOOR_MGDL = 40;   // 2.2 mmol/L
+    static final double CEILING_MGDL = 250; // 13.9 mmol/L, raised when readings go higher
+    static final double MARGIN_MGDL = 10;
+
+    private static final float CHART_WIDTH_RATIO = 0.90f;
+    private static final float CHART_HEIGHT_RATIO = 0.20f;
+
+    /** One glucose reading: when it was taken and its value in mg/dL. */
+    public static class Point {
+        public final long timestamp;
+        public final double mgdl;
+
+        public Point(final long timestamp, final double mgdl) {
+            this.timestamp = timestamp;
+            this.mgdl = mgdl;
+        }
+    }
+
+    public static boolean isEnabled() {
+        return Pref.getBooleanDefaultFalse(PREF_ENABLED);
+    }
+
+    /** Vertical position of the chart: 0 is the top of the screen, 100 the bottom. */
+    public static int getPosition() {
+        final int value = (int) JoH.tolerantParseDouble(Pref.getString(PREF_POSITION, ""), DEFAULT_POSITION);
+        return Math.max(0, Math.min(100, value));
+    }
+
+    /**
+     * Adds the chart to a finished wallpaper bitmap when the feature is on.
+     * Returns the bitmap to use, which may be a mutable copy of the one passed in.
+     */
+    public static Bitmap addToWallpaper(final Bitmap wallpaper, final boolean tiled) {
+        if (wallpaper == null || tiled || !isEnabled()) return wallpaper;
+        try {
+            final long end = JoH.tsl();
+            final long start = end - HOURS * Constants.HOUR_IN_MS;
+            final List<Point> points = loadPoints(start, end);
+            if (points.isEmpty()) return wallpaper;
+
+            Bitmap target = wallpaper;
+            if (!target.isMutable()) {
+                target = wallpaper.copy(Bitmap.Config.ARGB_8888, true);
+                wallpaper.recycle();
+            }
+            final Canvas canvas = new Canvas(target);
+            final RectF area = chartArea(target.getWidth(), target.getHeight(), getPosition());
+            draw(canvas, area, points, start, end, lowMgdl(), highMgdl(), isMgdl(), getScreenDensity(),
+                    getCol(ColorCache.X.color_number_wall), getCol(ColorCache.X.color_number_wall_shadow),
+                    getCol(ColorCache.X.color_inrange_bg_values), getCol(ColorCache.X.color_high_bg_values),
+                    getCol(ColorCache.X.color_low_bg_values));
+            return target;
+        } catch (Exception e) {
+            UserError.Log.e(TAG, "Could not draw lock screen chart: " + e);
+            return wallpaper;
+        }
+    }
+
+    /** Readings between start and end, oldest first. */
+    public static List<Point> loadPoints(final long start, final long end) {
+        final List<Point> points = new ArrayList<>();
+        final List<BgReading> readings = BgReading.latestForGraph(HOURS * 60, start, end);
+        if (readings != null) {
+            for (final BgReading reading : readings) {
+                points.add(new Point(reading.timestamp, reading.calculated_value));
+            }
+        }
+        Collections.sort(points, (a, b) -> Long.compare(a.timestamp, b.timestamp));
+        return points;
+    }
+
+    /** Where the chart sits on a screen of the given size. */
+    static RectF chartArea(final int screenWidth, final int screenHeight, final int positionPercent) {
+        final float width = screenWidth * CHART_WIDTH_RATIO;
+        final float height = screenHeight * CHART_HEIGHT_RATIO;
+        final float left = (screenWidth - width) / 2f;
+        final float top = (screenHeight - height) * Math.max(0, Math.min(100, positionPercent)) / 100f;
+        return new RectF(left, top, left + width, top + height);
+    }
+
+    /** The mg/dL range to show: always includes the floor, the ceiling, both thresholds and every reading. */
+    static double[] valueRange(final List<Point> points, final double lowMgdl, final double highMgdl) {
+        double min = Math.min(FLOOR_MGDL, lowMgdl - MARGIN_MGDL);
+        double max = Math.max(CEILING_MGDL, highMgdl + MARGIN_MGDL);
+        for (final Point p : points) {
+            min = Math.min(min, p.mgdl - MARGIN_MGDL);
+            max = Math.max(max, p.mgdl + MARGIN_MGDL);
+        }
+        return new double[]{Math.max(0, min), max};
+    }
+
+    static float xFor(final long timestamp, final long start, final long end, final float left, final float right) {
+        if (end <= start) return right;
+        final double fraction = (double) (timestamp - start) / (end - start);
+        return (float) (left + (right - left) * Math.max(0, Math.min(1, fraction)));
+    }
+
+    static float yFor(final double mgdl, final double min, final double max, final float top, final float bottom) {
+        if (max <= min) return bottom;
+        final double fraction = (mgdl - min) / (max - min);
+        return (float) (bottom - (bottom - top) * Math.max(0, Math.min(1, fraction)));
+    }
+
+    /** Whole hours (local time) strictly after start and up to end. */
+    static List<Long> hourMarks(final long start, final long end) {
+        final List<Long> marks = new ArrayList<>();
+        final Calendar calendar = Calendar.getInstance();
+        calendar.setTimeInMillis(start);
+        calendar.set(Calendar.MINUTE, 0);
+        calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
+        calendar.add(Calendar.HOUR_OF_DAY, 1);
+        while (calendar.getTimeInMillis() <= end) {
+            marks.add(calendar.getTimeInMillis());
+            calendar.add(Calendar.HOUR_OF_DAY, 1);
+        }
+        return marks;
+    }
+
+    static String formatValue(final double mgdl, final boolean useMgdl) {
+        if (useMgdl) return String.valueOf(Math.round(mgdl));
+        return String.format(Locale.getDefault(), "%.1f", mgdl * Constants.MGDL_TO_MMOLL);
+    }
+
+    static int colorFor(final double mgdl, final double lowMgdl, final double highMgdl,
+                        final int inRange, final int high, final int low) {
+        if (mgdl >= highMgdl) return high;
+        if (mgdl <= lowMgdl) return low;
+        return inRange;
+    }
+
+    static void draw(final Canvas canvas, final RectF area, final List<Point> points, final long start, final long end,
+                     final double lowMgdl, final double highMgdl, final boolean useMgdl, final float density,
+                     final int textColor, final int shadowColor, final int inRangeColor, final int highColor, final int lowColor) {
+
+        final float pad = 10 * density;
+        final float textSize = 13 * density;
+
+        final Paint background = new Paint(Paint.ANTI_ALIAS_FLAG);
+        background.setColor(Color.argb(110, 0, 0, 0));
+        canvas.drawRoundRect(area, 16 * density, 16 * density, background);
+
+        final Paint text = new Paint(Paint.ANTI_ALIAS_FLAG);
+        text.setColor(textColor);
+        text.setTextSize(textSize);
+        text.setShadowLayer(3 * density, 0, 0, shadowColor);
+
+        final float labelWidth = text.measureText(useMgdl ? "888" : "88.8");
+        final float plotLeft = area.left + pad;
+        final float plotRight = area.right - pad - labelWidth - pad / 2;
+        final float plotTop = area.top + pad;
+        final float plotBottom = area.bottom - pad - textSize - pad / 2;
+
+        final double[] range = valueRange(points, lowMgdl, highMgdl);
+        final float yHigh = yFor(highMgdl, range[0], range[1], plotTop, plotBottom);
+        final float yLow = yFor(lowMgdl, range[0], range[1], plotTop, plotBottom);
+
+        // target range band
+        final Paint band = new Paint();
+        band.setColor(withAlpha(inRangeColor, 40));
+        canvas.drawRect(plotLeft, yHigh, plotRight, yLow, band);
+
+        // hour grid and time labels
+        final Paint grid = new Paint(Paint.ANTI_ALIAS_FLAG);
+        grid.setColor(Color.argb(70, 255, 255, 255));
+        grid.setStrokeWidth(density);
+        final SimpleDateFormat timeFormat = new SimpleDateFormat(
+                android.text.format.DateFormat.is24HourFormat(xdrip.getAppContext()) ? "HH:mm" : "h a", Locale.getDefault());
+        text.setTextAlign(Paint.Align.CENTER);
+        for (final long mark : hourMarks(start, end)) {
+            final float x = xFor(mark, start, end, plotLeft, plotRight);
+            canvas.drawLine(x, plotTop, x, plotBottom, grid);
+            canvas.drawText(timeFormat.format(mark), x, area.bottom - pad, text);
+        }
+
+        // high and low lines with their values
+        final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+        line.setStrokeWidth(1.5f * density);
+        line.setStyle(Paint.Style.STROKE);
+        line.setPathEffect(new DashPathEffect(new float[]{6 * density, 4 * density}, 0));
+        line.setColor(withAlpha(highColor, 200));
+        canvas.drawLine(plotLeft, yHigh, plotRight, yHigh, line);
+        line.setColor(withAlpha(lowColor, 200));
+        canvas.drawLine(plotLeft, yLow, plotRight, yLow, line);
+
+        text.setTextAlign(Paint.Align.LEFT);
+        final float labelX = plotRight + pad / 2;
+        final float baseline = textSize / 3;
+        canvas.drawText(formatValue(highMgdl, useMgdl), labelX, yHigh + baseline, text);
+        canvas.drawText(formatValue(lowMgdl, useMgdl), labelX, yLow + baseline, text);
+
+        // readings
+        final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dot.setShadowLayer(2 * density, 0, 0, shadowColor);
+        final float radius = 3.5f * density;
+        for (final Point p : points) {
+            dot.setColor(colorFor(p.mgdl, lowMgdl, highMgdl, inRangeColor, highColor, lowColor));
+            canvas.drawCircle(xFor(p.timestamp, start, end, plotLeft, plotRight),
+                    yFor(p.mgdl, range[0], range[1], plotTop, plotBottom), radius, dot);
+        }
+    }
+
+    private static int withAlpha(final int color, final int alpha) {
+        return Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color));
+    }
+
+    static boolean isMgdl() {
+        return Pref.getString("units", "mgdl").equals("mgdl");
+    }
+
+    /** Low threshold in mg/dL (the preference is stored in the user's units). */
+    static double lowMgdl() {
+        return toMgdl(JoH.tolerantParseDouble(Pref.getString("lowValue", isMgdl() ? "70" : "3.9"), isMgdl() ? 70 : 3.9));
+    }
+
+    /** High threshold in mg/dL (the preference is stored in the user's units). */
+    static double highMgdl() {
+        return toMgdl(JoH.tolerantParseDouble(Pref.getString("highValue", isMgdl() ? "170" : "9.4"), isMgdl() ? 170 : 9.4));
+    }
+
+    private static double toMgdl(final double value) {
+        return isMgdl() ? value : value * Constants.MMOLL_TO_MGDL;
+    }
+}

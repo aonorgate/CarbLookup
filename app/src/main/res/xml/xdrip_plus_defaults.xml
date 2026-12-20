@@ -23,5 +23,9 @@
         android:defaultValue="10"
         android:key="numberwall_s_param"
         android:summary="default only - should not be visible" />
+    <EditTextPreference
+        android:defaultValue="62"
+        android:key="numberwall_chart_y_param"
+        android:summary="default only - should not be visible" />
 
 </PreferenceScreen>

@@ -114,7 +114,11 @@ public class LockScreenWallPaper {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             try {
                 final WallpaperManager wallpaperManager = WallpaperManager.getInstance(xdrip.getAppContext());
-                final Bitmap wallpaper = BitmapUtil.getTiled(bitmap, getScreenWidth(), getScreenHeight(), isLockScreenBitmapTiled(), Pref.getString(NumberWallPreview.ViewModel.PREF_numberwall_background, null));
+                final boolean hasNumber = bitmap != null;
+                Bitmap wallpaper = BitmapUtil.getTiled(bitmap, getScreenWidth(), getScreenHeight(), isLockScreenBitmapTiled(), Pref.getString(NumberWallPreview.ViewModel.PREF_numberwall_background, null));
+                if (hasNumber) {
+                    wallpaper = LockScreenChart.addToWallpaper(wallpaper, isLockScreenBitmapTiled());
+                }
                 wallpaperManager.setBitmap(wallpaper, null, false, FLAG_LOCK);
                 wallpaper.recycle();
             } catch (Exception e) {
@@ -144,6 +148,8 @@ public class LockScreenWallPaper {
                 case PREF_FORCE_TEXT_COLOR:
                 case PREF_TEXT_COLOR:
                 case PREF_TEXT_SHADOW_COLOR:
+                case LockScreenChart.PREF_ENABLED:
+                case LockScreenChart.PREF_POSITION:
                     hardRefreshFromPreferenceChange();
                     break;
 

@@ -21,6 +21,7 @@ import com.eveningoutpost.dexdrip.utilitymodels.PrefsViewString;
 import com.eveningoutpost.dexdrip.utilitymodels.Unitized;
 import com.eveningoutpost.dexdrip.adapters.ObservableBackground;
 import com.eveningoutpost.dexdrip.databinding.ActivityNumberWallPreviewBinding;
+import com.eveningoutpost.dexdrip.ui.LockScreenChart;
 import com.eveningoutpost.dexdrip.ui.LockScreenWallPaper;
 import com.eveningoutpost.dexdrip.ui.NumberGraphic;
 import com.eveningoutpost.dexdrip.ui.dialog.ColorPreferenceDialog;
@@ -109,6 +110,8 @@ public class NumberWallPreview extends AppCompatActivity {
         public static final String PREF_numberwall_s_param = "numberwall_s_param";
         public static final String PREF_numberwall_multi_param = "numberwall_multi_param";
         public static final String PREF_numberwall_background = "numberwall_background";
+        public static final String PREF_numberwall_chart = LockScreenChart.PREF_ENABLED;
+        public static final String PREF_numberwall_chart_y_param = LockScreenChart.PREF_POSITION;
 
         private final Activity activity;
         public ObservableBackground background = new ObservableBackground();
@@ -154,7 +157,8 @@ public class NumberWallPreview extends AppCompatActivity {
             final BestGlucose.DisplayGlucose dg = new BestGlucose.DisplayGlucose();
             dg.delta_arrow = "\u21C5"; // ⇅
             dg.unitized = Unitized.usingMgDl() ? "123" : "12.3";
-            final Bitmap bitmap = BitmapUtil.getTiled(NumberGraphic.getLockScreenBitmap(dg.unitized, dg.delta_arrow, false, getCol(ColorCache.X.color_number_wall)), getScreenWidth(), getScreenHeight(), isLockScreenBitmapTiled(), Pref.getString(ViewModel.PREF_numberwall_background, null));
+            Bitmap bitmap = BitmapUtil.getTiled(NumberGraphic.getLockScreenBitmap(dg.unitized, dg.delta_arrow, false, getCol(ColorCache.X.color_number_wall)), getScreenWidth(), getScreenHeight(), isLockScreenBitmapTiled(), Pref.getString(ViewModel.PREF_numberwall_background, null));
+            bitmap = LockScreenChart.addToWallpaper(bitmap, isLockScreenBitmapTiled());
             background.setBitmap(bitmap);
             Inevitable.task("refresh-lock-number-wall", 500, LockScreenWallPaper::setIfEnabled);
         }
@@ -190,6 +194,11 @@ public class NumberWallPreview extends AppCompatActivity {
                 case ViewModel.PREF_numberwall_s_param:
                     if (value < 10) {
                         result = "10";
+                    }
+                    break;
+                case ViewModel.PREF_numberwall_chart_y_param:
+                    if (result == null || result.isEmpty()) {
+                        result = String.valueOf(LockScreenChart.DEFAULT_POSITION);
                     }
                     break;
             }
