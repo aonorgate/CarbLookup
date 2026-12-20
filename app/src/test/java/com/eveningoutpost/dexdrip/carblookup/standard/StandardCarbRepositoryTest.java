@@ -22,9 +22,9 @@ public class StandardCarbRepositoryTest extends RobolectricTestWithConfig {
         List<StandardCarbItem> franceItems = StandardCarbRepository.forSource(FoodDbSource.FRANCE);
 
         assertFalse(usItems.isEmpty());
-        assertEquals(108, usItems.size());
-        assertEquals(108, ukItems.size());
-        assertEquals(108, franceItems.size());
+        assertEquals(131, usItems.size());
+        assertEquals(133, ukItems.size()); // UK adds black pudding and sausage roll
+        assertEquals(131, franceItems.size());
         assertEquals("Rice, white, cooked", usItems.get(0).name);
         assertEquals(158.0, usItems.get(0).mediumPortionGrams, 0.01);
         assertEquals(150.0, ukItems.get(0).mediumPortionGrams, 0.01);
@@ -65,7 +65,7 @@ public class StandardCarbRepositoryTest extends RobolectricTestWithConfig {
         List<StandardCarbCategory> categories = StandardCarbRepository.categoriesForSource(FoodDbSource.UK);
 
         assertEquals(StandardCarbCategory.STARCHES_GRAINS, categories.get(0));
-        assertEquals(11, categories.size());
+        assertEquals(12, categories.size());
         assertEquals(20, StandardCarbRepository.forSourceAndCategory(
             FoodDbSource.UK, StandardCarbCategory.STARCHES_GRAINS).size());
         assertEquals(10, StandardCarbRepository.forSourceAndCategory(
@@ -201,6 +201,30 @@ public class StandardCarbRepositoryTest extends RobolectricTestWithConfig {
         assertEquals("Source: Open Food Facts US", FoodDbSource.US.sourceLabel());
         assertEquals("Source: cached product - Open Food Facts UK", FoodDbSource.UK.cachedSourceLabel());
         assertEquals(FoodDbSource.StandardFoodRegion.EUROPE, FoodDbSource.GERMANY.standardFoodRegion());
+    }
+
+    @Test
+    public void commonFoods_includeMeatFishAndEggs() {
+        for (FoodDbSource source : new FoodDbSource[] {FoodDbSource.US, FoodDbSource.UK, FoodDbSource.GERMANY}) {
+            assertTrue(StandardCarbRepository.categoriesForSource(source).contains(StandardCarbCategory.MEAT_FISH_EGGS));
+            List<StandardCarbItem> meat = StandardCarbRepository.forSourceAndCategory(source, StandardCarbCategory.MEAT_FISH_EGGS);
+            assertEquals(0.0, findByName(meat, "Chicken breast, cooked").carbsPer100g, 0.001);
+            assertEquals(0.0, findByName(meat, "Salmon, cooked").carbsPer100g, 0.001);
+            assertTrue(findByName(meat, "Chicken nuggets").carbsPer100g > 10.0);
+            assertTrue(findByName(meat, "Breaded chicken breast").carbsPer100g > 10.0);
+            for (StandardCarbItem item : meat) {
+                assertEquals(StandardCarbItem.UNIT_GRAMS, item.portionUnit);
+                assertTrue(item.name + " carbs", item.carbsPer100g >= 0.0 && item.carbsPer100g < 30.0);
+            }
+        }
+        // regional names and fillers
+        List<StandardCarbItem> uk = StandardCarbRepository.forSourceAndCategory(FoodDbSource.UK, StandardCarbCategory.MEAT_FISH_EGGS);
+        List<StandardCarbItem> us = StandardCarbRepository.forSourceAndCategory(FoodDbSource.US, StandardCarbCategory.MEAT_FISH_EGGS);
+        assertEquals(9.8, findByName(uk, "Pork sausages").carbsPer100g, 0.001);
+        assertEquals(1.5, findByName(us, "Pork sausage links").carbsPer100g, 0.001);
+        assertEquals(18.0, findByName(uk, "Fish fingers").carbsPer100g, 0.001);
+        assertEquals(18.0, findByName(us, "Fish sticks").carbsPer100g, 0.001);
+        assertEquals(16.0, findByName(uk, "Black pudding").carbsPer100g, 0.001);
     }
 
     private StandardCarbItem findByName(List<StandardCarbItem> items, String name) {

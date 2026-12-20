@@ -6,6 +6,7 @@ public enum StandardCarbCategory {
     VEGETABLES("Vegetables"),
     FRUIT("Fruit"),
     DAIRY("Dairy & alternatives"),
+    MEAT_FISH_EGGS("Meat, fish & eggs"),
     HOT_DRINKS("Hot drinks"),
     COFFEE_SHOP("Coffee shop items"),
     SNACKS_DESSERTS("Snacks & desserts"),

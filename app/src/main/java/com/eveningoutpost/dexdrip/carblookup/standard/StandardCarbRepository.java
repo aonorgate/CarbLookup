@@ -197,16 +197,25 @@ public class StandardCarbRepository {
     private static void addUsExtraItems(List<StandardCarbItem> items, String source) {
         addCommonExtraItems(items, source, "Zucchini", "2% milk", "Plain Greek yogurt", "All-purpose flour", "Cornstarch", "Maple syrup", "Tomato ketchup");
         addHotDrinkCoffeeShopAndSnackItems(items, source, "Granola bar", "Potato chips", "Doughnut, glazed");
+        addMeatFishEggItems(items, source, "Pork sausage links", 1.5, "Hamburger patty, cooked", 0.0,
+                "Fish sticks", "Hot dog, frankfurter");
     }
 
     private static void addUkExtraItems(List<StandardCarbItem> items, String source) {
         addCommonExtraItems(items, source, "Courgette", "Semi-skimmed milk", "Greek-style yogurt", "Plain flour", "Cornflour", "Golden syrup", "Tomato ketchup");
         addHotDrinkCoffeeShopAndSnackItems(items, source, "Cereal bar", "Crisps", "Doughnut, jam");
+        // UK sausages and burgers usually contain rusk or other cereal filler
+        addMeatFishEggItems(items, source, "Pork sausages", 9.8, "Beef burger, grilled", 4.0,
+                "Fish fingers", "Hot dog sausage");
+        add(items, StandardCarbCategory.MEAT_FISH_EGGS, "Black pudding", 16.0, 30, 60, 90, source);
+        add(items, StandardCarbCategory.MEAT_FISH_EGGS, "Sausage roll", 25.0, 40, 70, 110, source);
     }
 
     private static void addEuropeExtraItems(List<StandardCarbItem> items, String source) {
         addCommonExtraItems(items, source, "Courgette", "Semi-skimmed milk", "Plain Greek yogurt", "Plain flour", "Corn starch", "Maple syrup", "Tomato ketchup");
         addHotDrinkCoffeeShopAndSnackItems(items, source, "Cereal bar", "Crisps", "Doughnut, glazed");
+        addMeatFishEggItems(items, source, "Pork sausages", 2.0, "Beef burger, grilled", 2.0,
+                "Fish fingers", "Frankfurter");
     }
 
     private static void addCommonExtraItems(List<StandardCarbItem> items, String source, String courgetteName,
@@ -300,6 +309,39 @@ public class StandardCarbRepository {
         add(items, StandardCarbCategory.SNACKS_DESSERTS, crispName, 52.0, 25, 40, 60, source);
         add(items, StandardCarbCategory.SNACKS_DESSERTS, "Popcorn, sweet", 63.0, 20, 40, 60, source);
         add(items, StandardCarbCategory.SNACKS_DESSERTS, "Rice pudding", 18.0, 100, 150, 250, source);
+    }
+
+    /**
+     * Plain meat and fish have no carbs; the coated and processed items are where carbs hide.
+     * Values are typical: check the pack for branded products.
+     */
+    private static void addMeatFishEggItems(List<StandardCarbItem> items, String source,
+            String sausageName, double sausageCarbs, String burgerName, double burgerCarbs,
+            String fishFingerName, String hotDogName) {
+        StandardCarbCategory c = StandardCarbCategory.MEAT_FISH_EGGS;
+        add(items, c, "Chicken breast, cooked", 0.0, 100, 150, 200, source);
+        add(items, c, "Turkey, roast", 0.0, 75, 125, 175, source);
+        add(items, c, "Beef steak, grilled", 0.0, 150, 225, 300, source);
+        add(items, c, "Minced beef, cooked", 0.0, 75, 125, 175, source);
+        add(items, c, "Pork chop, grilled", 0.0, 100, 150, 200, source);
+        add(items, c, "Lamb, roast", 0.0, 75, 125, 175, source);
+        add(items, c, "Bacon, grilled", 0.0, 25, 50, 75, source);
+        add(items, c, "Ham, sliced", 1.0, 25, 50, 75, source);
+        add(items, c, "Salmon, cooked", 0.0, 100, 140, 180, source);
+        add(items, c, "Tuna, canned, drained", 0.0, 50, 100, 150, source);
+        add(items, c, "White fish, cooked", 0.0, 100, 150, 200, source);
+        add(items, c, "Prawns, cooked", 0.0, 60, 100, 150, source);
+        add(items, c, "Eggs, boiled or poached", 0.7, 50, 100, 150, source);
+        add(items, c, sausageName, sausageCarbs, 45, 90, 135, source);
+        add(items, c, burgerName, burgerCarbs, 80, 115, 170, source);
+        add(items, c, hotDogName, 2.5, 45, 90, 135, source);
+        add(items, c, "Meatballs", 8.0, 60, 120, 180, source);
+        add(items, c, "Chicken nuggets", 15.0, 60, 100, 150, source);
+        add(items, c, "Breaded chicken breast", 12.0, 80, 120, 180, source);
+        add(items, c, fishFingerName, 18.0, 56, 84, 112, source);
+        add(items, c, "Battered fish, fried", 10.0, 120, 200, 280, source);
+        add(items, c, "Scampi, breaded", 20.0, 80, 120, 180, source);
+        add(items, c, "Crab sticks", 15.0, 30, 60, 90, source);
     }
 
     private static void add(List<StandardCarbItem> items, StandardCarbCategory category, String name,
