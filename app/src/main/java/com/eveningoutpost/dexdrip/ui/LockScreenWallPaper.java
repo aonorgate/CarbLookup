@@ -21,8 +21,8 @@ import com.eveningoutpost.dexdrip.xdrip;
 
 import static android.app.WallpaperManager.FLAG_LOCK;
 import static com.eveningoutpost.dexdrip.ui.NumberGraphic.isLockScreenBitmapTiled;
-import static com.eveningoutpost.dexdrip.ui.helpers.BitmapUtil.getScreenHeight;
-import static com.eveningoutpost.dexdrip.ui.helpers.BitmapUtil.getScreenWidth;
+import static com.eveningoutpost.dexdrip.ui.helpers.BitmapUtil.getRealScreenHeight;
+import static com.eveningoutpost.dexdrip.ui.helpers.BitmapUtil.getRealScreenWidth;
 import static com.eveningoutpost.dexdrip.utilitymodels.ColorCache.getCol;
 
 /**
@@ -115,7 +115,7 @@ public class LockScreenWallPaper {
             try {
                 final WallpaperManager wallpaperManager = WallpaperManager.getInstance(xdrip.getAppContext());
                 final boolean hasNumber = bitmap != null;
-                Bitmap wallpaper = BitmapUtil.getTiled(bitmap, getScreenWidth(), getScreenHeight(), isLockScreenBitmapTiled(), Pref.getString(NumberWallPreview.ViewModel.PREF_numberwall_background, null));
+                Bitmap wallpaper = BitmapUtil.getTiled(bitmap, getRealScreenWidth(), getRealScreenHeight(), isLockScreenBitmapTiled(), Pref.getString(NumberWallPreview.ViewModel.PREF_numberwall_background, null));
                 if (hasNumber) {
                     wallpaper = LockScreenChart.addToWallpaper(wallpaper, isLockScreenBitmapTiled());
                 }

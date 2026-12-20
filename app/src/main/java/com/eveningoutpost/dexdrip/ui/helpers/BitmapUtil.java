@@ -47,10 +47,9 @@ public class BitmapUtil {
                 drawable.setTileModeXY(Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
                 drawable.draw(canvas);
             } else {
-                double yRatio = JoH.tolerantParseDouble(Pref.getString("numberwall_y_param", ""), 50d) / 100d; // TODO move to method signature
-                int yOffset = Math.max(0, (int) ((getScreenDpi() * yRatio * 1.2d) - (getScreenDpi() * 0.30d)));
-                final double spacerRatio = JoH.tolerantParseDouble(Pref.getString("numberwall_s_param", ""), 10d) / 100d;
-                int xOffset = Math.max(0, (int) ((getScreenDpi() * spacerRatio * 1.2d) - (getScreenDpi() * 0.30d)));
+                // sliders run from one edge of the screen to the other
+                final int yOffset = singleNumberOffset(JoH.tolerantParseDouble(Pref.getString("numberwall_y_param", ""), 50d), Y_SLIDER_MIN, Y_SLIDER_MAX, ySize - source.getHeight());
+                final int xOffset = singleNumberOffset(JoH.tolerantParseDouble(Pref.getString("numberwall_s_param", ""), 10d), X_SLIDER_MIN, X_SLIDER_MAX, xSize - source.getWidth());
 
                 canvas.drawBitmap(source, xOffset, yOffset, new Paint());
             }
@@ -129,7 +128,7 @@ public class BitmapUtil {
         String destinationFileName = "background" + new Date().getTime() + ".png"; // unique name to avoid caching
         File destination = new File(destinationFolder, destinationFileName);
 
-        Bitmap sourceImage = getBackgroundBitmap(getScreenWidth(), getScreenHeight(), sourceUri.toString());
+        Bitmap sourceImage = getBackgroundBitmap(getRealScreenWidth(), getRealScreenHeight(), sourceUri.toString());
         String output = destination.getPath();
         if (sourceImage != null) {
             FileOutputStream out = null;
@@ -183,6 +182,42 @@ public class BitmapUtil {
                 return 270;
         }
         return 0;
+    }
+
+    // number wall slider ranges (see NumberWallPreview: minimums snap, maximums are the SeekBar max)
+    static final double Y_SLIDER_MIN = 30, Y_SLIDER_MAX = 360;
+    static final double X_SLIDER_MIN = 10, X_SLIDER_MAX = 90;
+
+    /** Offset for a single (not tiled) number: slider minimum is one edge of the free space, maximum the other. */
+    static int singleNumberOffset(final double slider, final double min, final double max, final int freeSpace) {
+        if (freeSpace <= 0 || max <= min) return 0;
+        final double fraction = Math.max(0, Math.min(1, (slider - min) / (max - min)));
+        return (int) Math.round(freeSpace * fraction);
+    }
+
+    /** Full portrait screen size including status and navigation bars, as the lock screen shows it. */
+    public static int getRealScreenWidth() {
+        final android.graphics.Point size = getRealScreenSize();
+        return Math.min(size.x, size.y);
+    }
+
+    public static int getRealScreenHeight() {
+        final android.graphics.Point size = getRealScreenSize();
+        return Math.max(size.x, size.y);
+    }
+
+    private static android.graphics.Point getRealScreenSize() {
+        final android.graphics.Point size = new android.graphics.Point();
+        try {
+            final android.view.WindowManager windowManager = (android.view.WindowManager) xdrip.getAppContext().getSystemService(android.content.Context.WINDOW_SERVICE);
+            windowManager.getDefaultDisplay().getRealSize(size);
+        } catch (Exception e) {
+            android.util.Log.e("NumberWall", "Cannot get real screen size: " + e);
+        }
+        if (size.x <= 0 || size.y <= 0) {
+            size.set(getScreenWidth(), getScreenHeight());
+        }
+        return size;
     }
 
     public static int getScreenWidth() {

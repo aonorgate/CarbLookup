@@ -90,7 +90,7 @@ public class LockScreenChart {
             }
             final Canvas canvas = new Canvas(target);
             final RectF area = chartArea(target.getWidth(), target.getHeight(), getPosition());
-            draw(canvas, area, points, start, end, lowMgdl(), highMgdl(), isMgdl(), getScreenDensity(),
+            draw(canvas, area, points, start, end, lowMgdl(), highMgdl(), getScreenDensity(),
                     getCol(ColorCache.X.color_number_wall), getCol(ColorCache.X.color_number_wall_shadow),
                     getCol(ColorCache.X.color_inrange_bg_values), getCol(ColorCache.X.color_high_bg_values),
                     getCol(ColorCache.X.color_low_bg_values));
@@ -162,11 +162,6 @@ public class LockScreenChart {
         return marks;
     }
 
-    static String formatValue(final double mgdl, final boolean useMgdl) {
-        if (useMgdl) return String.valueOf(Math.round(mgdl));
-        return String.format(Locale.getDefault(), "%.1f", mgdl * Constants.MGDL_TO_MMOLL);
-    }
-
     static int colorFor(final double mgdl, final double lowMgdl, final double highMgdl,
                         final int inRange, final int high, final int low) {
         if (mgdl >= highMgdl) return high;
@@ -175,7 +170,7 @@ public class LockScreenChart {
     }
 
     static void draw(final Canvas canvas, final RectF area, final List<Point> points, final long start, final long end,
-                     final double lowMgdl, final double highMgdl, final boolean useMgdl, final float density,
+                     final double lowMgdl, final double highMgdl, final float density,
                      final int textColor, final int shadowColor, final int inRangeColor, final int highColor, final int lowColor) {
 
         final float pad = 10 * density;
@@ -190,9 +185,8 @@ public class LockScreenChart {
         text.setTextSize(textSize);
         text.setShadowLayer(3 * density, 0, 0, shadowColor);
 
-        final float labelWidth = text.measureText(useMgdl ? "888" : "88.8");
         final float plotLeft = area.left + pad;
-        final float plotRight = area.right - pad - labelWidth - pad / 2;
+        final float plotRight = area.right - pad;
         final float plotTop = area.top + pad;
         final float plotBottom = area.bottom - pad - textSize - pad / 2;
 
@@ -218,7 +212,7 @@ public class LockScreenChart {
             canvas.drawText(timeFormat.format(mark), x, area.bottom - pad, text);
         }
 
-        // high and low lines with their values
+        // high and low lines
         final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
         line.setStrokeWidth(1.5f * density);
         line.setStyle(Paint.Style.STROKE);
@@ -227,12 +221,6 @@ public class LockScreenChart {
         canvas.drawLine(plotLeft, yHigh, plotRight, yHigh, line);
         line.setColor(withAlpha(lowColor, 200));
         canvas.drawLine(plotLeft, yLow, plotRight, yLow, line);
-
-        text.setTextAlign(Paint.Align.LEFT);
-        final float labelX = plotRight + pad / 2;
-        final float baseline = textSize / 3;
-        canvas.drawText(formatValue(highMgdl, useMgdl), labelX, yHigh + baseline, text);
-        canvas.drawText(formatValue(lowMgdl, useMgdl), labelX, yLow + baseline, text);
 
         // readings
         final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);

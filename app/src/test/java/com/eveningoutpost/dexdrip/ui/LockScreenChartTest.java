@@ -132,12 +132,6 @@ public class LockScreenChartTest extends RobolectricTestWithConfig {
     }
 
     @Test
-    public void formatValue_inBothUnits() {
-        assertThat(LockScreenChart.formatValue(180, true)).isEqualTo("180");
-        assertThat(LockScreenChart.formatValue(180.16, false)).isEqualTo("10.0");
-    }
-
-    @Test
     public void thresholds_convertFromMmolPreferences() {
         Pref.setString("units", "mmol");
         Pref.setString("lowValue", "4.0");

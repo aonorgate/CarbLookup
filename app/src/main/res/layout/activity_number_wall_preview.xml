@@ -38,7 +38,6 @@
             app:cardCornerRadius="15dp"
             app:cardElevation="10dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
             tools:layout_editor_absoluteX="24dp">
 
             <LinearLayout
@@ -168,7 +167,7 @@
                         android:contentDescription="@string/title_number_wall_chart"
                         android:onClick="@{() -> prefs.togglebool(vm.PREF_numberwall_chart)}"
                         android:scaleType="fitCenter"
-                        app:srcCompat="@drawable/ic_chart_areaspline_grey600_48dp" />
+                        app:srcCompat="@drawable/chart_toggle_icon" />
 
                 </LinearLayout>
 

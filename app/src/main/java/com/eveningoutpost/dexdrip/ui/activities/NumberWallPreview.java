@@ -35,8 +35,8 @@ import lombok.AllArgsConstructor;
 import lombok.RequiredArgsConstructor;
 
 import static com.eveningoutpost.dexdrip.ui.NumberGraphic.isLockScreenBitmapTiled;
-import static com.eveningoutpost.dexdrip.ui.helpers.BitmapUtil.getScreenHeight;
-import static com.eveningoutpost.dexdrip.ui.helpers.BitmapUtil.getScreenWidth;
+import static com.eveningoutpost.dexdrip.ui.helpers.BitmapUtil.getRealScreenHeight;
+import static com.eveningoutpost.dexdrip.ui.helpers.BitmapUtil.getRealScreenWidth;
 import static com.eveningoutpost.dexdrip.utilitymodels.ColorCache.getCol;
 
 /**
@@ -69,6 +69,12 @@ public class NumberWallPreview extends AppCompatActivity {
         binding.setSprefs(new PrefsViewStringSnapDefaultsRefresh(binding.getVm()));
         setContentView(binding.getRoot());
         JoH.fixActionBar(this);
+        // once laid out, redraw so the preview shows exactly the part of the lock screen behind this page
+        binding.getRoot().addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop) {
+                v.post(() -> binding.getVm().refreshBitmap());
+            }
+        });
     }
 
     @Override
@@ -157,10 +163,31 @@ public class NumberWallPreview extends AppCompatActivity {
             final BestGlucose.DisplayGlucose dg = new BestGlucose.DisplayGlucose();
             dg.delta_arrow = "\u21C5"; // ⇅
             dg.unitized = Unitized.usingMgDl() ? "123" : "12.3";
-            Bitmap bitmap = BitmapUtil.getTiled(NumberGraphic.getLockScreenBitmap(dg.unitized, dg.delta_arrow, false, getCol(ColorCache.X.color_number_wall)), getScreenWidth(), getScreenHeight(), isLockScreenBitmapTiled(), Pref.getString(ViewModel.PREF_numberwall_background, null));
+            Bitmap bitmap = BitmapUtil.getTiled(NumberGraphic.getLockScreenBitmap(dg.unitized, dg.delta_arrow, false, getCol(ColorCache.X.color_number_wall)), getRealScreenWidth(), getRealScreenHeight(), isLockScreenBitmapTiled(), Pref.getString(ViewModel.PREF_numberwall_background, null));
             bitmap = LockScreenChart.addToWallpaper(bitmap, isLockScreenBitmapTiled());
+            bitmap = cropToVisible(bitmap);
             background.setBitmap(bitmap);
             Inevitable.task("refresh-lock-number-wall", 500, LockScreenWallPaper::setIfEnabled);
+        }
+    }
+
+    /** The part of the full screen wallpaper that sits behind this page, so the preview is 1:1 with the lock screen. */
+    private Bitmap cropToVisible(final Bitmap full) {
+        try {
+            final View root = binding.getRoot();
+            if (full == null || root.getWidth() <= 0 || root.getHeight() <= 0) return full;
+            final int[] location = new int[2];
+            root.getLocationOnScreen(location);
+            final int x = Math.max(0, Math.min(location[0], full.getWidth() - 1));
+            final int y = Math.max(0, Math.min(location[1], full.getHeight() - 1));
+            final int width = Math.min(root.getWidth(), full.getWidth() - x);
+            final int height = Math.min(root.getHeight(), full.getHeight() - y);
+            final Bitmap cropped = Bitmap.createBitmap(full, x, y, width, height);
+            if (cropped != full) full.recycle();
+            return cropped;
+        } catch (Exception e) {
+            UserError.Log.e(TAG, "Cannot crop preview: " + e);
+            return full;
         }
     }
 

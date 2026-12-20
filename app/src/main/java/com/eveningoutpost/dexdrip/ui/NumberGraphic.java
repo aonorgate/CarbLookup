@@ -1,5 +1,7 @@
 package com.eveningoutpost.dexdrip.ui;
 
+import com.eveningoutpost.dexdrip.ui.helpers.BitmapUtil;
+
 import android.app.Notification;
 import android.app.NotificationManager;
 import android.graphics.Bitmap;
@@ -96,7 +98,11 @@ public class NumberGraphic {
             y_ratio = 0.30d; // standardized defaults somewhere for this would be nice; and roll in to final declaration above
             spacer_ratio = 0d;
         }
-        return getBitmap(text, textColor, arrow, (int) (getScreenDpi() * x_ratio), (int) (getScreenDpi() * x_ratio * y_ratio), (int) (getScreenDpi() * x_ratio * spacer_ratio), strike_through, !tiled, true);
+        int width = (int) (getScreenDpi() * x_ratio);
+        if (!tiled) {
+            width = Math.min(width, (int) (BitmapUtil.getRealScreenWidth() * 0.96)); // a single number must fit across the screen
+        }
+        return getBitmap(text, textColor, arrow, width, (int) (width * y_ratio), (int) (width * spacer_ratio), strike_through, !tiled, true);
     }
 
     public static Bitmap getBitmap(final String text, int fillColor, final String arrow) {
@@ -149,7 +155,12 @@ public class NumberGraphic {
             if (shadow) {
                 paint.setShadowLayer(10, 0, 0, getCol(ColorCache.X.color_number_wall_shadow));
             }
-            c.drawText(fullText, 0, (height / 2) + (bounds.height() / 2), paint);
+            if (expandable) {
+                // single lock screen number: centre the actual text in the bitmap so nothing is cut off
+                c.drawText(fullText, -bounds.left, (bitmap.getHeight() + bounds.height()) / 2f - bounds.bottom, paint);
+            } else {
+                c.drawText(fullText, 0, (height / 2) + (bounds.height() / 2), paint);
+            }
 
             return bitmap;
         } catch (Exception e) {
