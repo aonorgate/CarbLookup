@@ -164,6 +164,22 @@
       }
     },
     {
+      "name": "Semglee",
+      "displayName": "Semglee (long acting)",
+      "PPN": [
+        "SemgleeU100"
+      ],
+      "concentration": "U100",
+      "Curve": {
+        "type": "linear trapezoid",
+        "data": {
+          "onset": "60",
+          "peak": "420-1200",
+          "duration": "2160"
+        }
+      }
+    },
+    {
       "name": "Levemir",
       "displayName": "Levemir (long acting)",
       "PPN": [
