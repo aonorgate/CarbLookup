@@ -66,6 +66,23 @@ public class LockScreenChartTest extends RobolectricTestWithConfig {
     }
 
     @Test
+    public void chartArea_keepsRoomForTheTimeStampAtTheBottom() {
+        final RectF area = LockScreenChart.chartArea(1000, 2000, 100, 80);
+        assertThat(area.bottom).isWithin(0.01f).of(1920f);
+        assertThat(LockScreenChart.chartArea(1000, 2000, 0, 80).top).isWithin(0.01f).of(0f);
+        assertThat(LockScreenChart.stampSpace(2f)).isGreaterThan(LockScreenChart.STAMP_TEXT_DP * 2f);
+    }
+
+    @Test
+    public void stampText_showsTheReadingTime() {
+        final Calendar calendar = Calendar.getInstance();
+        calendar.set(2026, Calendar.DECEMBER, 20, 17, 5, 0);
+        final String text = LockScreenChart.stampText(calendar.getTimeInMillis());
+        assertThat(text).startsWith("Last reading ");
+        assertThat(text).containsMatch("(17:05|5:05)");
+    }
+
+    @Test
     public void position_defaultsWhenUnsetAndIsClamped() {
         assertThat(LockScreenChart.getPosition()).isEqualTo(LockScreenChart.DEFAULT_POSITION);
         Pref.setString(LockScreenChart.PREF_POSITION, "30");

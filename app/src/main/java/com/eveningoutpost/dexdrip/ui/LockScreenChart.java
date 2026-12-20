@@ -89,8 +89,9 @@ public class LockScreenChart {
                 wallpaper.recycle();
             }
             final Canvas canvas = new Canvas(target);
-            final RectF area = chartArea(target.getWidth(), target.getHeight(), getPosition());
-            draw(canvas, area, points, start, end, lowMgdl(), highMgdl(), getScreenDensity(),
+            final float density = getScreenDensity();
+            final RectF area = chartArea(target.getWidth(), target.getHeight(), getPosition(), stampSpace(density));
+            draw(canvas, area, points, start, end, lowMgdl(), highMgdl(), density,
                     getCol(ColorCache.X.color_number_wall), getCol(ColorCache.X.color_number_wall_shadow),
                     getCol(ColorCache.X.color_inrange_bg_values), getCol(ColorCache.X.color_high_bg_values),
                     getCol(ColorCache.X.color_low_bg_values));
@@ -114,12 +115,24 @@ public class LockScreenChart {
         return points;
     }
 
+    static final float STAMP_TEXT_DP = 15;
+
+    /** Height kept free below the chart for the last reading time. */
+    static float stampSpace(final float density) {
+        return STAMP_TEXT_DP * density * 2f;
+    }
+
     /** Where the chart sits on a screen of the given size. */
     static RectF chartArea(final int screenWidth, final int screenHeight, final int positionPercent) {
+        return chartArea(screenWidth, screenHeight, positionPercent, 0);
+    }
+
+    /** Where the chart sits, leaving {@code reserveBelow} pixels under it so the time stamp stays on screen. */
+    static RectF chartArea(final int screenWidth, final int screenHeight, final int positionPercent, final float reserveBelow) {
         final float width = screenWidth * CHART_WIDTH_RATIO;
         final float height = screenHeight * CHART_HEIGHT_RATIO;
         final float left = (screenWidth - width) / 2f;
-        final float top = (screenHeight - height) * Math.max(0, Math.min(100, positionPercent)) / 100f;
+        final float top = Math.max(0, screenHeight - height - reserveBelow) * Math.max(0, Math.min(100, positionPercent)) / 100f;
         return new RectF(left, top, left + width, top + height);
     }
 
@@ -222,6 +235,17 @@ public class LockScreenChart {
         line.setColor(withAlpha(lowColor, 200));
         canvas.drawLine(plotLeft, yLow, plotRight, yLow, line);
 
+        // time of the latest reading, centred directly under the chart
+        if (!points.isEmpty()) {
+            final Paint stamp = new Paint(Paint.ANTI_ALIAS_FLAG);
+            stamp.setColor(textColor);
+            stamp.setTextSize(STAMP_TEXT_DP * density);
+            stamp.setTextAlign(Paint.Align.CENTER);
+            stamp.setShadowLayer(3 * density, 0, 0, shadowColor);
+            canvas.drawText(stampText(points.get(points.size() - 1).timestamp), area.centerX(),
+                    area.bottom + STAMP_TEXT_DP * density * 1.4f, stamp);
+        }
+
         // readings
         final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
         dot.setShadowLayer(2 * density, 0, 0, shadowColor);
@@ -231,6 +255,13 @@ public class LockScreenChart {
             canvas.drawCircle(xFor(p.timestamp, start, end, plotLeft, plotRight),
                     yFor(p.mgdl, range[0], range[1], plotTop, plotBottom), radius, dot);
         }
+    }
+
+    /** "Last reading 17:05", in the phone's 12 or 24 hour style. */
+    static String stampText(final long timestamp) {
+        final boolean twentyFour = android.text.format.DateFormat.is24HourFormat(xdrip.getAppContext());
+        final String time = new SimpleDateFormat(twentyFour ? "HH:mm" : "h:mm a", Locale.getDefault()).format(timestamp);
+        return xdrip.getAppContext().getString(com.eveningoutpost.dexdrip.R.string.number_wall_last_reading, time);
     }
 
     private static int withAlpha(final int color, final int alpha) {
