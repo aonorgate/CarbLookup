@@ -93,7 +93,7 @@ public final class GlucoseLine {
         line.setColor(color);
         line.setStrokeWidth(strokeWidth);
         line.setHasLines(true);
-        line.setCubic(false);
+        line.setCubic(true); // curve through the readings rather than sharp corners
         // a lone reading between gaps still needs a mark
         line.setHasPoints(points.size() == 1);
         line.setPointRadius(points.size() == 1 ? Math.max(2, strokeWidth) : 0);

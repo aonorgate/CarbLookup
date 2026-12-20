@@ -43,6 +43,7 @@ public class GlucoseLineTest extends RobolectricTestWithConfig {
         assertThat(lines.get(0).getStrokeWidth()).isEqualTo(3);
         assertThat(lines.get(0).hasLines()).isTrue();
         assertThat(lines.get(0).hasPoints()).isFalse();
+        assertThat(lines.get(0).isCubic()).isTrue();
         assertThat(lines.get(0).getTag()).isEqualTo(GlucoseLine.TAG);
     }
 

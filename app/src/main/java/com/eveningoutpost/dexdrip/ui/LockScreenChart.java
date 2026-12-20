@@ -3,8 +3,10 @@ package com.eveningoutpost.dexdrip.ui;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.CornerPathEffect;
 import android.graphics.DashPathEffect;
 import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.RectF;
 
 import com.eveningoutpost.dexdrip.models.BgReading;
@@ -259,17 +261,30 @@ public class LockScreenChart {
             bgLine.setStrokeCap(Paint.Cap.ROUND);
             bgLine.setStrokeJoin(Paint.Join.ROUND);
             bgLine.setShadowLayer(2 * density, 0, 0, shadowColor);
+            // corners rounded off so the line reads as a curve, one path per colour run
+            bgLine.setPathEffect(new CornerPathEffect(12 * density));
             final boolean[] joined = joinedToNext(points);
+            Path path = null;
+            int pathColor = 0;
             for (int i = 0; i < points.size(); i++) {
                 final Point p = points.get(i);
                 final float x = xFor(p.timestamp, start, end, plotLeft, plotRight);
                 final float y = yFor(p.mgdl, range[0], range[1], plotTop, plotBottom);
                 final int color = colorFor(p.mgdl, lowMgdl, highMgdl, inRangeColor, highColor, lowColor);
+                if (path != null) {
+                    path.lineTo(x, y); // finish the step into this reading
+                    if (!joined[i] || color != pathColor) {
+                        bgLine.setColor(pathColor);
+                        canvas.drawPath(path, bgLine);
+                        path = null;
+                    }
+                }
                 if (joined[i]) {
-                    final Point n = points.get(i + 1);
-                    bgLine.setColor(color);
-                    canvas.drawLine(x, y, xFor(n.timestamp, start, end, plotLeft, plotRight),
-                            yFor(n.mgdl, range[0], range[1], plotTop, plotBottom), bgLine);
+                    if (path == null) {
+                        path = new Path();
+                        path.moveTo(x, y);
+                        pathColor = color;
+                    }
                 } else if (i == 0 || !joined[i - 1]) {
                     dot.setColor(color); // a lone reading between gaps
                     canvas.drawCircle(x, y, Math.max(radius, width / 2), dot);
