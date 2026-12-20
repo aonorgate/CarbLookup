@@ -12,6 +12,7 @@ import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.utilitymodels.ColorCache;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
+import com.eveningoutpost.dexdrip.utilitymodels.Notifications;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.xdrip;
 
@@ -26,7 +27,7 @@ import static com.eveningoutpost.dexdrip.ui.helpers.BitmapUtil.getScreenDensity;
 import static com.eveningoutpost.dexdrip.utilitymodels.ColorCache.getCol;
 
 /**
- * Draws a chart of the last few hours of glucose readings on to the number wall
+ * Draws a chart of the last few hours (the same span as the notification chart) of glucose readings on to the number wall
  * lock screen wallpaper, below the number.
  * <p>
  * Only used when the number wall is a single number (not tiled), so the chart has
@@ -39,7 +40,7 @@ public class LockScreenChart {
     public static final String PREF_ENABLED = "number_wall_chart";
     public static final String PREF_POSITION = "numberwall_chart_y_param";
 
-    public static final int HOURS = 4;
+    public static final int HOURS = Notifications.NOTIFICATION_CHART_HOURS; // same span as the notification chart
     public static final int DEFAULT_POSITION = 62; // percent of the free vertical space above the chart
 
     static final double FLOOR_MGDL = 40;   // 2.2 mmol/L

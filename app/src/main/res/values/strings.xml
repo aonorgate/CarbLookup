@@ -1526,8 +1526,8 @@
     <string name="title_pick_numberwall_start">Start time</string>
     <string name="summary_pick_numberwall_stop">Choose number wall end time (same as start for all day)</string>
     <string name="title_pick_numberwall_stop">End time</string>
-    <string name="title_number_wall_chart">Show 4 hour BG chart</string>
-    <string name="summary_number_wall_chart">Draw the last 4 hours of readings below the number. Move it with the chart slider in Configure number wall. Not shown with multiple numbers.</string>
+    <string name="title_number_wall_chart">Show BG chart</string>
+    <string name="summary_number_wall_chart">Draw recent readings below the number, over the same time span as the notification chart. Move it with the chart slider in Configure number wall. Not shown with multiple numbers.</string>
     <string name="summary_force_lockscreen_text_color"><b>Enable:</b> Always use the selected text color.\n<b>Disable:</b> Use main screen glucose colors (low / in-range / high).</string>
     <string name="title_force_lockscreen_text_color">Force text color</string>
     <string name="title_xdrip_plus_number_icon">Number Icon in Notification Area</string>

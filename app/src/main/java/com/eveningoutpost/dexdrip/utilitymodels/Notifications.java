@@ -69,6 +69,7 @@ import lombok.val;
  */
 public class Notifications extends IntentService {
     public static final long[] vibratePattern = {0, 1000, 300, 1000, 300, 1000};
+    public static final int NOTIFICATION_CHART_HOURS = 3; // also used by the lock screen number wall chart
     public static boolean bg_notifications;
     public static boolean bg_notifications_watch;
     public static boolean bg_persistent_high_alert_enabled_watch;
@@ -652,7 +653,7 @@ public class Notifications extends IntentService {
                         .setBgGraphBuilder(bgGraphBuilder)
                         .showHighLine()
                         .showLowLine()
-                        .setStart(System.currentTimeMillis() - 60000 * 60 * 3)
+                        .setStart(System.currentTimeMillis() - 60000 * 60 * NOTIFICATION_CHART_HOURS)
                         .showAxes(true)
                         .setBackgroundColor(getCol(X.color_notification_chart_background))
                         .setShowFiltered(DexCollectionType.hasFiltered() && Pref.getBooleanDefaultFalse("show_filtered_curve"))
@@ -664,7 +665,7 @@ public class Notifications extends IntentService {
                         .setHeight(64)
                         .showLowLine()
                         .showHighLine()
-                        .setStart(System.currentTimeMillis() - 60000 * 60 * 3)
+                        .setStart(System.currentTimeMillis() - 60000 * 60 * NOTIFICATION_CHART_HOURS)
                         .setBgGraphBuilder(bgGraphBuilder)
                         .setBackgroundColor(getCol(X.color_notification_chart_background))
                         .build();

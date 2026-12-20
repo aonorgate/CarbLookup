@@ -149,6 +149,12 @@ public class LockScreenChartTest extends RobolectricTestWithConfig {
     // ---------------------------------------------------------------- data
 
     @Test
+    public void span_matchesTheNotificationChart() {
+        assertThat(LockScreenChart.HOURS).isEqualTo(com.eveningoutpost.dexdrip.utilitymodels.Notifications.NOTIFICATION_CHART_HOURS);
+        assertThat(LockScreenChart.HOURS).isEqualTo(3);
+    }
+
+    @Test
     public void loadPoints_returnsOnlyTheWindowOldestFirst() {
         final long now = JoH.tsl();
         seed(now - 5 * Constants.HOUR_IN_MS, 90);  // too old
