@@ -107,7 +107,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="20dp"
                     android:max="100"
-                    android:thumb="@drawable/ic_chart_areaspline_grey600_48dp"
+                    android:thumb="@drawable/chart_thumb_icon"
                     android:thumbTint="@color/accent_material_dark"
                     android:visibility="@{safeUnbox(prefs[vm.PREF_numberwall_chart]) &amp;&amp; !safeUnbox(prefs[vm.PREF_numberwall_multi_param]) ? View.VISIBLE : View.GONE, default = gone}"
                     app:progressString="@={sprefs[vm.PREF_numberwall_chart_y_param]}" />
