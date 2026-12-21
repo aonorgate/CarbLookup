@@ -41,6 +41,8 @@ Common Foods keeps storage and logging gram-backed. Curated items store carbs pe
 
 The Dairy group includes common milks, yogurts, and cheeses. Keep cheese entries gram-based, with practical portion sizes for snacks or ingredients.
 
+The Meat, fish & eggs group (`MEAT_FISH_EGGS`) covers plain meats and fish at 0 g carbs, eggs and ham at under 1 g per 100 g, and the breaded, battered and processed items that do carry carbs: sausages, burgers, hot dogs, meatballs, nuggets, breaded chicken, fish fingers, battered fish, scampi and crab sticks. Sausage, burger, fish finger and hot dog names and carb values are regional, and the UK list also has black pudding and sausage rolls. With this group there are 12 groups in all.
+
 Regional mapping is handled by `FoodDbSource.StandardFoodRegion`:
 
 - US source uses US names and portions.
@@ -117,6 +119,8 @@ Saved meals store notes and a structured meal-time key (`any`, `breakfast`, `lun
 Opening a meal history row shows Meal Details. The header keeps the copy action and delete action together as icon buttons: copy returns the saved meal id so the current meal can reuse its items, while delete asks for confirmation, removes the saved meal, and removes the associated xDrip treatment by `treatmentUuid` when available or by timestamp fallback.
 
 The home page also has an editable `HH:mm` clock-time field beside the meal-time dropdown. It defaults to the current time, accepts `H:mm` or `HH:mm`, and controls the timestamp used for both the saved meal record and the xDrip carb treatment. Use it when logging a meal eaten earlier the same day.
+
+Logging a meal from the home page, or a recipe from its detail page, closes Carb Lookup and returns to the xDrip home chart (`CarbLookupNavigation.returnToChart`, which starts `Home` with `FLAG_ACTIVITY_CLEAR_TOP`).
 
 Meal History is filtered by a persisted retention-window setting, `carblookup_history_retention_days`. The supported windows are 30, 90, and 180 days, with 90 days as the default. This setting controls which saved meals are listed; it does not delete older saved meal records.
 

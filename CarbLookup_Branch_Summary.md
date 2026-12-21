@@ -123,7 +123,19 @@ Built on its own branch, `reminder-dose`, from upstream master so it does not de
 
 - `Documentation/technical/Reminder_Dose_Logging.md` – setup, behaviour, safeguards and implementation notes.
 
-## 5. Summary Statistics (CarbLookup module)
+## 5. Later Changes (December 2026)
+
+The branch is now named `CarbLookup`. It was refreshed again from upstream on 19 December 2026 (58 commits). Since then it has gained:
+- a Semglee insulin profile;
+- a lock screen BG chart and number wall sizing fixes;
+- a Meat, fish & eggs Common Foods group;
+- glucose drawn as a line;
+- home chart fit, overview height and element toggles;
+- meal logging returning to the chart.
+
+Each is described, with its settings, in [Documentation/Fork_Customisations.md](Documentation/Fork_Customisations.md).
+
+## 6. Summary Statistics (CarbLookup module)
 
 | Metric | Value |
 |--------|-------|
@@ -138,3 +150,5 @@ Built on its own branch, `reminder-dose`, from upstream master so it does not de
 *Generated: 4 June 2026*
 
 *Updated: 24 November 2026 (upstream refresh and reminder dose logging)*
+
+*Updated: 21 December 2026 (pointer to Fork_Customisations.md)*

@@ -1,6 +1,8 @@
 # Nightscout xDrip
 > Enhanced personal research version of xDrip
 
+> **This is a personal fork (aonorgate/CarbLookup).** It adds a carb calculator, reminder dose logging, a Semglee insulin profile, a lock screen BG chart and home chart options. See [Fork Customisations](Documentation/Fork_Customisations.md) for the full list.
+
  <img align="right" src="Documentation/images/download-xdrip-plus-qr-code.png">
  Info page and APK download: https://jamorham.github.io/#xdrip-plus
 
