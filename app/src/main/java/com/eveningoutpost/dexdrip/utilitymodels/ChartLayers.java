@@ -18,6 +18,7 @@ public final class ChartLayers {
 
     /** A chart element that can be switched on and off from the home screen. */
     public enum Layer {
+        SHADING("chart_show_shading", true, R.string.chart_layer_shading),
         TREATMENTS("chart_show_treatments", true, R.string.chart_layer_treatments),
         INSULIN("chart_show_iob", true, R.string.chart_layer_insulin),
         PREDICTIONS("chart_show_predictions", true, R.string.chart_layer_predictions),
@@ -44,8 +45,9 @@ public final class ChartLayers {
             Pref.setBoolean(key, shown);
         }
 
-        /** The filtered plot is replaced by the glucose line when that is on. */
+        /** Shading needs the glucose line, which in turn replaces the filtered plot. */
         public boolean isOffered() {
+            if (this == SHADING) return GlucoseLine.isEnabled();
             return this != FILTERED || !GlucoseLine.isEnabled();
         }
     }

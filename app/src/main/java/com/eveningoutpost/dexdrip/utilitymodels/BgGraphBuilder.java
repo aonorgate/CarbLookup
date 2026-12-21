@@ -780,6 +780,11 @@ public class BgGraphBuilder {
             final boolean showInsulin = ChartLayers.Layer.INSULIN.isShown();
             final boolean showPredictions = ChartLayers.Layer.PREDICTIONS.isShown();
 
+            if (!simple && GlucoseLine.isEnabled() && ChartLayers.Layer.SHADING.isShown()) {
+                // first, so that everything else is drawn on top of it
+                lines.addAll(GlucoseLine.shading(glucoseLines(GlucoseLine.width()), lowMark));
+            }
+
             if (!simple) {
                 // motion lines
                 if (Pref.getBoolean("motion_tracking_enabled", false) && Pref.getBoolean("plot_motion", false)) {

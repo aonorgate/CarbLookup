@@ -1,5 +1,7 @@
 package com.eveningoutpost.dexdrip.utilitymodels;
 
+import android.graphics.Color;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -18,7 +20,12 @@ public final class GlucoseLine {
     public static final String PREF_ENABLED = "bg_chart_line";
     public static final String PREF_WIDTH = "bg_chart_line_width";
     public static final String TAG = "bgline";
+    public static final String SHADE_TAG = "bgshade";
     public static final int DEFAULT_WIDTH = 3;
+    static final int SHADE_ALPHA = 128; // 50%
+    private static final float SHADE_DARKEN = 0.6f; // brightness of the shading against the line
+    private static final double CURVE = 0.16; // the chart library's own curve smoothness
+    private static final int CURVE_STEPS = 8;
     public static final long GAP_MS = 16 * 60 * 1000L; // break the line after a missing reading or two
 
     private GlucoseLine() {
@@ -98,6 +105,79 @@ public final class GlucoseLine {
         }
         finish(lines, current, colors[currentBand], strokeWidth);
         return lines;
+    }
+
+    /**
+     * Shaded areas to draw beneath the segments from {@link #build}, in a darker, half transparent
+     * version of each segment's colour. High and in range segments are shaded down to the bottom of
+     * the chart. Low segments are shaded only between the segment and the low line above it.
+     */
+    public static List<Line> shading(final List<Line> segments, final double lowMark) {
+        final List<Line> areas = new ArrayList<>();
+        for (final Line segment : segments) {
+            final List<PointValue> points = segment.getValues();
+            if (points.size() < 2) continue; // a lone reading has no area
+            final boolean low = isLow(points, (float) lowMark);
+            final Line area = new Line(low ? closeAlong(points, (float) lowMark) : points);
+            area.setTag(SHADE_TAG);
+            area.setColor(darker(segment.getColor()));
+            area.setAreaTransparency(SHADE_ALPHA);
+            area.setFilled(true);
+            area.setCubic(!low); // the low outline is already curved
+            area.setHasLines(true); // the chart only fills lines that it draws
+            area.setStrokeWidth(0); // hairline, hidden under the glucose line
+            area.setHasPoints(false);
+            area.setPointRadius(0);
+            areas.add(area);
+        }
+        return areas;
+    }
+
+    private static boolean isLow(final List<PointValue> points, final float lowMark) {
+        for (final PointValue p : points) {
+            if (p.getY() > lowMark) return false;
+        }
+        return true;
+    }
+
+    /**
+     * Outline of a low segment: along its curve, then back along the low line. The chart finishes
+     * a fill by dropping to its base from the last and first x; those are the same x here, so that
+     * adds no area.
+     */
+    static List<PointValue> closeAlong(final List<PointValue> points, final float mark) {
+        final List<PointValue> outline = new ArrayList<>();
+        final int last = points.size() - 1;
+        outline.add(points.get(0));
+        for (int i = 1; i <= last; i++) {
+            // same control points as the chart library uses for a cubic line
+            final PointValue a = points.get(i - 1), b = points.get(i);
+            final PointValue before = points.get(Math.max(0, i - 2)), after = points.get(Math.min(last, i + 1));
+            final double x1 = a.getX() + CURVE * (b.getX() - before.getX());
+            final double y1 = a.getY() + CURVE * (b.getY() - before.getY());
+            final double x2 = b.getX() - CURVE * (after.getX() - a.getX());
+            final double y2 = b.getY() - CURVE * (after.getY() - a.getY());
+            for (int step = 1; step < CURVE_STEPS; step++) {
+                final double t = (double) step / CURVE_STEPS;
+                outline.add(new HPointValue(bezier(a.getX(), x1, x2, b.getX(), t),
+                        (float) Math.min(mark, bezier(a.getY(), y1, y2, b.getY(), t))));
+            }
+            outline.add(b);
+        }
+        outline.add(new HPointValue(points.get(last).getX(), mark));
+        outline.add(new HPointValue(points.get(0).getX(), mark));
+        return outline;
+    }
+
+    private static double bezier(final double p0, final double p1, final double p2, final double p3, final double t) {
+        final double u = 1 - t;
+        return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+    }
+
+    static int darker(final int color) {
+        return Color.rgb(Math.round(Color.red(color) * SHADE_DARKEN),
+                Math.round(Color.green(color) * SHADE_DARKEN),
+                Math.round(Color.blue(color) * SHADE_DARKEN));
     }
 
     /** Where the straight line from a to b passes through y = mark, or null if it doesn't. */

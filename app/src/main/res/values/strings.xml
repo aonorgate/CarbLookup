@@ -2516,6 +2516,7 @@
         <item>10</item>
     </string-array>
     <string name="chart_layers">Chart elements</string>
+    <string name="chart_layer_shading">Shading under glucose line</string>
     <string name="chart_layer_treatments">Treatments and notes</string>
     <string name="chart_layer_insulin">Insulin on board</string>
     <string name="chart_layer_predictions">Predictions and carbs</string>

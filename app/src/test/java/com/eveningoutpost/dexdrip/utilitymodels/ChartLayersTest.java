@@ -78,8 +78,10 @@ public class ChartLayersTest extends RobolectricTestWithConfig {
     @Test
     public void filteredToggle_notOfferedWhenGlucoseLineIsOn() {
         assertThat(ChartLayers.Layer.FILTERED.isOffered()).isTrue();
+        assertThat(ChartLayers.Layer.SHADING.isOffered()).isFalse();
         Pref.setBoolean(GlucoseLine.PREF_ENABLED, true);
         assertThat(ChartLayers.Layer.FILTERED.isOffered()).isFalse();
+        assertThat(ChartLayers.Layer.SHADING.isOffered()).isTrue();
         assertThat(ChartLayers.Layer.INSULIN.isOffered()).isTrue();
     }
 }

@@ -126,6 +126,11 @@ Settings → Display settings → Graph Settings → **Draw glucose as a line** 
 - It is used on the main chart and the preview strip below it (at half thickness), on the notification and widget charts (at two-thirds thickness), and on the lock screen chart.
 - While it is on, the thin grey **filtered plot** is hidden, and **projected glucose** is drawn as a dashed line in the prediction colour instead of dots.
 
+**Shading under the line** (home chart and its preview strip, on by default, switched from the layers icon):
+- The area under the line is filled with a darker version of the line's colour at 50% opacity, changing colour where the line does.
+- In range and high, the fill runs from the line down to the bottom of the chart.
+- When low, it fills only the gap between the line and the low line.
+
 To smooth noisy readings themselves, rather than just the shape of the line, use xDrip's own **Graph smoothing** setting.
 
 **Code:** `utilitymodels/GlucoseLine.java`, used by `BgGraphBuilder`, `BgSparklineBuilder` and `LockScreenChart`
@@ -154,9 +159,8 @@ The **layers** icon in the header bar, next to the three-dot menu, opens a check
 
 | Element | Setting key | Default |
 |---|---|---|
-| Treatments and notes | `header_90day_stats` | checkbox | on | Graph Settings → 90 day stats in header |
-| `header_a1c_unit` | list | % | Graph Settings → Estimated A1c units |
-| `chart_show_treatments` | On |
+| Shading under glucose line (listed only while glucose is drawn as a line) | `chart_show_shading` | On |
+| Treatments and notes | `chart_show_treatments` | On |
 | Insulin on board (and insulin activity) | `chart_show_iob` | On |
 | Predictions and carbs (projected BG, carbs on board, momentum) | `chart_show_predictions` | On |
 | Basal | `show_basal_line` (xDrip's own setting) | Off |
@@ -214,6 +218,9 @@ All keys added by the fork:
 | `bg_chart_line_width` | list 2/3/4/6 | 3 | Graph Settings → Glucose line thickness |
 | `chart_fit_height` | checkbox | off | Graph Settings → Fit whole chart height |
 | `chart_preview_height` | list 20/14/10 | 20 | Graph Settings → Overview chart height |
+| `header_90day_stats` | checkbox | on | Graph Settings → 90 day stats in header |
+| `header_a1c_unit` | list | % | Graph Settings → Estimated A1c units |
+| `chart_show_shading` | boolean | on | Header bar → layers icon |
 | `chart_show_treatments` | boolean | on | Header bar → layers icon |
 | `chart_show_iob` | boolean | on | Header bar → layers icon |
 | `chart_show_predictions` | boolean | on | Header bar → layers icon |
@@ -260,5 +267,6 @@ New strings from both sides usually meet at the end of `app/src/main/res/values/
 | 20 Dec 2026 | `4ec0a9e3e` | Curved glucose line |
 | 21 Dec 2026 | `75aff899f` | Chart fit, overview height, element toggles, colour change at high/low crossings, dashed projection, meal logging returns to chart |
 | 21 Dec 2026 | see git log | Fix: insulin type buttons misaligned in Add treatment |
+| 21 Dec 2026 | see git log | 90 day stats in the header, meal notes for Nightscout, shading under the glucose line |
 
 The original Carb Lookup module predates this table. See [CarbLookup_Branch_Summary.md](../CarbLookup_Branch_Summary.md) for its file-by-file breakdown.

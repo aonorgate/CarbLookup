@@ -141,4 +141,48 @@ public class GlucoseLineTest extends RobolectricTestWithConfig {
         Pref.setString(GlucoseLine.PREF_WIDTH, "junk");
         assertThat(GlucoseLine.width()).isEqualTo(GlucoseLine.DEFAULT_WIDTH);
     }
+
+    @Test
+    public void shading_matchesSegments_darkerAndHalfTransparent() {
+        final int green = 0xFF64C832;
+        final List<Line> lines = GlucoseLine.build(null, LOW, Arrays.asList(p(0, 100), p(10, 170)), green,
+                Arrays.asList(p(20, 190), p(30, 200)), HIGH, 70, 180, 15, 3);
+        final List<Line> areas = GlucoseLine.shading(lines, 70);
+
+        assertThat(areas).hasSize(2);
+        assertThat(areas.get(0).getColor()).isEqualTo(0xFF3C781E); // 60% brightness
+        for (int i = 0; i < 2; i++) {
+            assertThat(areas.get(i).isFilled()).isTrue();
+            assertThat(areas.get(i).getAreaTransparency()).isEqualTo(128);
+            assertThat(areas.get(i).isCubic()).isTrue(); // same curve as the line
+            assertThat(areas.get(i).getValues()).isEqualTo(lines.get(i).getValues());
+            assertThat(areas.get(i).getTag()).isEqualTo(GlucoseLine.SHADE_TAG);
+            assertThat(lines.get(i).isFilled()).isFalse();
+        }
+    }
+
+    @Test
+    public void shading_whenLow_staysBetweenLineAndLowMark() {
+        final List<Line> lines = GlucoseLine.build(Arrays.asList(p(10, 60), p(20, 50), p(30, 65)), LOW,
+                Arrays.asList(p(0, 80), p(40, 90)), IN, null, HIGH, 70, 180, 15, 3);
+        assertThat(lines).hasSize(3);
+        final List<PointValue> outline = GlucoseLine.shading(lines, 70).get(1).getValues();
+
+        for (final PointValue v : outline) {
+            assertThat((double) v.getY()).isAtMost(70.0);
+            assertThat((double) v.getY()).isAtLeast(49.0);
+        }
+        // comes back along the low mark to where it started
+        final PointValue first = outline.get(0), end = outline.get(outline.size() - 1);
+        assertThat(end.getX()).isWithin(0.0001).of(first.getX());
+        assertThat((double) end.getY()).isWithin(0.0001).of(70);
+        assertThat((double) outline.get(outline.size() - 2).getY()).isWithin(0.0001).of(70);
+        assertThat(outline).containsAtLeastElementsIn(lines.get(1).getValues());
+    }
+
+    @Test
+    public void shading_skipsLoneReadings() {
+        final List<Line> lines = GlucoseLine.build(null, LOW, Collections.singletonList(p(0, 100)), IN, null, HIGH, 70, 180, 15, 3);
+        assertThat(GlucoseLine.shading(lines, 70)).isEmpty();
+    }
 }
