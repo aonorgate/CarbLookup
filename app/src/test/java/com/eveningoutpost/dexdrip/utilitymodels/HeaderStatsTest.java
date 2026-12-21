@@ -56,13 +56,10 @@ public class HeaderStatsTest extends RobolectricTestWithConfig {
     }
 
     @Test
-    public void unit_automaticFollowsGlucoseUnits() {
+    public void unit_percentUnlessMmolMolChosen() {
         assertThat(HeaderStats.useMmolMol()).isFalse();
         Pref.setString("units", "mmol");
-        assertThat(HeaderStats.useMmolMol()).isTrue();
-        Pref.setString(HeaderStats.PREF_A1C_UNIT, "percent");
         assertThat(HeaderStats.useMmolMol()).isFalse();
-        Pref.setString("units", "mgdl");
         Pref.setString(HeaderStats.PREF_A1C_UNIT, "mmolmol");
         assertThat(HeaderStats.useMmolMol()).isTrue();
     }

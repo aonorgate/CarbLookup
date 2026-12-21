@@ -151,7 +151,7 @@ The **layers** icon in the header bar, next to the three-dot menu, opens a check
 | Element | Setting key | Default |
 |---|---|---|
 | Treatments and notes | `header_90day_stats` | checkbox | on | Graph Settings → 90 day stats in header |
-| `header_a1c_unit` | list | auto | Graph Settings → Estimated A1c units |
+| `header_a1c_unit` | list | % | Graph Settings → Estimated A1c units |
 | `chart_show_treatments` | On |
 | Insulin on board (and insulin activity) | `chart_show_iob` | On |
 | Predictions and carbs (projected BG, carbs on board, momentum) | `chart_show_predictions` | On |
@@ -171,11 +171,11 @@ Rows that use xDrip's own settings stay in step with the matching options in Gra
 The home screen header shows two figures for the last 90 days, just left of the layers and menu icons. Labels and values are in separate, left-aligned columns:
 
 - **90d TIR:** the share of readings between your low and high values, inclusive.
-- **90d eA1c:** estimated HbA1c from your 90 day average glucose. This uses the ADAG formula, the same estimate LibreLink and xDrip's own statistics screen use. It's shown in mmol/mol when xDrip uses mmol/L, or in % with mg/dL.
+- **90d eA1c:** estimated HbA1c from your 90 day average glucose. This uses the ADAG formula, the same estimate LibreLink and xDrip's own statistics screen use. It's shown in % by default, or in mmol/mol if chosen in settings.
 
 Both are on by default. Change them in Settings → Display settings → Graph Settings:
 - **90 day stats in header:** turns both figures on or off.
-- **Estimated A1c units:** Automatic, mmol/mol or %.
+- **Estimated A1c units:** % (default) or mmol/mol.
 
 The figures are recalculated in the background at most every 30 minutes. Readings marked as bad, and values at or below 38 mg/dL, are left out, as on xDrip's statistics screen. eA1c is only an estimate from sensor readings and can differ from a lab HbA1c.
 

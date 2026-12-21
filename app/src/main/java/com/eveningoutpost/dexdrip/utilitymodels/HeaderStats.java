@@ -79,12 +79,9 @@ public final class HeaderStats {
         return (a1cPercent(averageMgdl) - 2.15) * 10.929;
     }
 
-    /** Whether to show A1c in mmol/mol: the setting, or automatic from the glucose units. */
+    /** Whether to show A1c in mmol/mol rather than %. % unless mmol/mol is chosen in settings. */
     public static boolean useMmolMol() {
-        final String unit = Pref.getString(PREF_A1C_UNIT, "auto");
-        if ("mmolmol".equals(unit)) return true;
-        if ("percent".equals(unit)) return false;
-        return !"mgdl".equals(Pref.getString("units", "mgdl"));
+        return "mmolmol".equals(Pref.getString(PREF_A1C_UNIT, "auto"));
     }
 
     public static String inRangeText(final Summary s) {

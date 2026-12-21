@@ -2527,14 +2527,12 @@
     <string name="summary_header_90day_stats">Show time in range (between your low and high values) and estimated HbA1c for the last 90 days at the top of the home screen</string>
     <string name="title_header_a1c_unit">Estimated A1c units</string>
     <string-array name="header_a1c_unit_entries" translatable="false">
-        <item>Automatic (mmol/mol with mmol/L)</item>
-        <item>mmol/mol</item>
         <item>%</item>
+        <item>mmol/mol</item>
     </string-array>
     <string-array name="header_a1c_unit_values" translatable="false">
         <item>auto</item>
         <item>mmolmol</item>
-        <item>percent</item>
     </string-array>
     <string name="header_stats_tir_label">90d TIR</string>
     <string name="header_stats_a1c_label">90d eA1c</string>
