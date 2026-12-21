@@ -47,10 +47,12 @@ public class HeaderStatsTest extends RobolectricTestWithConfig {
 
     @Test
     public void text_formatsBothUnits() {
-        final HeaderStats.Summary s = new HeaderStats.Summary(83, 154, 100);
+        final HeaderStats.Summary s = new HeaderStats.Summary(83, 154, 100, 12);
         assertThat(HeaderStats.inRangeText(s)).isEqualTo("83%");
         assertThat(HeaderStats.a1cText(s, true)).isEqualTo("53");
         assertThat(HeaderStats.a1cText(s, false)).isEqualTo("7.0%");
+        assertThat(HeaderStats.label(s, "TIR")).isEqualTo("12d TIR");
+        assertThat(HeaderStats.label(null, "TIR")).isEqualTo("TIR");
         assertThat(HeaderStats.inRangeText(null)).isEqualTo("–");
         assertThat(HeaderStats.a1cText(null, true)).isEqualTo("–");
     }
@@ -77,9 +79,27 @@ public class HeaderStatsTest extends RobolectricTestWithConfig {
 
         assertThat(s).isNotNull();
         assertThat(s.readings).isEqualTo(4);
+        assertThat(s.days).isEqualTo(1); // the 91 day old reading doesn't count
         assertThat(s.inRangePercent).isEqualTo(50);
         assertThat(s.averageMgdl).isWithin(0.01).of((100 + 180 + 250 + 60) / 4.0);
         assertThat(HeaderStats.fresh()).isSameInstanceAs(s);
+    }
+
+    @Test
+    public void days_followTheHistoryHeld() {
+        final long now = JoH.tsl();
+        seed(now - 5 * Constants.MINUTE_IN_MS, 100);
+        seed(now - 28 * Constants.HOUR_IN_MS, 100);
+        assertThat(HeaderStats.calculate(now).days).isEqualTo(1);
+
+        // one old reading after a long gap doesn't make it 60 days
+        seed(now - 60 * Constants.DAY_IN_MS, 100);
+        assertThat(HeaderStats.calculate(now).days).isEqualTo(3);
+
+        for (int day = 0; day < 90; day++) {
+            seed(now - day * Constants.DAY_IN_MS - 23 * Constants.HOUR_IN_MS, 100);
+        }
+        assertThat(HeaderStats.calculate(now).days).isEqualTo(90);
     }
 
     @Test

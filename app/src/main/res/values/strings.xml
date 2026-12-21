@@ -2525,7 +2525,7 @@
     <string name="chart_layer_target">Target line</string>
     <string name="chart_layer_filtered">Filtered plot</string>
     <string name="title_header_90day_stats">90 day stats in header</string>
-    <string name="summary_header_90day_stats">Show time in range (between your low and high values) and estimated HbA1c for the last 90 days at the top of the home screen</string>
+    <string name="summary_header_90day_stats">Show time in range (between your low and high values) and estimated HbA1c for the last 90 days at the top of the home screen. The labels show fewer days until the phone holds 90 days of readings</string>
     <string name="title_header_a1c_unit">Estimated A1c units</string>
     <string-array name="header_a1c_unit_entries" translatable="false">
         <item>%</item>
@@ -2535,6 +2535,6 @@
         <item>auto</item>
         <item>mmolmol</item>
     </string-array>
-    <string name="header_stats_tir_label">90d TIR</string>
-    <string name="header_stats_a1c_label">90d eA1c</string>
+    <string name="header_stats_tir_label">TIR</string>
+    <string name="header_stats_a1c_label">eA1c</string>
 </resources>

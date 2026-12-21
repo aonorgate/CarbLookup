@@ -128,8 +128,8 @@ Settings → Display settings → Graph Settings → **Draw glucose as a line** 
 
 **Shading under the line** (home chart and its preview strip, on by default, switched from the layers icon):
 - The area under the line is filled with a darker version of the line's colour at 50% opacity, changing colour where the line does.
-- In range and high, the fill runs from the line down to the bottom of the chart.
-- When low, it fills only the gap between the line and the low line.
+- In range and high, the fill runs from the line down to the low line.
+- When low, it fills the gap between the line and the low line. The low region is not filled anywhere else, so xDrip's usual red band below the low line is hidden while shading is on.
 
 To smooth noisy readings themselves, rather than just the shape of the line, use xDrip's own **Graph smoothing** setting.
 
@@ -178,8 +178,10 @@ Rows that use xDrip's own settings stay in step with the matching options in Gra
 
 The home screen header shows two figures for the last 90 days, just left of the layers and menu icons. Labels and values are in separate, left-aligned columns:
 
-- **90d TIR:** the share of readings between your low and high values, inclusive.
-- **90d eA1c:** estimated HbA1c from your 90 day average glucose. This uses the ADAG formula, the same estimate LibreLink and xDrip's own statistics screen use. It's shown in % by default, or in mmol/mol if chosen in settings.
+- **TIR:** the share of readings between your low and high values, inclusive.
+- **eA1c:** estimated HbA1c from your average glucose. This uses the ADAG formula, the same estimate LibreLink and xDrip's own statistics screen use. It's shown in % by default, or in mmol/mol if chosen in settings.
+
+Each label starts with the number of days the readings really cover, for example `12d TIR`, up to `90d`. Only readings stored on the phone count, so the number is low after a reinstall or data wipe. It is the age of the oldest reading, less any whole days without readings. An eA1c from only a few days means little.
 
 Both are on by default. Change them in Settings → Display settings → Graph Settings:
 - **90 day stats in header:** turns both figures on or off.

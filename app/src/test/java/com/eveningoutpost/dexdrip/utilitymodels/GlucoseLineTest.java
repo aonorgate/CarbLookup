@@ -154,8 +154,11 @@ public class GlucoseLineTest extends RobolectricTestWithConfig {
         for (int i = 0; i < 2; i++) {
             assertThat(areas.get(i).isFilled()).isTrue();
             assertThat(areas.get(i).getAreaTransparency()).isEqualTo(128);
-            assertThat(areas.get(i).isCubic()).isTrue(); // same curve as the line
-            assertThat(areas.get(i).getValues()).isEqualTo(lines.get(i).getValues());
+            assertThat(areas.get(i).getValues()).containsAtLeastElementsIn(lines.get(i).getValues());
+            for (final PointValue v : areas.get(i).getValues()) {
+                assertThat((double) v.getY()).isAtLeast(70.0); // never into the low region
+            }
+            assertThat((double) areas.get(i).getValues().get(areas.get(i).getValues().size() - 1).getY()).isEqualTo(70.0);
             assertThat(areas.get(i).getTag()).isEqualTo(GlucoseLine.SHADE_TAG);
             assertThat(lines.get(i).isFilled()).isFalse();
         }

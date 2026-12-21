@@ -780,7 +780,8 @@ public class BgGraphBuilder {
             final boolean showInsulin = ChartLayers.Layer.INSULIN.isShown();
             final boolean showPredictions = ChartLayers.Layer.PREDICTIONS.isShown();
 
-            if (!simple && GlucoseLine.isEnabled() && ChartLayers.Layer.SHADING.isShown()) {
+            final boolean showShading = !simple && GlucoseLine.isEnabled() && ChartLayers.Layer.SHADING.isShown();
+            if (showShading) {
                 // first, so that everything else is drawn on top of it
                 lines.addAll(GlucoseLine.shading(glucoseLines(GlucoseLine.width()), lowMark));
             }
@@ -837,8 +838,9 @@ public class BgGraphBuilder {
             lines.add(maxShowLine());
             lines.add(highLine());
             lines.add(predictiveHighLine());
-            lines.add(lowLine());
-            lines.add(predictiveLowLine());
+            // with shading on, the low region is only filled where glucose is actually low
+            lines.add(lowLine().setFilled(!showShading));
+            lines.add(predictiveLowLine().setFilled(!showShading));
 
             final boolean glucoseAsLine = GlucoseLine.isEnabled();
             if (!glucoseAsLine && prefs.getBoolean("show_filtered_curve", true)) {

@@ -25,7 +25,7 @@ public final class GlucoseLine {
     static final int SHADE_ALPHA = 128; // 50%
     private static final float SHADE_DARKEN = 0.6f; // brightness of the shading against the line
     private static final double CURVE = 0.16; // the chart library's own curve smoothness
-    private static final int CURVE_STEPS = 8;
+    private static final int CURVE_STEPS = 5;
     public static final long GAP_MS = 16 * 60 * 1000L; // break the line after a missing reading or two
 
     private GlucoseLine() {
@@ -109,21 +109,20 @@ public final class GlucoseLine {
 
     /**
      * Shaded areas to draw beneath the segments from {@link #build}, in a darker, half transparent
-     * version of each segment's colour. High and in range segments are shaded down to the bottom of
-     * the chart. Low segments are shaded only between the segment and the low line above it.
+     * version of each segment's colour. Every area ends at the low line: high and in range segments
+     * are shaded down to it, and low segments up to it.
      */
     public static List<Line> shading(final List<Line> segments, final double lowMark) {
         final List<Line> areas = new ArrayList<>();
         for (final Line segment : segments) {
             final List<PointValue> points = segment.getValues();
             if (points.size() < 2) continue; // a lone reading has no area
-            final boolean low = isLow(points, (float) lowMark);
-            final Line area = new Line(low ? closeAlong(points, (float) lowMark) : points);
+            final Line area = new Line(closeAlong(points, (float) lowMark));
             area.setTag(SHADE_TAG);
             area.setColor(darker(segment.getColor()));
             area.setAreaTransparency(SHADE_ALPHA);
             area.setFilled(true);
-            area.setCubic(!low); // the low outline is already curved
+            area.setCubic(false); // the outline is already curved
             area.setHasLines(true); // the chart only fills lines that it draws
             area.setStrokeWidth(0); // hairline, hidden under the glucose line
             area.setHasPoints(false);
@@ -141,12 +140,13 @@ public final class GlucoseLine {
     }
 
     /**
-     * Outline of a low segment: along its curve, then back along the low line. The chart finishes
+     * Outline of a segment's area: along its curve, then back along the low line. The chart finishes
      * a fill by dropping to its base from the last and first x; those are the same x here, so that
      * adds no area.
      */
     static List<PointValue> closeAlong(final List<PointValue> points, final float mark) {
         final List<PointValue> outline = new ArrayList<>();
+        final boolean low = isLow(points, mark);
         final int last = points.size() - 1;
         outline.add(points.get(0));
         for (int i = 1; i <= last; i++) {
@@ -159,8 +159,9 @@ public final class GlucoseLine {
             final double y2 = b.getY() - CURVE * (after.getY() - a.getY());
             for (int step = 1; step < CURVE_STEPS; step++) {
                 final double t = (double) step / CURVE_STEPS;
+                final double y = bezier(a.getY(), y1, y2, b.getY(), t);
                 outline.add(new HPointValue(bezier(a.getX(), x1, x2, b.getX(), t),
-                        (float) Math.min(mark, bezier(a.getY(), y1, y2, b.getY(), t))));
+                        (float) (low ? Math.min(mark, y) : Math.max(mark, y)))); // stay on this side of the low line
             }
             outline.add(b);
         }

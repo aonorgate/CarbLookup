@@ -1,14 +1,17 @@
 package com.eveningoutpost.dexdrip.utilitymodels;
 
 import android.content.SharedPreferences;
+import android.database.Cursor;
 
+import com.activeandroid.Cache;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.stats.StatsResult;
 
 import java.util.Locale;
 
 /**
- * 90 day time in range and estimated HbA1c for the home screen header.
+ * Time in range and estimated HbA1c for the home screen header, over the last 90 days or
+ * however many days of readings the phone holds.
  * Uses xDrip's own StatsResult: in range is low to high threshold inclusive, and the A1c
  * estimate is the ADAG formula on the average glucose, as on xDrip's statistics screen.
  */
@@ -29,11 +32,13 @@ public final class HeaderStats {
         public final int inRangePercent;
         public final double averageMgdl;
         public final int readings;
+        public final int days; // how many days the readings really cover, up to DAYS
 
-        public Summary(final int inRangePercent, final double averageMgdl, final int readings) {
+        public Summary(final int inRangePercent, final double averageMgdl, final int readings, final int days) {
             this.inRangePercent = inRangePercent;
             this.averageMgdl = averageMgdl;
             this.readings = readings;
+            this.days = days;
         }
     }
 
@@ -54,14 +59,30 @@ public final class HeaderStats {
     /** Works out the 90 day figures. Database work: call off the main thread. */
     public static Summary calculate(final long now) {
         final SharedPreferences prefs = Pref.getInstance(); // same settings object as the rest of xDrip
-        final StatsResult stats = new StatsResult(prefs, now - DAYS * Constants.DAY_IN_MS, now);
+        final long from = now - DAYS * Constants.DAY_IN_MS;
+        final StatsResult stats = new StatsResult(prefs, from, now);
         final int total = stats.getTotalReadings();
         final Summary summary = total > 0
-                ? new Summary((int) Math.round(stats.getIn() * 100.0 / total), stats.getAvg(), total)
+                ? new Summary((int) Math.round(stats.getIn() * 100.0 / total), stats.getAvg(), total, daysCovered(from, now))
                 : null;
         cached = summary;
         cachedAt = JoH.tsl();
         return summary;
+    }
+
+    /**
+     * Days of readings behind the figures: the age of the oldest one, less any whole days without
+     * readings. At least 1.
+     */
+    static int daysCovered(final long from, final long now) {
+        // same readings as StatsResult counts
+        try (Cursor cursor = Cache.openDatabase().rawQuery("select min(timestamp), count(distinct (? - timestamp) / ?)"
+                        + " from bgreadings where timestamp >= ? and timestamp <= ? and calculated_value > 38 and snyced == 0",
+                new String[]{"" + now, "" + Constants.DAY_IN_MS, "" + from, "" + now})) {
+            if (!cursor.moveToFirst() || cursor.isNull(0)) return 1;
+            final long age = Math.round((double) (now - cursor.getLong(0)) / Constants.DAY_IN_MS);
+            return (int) Math.max(1, Math.min(DAYS, Math.min(age, cursor.getLong(1))));
+        }
     }
 
     static void clearCache() {
@@ -82,6 +103,11 @@ public final class HeaderStats {
     /** Whether to show A1c in mmol/mol rather than %. % unless mmol/mol is chosen in settings. */
     public static boolean useMmolMol() {
         return "mmolmol".equals(Pref.getString(PREF_A1C_UNIT, "auto"));
+    }
+
+    /** "90d TIR", or fewer days while less history than that is held. */
+    public static String label(final Summary s, final String name) {
+        return s == null ? name : String.format(Locale.getDefault(), "%dd %s", s.days, name);
     }
 
     public static String inRangeText(final Summary s) {

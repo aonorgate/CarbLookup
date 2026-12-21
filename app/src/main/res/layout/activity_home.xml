@@ -68,6 +68,7 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:id="@+id/headerStatsInRangeLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/header_stats_tir_label"
@@ -75,6 +76,7 @@
                             android:textSize="13sp" />
 
                         <TextView
+                            android:id="@+id/headerStatsA1cLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/header_stats_a1c_label"

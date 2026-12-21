@@ -2435,6 +2435,10 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         final TextView inRange = findViewById(R.id.headerStatsInRange);
         final TextView a1c = findViewById(R.id.headerStatsA1c);
         if (holder == null || inRange == null || a1c == null) return;
+        final TextView inRangeLabel = findViewById(R.id.headerStatsInRangeLabel);
+        final TextView a1cLabel = findViewById(R.id.headerStatsA1cLabel);
+        inRangeLabel.setText(HeaderStats.label(summary, getString(R.string.header_stats_tir_label)));
+        a1cLabel.setText(HeaderStats.label(summary, getString(R.string.header_stats_a1c_label)));
         inRange.setText(HeaderStats.inRangeText(summary));
         a1c.setText(HeaderStats.a1cText(summary, HeaderStats.useMmolMol()));
         holder.setVisibility(HeaderStats.isEnabled() ? View.VISIBLE : View.GONE);
