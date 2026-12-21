@@ -12,6 +12,7 @@ The fork is kept for personal use. None of these changes have been offered upstr
 - [Glucose drawn as a line](#glucose-drawn-as-a-line)
 - [Home chart fit and overview height](#home-chart-fit-and-overview-height)
 - [Chart element toggles](#chart-element-toggles)
+- [90 day stats in the header](#90-day-stats-in-the-header)
 - [General bug fixes](#general-bug-fixes)
 - [Settings reference](#settings-reference)
 - [Upstream refreshes](#upstream-refreshes)
@@ -149,7 +150,9 @@ The **layers** icon in the header bar, next to the three-dot menu, opens a check
 
 | Element | Setting key | Default |
 |---|---|---|
-| Treatments and notes | `chart_show_treatments` | On |
+| Treatments and notes | `header_90day_stats` | checkbox | on | Graph Settings → 90 day stats in header |
+| `header_a1c_unit` | list | auto | Graph Settings → Estimated A1c units |
+| `chart_show_treatments` | On |
 | Insulin on board (and insulin activity) | `chart_show_iob` | On |
 | Predictions and carbs (projected BG, carbs on board, momentum) | `chart_show_predictions` | On |
 | Basal | `show_basal_line` (xDrip's own setting) | Off |
@@ -160,6 +163,23 @@ The **layers** icon in the header bar, next to the three-dot menu, opens a check
 Rows that use xDrip's own settings stay in step with the matching options in Graph Settings.
 
 **Code:** `utilitymodels/ChartLayers.java`, `BgGraphBuilder.defaultLines()`, `Home.showChartLayers()`
+
+---
+
+## 90 day stats in the header
+
+The home screen header shows two figures for the last 90 days, just left of the layers and menu icons:
+
+- **90d TIR:** the share of readings between your low and high values, inclusive.
+- **eA1c:** estimated HbA1c from your 90 day average glucose. This uses the ADAG formula, the same estimate LibreLink and xDrip's own statistics screen use. It's shown in mmol/mol when xDrip uses mmol/L, or in % with mg/dL.
+
+Both are on by default. Change them in Settings → Display settings → Graph Settings:
+- **90 day stats in header:** turns both figures on or off.
+- **Estimated A1c units:** Automatic, mmol/mol or %.
+
+The figures are recalculated in the background at most every 30 minutes. Readings marked as bad, and values at or below 38 mg/dL, are left out, as on xDrip's statistics screen. eA1c is only an estimate from sensor readings and can differ from a lab HbA1c.
+
+**Code:** `utilitymodels/HeaderStats.java` (uses `stats/StatsResult`), `Home.updateHeaderStats()`
 
 ---
 

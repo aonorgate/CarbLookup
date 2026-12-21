@@ -451,6 +451,19 @@
                     android:summary="@string/grid_glucose_lines_visible"
                     android:title="@string/show_graph_glucose_lines" />
                 <CheckBoxPreference
+                    android:defaultValue="true"
+                    android:key="header_90day_stats"
+                    android:summary="@string/summary_header_90day_stats"
+                    android:title="@string/title_header_90day_stats" />
+                <ListPreference
+                    android:defaultValue="auto"
+                    android:dependency="header_90day_stats"
+                    android:entries="@array/header_a1c_unit_entries"
+                    android:entryValues="@array/header_a1c_unit_values"
+                    android:key="header_a1c_unit"
+                    android:summary="%s"
+                    android:title="@string/title_header_a1c_unit" />
+                <CheckBoxPreference
                     android:defaultValue="false"
                     android:key="chart_fit_height"
                     android:summary="@string/summary_chart_fit_height"

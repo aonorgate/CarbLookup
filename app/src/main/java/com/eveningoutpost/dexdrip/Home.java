@@ -66,6 +66,7 @@ import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
 import com.eveningoutpost.dexdrip.utilitymodels.ChartLayers;
+import com.eveningoutpost.dexdrip.utilitymodels.HeaderStats;
 import android.widget.LinearLayout;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -2073,6 +2074,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         chart.setZoomType(ZoomType.HORIZONTAL);
         chart.setMaxZoom(50f);
         applyPreviewHeight();
+        updateHeaderStats();
 
         // inject our gesture handler if it hasn't already been done
         try {
@@ -2408,6 +2410,34 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         if (ChartLayers.fitHeight()) ChartLayers.fitVertical(holdViewport, maxViewPort);
         chart.setCurrentViewport(holdViewport);
 
+    }
+
+    // 90 day time in range and estimated A1c in the header; recalculated at most every 30 minutes
+    private void updateHeaderStats() {
+        final View holder = findViewById(R.id.headerStats);
+        if (holder == null) return;
+        if (!HeaderStats.isEnabled()) {
+            holder.setVisibility(View.GONE);
+            return;
+        }
+        final HeaderStats.Summary fresh = HeaderStats.fresh();
+        showHeaderStats(fresh != null ? fresh : HeaderStats.last());
+        if (fresh == null) {
+            Inevitable.task("home-header-stats", 100, () -> {
+                final HeaderStats.Summary summary = HeaderStats.calculate(JoH.tsl());
+                runOnUiThread(() -> showHeaderStats(summary));
+            });
+        }
+    }
+
+    private void showHeaderStats(final HeaderStats.Summary summary) {
+        final View holder = findViewById(R.id.headerStats);
+        final TextView inRange = findViewById(R.id.headerStatsInRange);
+        final TextView a1c = findViewById(R.id.headerStatsA1c);
+        if (holder == null || inRange == null || a1c == null) return;
+        inRange.setText(HeaderStats.inRangeText(summary));
+        a1c.setText(HeaderStats.a1cText(summary, HeaderStats.useMmolMol()));
+        holder.setVisibility(HeaderStats.isEnabled() ? View.VISIBLE : View.GONE);
     }
 
     // overview chart height from Graph Settings; the main chart takes the rest
