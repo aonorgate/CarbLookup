@@ -12,6 +12,7 @@ The fork is kept for personal use. None of these changes have been offered upstr
 - [Glucose drawn as a line](#glucose-drawn-as-a-line)
 - [Home chart fit and overview height](#home-chart-fit-and-overview-height)
 - [Chart element toggles](#chart-element-toggles)
+- [General bug fixes](#general-bug-fixes)
 - [Settings reference](#settings-reference)
 - [Upstream refreshes](#upstream-refreshes)
 - [Change history](#change-history)
@@ -162,6 +163,19 @@ Rows that use xDrip's own settings stay in step with the matching options in Gra
 
 ---
 
+## General bug fixes
+
+These are fixes to existing xDrip behaviour, as opposed to new features.
+
+| Date | Area | Problem | Fix |
+|---|---|---|---|
+| 20 Dec 2026 | Number wall on lock screen | The lock screen wallpaper was built at the screen size minus the status and navigation bars. Android then stretched and cropped it, so the number came out larger than the preview showed and was cut off at the edges. | The wallpaper is built at the phone's real full screen size (`BitmapUtil.getRealScreenWidth/Height`). |
+| 20 Dec 2026 | Number wall on lock screen | At its maximum, the horizontal position slider only moved the number to the centre of the screen. | Both position sliders now span the full free space, from edge to edge (`BitmapUtil.singleNumberOffset`). |
+| 20 Dec 2026 | Configure number wall | The preview did not match the lock screen, and a large number was drawn with clipped edges. | The preview is cropped to the visible screen at 1:1. The number is capped at 96% of the screen width and drawn from its true text bounds. |
+| 21 Dec 2026 | Add treatment (keypad) with Multiple insulin types on | The insulin type buttons, for example NovoRapid and Semglee, were out of line when one name wrapped onto two lines and the other did not. The row aligned the buttons by text baseline. | The row no longer aligns by baseline. All three buttons are the same height, with the text centred and up to two lines (`keypad_activity_phone.xml`). |
+
+---
+
 ## Settings reference
 
 All keys added by the fork:
@@ -221,5 +235,6 @@ New strings from both sides usually meet at the end of `app/src/main/res/values/
 | 20 Dec 2026 | `756daeda8` | Draw glucose as a line |
 | 20 Dec 2026 | `4ec0a9e3e` | Curved glucose line |
 | 21 Dec 2026 | `75aff899f` | Chart fit, overview height, element toggles, colour change at high/low crossings, dashed projection, meal logging returns to chart |
+| 21 Dec 2026 | see git log | Fix: insulin type buttons misaligned in Add treatment |
 
 The original Carb Lookup module predates this table. See [CarbLookup_Branch_Summary.md](../CarbLookup_Branch_Summary.md) for its file-by-file breakdown.
