@@ -88,13 +88,13 @@ public final class HeaderStats {
     }
 
     public static String inRangeText(final Summary s) {
-        return s == null ? "90d TIR –" : String.format(Locale.getDefault(), "90d TIR %d%%", s.inRangePercent);
+        return s == null ? "–" : String.format(Locale.getDefault(), "%d%%", s.inRangePercent);
     }
 
     public static String a1cText(final Summary s, final boolean mmolMol) {
-        if (s == null) return "eA1c –";
+        if (s == null) return "–";
         return mmolMol
-                ? String.format(Locale.getDefault(), "eA1c %d", Math.round(a1cMmolMol(s.averageMgdl)))
-                : String.format(Locale.getDefault(), "eA1c %.1f%%", a1cPercent(s.averageMgdl));
+                ? String.format(Locale.getDefault(), "%d", Math.round(a1cMmolMol(s.averageMgdl)))
+                : String.format(Locale.getDefault(), "%.1f%%", a1cPercent(s.averageMgdl));
     }
 }

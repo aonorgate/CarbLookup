@@ -48,11 +48,11 @@ public class HeaderStatsTest extends RobolectricTestWithConfig {
     @Test
     public void text_formatsBothUnits() {
         final HeaderStats.Summary s = new HeaderStats.Summary(83, 154, 100);
-        assertThat(HeaderStats.inRangeText(s)).isEqualTo("90d TIR 83%");
-        assertThat(HeaderStats.a1cText(s, true)).isEqualTo("eA1c 53");
-        assertThat(HeaderStats.a1cText(s, false)).isEqualTo("eA1c 7.0%");
-        assertThat(HeaderStats.inRangeText(null)).isEqualTo("90d TIR –");
-        assertThat(HeaderStats.a1cText(null, true)).isEqualTo("eA1c –");
+        assertThat(HeaderStats.inRangeText(s)).isEqualTo("83%");
+        assertThat(HeaderStats.a1cText(s, true)).isEqualTo("53");
+        assertThat(HeaderStats.a1cText(s, false)).isEqualTo("7.0%");
+        assertThat(HeaderStats.inRangeText(null)).isEqualTo("–");
+        assertThat(HeaderStats.a1cText(null, true)).isEqualTo("–");
     }
 
     @Test

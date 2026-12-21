@@ -2536,4 +2536,6 @@
         <item>mmolmol</item>
         <item>percent</item>
     </string-array>
+    <string name="header_stats_tir_label">90d TIR</string>
+    <string name="header_stats_a1c_label">90d eA1c</string>
 </resources>

@@ -168,10 +168,10 @@ Rows that use xDrip's own settings stay in step with the matching options in Gra
 
 ## 90 day stats in the header
 
-The home screen header shows two figures for the last 90 days, just left of the layers and menu icons:
+The home screen header shows two figures for the last 90 days, just left of the layers and menu icons. Labels and values are in separate, left-aligned columns:
 
 - **90d TIR:** the share of readings between your low and high values, inclusive.
-- **eA1c:** estimated HbA1c from your 90 day average glucose. This uses the ADAG formula, the same estimate LibreLink and xDrip's own statistics screen use. It's shown in mmol/mol when xDrip uses mmol/L, or in % with mg/dL.
+- **90d eA1c:** estimated HbA1c from your 90 day average glucose. This uses the ADAG formula, the same estimate LibreLink and xDrip's own statistics screen use. It's shown in mmol/mol when xDrip uses mmol/L, or in % with mg/dL.
 
 Both are on by default. Change them in Settings → Display settings → Graph Settings:
 - **90 day stats in header:** turns both figures on or off.
