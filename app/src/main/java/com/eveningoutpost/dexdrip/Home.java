@@ -477,8 +477,6 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         this.btnVehicleMode = (ImageButton) findViewById(R.id.vehicleModeButton);
         ImageButton carbLookupButton = (ImageButton) findViewById(R.id.carbLookupButton);
         carbLookupButton.setOnClickListener(v -> openCarbLookup());
-        final View chartLayersButton = findViewById(R.id.chartLayersButton);
-        if (chartLayersButton != null) chartLayersButton.setOnClickListener(this::showChartLayers);
 
         hideAllTreatmentButtons();
 
@@ -2433,7 +2431,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
     }
 
     // show / hide chart elements other than the glucose readings; each tick applies straight away
-    private void showChartLayers(final View anchor) {
+    private void showChartLayers() {
         final List<ChartLayers.Layer> offered = new ArrayList<>();
         for (final ChartLayers.Layer layer : ChartLayers.Layer.values()) {
             if (layer.isOffered()) offered.add(layer);
@@ -3739,6 +3737,10 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.action_carb_lookup) {
             openCarbLookup();
+            return true;
+        }
+        if (item.getItemId() == R.id.action_chart_layers) {
+            showChartLayers();
             return true;
         }
         return super.onOptionsItemSelected(item);

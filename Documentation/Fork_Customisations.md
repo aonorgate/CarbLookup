@@ -145,7 +145,7 @@ Both settings are in Settings → Display settings → **Graph Settings**.
 
 ## Chart element toggles
 
-The **layers** icon in the top right of the home chart, left of the note icon, opens a checklist. Each tick takes effect straight away. The glucose readings are always shown.
+The **layers** icon in the header bar, next to the three-dot menu, opens a checklist. It matches the colour and size of the three dots. Each tick takes effect straight away. The glucose readings are always shown.
 
 | Element | Setting key | Default |
 |---|---|---|
@@ -190,9 +190,9 @@ All keys added by the fork:
 | `bg_chart_line_width` | list 2/3/4/6 | 3 | Graph Settings → Glucose line thickness |
 | `chart_fit_height` | checkbox | off | Graph Settings → Fit whole chart height |
 | `chart_preview_height` | list 20/14/10 | 20 | Graph Settings → Overview chart height |
-| `chart_show_treatments` | boolean | on | Home → layers icon |
-| `chart_show_iob` | boolean | on | Home → layers icon |
-| `chart_show_predictions` | boolean | on | Home → layers icon |
+| `chart_show_treatments` | boolean | on | Header bar → layers icon |
+| `chart_show_iob` | boolean | on | Header bar → layers icon |
+| `chart_show_predictions` | boolean | on | Header bar → layers icon |
 
 Reminder dose details are stored on each reminder in the `dose_units`, `dose_insulin`, `dose_mode` and `dose_logged_for` columns, not as settings.
 
