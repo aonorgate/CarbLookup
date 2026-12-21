@@ -2502,4 +2502,25 @@
         <item>4</item>
         <item>6</item>
     </string-array>
+    <string name="title_chart_fit_height">Fit whole chart height</string>
+    <string name="summary_chart_fit_height">Show the full height of the home chart so nothing is cut off and it only scrolls sideways. A reading far outside the Y-axis range squeezes the chart to fit it in.</string>
+    <string name="title_chart_preview_height">Overview chart height</string>
+    <string-array name="chart_preview_height_entries" translatable="false">
+        <item>Normal</item>
+        <item>Short</item>
+        <item>Very short</item>
+    </string-array>
+    <string-array name="chart_preview_height_values" translatable="false">
+        <item>20</item>
+        <item>14</item>
+        <item>10</item>
+    </string-array>
+    <string name="chart_layers">Chart elements</string>
+    <string name="chart_layer_treatments">Treatments and notes</string>
+    <string name="chart_layer_insulin">Insulin on board</string>
+    <string name="chart_layer_predictions">Predictions and carbs</string>
+    <string name="chart_layer_basal">Basal</string>
+    <string name="chart_layer_average">Average line</string>
+    <string name="chart_layer_target">Target line</string>
+    <string name="chart_layer_filtered">Filtered plot</string>
 </resources>

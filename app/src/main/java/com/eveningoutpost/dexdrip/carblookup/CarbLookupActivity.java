@@ -302,6 +302,7 @@ public class CarbLookupActivity extends AppCompatActivity {
         resetMealClockTimeToNow();
         updateMealDisplay();
         Toast.makeText(this, getString(R.string.carblookup_meal_saved_format, mealName), Toast.LENGTH_SHORT).show();
+        CarbLookupNavigation.returnToChart(this);
     }
 
     private String buildSelectedMealNamePrefix() {

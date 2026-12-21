@@ -33,56 +33,86 @@ public final class GlucoseLine {
         return Math.max(1, Math.min(12, width));
     }
 
+    private static final int LOW = 0, IN_RANGE = 1, HIGH = 2;
+
     private static final class Coloured {
         final PointValue point;
-        final int color;
+        final int band;
 
-        Coloured(PointValue point, int color) {
+        Coloured(PointValue point, int band) {
             this.point = point;
-            this.color = color;
+            this.band = band;
         }
     }
 
     /**
-     * @param gap largest x distance that is still joined, in the chart's x units
+     * @param lowMark  low line, in the chart's y units
+     * @param highMark high line, in the chart's y units
+     * @param gap      largest x distance that is still joined, in the chart's x units
      */
     public static List<Line> build(final List<? extends PointValue> low, final int lowColor,
                                    final List<? extends PointValue> inRange, final int inRangeColor,
                                    final List<? extends PointValue> high, final int highColor,
+                                   final double lowMark, final double highMark,
                                    final double gap, final int strokeWidth) {
+        final int[] colors = {lowColor, inRangeColor, highColor};
+        final double[] marks = {lowMark, highMark}; // marks[k] separates band k from band k + 1
         final List<Coloured> all = new ArrayList<>();
-        add(all, low, lowColor);
-        add(all, inRange, inRangeColor);
-        add(all, high, highColor);
+        add(all, low, LOW);
+        add(all, inRange, IN_RANGE);
+        add(all, high, HIGH);
         Collections.sort(all, (a, b) -> Double.compare(a.point.getX(), b.point.getX()));
 
         final List<Line> lines = new ArrayList<>();
         List<PointValue> current = new ArrayList<>();
-        int currentColor = 0;
+        int currentBand = IN_RANGE;
         Coloured previous = null;
         for (final Coloured c : all) {
             if (previous != null && (c.point.getX() - previous.point.getX()) > gap) {
-                finish(lines, current, currentColor, strokeWidth);
+                finish(lines, current, colors[currentBand], strokeWidth);
                 current = new ArrayList<>();
-            } else if (previous != null && c.color != currentColor) {
-                current.add(c.point); // join into the next colour
-                finish(lines, current, currentColor, strokeWidth);
-                current = new ArrayList<>();
+            } else if (previous != null && c.band != currentBand) {
+                // change colour where the line crosses the high or low line, not at the next reading
+                final int step = c.band > currentBand ? 1 : -1;
+                for (int band = currentBand; band != c.band; band += step) {
+                    final double mark = marks[step > 0 ? band : band - 1];
+                    final PointValue cross = crossing(previous.point, c.point, mark);
+                    if (cross == null) {
+                        break; // readings don't straddle the line (clamped values); switch at the reading
+                    }
+                    current.add(cross);
+                    finish(lines, current, colors[band], strokeWidth);
+                    current = new ArrayList<>();
+                    current.add(cross);
+                    currentBand = band + step;
+                }
+                if (currentBand != c.band) {
+                    current.add(c.point);
+                    finish(lines, current, colors[currentBand], strokeWidth);
+                    current = new ArrayList<>();
+                }
             }
-            if (current.isEmpty() || current.get(current.size() - 1) != c.point) {
-                current.add(c.point);
-            }
-            currentColor = c.color;
+            current.add(c.point);
+            currentBand = c.band;
             previous = c;
         }
-        finish(lines, current, currentColor, strokeWidth);
+        finish(lines, current, colors[currentBand], strokeWidth);
         return lines;
     }
 
-    private static void add(final List<Coloured> into, final List<? extends PointValue> points, final int color) {
+    /** Where the straight line from a to b passes through y = mark, or null if it doesn't. */
+    static PointValue crossing(final PointValue a, final PointValue b, final double mark) {
+        final double ay = a.getY(), by = b.getY();
+        if (ay == by || mark < Math.min(ay, by) || mark > Math.max(ay, by)) return null;
+        final double fraction = (mark - ay) / (by - ay);
+        final double x = a.getX() + fraction * (b.getX() - a.getX());
+        return new HPointValue(x, (float) mark);
+    }
+
+    private static void add(final List<Coloured> into, final List<? extends PointValue> points, final int band) {
         if (points == null) return;
         for (final PointValue p : points) {
-            into.add(new Coloured(p, color));
+            into.add(new Coloured(p, band));
         }
     }
 

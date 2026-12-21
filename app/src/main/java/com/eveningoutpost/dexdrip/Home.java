@@ -65,6 +65,8 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
+import com.eveningoutpost.dexdrip.utilitymodels.ChartLayers;
+import android.widget.LinearLayout;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
@@ -475,6 +477,8 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         this.btnVehicleMode = (ImageButton) findViewById(R.id.vehicleModeButton);
         ImageButton carbLookupButton = (ImageButton) findViewById(R.id.carbLookupButton);
         carbLookupButton.setOnClickListener(v -> openCarbLookup());
+        final View chartLayersButton = findViewById(R.id.chartLayersButton);
+        if (chartLayersButton != null) chartLayersButton.setOnClickListener(this::showChartLayers);
 
         hideAllTreatmentButtons();
 
@@ -2070,6 +2074,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         chart.setBackgroundColor(getCol(X.color_home_chart_background));
         chart.setZoomType(ZoomType.HORIZONTAL);
         chart.setMaxZoom(50f);
+        applyPreviewHeight();
 
         // inject our gesture handler if it hasn't already been done
         try {
@@ -2166,6 +2171,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                 holdViewport.top = v.top;
                 holdViewport.bottom = v.bottom;
             }
+            if (ChartLayers.fitHeight()) ChartLayers.fitVertical(holdViewport, chart.getMaximumViewport());
             chart.setCurrentViewport(holdViewport);
             previewChart.setCurrentViewport(holdViewport);
             UserError.Log.e(TAG, "SMALL HEIGHT VIEWPORT WARNING");
@@ -2360,6 +2366,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                         holdViewport.top = maxViewPort.top;
                         holdViewport.bottom = maxViewPort.bottom;
                     }
+                    if (ChartLayers.fitHeight()) ChartLayers.fitVertical(holdViewport, maxViewPort);
                     chart.setCurrentViewport(holdViewport); // reuse existing
                     return;
                 }
@@ -2400,8 +2407,51 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             holdViewport.top = v.top;
             holdViewport.bottom = v.bottom;
         }
+        if (ChartLayers.fitHeight()) ChartLayers.fitVertical(holdViewport, maxViewPort);
         chart.setCurrentViewport(holdViewport);
 
+    }
+
+    // overview chart height from Graph Settings; the main chart takes the rest
+    private void applyPreviewHeight() {
+        try {
+            final View holder = findViewById(R.id.home_layout_holder);
+            final View preview = findViewById(R.id.chart_preview);
+            if (holder == null || preview == null) return;
+            final float weight = ChartLayers.previewWeight();
+            final LinearLayout.LayoutParams previewParams = (LinearLayout.LayoutParams) preview.getLayoutParams();
+            final LinearLayout.LayoutParams holderParams = (LinearLayout.LayoutParams) holder.getLayoutParams();
+            if (previewParams.weight != weight) {
+                previewParams.weight = weight;
+                holderParams.weight = 1f - weight;
+                preview.setLayoutParams(previewParams);
+                holder.setLayoutParams(holderParams);
+            }
+        } catch (ClassCastException e) {
+            UserError.Log.e(TAG, "Could not set overview chart height: " + e);
+        }
+    }
+
+    // show / hide chart elements other than the glucose readings; each tick applies straight away
+    private void showChartLayers(final View anchor) {
+        final List<ChartLayers.Layer> offered = new ArrayList<>();
+        for (final ChartLayers.Layer layer : ChartLayers.Layer.values()) {
+            if (layer.isOffered()) offered.add(layer);
+        }
+        final CharSequence[] names = new CharSequence[offered.size()];
+        final boolean[] shown = new boolean[offered.size()];
+        for (int i = 0; i < offered.size(); i++) {
+            names[i] = getString(offered.get(i).label);
+            shown[i] = offered.get(i).isShown();
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.chart_layers)
+                .setMultiChoiceItems(names, shown, (dialog, which, isChecked) -> {
+                    offered.get(which).setShown(isChecked);
+                    staticRefreshBGCharts(true);
+                })
+                .setPositiveButton(R.string.ok, null)
+                .show();
     }
 
     // set the chart viewport to whatever the button push represents

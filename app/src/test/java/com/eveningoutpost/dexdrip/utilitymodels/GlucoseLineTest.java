@@ -35,7 +35,7 @@ public class GlucoseLineTest extends RobolectricTestWithConfig {
     @Test
     public void singleColourRun_isOneLine() {
         final List<PointValue> in = Arrays.asList(p(0, 100), p(10, 110), p(20, 120));
-        final List<Line> lines = GlucoseLine.build(null, LOW, in, IN, null, HIGH, 15, 3);
+        final List<Line> lines = GlucoseLine.build(null, LOW, in, IN, null, HIGH, 70, 180, 15, 3);
 
         assertThat(lines).hasSize(1);
         assertThat(lines.get(0).getValues()).hasSize(3);
@@ -48,22 +48,65 @@ public class GlucoseLineTest extends RobolectricTestWithConfig {
     }
 
     @Test
-    public void colourChange_segmentsShareTheBoundaryPoint() {
+    public void colourChange_happensWhereTheLineCrossesHigh() {
         final PointValue a = p(0, 150), b = p(10, 170), c = p(20, 190), d = p(30, 200);
         final List<Line> lines = GlucoseLine.build(null, LOW, Arrays.asList(a, b), IN,
-                Arrays.asList(c, d), HIGH, 15, 3);
+                Arrays.asList(c, d), HIGH, 70, 180, 15, 3);
+
+        assertThat(lines).hasSize(2);
+        final List<PointValue> first = lines.get(0).getValues();
+        final List<PointValue> second = lines.get(1).getValues();
+        assertThat(lines.get(0).getColor()).isEqualTo(IN);
+        assertThat(first).hasSize(3);
+        assertThat(first.get(0)).isSameInstanceAs(a);
+        assertThat(first.get(1)).isSameInstanceAs(b);
+        // crossing 180 halfway between 170 at x=10 and 190 at x=20
+        assertThat((double) first.get(2).getX()).isWithin(0.001).of(15);
+        assertThat((double) first.get(2).getY()).isWithin(0.001).of(180);
+        assertThat(lines.get(1).getColor()).isEqualTo(HIGH);
+        assertThat(second.get(0)).isSameInstanceAs(first.get(2));
+        assertThat(second.subList(1, 3)).containsExactly(c, d).inOrder();
+    }
+
+    @Test
+    public void jumpFromLowToHigh_crossesBothLines() {
+        final List<Line> lines = GlucoseLine.build(Arrays.asList(p(0, 60)), LOW, null, IN,
+                Arrays.asList(p(10, 200)), HIGH, 70, 180, 15, 3);
+
+        assertThat(lines).hasSize(3);
+        assertThat(lines.get(0).getColor()).isEqualTo(LOW);
+        assertThat(lines.get(1).getColor()).isEqualTo(IN);
+        assertThat(lines.get(2).getColor()).isEqualTo(HIGH);
+        assertThat((double) lines.get(1).getValues().get(0).getY()).isWithin(0.001).of(70);
+        assertThat((double) lines.get(1).getValues().get(1).getY()).isWithin(0.001).of(180);
+    }
+
+    @Test
+    public void fallingThroughLow_turnsLowAtTheLine() {
+        final List<Line> lines = GlucoseLine.build(Arrays.asList(p(10, 60)), LOW,
+                Arrays.asList(p(0, 80)), IN, null, HIGH, 70, 180, 15, 3);
 
         assertThat(lines).hasSize(2);
         assertThat(lines.get(0).getColor()).isEqualTo(IN);
-        assertThat(lines.get(0).getValues()).containsExactly(a, b, c).inOrder();
+        assertThat((double) lines.get(0).getValues().get(1).getX()).isWithin(0.001).of(5);
+        assertThat(lines.get(1).getColor()).isEqualTo(LOW);
+    }
+
+    @Test
+    public void clampedReadings_notStraddlingTheLine_switchAtTheReading() {
+        // a high reading drawn below the high line (e.g. clamped) has no crossing to split at
+        final List<Line> lines = GlucoseLine.build(null, LOW, Arrays.asList(p(0, 150)), IN,
+                Arrays.asList(p(10, 160)), HIGH, 70, 180, 15, 3);
+
+        assertThat(lines).hasSize(2);
+        assertThat(lines.get(0).getValues()).hasSize(2);
         assertThat(lines.get(1).getColor()).isEqualTo(HIGH);
-        assertThat(lines.get(1).getValues()).containsExactly(c, d).inOrder();
     }
 
     @Test
     public void gap_breaksTheLine_andLoneReadingKeepsADot() {
         final List<PointValue> in = Arrays.asList(p(0, 100), p(10, 100), p(100, 100));
-        final List<Line> lines = GlucoseLine.build(null, LOW, in, IN, null, HIGH, 15, 4);
+        final List<Line> lines = GlucoseLine.build(null, LOW, in, IN, null, HIGH, 70, 180, 15, 4);
 
         assertThat(lines).hasSize(2);
         assertThat(lines.get(0).getValues()).hasSize(2);
@@ -75,17 +118,17 @@ public class GlucoseLineTest extends RobolectricTestWithConfig {
     @Test
     public void unsortedInputs_areOrderedByTime() {
         final List<Line> lines = GlucoseLine.build(Arrays.asList(p(10, 60)), LOW,
-                Arrays.asList(p(0, 100)), IN, Collections.emptyList(), HIGH, 15, 3);
+                Arrays.asList(p(0, 100)), IN, Collections.emptyList(), HIGH, 70, 180, 15, 3);
 
         assertThat(lines).hasSize(2);
         assertThat(lines.get(0).getValues().get(0).getX()).isEqualTo(0.0);
-        assertThat(lines.get(0).getValues().get(1).getX()).isEqualTo(10.0);
+        assertThat(lines.get(1).getValues().get(1).getX()).isEqualTo(10.0);
         assertThat(lines.get(1).getColor()).isEqualTo(LOW);
     }
 
     @Test
     public void noReadings_noLines() {
-        assertThat(GlucoseLine.build(null, LOW, null, IN, null, HIGH, 15, 3)).isEmpty();
+        assertThat(GlucoseLine.build(null, LOW, null, IN, null, HIGH, 70, 180, 15, 3)).isEmpty();
     }
 
     @Test

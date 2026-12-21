@@ -243,6 +243,14 @@ public class LockScreenChartTest extends RobolectricTestWithConfig {
     }
 
     @Test
+    public void band_matchesColourRule() {
+        assertThat(LockScreenChart.band(60, 70, 180)).isEqualTo(0);
+        assertThat(LockScreenChart.band(70, 70, 180)).isEqualTo(0);
+        assertThat(LockScreenChart.band(120, 70, 180)).isEqualTo(1);
+        assertThat(LockScreenChart.band(180, 70, 180)).isEqualTo(2);
+    }
+
+    @Test
     public void addToWallpaper_drawsWithGlucoseLineOn() {
         Pref.setBoolean(LockScreenChart.PREF_ENABLED, true);
         Pref.setBoolean(com.eveningoutpost.dexdrip.utilitymodels.GlucoseLine.PREF_ENABLED, true);

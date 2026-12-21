@@ -238,6 +238,38 @@ public class RecipeDetailActivityTest extends RobolectricTestWithConfig {
         assertEquals("Recipe deleted", ShadowToast.getTextOfLatestToast());
     }
 
+    @Test
+    public void loggingRecipe_returnsToChart() {
+        RecipeRepository recipeRepository = mock(RecipeRepository.class);
+        MealRepository mealRepository = mock(MealRepository.class);
+        when(recipeRepository.getRecipeById(42L)).thenReturn(buildRecipe());
+        when(recipeRepository.getCarbsBreakdownForPortions(eq(42L), eq(1.0)))
+                .thenReturn(buildResult(42L, 1.0, 25.7, 10.0, false));
+
+        TestRecipeDetailActivity.recipeRepositoryOverride = recipeRepository;
+        TestRecipeDetailActivity.mealRepositoryOverride = mealRepository;
+
+        TestRecipeDetailActivity activity = Robolectric.buildActivity(
+                        TestRecipeDetailActivity.class,
+                        buildIntent(42L))
+                .create()
+                .start()
+                .resume()
+                .get();
+
+        activity.findViewById(R.id.logMealButton).performClick();
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertNotNull(dialog);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        ShadowLooper.idleMainLooper();
+
+        assertEquals(1, TestRecipeDetailActivity.logCalls);
+        assertTrue(activity.isFinishing());
+        Intent next = org.robolectric.Shadows.shadowOf(activity).getNextStartedActivity();
+        assertNotNull(next);
+        assertEquals(com.eveningoutpost.dexdrip.Home.class.getName(), next.getComponent().getClassName());
+    }
+
     private Intent buildIntent(long recipeId) {
         Intent intent = new Intent();
         intent.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, recipeId);

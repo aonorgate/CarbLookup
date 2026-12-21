@@ -775,6 +775,11 @@ public class BgGraphBuilder {
             computeYPanOffsets(); // Calculate the panning offsets so that the non-glucose elements can be drawn.
             addBgReadingValues(simple);
 
+            // home screen toggles for chart elements
+            final boolean showTreatments = ChartLayers.Layer.TREATMENTS.isShown();
+            final boolean showInsulin = ChartLayers.Layer.INSULIN.isShown();
+            final boolean showPredictions = ChartLayers.Layer.PREDICTIONS.isShown();
+
             if (!simple) {
                 // motion lines
                 if (Pref.getBoolean("motion_tracking_enabled", false) && Pref.getBoolean("plot_motion", false)) {
@@ -783,14 +788,16 @@ public class BgGraphBuilder {
                 lines.addAll(basalLines());
                 lines.addAll(heartLines());
                 lines.addAll(stepsLines());
-                lines.addAll(predictiveLines());
+                if (showPredictions) lines.addAll(predictiveLines());
             }
 
             Line[] calib = calibrationValuesLine();
             Line[] treatments = treatmentValuesLine();
 
-            for (Line subLine : autoSplitLine(treatments[2], 10)) {
-                lines.add(subLine); // iob line
+            if (showInsulin) {
+                for (Line subLine : autoSplitLine(treatments[2], 10)) {
+                    lines.add(subLine); // iob line
+                }
             }
 
             predictive_end_time = simple ? end_time : ((end_time * FUZZER) + (60000 * 10) + (Constants.HOUR_IN_MS * predictivehours)) / FUZZER; // used first in ideal/highline
@@ -807,10 +814,12 @@ public class BgGraphBuilder {
                 lines.add(idealLine());
             }
 
-            lines.add(treatments[3]); // activity
-            lines.add(treatments[5]); // predictive
-            lines.add(treatments[6]); // cob
-            lines.add(treatments[7]); // poly predict
+            if (showInsulin) lines.add(treatments[3]); // activity
+            if (showPredictions) {
+                lines.add(treatments[5]); // predictive
+                lines.add(treatments[6]); // cob
+                lines.add(treatments[7]); // poly predict
+            }
 
 
             if (prefs.getBoolean("show_libre_trend_line", false)) {
@@ -862,11 +871,13 @@ public class BgGraphBuilder {
             lines.addAll(iconLines());
 
             lines.add(calib[0]); // white circle of calib in background
-            lines.add(treatments[0]); // white circle of treatment in background
+            if (showTreatments) lines.add(treatments[0]); // white circle of treatment in background
 
             lines.add(calib[1]); // red dot of calib in foreground
-            lines.add(treatments[1]); // blue dot in centre // has annotation
-            lines.add(treatments[4]); // annotations
+            if (showTreatments) {
+                lines.add(treatments[1]); // blue dot in centre // has annotation
+                lines.add(treatments[4]); // annotations
+            }
 
 
         } catch (Exception e) {
@@ -920,6 +931,7 @@ public class BgGraphBuilder {
         return GlucoseLine.build(lowValues, getCol(X.color_low_values),
                 inRangeValues, getCol(X.color_inrange_values),
                 highValues, getCol(X.color_high_values),
+                lowMark, highMark,
                 (double) GlucoseLine.GAP_MS / FUZZER, strokeWidth);
     }
 
@@ -1136,6 +1148,15 @@ public class BgGraphBuilder {
             lines[5].setPointRadius(2);
             lines[5].setHasPoints(true);
             lines[5].setHasLabels(false);
+            if (GlucoseLine.isEnabled()) {
+                // projected glucose as a dashed line to match the glucose line
+                final int width = Math.max(2, GlucoseLine.width() - 1);
+                lines[5].setHasLines(true);
+                lines[5].setHasPoints(false);
+                lines[5].setStrokeWidth(width);
+                lines[5].setPathEffect(new DashPathEffect(new float[]{width * 6f, width * 4f}, 0));
+                lines[5].setTag(GlucoseLine.TAG);
+            }
 
             lines[6] = new Line(cobValues);
             lines[6].setColor(getCol(X.color_predictive_dark));

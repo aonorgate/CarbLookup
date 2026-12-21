@@ -264,17 +264,36 @@ public class LockScreenChart {
             // corners rounded off so the line reads as a curve, one path per colour run
             bgLine.setPathEffect(new CornerPathEffect(12 * density));
             final boolean[] joined = joinedToNext(points);
+            final double[] marks = {lowMgdl, highMgdl};
+            final int[] colors = {lowColor, inRangeColor, highColor};
             Path path = null;
-            int pathColor = 0;
+            int pathBand = 1;
+            Point previous = null;
             for (int i = 0; i < points.size(); i++) {
                 final Point p = points.get(i);
                 final float x = xFor(p.timestamp, start, end, plotLeft, plotRight);
                 final float y = yFor(p.mgdl, range[0], range[1], plotTop, plotBottom);
-                final int color = colorFor(p.mgdl, lowMgdl, highMgdl, inRangeColor, highColor, lowColor);
+                final int readingBand = band(p.mgdl, lowMgdl, highMgdl);
                 if (path != null) {
-                    path.lineTo(x, y); // finish the step into this reading
-                    if (!joined[i] || color != pathColor) {
-                        bgLine.setColor(pathColor);
+                    // change colour exactly where the line crosses the high or low line
+                    final int step = readingBand > pathBand ? 1 : -1;
+                    while (pathBand != readingBand) {
+                        final double mark = marks[step > 0 ? pathBand : pathBand - 1];
+                        final double fraction = (mark - previous.mgdl) / (p.mgdl - previous.mgdl);
+                        if (!(fraction >= 0 && fraction <= 1)) break;
+                        final long t = previous.timestamp + Math.round(fraction * (p.timestamp - previous.timestamp));
+                        final float cx = xFor(t, start, end, plotLeft, plotRight);
+                        final float cy = yFor(mark, range[0], range[1], plotTop, plotBottom);
+                        path.lineTo(cx, cy);
+                        bgLine.setColor(colors[pathBand]);
+                        canvas.drawPath(path, bgLine);
+                        path = new Path();
+                        path.moveTo(cx, cy);
+                        pathBand += step;
+                    }
+                    path.lineTo(x, y);
+                    if (!joined[i]) {
+                        bgLine.setColor(colors[pathBand]);
                         canvas.drawPath(path, bgLine);
                         path = null;
                     }
@@ -283,12 +302,13 @@ public class LockScreenChart {
                     if (path == null) {
                         path = new Path();
                         path.moveTo(x, y);
-                        pathColor = color;
                     }
+                    pathBand = readingBand;
                 } else if (i == 0 || !joined[i - 1]) {
-                    dot.setColor(color); // a lone reading between gaps
+                    dot.setColor(colors[readingBand]); // a lone reading between gaps
                     canvas.drawCircle(x, y, Math.max(radius, width / 2), dot);
                 }
+                previous = p;
             }
             return;
         }
@@ -297,6 +317,13 @@ public class LockScreenChart {
             canvas.drawCircle(xFor(p.timestamp, start, end, plotLeft, plotRight),
                     yFor(p.mgdl, range[0], range[1], plotTop, plotBottom), radius, dot);
         }
+    }
+
+    /** 0 low, 1 in range, 2 high; the same split as {@link #colorFor}. */
+    static int band(final double mgdl, final double lowMgdl, final double highMgdl) {
+        if (mgdl >= highMgdl) return 2;
+        if (mgdl <= lowMgdl) return 0;
+        return 1;
     }
 
     /** For each reading, whether the line carries on to the next one (no gap in the data). */

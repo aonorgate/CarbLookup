@@ -339,6 +339,13 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         assertEquals(timestampAt(2026, Calendar.MAY, 31, 9, 15), mealLogService.loggedTimestamp);
         assertTrue(mealLogService.loggedMealName.endsWith("09:15"));
         assertEquals("breakfast", mealLogService.loggedMealTime);
+
+        // logging a meal closes carb lookup and goes back to the chart
+        assertTrue(activity.isFinishing());
+        Intent next = shadowOf(activity).getNextStartedActivity();
+        assertNotNull(next);
+        assertEquals(com.eveningoutpost.dexdrip.Home.class.getName(), next.getComponent().getClassName());
+        assertTrue((next.getFlags() & Intent.FLAG_ACTIVITY_CLEAR_TOP) != 0);
     }
 
     private MealSummary buildMeal(long mealId) {

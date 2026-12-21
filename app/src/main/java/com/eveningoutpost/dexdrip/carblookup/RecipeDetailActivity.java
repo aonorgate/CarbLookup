@@ -208,7 +208,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
         Toast.makeText(this,
                 String.format(Locale.getDefault(), getString(R.string.carblookup_logged_format), carbs),
                 Toast.LENGTH_SHORT).show();
-        finish();
+        CarbLookupNavigation.returnToChart(this);
     }
 
     private void addToCurrentMeal() {
