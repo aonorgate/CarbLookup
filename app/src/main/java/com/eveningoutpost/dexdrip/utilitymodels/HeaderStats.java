@@ -1,11 +1,9 @@
 package com.eveningoutpost.dexdrip.utilitymodels;
 
 import android.content.SharedPreferences;
-import android.preference.PreferenceManager;
 
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.stats.StatsResult;
-import com.eveningoutpost.dexdrip.xdrip;
 
 import java.util.Locale;
 
@@ -55,7 +53,7 @@ public final class HeaderStats {
 
     /** Works out the 90 day figures. Database work: call off the main thread. */
     public static Summary calculate(final long now) {
-        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(xdrip.getAppContext());
+        final SharedPreferences prefs = Pref.getInstance(); // same settings object as the rest of xDrip
         final StatsResult stats = new StatsResult(prefs, now - DAYS * Constants.DAY_IN_MS, now);
         final int total = stats.getTotalReadings();
         final Summary summary = total > 0
