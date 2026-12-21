@@ -122,6 +122,8 @@ The home page also has an editable `HH:mm` clock-time field beside the meal-time
 
 Logging a meal from the home page, or a recipe from its detail page, closes Carb Lookup and returns to the xDrip home chart (`CarbLookupNavigation.returnToChart`, which starts `Home` with `FLAG_ACTIVITY_CLEAR_TOP`).
 
+Logged meals create their carb treatment with `Treatments.createWithNote`, so the treatment's `notes` field holds a one-line description built by `MealNote`: `Meal: <name> | <item> <g>g <carbs>C; ... | GL <n> | <user notes>`. Items are listed largest carbs first, and the note is capped at 250 characters with `+N more`. It is set before the treatment is saved and queued for upload, so Nightscout gets it with the carbs.
+
 Meal History is filtered by a persisted retention-window setting, `carblookup_history_retention_days`. The supported windows are 30, 90, and 180 days, with 90 days as the default. This setting controls which saved meals are listed; it does not delete older saved meal records.
 
 ## Tests

@@ -47,21 +47,24 @@ public class MealLogServiceTest {
         assertEquals(timestamp, service.lastTreatmentTimestamp);
         assertEquals(1, service.refreshCalls);
         assertEquals(1, service.treatmentCalls);
+        assertEquals("Meal: Breakfast | Toast 42g 18.5C | estimated", service.lastNote);
     }
 
     private static class TestMealLogService extends MealLogService {
         int treatmentCalls;
         int refreshCalls;
         long lastTreatmentTimestamp;
+        String lastNote;
 
         TestMealLogService(MealRepository mealRepository) {
             super(mealRepository);
         }
 
         @Override
-        protected Treatments createTreatment(double carbs, long timestamp) {
+        protected Treatments createTreatment(double carbs, long timestamp, String note) {
             treatmentCalls++;
             lastTreatmentTimestamp = timestamp;
+            lastNote = note;
             return null;
         }
 

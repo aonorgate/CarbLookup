@@ -50,6 +50,10 @@ A carbohydrate calculator, meal logger and recipe manager, opened from the knife
 - **Your own common foods:** put a JSON file at `/sdcard/xdrip/common_foods.json` to add items or override built-in ones. Items are matched by category and name. Format details are in [Carb_Lookup.md](technical/Carb_Lookup.md#user-customisable-common-foods-json-file).
 - **Current meal:** build a meal from several items, then set its meal time (breakfast, lunch, dinner or snack), clock time and notes. Logging it creates a carb treatment in xDrip.
 - **After logging** a meal or a recipe, Carb Lookup closes and returns to the home chart.
+- **Meal note for Nightscout:** each logged meal's carb treatment carries a short note, which is uploaded to Nightscout with the carbs. For example: `Meal: Breakfast 09:15 | Weetabix 38g 25.7C; Semi-skimmed milk 150g 7.2C | GL 12 | with banana`.
+  - The note starts with `Meal:` and the meal's name and time.
+  - Items follow with portion and carbs, largest carbs first, then the total glycaemic load if known, then your own meal notes. Sections are separated by `|`.
+  - It is kept under 250 characters. Long meals end with `+N more`.
 - **Recipes (templates):** save a meal as a reusable recipe, then log a number of portions.
 - **Favourites:** frequently used items with a default portion.
 - **Meal History:** saved meals for the last 30, 90 or 180 days. Copy one back into the current meal, or delete it along with its xDrip treatment.

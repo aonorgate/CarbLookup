@@ -46,7 +46,8 @@ class MealLogService {
     }
 
     private MealSummary saveLoggedMeal(double totalCarbs, long timestamp, MealSummary meal) {
-        Treatments treatment = createTreatment(totalCarbs, timestamp);
+        Treatments treatment = createTreatment(totalCarbs, timestamp,
+                MealNote.build(meal.name, meal.items, meal.notes));
         meal.treatmentUuid = treatment != null ? treatment.uuid : null;
         mealRepository.saveMeal(meal);
         refreshCharts();
@@ -72,8 +73,9 @@ class MealLogService {
         return meal;
     }
 
-    protected Treatments createTreatment(double carbs, long timestamp) {
-        return Treatments.create(carbs, 0.0, timestamp, UUID.randomUUID().toString());
+    // carbs plus a short meal description, so Nightscout keeps what was eaten
+    protected Treatments createTreatment(double carbs, long timestamp, String note) {
+        return Treatments.createWithNote(carbs, timestamp, UUID.randomUUID().toString(), note);
     }
 
     protected void refreshCharts() {
