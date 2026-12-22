@@ -208,7 +208,7 @@ The icon is only shown when the data source is Nightscout follower.
 ## Favourites shortcut and quick log
 
 - **Star icon** on the home screen, below the Carb Lookup knife and fork, opens your Carb Lookup favourites. Undo and redo now sit below it.
-- **Log button** (tick) on every favourites row logs that item as a meal of its own, without the meal page. A short confirm box shows the item's usual portion and its carbs. You can change the grams before tapping **Log now**.
+- **Log button** (plus, next to edit and delete) on every favourites row logs that item as a meal of its own, without the meal page. A short confirm box shows the item's usual portion and its carbs. You can change the grams before tapping **Log now**.
 - The logged meal is the same as saving it from the meal page: it goes into meal history, the carb treatment is created with its Nightscout meal note, the favourite's use count goes up, and the meal is named and timed by the time of day, for example `Lunch 12:30`.
 - Opened from the star, tapping a row also asks to log it. Afterwards you return to the chart.
 - Opened from the meal page, tapping a row still adds it to the meal you're building. The log button logs the item on its own and takes you back to that meal, unchanged.

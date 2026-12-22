@@ -8,9 +8,8 @@
     android:background="?android:attr/selectableItemBackground">
 
     <LinearLayout
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
         android:orientation="vertical">
 
         <LinearLayout
@@ -53,6 +52,18 @@
                 android:textSize="13sp"
                 android:textColor="@android:color/darker_gray" />
 
+            <!-- log this favourite now, without going through the meal page -->
+            <ImageButton
+                android:id="@+id/logFavoriteButton"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginStart="4dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/carblookup_quick_log"
+                android:focusable="false"
+                android:focusableInTouchMode="false"
+                android:src="@android:drawable/ic_menu_add" />
+
             <ImageButton
                 android:id="@+id/editFavoriteButton"
                 android:layout_width="32dp"
@@ -79,17 +90,4 @@
 
     </LinearLayout>
 
-    <!-- log this favourite now, without going through the meal page -->
-    <ImageButton
-        android:id="@+id/logFavoriteButton"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
-        android:layout_gravity="center_vertical"
-        android:layout_marginStart="8dp"
-        android:background="?android:attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/carblookup_quick_log"
-        android:focusable="false"
-        android:focusableInTouchMode="false"
-        android:scaleType="center"
-        android:src="@drawable/ic_quick_log_24dp" />
 </LinearLayout>
