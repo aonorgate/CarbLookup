@@ -478,6 +478,8 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         this.btnVehicleMode = (ImageButton) findViewById(R.id.vehicleModeButton);
         ImageButton carbLookupButton = (ImageButton) findViewById(R.id.carbLookupButton);
         carbLookupButton.setOnClickListener(v -> openCarbLookup());
+        findViewById(R.id.favouritesButton).setOnClickListener(v -> startActivity(new Intent(this,
+                com.eveningoutpost.dexdrip.carblookup.FavoriteItemsActivity.class)));
 
         hideAllTreatmentButtons();
 
@@ -3269,9 +3271,11 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         if (!small_width) {
             final String fmt = getString(R.string.minutes_ago);
             notificationText.append(MessageFormat.format(fmt, minutes));
+            appendNightscoutRefreshIcon(notificationText);
         } else {
             // small screen
             notificationText.append(minutes + getString(R.string.space_mins));
+            appendNightscoutRefreshIcon(notificationText);
             currentBgValueText.setPadding(0, 0, 0, 0);
         }
 
@@ -3778,6 +3782,36 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    // refresh icon at the end of "x minutes ago": fetch from Nightscout now (follower mode only)
+    private void appendNightscoutRefreshIcon(final TextView text) {
+        if (!com.eveningoutpost.dexdrip.cgm.nsfollow.ManualRefresh.isAvailable()) return;
+        final android.graphics.drawable.Drawable icon = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_refresh_grey600_24dp);
+        if (icon == null) return;
+        final int size = Math.round(text.getLineHeight() * 1.15f);
+        icon.setBounds(0, 0, size, size);
+        final android.text.SpannableString button = new android.text.SpannableString("   ");
+        button.setSpan(new android.text.style.ImageSpan(icon, android.text.style.ImageSpan.ALIGN_BOTTOM), 1, 2,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        button.setSpan(new android.text.style.ClickableSpan() {
+            @Override
+            public void onClick(@NonNull final View widget) {
+                if (com.eveningoutpost.dexdrip.cgm.nsfollow.ManualRefresh.request()) {
+                    JoH.static_toast_short(getString(R.string.nightscout_refresh_started));
+                    // show what arrived; new readings also refresh the chart themselves
+                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(Home::staticRefreshBGCharts, 6000);
+                }
+            }
+
+            @Override
+            public void updateDrawState(@NonNull final android.text.TextPaint paint) {
+                // no link colour or underline
+            }
+        }, 0, button.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        text.append(button);
+        text.setContentDescription(null);
+        text.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
     }
 
     private void openCarbLookup() {

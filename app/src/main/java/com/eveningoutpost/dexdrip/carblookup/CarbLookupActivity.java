@@ -149,17 +149,7 @@ public class CarbLookupActivity extends AppCompatActivity {
     }
 
     private int defaultMealTimeIndex() {
-        int hour = getCurrentHourOfDay();
-        if (hour >= 5 && hour < 10) {
-            return 1;
-        }
-        if (hour >= 11 && hour < 14) {
-            return 2;
-        }
-        if (hour >= 17 && hour < 21) {
-            return 3;
-        }
-        return 4;
+        return FavoriteQuickLog.mealTimeIndexForHour(getCurrentHourOfDay());
     }
 
     protected int getCurrentHourOfDay() {

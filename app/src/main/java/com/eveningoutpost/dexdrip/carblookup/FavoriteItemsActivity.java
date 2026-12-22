@@ -3,6 +3,14 @@ package com.eveningoutpost.dexdrip.carblookup;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.InputType;
+import android.text.TextWatcher;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.ListView;
 import android.widget.Toast;
 
@@ -10,10 +18,17 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.carblookup.db.FavoriteItemRepository;
+import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
 import com.eveningoutpost.dexdrip.carblookup.model.FavoriteItem;
+import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
 import com.eveningoutpost.dexdrip.models.JoH;
 
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class FavoriteItemsActivity extends AppCompatActivity {
 
@@ -47,7 +62,7 @@ public class FavoriteItemsActivity extends AppCompatActivity {
         adapter = new FavoriteItemAdapter(this, items, new FavoriteItemAdapter.FavoriteItemActionListener() {
             @Override
             public void onSelect(FavoriteItem item) {
-                returnFavorite(item);
+                onRowTapped(item);
             }
 
             @Override
@@ -59,13 +74,15 @@ public class FavoriteItemsActivity extends AppCompatActivity {
             public void onDelete(FavoriteItem item) {
                 confirmDeleteFavorite(item);
             }
+
+            @Override
+            public void onQuickLog(FavoriteItem item) {
+                confirmQuickLog(item);
+            }
         });
         listView.setAdapter(adapter);
 
-        listView.setOnItemClickListener((parent, view, position, id) -> {
-            FavoriteItem item = items.get(position);
-            returnFavorite(item);
-        });
+        listView.setOnItemClickListener((parent, view, position, id) -> onRowTapped(items.get(position)));
 
         listView.setOnItemLongClickListener((parent, view, position, id) -> {
             confirmDeleteFavorite(items.get(position));
@@ -75,6 +92,96 @@ public class FavoriteItemsActivity extends AppCompatActivity {
 
     protected FavoriteItemRepository createFavoriteItemRepository() {
         return new FavoriteItemRepository(this);
+    }
+
+    protected MealLogService createMealLogService() {
+        return new MealLogService(new MealRepository(this));
+    }
+
+    protected long getCurrentTimeMillis() {
+        return System.currentTimeMillis();
+    }
+
+    // From the meal page a tap adds the favourite to that meal; opened on its own, a tap logs it
+    private void onRowTapped(FavoriteItem item) {
+        if (pickMode) {
+            returnFavorite(item);
+        } else {
+            confirmQuickLog(item);
+        }
+    }
+
+    /** One confirm step: the portion is filled in from the favourite and can be changed. */
+    void confirmQuickLog(FavoriteItem item) {
+        final int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+        final LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(pad, pad / 2, pad, 0);
+        final EditText grams = new EditText(this);
+        grams.setId(R.id.quickLogGrams);
+        grams.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        grams.setHint(R.string.carblookup_quick_log_grams_hint);
+        grams.setSelectAllOnFocus(true);
+        if (item.defaultPortionGrams > 0) {
+            grams.setText(FavoriteQuickLog.number(item.defaultPortionGrams));
+        }
+        final TextView carbs = new TextView(this);
+        carbs.setTextSize(18);
+        box.addView(grams, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        box.addView(carbs);
+
+        final AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.carblookup_quick_log_title, item.productName))
+                .setView(box)
+                .setPositiveButton(R.string.carblookup_quick_log, (d, w) ->
+                        quickLog(item, FavoriteQuickLog.parseGrams(grams.getText().toString())))
+                .setNegativeButton(R.string.carblookup_cancel, null)
+                .create();
+        final Runnable update = () -> {
+            final double portion = FavoriteQuickLog.parseGrams(grams.getText().toString());
+            carbs.setText(portion > 0 ? getString(R.string.carblookup_quick_log_carbs_format,
+                    FavoriteQuickLog.number(FavoriteQuickLog.toMealItem(item, portion).carbsForPortion)) : "");
+            final Button log = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (log != null) log.setEnabled(portion > 0);
+        };
+        grams.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                update.run();
+            }
+        });
+        dialog.setOnShowListener(d -> update.run());
+        dialog.show();
+    }
+
+    /** Logs the favourite as a meal of its own, exactly as saving it from the meal page would. */
+    void quickLog(FavoriteItem item, double portionGrams) {
+        if (portionGrams <= 0) return;
+        final long now = getCurrentTimeMillis();
+        final Calendar calendar = Calendar.getInstance();
+        calendar.setTimeInMillis(now);
+        final int meal = FavoriteQuickLog.mealTimeIndexForHour(calendar.get(Calendar.HOUR_OF_DAY));
+        final String mealName = getString(R.string.carblookup_meal_name_format, getString(FavoriteQuickLog.MEAL_NAMES[meal]),
+                new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(now)));
+        final MealItem mealItem = FavoriteQuickLog.toMealItem(item, portionGrams);
+        createMealLogService().logMeal(mealName, mealItem.carbsForPortion, Collections.singletonList(mealItem),
+                null, FavoriteQuickLog.MEAL_KEYS[meal], now);
+        repository.incrementUseCount(item.id);
+        Toast.makeText(this, getString(R.string.carblookup_quick_log_done_format, item.productName,
+                FavoriteQuickLog.number(mealItem.carbsForPortion)), Toast.LENGTH_SHORT).show();
+        if (pickMode) {
+            finish(); // back to the meal being built, which is left as it was
+        } else {
+            CarbLookupNavigation.returnToChart(this);
+        }
     }
 
     private void confirmDeleteFavorite(FavoriteItem item) {

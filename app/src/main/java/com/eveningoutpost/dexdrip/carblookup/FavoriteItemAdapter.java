@@ -19,6 +19,7 @@ public class FavoriteItemAdapter extends ArrayAdapter<FavoriteItem> {
         void onSelect(FavoriteItem item);
         void onEdit(FavoriteItem item);
         void onDelete(FavoriteItem item);
+        void onQuickLog(FavoriteItem item);
     }
 
     private final FavoriteItemActionListener actionListener;
@@ -46,6 +47,7 @@ public class FavoriteItemAdapter extends ArrayAdapter<FavoriteItem> {
         TextView usedTextView = convertView.findViewById(R.id.favoriteUsedTextView);
         ImageButton editButton = convertView.findViewById(R.id.editFavoriteButton);
         ImageButton deleteButton = convertView.findViewById(R.id.deleteFavoriteButton);
+        ImageButton logButton = convertView.findViewById(R.id.logFavoriteButton);
 
         nameTextView.setText(item.productName);
 
@@ -76,10 +78,13 @@ public class FavoriteItemAdapter extends ArrayAdapter<FavoriteItem> {
             deleteButton.setVisibility(View.VISIBLE);
             editButton.setOnClickListener(v -> actionListener.onEdit(item));
             deleteButton.setOnClickListener(v -> actionListener.onDelete(item));
+            logButton.setVisibility(View.VISIBLE);
+            logButton.setOnClickListener(v -> actionListener.onQuickLog(item));
         } else {
             convertView.setOnClickListener(null);
             editButton.setVisibility(View.GONE);
             deleteButton.setVisibility(View.GONE);
+            logButton.setVisibility(View.GONE);
         }
 
         return convertView;

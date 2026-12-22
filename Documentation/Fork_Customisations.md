@@ -13,6 +13,8 @@ The fork is kept for personal use. None of these changes have been offered upstr
 - [Home chart fit and overview height](#home-chart-fit-and-overview-height)
 - [Chart element toggles](#chart-element-toggles)
 - [90 day stats in the header](#90-day-stats-in-the-header)
+- [Nightscout refresh button](#nightscout-refresh-button)
+- [Favourites shortcut and quick log](#favourites-shortcut-and-quick-log)
 - [General bug fixes](#general-bug-fixes)
 - [Settings reference](#settings-reference)
 - [Upstream refreshes](#upstream-refreshes)
@@ -126,7 +128,7 @@ Settings → Display settings → Graph Settings → **Draw glucose as a line** 
 - It is used on the main chart and the preview strip below it (at half thickness), on the notification and widget charts (at two-thirds thickness), and on the lock screen chart.
 - While it is on, the thin grey **filtered plot** is hidden, and **projected glucose** is drawn as a dashed line in the prediction colour instead of dots.
 
-**Shading under the line** (home chart and its preview strip, on by default, switched from the layers icon):
+**Shade BG area** (home chart and its preview strip, on by default, switched from the layers icon):
 - The area under the line is filled with a darker version of the line's colour at 50% opacity, changing colour where the line does.
 - In range and high, the fill runs from the line down to the low line.
 - When low, it fills the gap between the line and the low line. The low region is not filled anywhere else, so xDrip's usual red band below the low line is hidden while shading is on.
@@ -159,7 +161,7 @@ The **layers** icon in the header bar, next to the three-dot menu, opens a check
 
 | Element | Setting key | Default |
 |---|---|---|
-| Shading under glucose line (listed only while glucose is drawn as a line) | `chart_show_shading` | On |
+| Shade BG area (listed only while glucose is drawn as a line) | `chart_show_shading` | On |
 | Treatments and notes | `chart_show_treatments` | On |
 | Insulin on board (and insulin activity) | `chart_show_iob` | On |
 | Predictions and carbs (projected BG, carbs on board, momentum) | `chart_show_predictions` | On |
@@ -190,6 +192,28 @@ Both are on by default. Change them in Settings → Display settings → Graph S
 The figures are recalculated in the background at most every 30 minutes. Readings marked as bad, and values at or below 38 mg/dL, are left out, as on xDrip's statistics screen. eA1c is only an estimate from sensor readings and can differ from a lab HbA1c.
 
 **Code:** `utilitymodels/HeaderStats.java` (uses `stats/StatsResult`), `Home.updateHeaderStats()`
+
+---
+
+## Nightscout refresh button
+
+In Nightscout follower mode, a small refresh icon sits at the end of the **x minutes ago** line on the home screen. Tapping it fetches readings from Nightscout straight away instead of waiting for the next scheduled check. When treatment download is on, it fetches treatments too. A toast confirms the check has started, and the chart updates when anything new arrives. Taps within 5 seconds of each other are ignored.
+
+The icon is only shown when the data source is Nightscout follower.
+
+**Code:** `cgm/nsfollow/ManualRefresh.java`, `Home.appendNightscoutRefreshIcon()`
+
+---
+
+## Favourites shortcut and quick log
+
+- **Star icon** on the home screen, below the Carb Lookup knife and fork, opens your Carb Lookup favourites. Undo and redo now sit below it.
+- **Log button** (tick) on every favourites row logs that item as a meal of its own, without the meal page. A short confirm box shows the item's usual portion and its carbs. You can change the grams before tapping **Log now**.
+- The logged meal is the same as saving it from the meal page: it goes into meal history, the carb treatment is created with its Nightscout meal note, the favourite's use count goes up, and the meal is named and timed by the time of day, for example `Lunch 12:30`.
+- Opened from the star, tapping a row also asks to log it. Afterwards you return to the chart.
+- Opened from the meal page, tapping a row still adds it to the meal you're building. The log button logs the item on its own and takes you back to that meal, unchanged.
+
+**Code:** `carblookup/FavoriteItemsActivity.java` (`confirmQuickLog`, `quickLog`), `carblookup/FavoriteQuickLog.java`
 
 ---
 
@@ -270,5 +294,6 @@ New strings from both sides usually meet at the end of `app/src/main/res/values/
 | 21 Dec 2026 | `75aff899f` | Chart fit, overview height, element toggles, colour change at high/low crossings, dashed projection, meal logging returns to chart |
 | 21 Dec 2026 | see git log | Fix: insulin type buttons misaligned in Add treatment |
 | 21 Dec 2026 | see git log | 90 day stats in the header, meal notes for Nightscout, shading under the glucose line |
+| 22 Dec 2026 | see git log | Nightscout refresh button, favourites shortcut and quick log, "Shade BG area" name |
 
 The original Carb Lookup module predates this table. See [CarbLookup_Branch_Summary.md](../CarbLookup_Branch_Summary.md) for its file-by-file breakdown.

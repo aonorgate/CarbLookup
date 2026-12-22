@@ -2516,7 +2516,7 @@
         <item>10</item>
     </string-array>
     <string name="chart_layers">Chart elements</string>
-    <string name="chart_layer_shading">Shading under glucose line</string>
+    <string name="chart_layer_shading">Shade BG area</string>
     <string name="chart_layer_treatments">Treatments and notes</string>
     <string name="chart_layer_insulin">Insulin on board</string>
     <string name="chart_layer_predictions">Predictions and carbs</string>
@@ -2537,4 +2537,10 @@
     </string-array>
     <string name="header_stats_tir_label">TIR</string>
     <string name="header_stats_a1c_label">eA1c</string>
+    <string name="nightscout_refresh_started">Checking Nightscout for new readings</string>
+    <string name="carblookup_quick_log">Log now</string>
+    <string name="carblookup_quick_log_title">Log %s now?</string>
+    <string name="carblookup_quick_log_grams_hint">Portion in grams</string>
+    <string name="carblookup_quick_log_carbs_format">%1$s g carbs</string>
+    <string name="carblookup_quick_log_done_format">Logged %1$s: %2$s g carbs</string>
 </resources>
