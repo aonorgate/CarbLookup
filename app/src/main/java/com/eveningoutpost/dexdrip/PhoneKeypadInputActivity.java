@@ -69,7 +69,8 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         int height = dm.heightPixels;
         final int refdpi = 320;
         Log.d(TAG, "Width height: " + width + " " + height + " DPI:" + dm.densityDpi);
-        getWindow().setLayout((int) Math.min(((520 * dm.densityDpi) / refdpi), width), (int) Math.min((650 * dm.densityDpi) / refdpi, height));
+        // a little wider than upstream's 520 so the header and insulin names fit (fork)
+        getWindow().setLayout((int) Math.min(((620 * dm.densityDpi) / refdpi), width * 0.92), (int) Math.min((650 * dm.densityDpi) / refdpi, height));
         getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         WindowManager.LayoutParams lp = getWindow().getAttributes();
         lp.dimAmount = 0.5f;
