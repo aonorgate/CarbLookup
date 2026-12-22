@@ -15,6 +15,7 @@ The fork is kept for personal use. None of these changes have been offered upstr
 - [90 day stats in the header](#90-day-stats-in-the-header)
 - [Nightscout refresh button](#nightscout-refresh-button)
 - [Favourites shortcut and quick log](#favourites-shortcut-and-quick-log)
+- [Delete a treatment from the chart](#delete-a-treatment-from-the-chart)
 - [General bug fixes](#general-bug-fixes)
 - [Settings reference](#settings-reference)
 - [Upstream refreshes](#upstream-refreshes)
@@ -217,6 +218,18 @@ The icon is only shown when the data source is Nightscout follower.
 
 ---
 
+## Delete a treatment from the chart
+
+Tap a dose or carb entry on the home chart. The bar at the bottom shows what it is and offers **Options**, with:
+- **Delete:** asks to confirm, showing what will be deleted and when, for example "Novorapid 66.0U". Then it removes the entry, the same way xDrip's own undo does. If xDrip uploads treatments to Nightscout, the delete goes there too.
+- **Add note:** adds a note at that time, as tapping the chart did before.
+
+Upstream xDrip could only delete the most recent treatment, by voice ("delete last treatment"), or undo within 30 minutes. Pen-synced doses keep xDrip's own Adjust Dose box. Tapping a glucose reading or a note works as before.
+
+**Code:** `ui/dialog/TreatmentDeleteDialog.java`, `BgGraphBuilder` (each treatment point carries its ID)
+
+---
+
 ## General bug fixes
 
 These are fixes to existing xDrip behaviour, as opposed to new features.
@@ -296,5 +309,6 @@ New strings from both sides usually meet at the end of `app/src/main/res/values/
 | 21 Dec 2026 | see git log | Fix: insulin type buttons misaligned in Add treatment |
 | 21 Dec 2026 | see git log | 90 day stats in the header, meal notes for Nightscout, shading under the glucose line |
 | 22 Dec 2026 | see git log | Nightscout refresh button, favourites shortcut and quick log, "Shade BG area" name |
+| 22 Dec 2026 | see git log | Delete a treatment by tapping it on the chart |
 
 The original Carb Lookup module predates this table. See [CarbLookup_Branch_Summary.md](../CarbLookup_Branch_Summary.md) for its file-by-file breakdown.

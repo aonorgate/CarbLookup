@@ -110,7 +110,7 @@ public class Treatments extends Model {
     // don't access this directly use getInsulinInjections()
     private List<InsulinInjection> insulinInjections = null;
 
-    private boolean hasInsulinInjections() {
+    public boolean hasInsulinInjections() { // public for the chart delete dialog (fork)
         final List<InsulinInjection> injections = getInsulinInjections();
         return ((injections != null) && (injections.size() > 0));
     }
@@ -130,7 +130,7 @@ public class Treatments extends Model {
         return foundBasal;
     }
 
-    private String getInsulinInjectionsShortString() {
+    public String getInsulinInjectionsShortString() { // public for the chart delete dialog (fork)
         final StringBuilder sb = new StringBuilder();
         for (InsulinInjection injection : insulinInjections) {
             sb.append(injection.getProfile().getName());

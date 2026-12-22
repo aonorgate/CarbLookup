@@ -1748,6 +1748,8 @@ public class BgGraphBuilder {
                         pv.real_timestamp = treatment.timestamp;
                         if (treatment.isPenSyncedDose()) {
                             pv.setType(PointValueExtended.AdjustableDose).setUUID(treatment.uuid);
+                        } else {
+                            pv.setUUID(treatment.uuid); // so a tap can offer to delete it (fork)
                         }
                         String mylabel = "";
                         if (treatment.insulin > 0) {
@@ -2542,6 +2544,12 @@ public class BgGraphBuilder {
                             v -> DoseAdjustDialog.show(callerActivity, fuuid), callerActivity);
                     break;
                 default:
+                    if (fuuid.length() > 0) {
+                        // a dose or carb entry: Options lets you delete it or add a note (fork)
+                        Home.snackBar(R.string.treatment_options, message,
+                                v -> com.eveningoutpost.dexdrip.ui.dialog.TreatmentDeleteDialog.show(callerActivity, fuuid), callerActivity);
+                        break;
+                    }
                     final View.OnClickListener mOnClickListener = new View.OnClickListener() {
                         @Override
                         public void onClick(View v) {

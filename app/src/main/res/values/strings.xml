@@ -2543,4 +2543,6 @@
     <string name="carblookup_quick_log_grams_hint">Portion in grams</string>
     <string name="carblookup_quick_log_carbs_format">%1$s g carbs</string>
     <string name="carblookup_quick_log_done_format">Logged %1$s: %2$s g carbs</string>
+    <string name="treatment_options">Options</string>
+    <string name="treatment_delete_question">Delete %1$s from %2$s? This also removes it from Nightscout if xDrip uploads treatments there.</string>
 </resources>
