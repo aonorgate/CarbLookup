@@ -9,6 +9,9 @@ import java.util.List;
 import java.util.UUID;
 
 class MealLogService {
+    // keeps the meal and its dose apart for anything that tells treatments apart by time
+    static final long DOSE_OFFSET_MS = 1000;
+
     private final MealRepository mealRepository;
     private final MealItemFactory mealItemFactory;
 
@@ -43,6 +46,20 @@ class MealLogService {
             String mealTime, long timestamp) {
         MealSummary meal = buildMeal(mealName, totalCarbs, timestamp, items, notes, mealTime);
         return saveLoggedMeal(totalCarbs, timestamp, meal);
+    }
+
+    /**
+     * Log the insulin entered with a meal. It is a treatment of its own, so deleting the meal
+     * never removes the dose, and a mistyped dose can be deleted without losing the carbs.
+     */
+    boolean logDose(MealDose dose, long mealTimestamp) {
+        Treatments treatment = createDose(dose, mealTimestamp + DOSE_OFFSET_MS);
+        refreshCharts();
+        return treatment != null;
+    }
+
+    protected Treatments createDose(MealDose dose, long timestamp) {
+        return Treatments.create(0, dose.totalUnits(), dose.injections(), timestamp, UUID.randomUUID().toString());
     }
 
     private MealSummary saveLoggedMeal(double totalCarbs, long timestamp, MealSummary meal) {

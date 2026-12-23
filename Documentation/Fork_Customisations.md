@@ -16,6 +16,7 @@ The fork is kept for personal use. None of these changes have been offered upstr
 - [Nightscout refresh button](#nightscout-refresh-button)
 - [Favourites shortcut and quick log](#favourites-shortcut-and-quick-log)
 - [Delete a treatment from the chart](#delete-a-treatment-from-the-chart)
+- [Insulin dose with a meal](#insulin-dose-with-a-meal)
 - [General bug fixes](#general-bug-fixes)
 - [Settings reference](#settings-reference)
 - [Upstream refreshes](#upstream-refreshes)
@@ -224,9 +225,21 @@ Tap a dose or carb entry on the home chart. The bar at the bottom shows what it 
 - **Delete:** asks to confirm, showing what will be deleted and when, for example "Novorapid 66.0U". Then it removes the entry, the same way xDrip's own undo does. If xDrip uploads treatments to Nightscout, the delete goes there too.
 - **Add note:** adds a note at that time, as tapping the chart did before.
 
-Upstream xDrip could only delete the most recent treatment, by voice ("delete last treatment"), or undo within 30 minutes. Pen-synced doses keep xDrip's own Adjust Dose box. Tapping a glucose reading or a note works as before.
+Upstream xDrip could only delete the most recent treatment, by voice ("delete last treatment"), or undo within 30 minutes. If entries overlap on the chart, such as a meal and its insulin, **Options** first asks which one you mean. Pen-synced doses keep xDrip's own Adjust Dose box. Tapping a glucose reading or a note works as before.
 
 **Code:** `ui/dialog/TreatmentDeleteDialog.java`, `BgGraphBuilder` (each treatment point carries its ID)
+
+---
+
+## Insulin dose with a meal
+
+**Add insulin** on the meal page, next to **Log meal**, opens the standard insulin popup with only the insulin choices. The tick puts the dose on the button, for example "6 U Novorapid". Nothing is logged at that point.
+- **Log meal** shows the carbs, insulin and time together, and logs both when you confirm.
+- Tap the button again to change or remove the dose. **Clear** removes it, and leaving the page discards it.
+- The dose is logged as its own treatment at the meal's time (one second later). Deleting the meal from the history never deletes the dose; delete that from the chart.
+- With a dose waiting, a meal time over an hour ahead is refused, because xDrip won't log insulin that far ahead.
+
+**Code:** `carblookup/MealDose.java`, `CarbLookupActivity`, `MealLogService.logDose`, `PhoneKeypadInputActivity` (`EXTRA_DOSE_ONLY`)
 
 ---
 
@@ -310,5 +323,6 @@ New strings from both sides usually meet at the end of `app/src/main/res/values/
 | 21 Dec 2026 | see git log | 90 day stats in the header, meal notes for Nightscout, shading under the glucose line |
 | 22 Dec 2026 | see git log | Nightscout refresh button, favourites shortcut and quick log, "Shade BG area" name |
 | 22 Dec 2026 | see git log | Delete a treatment by tapping it on the chart |
+| 23 Dec 2026 | see git log | Insulin dose with a meal; choose between overlapping entries on the chart |
 
 The original Carb Lookup module predates this table. See [CarbLookup_Branch_Summary.md](../CarbLookup_Branch_Summary.md) for its file-by-file breakdown.

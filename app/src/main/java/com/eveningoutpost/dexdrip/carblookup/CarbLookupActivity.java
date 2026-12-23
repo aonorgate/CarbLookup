@@ -49,6 +49,9 @@ public class CarbLookupActivity extends AppCompatActivity {
     private static final int REQUEST_FAVORITE_PICK = 1004;
     private static final int REQUEST_MEAL_HISTORY = 1005;
     static final int REQUEST_ITEM_SEARCH = 1006;
+    static final int REQUEST_INSULIN_DOSE = 1007;
+    // xDrip refuses treatments more than an hour ahead, so the dose would be lost
+    private static final long MAX_DOSE_AHEAD_MS = 60 * 60 * 1000L;
     private static final String[] MEAL_KEYS = {"any", "breakfast", "lunch", "dinner", "snack"};
     private static final Pattern MEAL_CLOCK_TIME_PATTERN = Pattern.compile("^(\\d{1,2}):(\\d{2})$");
 
@@ -64,6 +67,8 @@ public class CarbLookupActivity extends AppCompatActivity {
     private MealItemFactory mealItemFactory;
     private final CurrentMeal currentMeal = new CurrentMeal();
     private MealItemAdapter mealItemAdapter;
+    private Button insulinDoseButton;
+    private MealDose pendingDose; // entered but not logged; only logged together with the meal
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -110,6 +115,9 @@ public class CarbLookupActivity extends AppCompatActivity {
 
         Button logMealButton = findViewById(R.id.logMealButton);
         logMealButton.setOnClickListener(v -> confirmAndSaveMeal());
+
+        insulinDoseButton = findViewById(R.id.insulinDoseButton);
+        insulinDoseButton.setOnClickListener(v -> onInsulinDoseButton());
 
         Button addTemplateButton = findViewById(R.id.addTemplateButton);
         addTemplateButton.setOnClickListener(v -> launchRecipeEditor());
@@ -246,18 +254,60 @@ public class CarbLookupActivity extends AppCompatActivity {
                 Toast.LENGTH_SHORT).show();
     }
 
+    private void onInsulinDoseButton() {
+        if (pendingDose == null) {
+            openDosePopup();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(pendingDose.describe())
+                .setMessage(R.string.carblookup_dose_not_logged_yet)
+                .setPositiveButton(R.string.carblookup_dose_change, (dialog, which) -> openDosePopup())
+                .setNegativeButton(R.string.carblookup_dose_remove, (dialog, which) -> setPendingDose(null))
+                .setNeutralButton(R.string.carblookup_cancel, null)
+                .show();
+    }
+
+    private void openDosePopup() {
+        startActivityForResult(MealDose.popupIntent(this, pendingDose), REQUEST_INSULIN_DOSE);
+    }
+
+    private void setPendingDose(MealDose dose) {
+        pendingDose = dose;
+        insulinDoseButton.setText(dose == null ? getString(R.string.carblookup_add_insulin) : dose.describe());
+    }
+
+    /** True, with a message, when a dose is waiting but the meal time is too far ahead to log it. */
+    private boolean doseTimeTooFarAhead(long mealTimestamp) {
+        if (pendingDose == null
+                || mealTimestamp + MealLogService.DOSE_OFFSET_MS <= getCurrentTimeMillis() + MAX_DOSE_AHEAD_MS) {
+            return false;
+        }
+        Toast.makeText(this, R.string.carblookup_dose_time_ahead, Toast.LENGTH_LONG).show();
+        return true;
+    }
+
     private void confirmAndSaveMeal() {
         if (currentMeal.isEmpty()) {
             Toast.makeText(this, R.string.carblookup_no_items_added, Toast.LENGTH_SHORT).show();
             return;
         }
-        if (selectedMealTimestamp() == null) {
+        Long mealTimestamp = selectedMealTimestamp();
+        if (mealTimestamp == null) {
             Toast.makeText(this, R.string.carblookup_invalid_meal_clock_time, Toast.LENGTH_SHORT).show();
             return;
         }
+        if (doseTimeTooFarAhead(mealTimestamp)) {
+            return;
+        }
+        String message = pendingDose == null
+                ? getString(R.string.carblookup_confirm_log_meal_message, totalCarbs)
+                : getString(R.string.carblookup_confirm_log_meal_and_dose_message, totalCarbs,
+                        pendingDose.describe(), formatMealClockTime(mealTimestamp));
         new AlertDialog.Builder(this)
-                .setTitle(R.string.carblookup_confirm_log_title)
-                .setMessage(getString(R.string.carblookup_confirm_log_meal_message, totalCarbs))
+                .setTitle(pendingDose == null ? R.string.carblookup_confirm_log_title
+                        : R.string.carblookup_confirm_log_with_dose_title)
+                .setMessage(message)
                 .setPositiveButton(R.string.carblookup_log, (d, w) -> saveMeal())
                 .setNegativeButton(R.string.carblookup_cancel, null)
                 .show();
@@ -272,6 +322,9 @@ public class CarbLookupActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.carblookup_invalid_meal_clock_time, Toast.LENGTH_SHORT).show();
             return;
         }
+        if (doseTimeTooFarAhead(mealTimestamp)) {
+            return;
+        }
         String mealName = getString(
             R.string.carblookup_meal_name_format,
             buildSelectedMealNamePrefix(),
@@ -279,6 +332,15 @@ public class CarbLookupActivity extends AppCompatActivity {
         String notes = mealNotesEditText.getText().toString().trim();
         mealLogService.logMeal(mealName, totalCarbs, currentMeal.getItems(),
                 notes.isEmpty() ? null : notes, selectedMealTimeKey(), mealTimestamp);
+
+        String saved = getString(R.string.carblookup_meal_saved_format, mealName);
+        if (pendingDose != null) {
+            MealDose dose = pendingDose;
+            setPendingDose(null);
+            saved = mealLogService.logDose(dose, mealTimestamp)
+                    ? saved + " + " + dose.describe()
+                    : getString(R.string.carblookup_dose_log_failed, dose.describe());
+        }
 
         // Increment use count for any favourites used in this meal.
         for (MealItem item : currentMeal.getItems()) {
@@ -291,7 +353,7 @@ public class CarbLookupActivity extends AppCompatActivity {
         mealNotesEditText.setText("");
         resetMealClockTimeToNow();
         updateMealDisplay();
-        Toast.makeText(this, getString(R.string.carblookup_meal_saved_format, mealName), Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, saved, Toast.LENGTH_LONG).show();
         CarbLookupNavigation.returnToChart(this);
     }
 
@@ -374,7 +436,7 @@ public class CarbLookupActivity extends AppCompatActivity {
     }
 
     private void confirmClearMeal() {
-        if (currentMeal.isEmpty() && mealNotesEditText.getText().toString().trim().isEmpty()) {
+        if (currentMeal.isEmpty() && pendingDose == null && mealNotesEditText.getText().toString().trim().isEmpty()) {
             Toast.makeText(this, R.string.carblookup_no_items_added, Toast.LENGTH_SHORT).show();
             return;
         }
@@ -388,6 +450,7 @@ public class CarbLookupActivity extends AppCompatActivity {
 
     private void clearCurrentMeal() {
         currentMeal.clear();
+        setPendingDose(null);
         mealNotesEditText.setText("");
         resetMealClockTimeToNow();
         updateMealDisplay();
@@ -496,6 +559,11 @@ public class CarbLookupActivity extends AppCompatActivity {
             long reuseMealId = data.getLongExtra(MealDetailActivity.EXTRA_REUSE_MEAL_ID, 0L);
             if (reuseMealId != 0L) {
                 reuseMealItems(reuseMealId);
+            }
+        } else if (requestCode == REQUEST_INSULIN_DOSE && resultCode == RESULT_OK) {
+            MealDose dose = MealDose.fromResult(data);
+            if (dose != null) {
+                setPendingDose(dose);
             }
         } else if (requestCode == REQUEST_ITEM_SEARCH && resultCode == RESULT_OK && data != null) {
             String barcode = data.getStringExtra(FoodSearchActivity.EXTRA_BARCODE);

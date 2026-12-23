@@ -11,6 +11,7 @@ import android.widget.ListView;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import com.eveningoutpost.dexdrip.PhoneKeypadInputActivity;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
 import com.eveningoutpost.dexdrip.carblookup.api.FoodDbSource;
@@ -19,6 +20,8 @@ import com.eveningoutpost.dexdrip.carblookup.db.RecipeRepository;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
 import com.eveningoutpost.dexdrip.carblookup.standard.StandardCarbCategory;
 import com.eveningoutpost.dexdrip.carblookup.standard.StandardCarbItem;
+import com.eveningoutpost.dexdrip.insulin.InsulinManager;
+import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -348,6 +351,97 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         assertTrue((next.getFlags() & Intent.FLAG_ACTIVITY_CLEAR_TOP) != 0);
     }
 
+    private static Intent doseResult(double units) {
+        return new Intent()
+                .putExtra(PhoneKeypadInputActivity.EXTRA_DOSE_INSULINS,
+                        new String[]{InsulinManager.getProfile(0).getName()})
+                .putExtra(PhoneKeypadInputActivity.EXTRA_DOSE_UNITS, new double[]{units});
+    }
+
+    private TestCarbLookupActivity openWithMeal(CapturingMealLogService service) {
+        InsulinManager.getDefaultInstance();
+        Pref.setBoolean("multiple_insulin_types", true);
+        TestCarbLookupActivity.currentTimeOverride = timestampAt(2026, Calendar.MAY, 31, 14, 7);
+        TestCarbLookupActivity.mealRepositoryOverride = mock(MealRepository.class);
+        TestCarbLookupActivity.recipeRepositoryOverride = mock(RecipeRepository.class);
+        TestCarbLookupActivity.mealLogServiceOverride = service;
+        TestCarbLookupActivity activity = Robolectric.buildActivity(TestCarbLookupActivity.class)
+                .create().start().resume().get();
+        Intent productResult = new Intent();
+        ProductDetailContract.putProductResult(productResult, "Toast", "Bakery", "12345", 45.0, 41.1, 18.5);
+        activity.onActivityResult(1002, Activity.RESULT_OK, productResult);
+        return activity;
+    }
+
+    private static String doseButtonText(Activity activity) {
+        return ((Button) activity.findViewById(R.id.insulinDoseButton)).getText().toString();
+    }
+
+    @Test
+    public void insulinButton_opensDosePopupInHandBackMode() {
+        TestCarbLookupActivity activity = openWithMeal(new CapturingMealLogService(mock(MealRepository.class)));
+        activity.findViewById(R.id.insulinDoseButton).performClick();
+
+        IntentForResult started = shadowOf(activity).getNextStartedActivityForResult();
+        assertEquals(PhoneKeypadInputActivity.class.getName(), started.intent.getComponent().getClassName());
+        assertEquals(CarbLookupActivity.REQUEST_INSULIN_DOSE, started.requestCode);
+        assertTrue(started.intent.getBooleanExtra(PhoneKeypadInputActivity.EXTRA_DOSE_ONLY, false));
+    }
+
+    @Test
+    public void insulinDose_isLoggedOnlyWhenMealIsConfirmed() {
+        CapturingMealLogService service = new CapturingMealLogService(mock(MealRepository.class));
+        TestCarbLookupActivity activity = openWithMeal(service);
+        activity.onActivityResult(CarbLookupActivity.REQUEST_INSULIN_DOSE, Activity.RESULT_OK, doseResult(6));
+        assertTrue(doseButtonText(activity).startsWith("6 U "));
+        assertEquals(0, service.doseCalls);
+
+        activity.findViewById(R.id.logMealButton).performClick();
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(shadowOf(dialog).getMessage().toString().contains("6 U "));
+        assertEquals(0, service.doseCalls);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+
+        assertEquals(1, service.logCalls);
+        assertEquals(1, service.doseCalls);
+        assertEquals(6.0, service.doseUnits, 0.001);
+        assertEquals(service.loggedTimestamp, service.doseMealTimestamp);
+    }
+
+    @Test
+    public void insulinDose_removedOrCleared_isNotLogged() {
+        CapturingMealLogService service = new CapturingMealLogService(mock(MealRepository.class));
+        TestCarbLookupActivity activity = openWithMeal(service);
+        activity.onActivityResult(CarbLookupActivity.REQUEST_INSULIN_DOSE, Activity.RESULT_OK, doseResult(6));
+        activity.findViewById(R.id.insulinDoseButton).performClick();
+        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_NEGATIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(activity.getString(R.string.carblookup_add_insulin), doseButtonText(activity));
+
+        activity.onActivityResult(CarbLookupActivity.REQUEST_INSULIN_DOSE, Activity.RESULT_OK, doseResult(6));
+        activity.findViewById(R.id.clearMealButton).performClick();
+        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(activity.getString(R.string.carblookup_add_insulin), doseButtonText(activity));
+        assertEquals(0, service.doseCalls);
+    }
+
+    @Test
+    public void insulinDose_blocksMealTimeTooFarAhead() {
+        CapturingMealLogService service = new CapturingMealLogService(mock(MealRepository.class));
+        TestCarbLookupActivity activity = openWithMeal(service);
+        activity.onActivityResult(CarbLookupActivity.REQUEST_INSULIN_DOSE, Activity.RESULT_OK, doseResult(6));
+        ((EditText) activity.findViewById(R.id.currentMealClockTimeEditText)).setText("18:00");
+        AlertDialog before = ShadowAlertDialog.getLatestAlertDialog();
+        activity.findViewById(R.id.logMealButton).performClick();
+
+        assertTrue(before == ShadowAlertDialog.getLatestAlertDialog()); // no confirm offered
+        assertEquals(0, service.logCalls);
+        assertEquals(0, service.doseCalls);
+        assertTrue(doseButtonText(activity).startsWith("6 U ")); // still waiting
+    }
+
     private MealSummary buildMeal(long mealId) {
         MealSummary meal = new MealSummary();
         meal.id = mealId;
@@ -396,6 +490,17 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         long loggedTimestamp;
         String loggedMealName;
         String loggedMealTime;
+        int doseCalls;
+        double doseUnits;
+        long doseMealTimestamp;
+
+        @Override
+        boolean logDose(MealDose dose, long mealTimestamp) {
+            doseCalls++;
+            doseUnits = dose.totalUnits();
+            doseMealTimestamp = mealTimestamp;
+            return true;
+        }
 
         CapturingMealLogService(MealRepository mealRepository) {
             super(mealRepository);

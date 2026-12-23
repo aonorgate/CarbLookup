@@ -8,15 +8,52 @@ import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.Treatments;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Tap a dose or carb entry on the chart, then Options: delete it (with a confirm step) or add a note.
  * Deleting also queues the delete for Nightscout and other followers, as xDrip's own undo does.
  */
 public class TreatmentDeleteDialog {
 
+    private static final long OVERLAP_MS = 150_000; // too close to tap apart on the chart
+
     public static void show(final Activity activity, final String uuid) {
-        final Treatments t = Treatments.byuuid(uuid);
-        if (t == null) return;
+        final Treatments tapped = Treatments.byuuid(uuid);
+        if (tapped == null) return;
+        final List<Treatments> together = overlapping(tapped);
+        if (together.size() < 2) {
+            showOptions(activity, tapped);
+            return;
+        }
+        // e.g. a meal and its insulin: they can share one spot on the chart, so ask which is meant
+        final String[] names = new String[together.size()];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = JoH.hourMinuteString(together.get(i).timestamp) + "  " + describe(together.get(i));
+        }
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.treatment_options_which)
+                .setItems(names, (dialog, which) -> {
+                    dialog.dismiss();
+                    showOptions(activity, together.get(which));
+                })
+                .setNegativeButton(R.string.cancel, (dialog, which) -> dialog.dismiss())
+                .show();
+    }
+
+    /** The doses and carb entries close enough in time to be drawn on top of each other. */
+    static List<Treatments> overlapping(final Treatments tapped) {
+        final List<Treatments> found = new ArrayList<>();
+        for (final Treatments t : Treatments.latestForGraph(50,
+                tapped.timestamp - OVERLAP_MS, tapped.timestamp + OVERLAP_MS)) {
+            if (t.insulin > 0 || t.carbs > 0) found.add(t);
+        }
+        return found;
+    }
+
+    private static void showOptions(final Activity activity, final Treatments t) {
+        final String uuid = t.uuid;
         new AlertDialog.Builder(activity)
                 .setTitle(describe(t))
                 .setMessage(JoH.dateTimeText(t.timestamp))

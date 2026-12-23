@@ -2194,7 +2194,7 @@
     <string name="carblookup_meal_notes_hint">Meal notes (optional)</string>
     <string name="carblookup_clear">Clear</string>
     <string name="carblookup_clear_meal_title">Clear current meal?</string>
-    <string name="carblookup_clear_meal_message">Remove all items and notes from the current meal?</string>
+    <string name="carblookup_clear_meal_message">Remove all items, notes and any insulin dose from the current meal?</string>
     <string name="carblookup_meal_cleared">Current meal cleared</string>
     <string name="carblookup_meal_saved_format">Meal saved: %s</string>
     <string name="carblookup_meal_name_format">%1$s %2$s</string>
@@ -2545,4 +2545,13 @@
     <string name="carblookup_quick_log_done_format">Logged %1$s: %2$s g carbs</string>
     <string name="treatment_options">Options</string>
     <string name="treatment_delete_question">Delete %1$s from %2$s? This also removes it from Nightscout if xDrip uploads treatments there.</string>
+    <string name="carblookup_add_insulin">Add insulin</string>
+    <string name="carblookup_dose_change">Change</string>
+    <string name="carblookup_dose_remove">Remove</string>
+    <string name="carblookup_dose_not_logged_yet">Not logged yet. It will be logged when you log this meal.</string>
+    <string name="carblookup_confirm_log_with_dose_title">Log carbs and insulin?</string>
+    <string name="carblookup_confirm_log_meal_and_dose_message">Carbs: %1$.1fg\nInsulin: %2$s\nTime: %3$s</string>
+    <string name="carblookup_dose_time_ahead">Nothing logged: the meal time is over an hour ahead, too far for an insulin dose. Check the time.</string>
+    <string name="carblookup_dose_log_failed">Meal saved, but %1$s was NOT logged. Add it from the chart.</string>
+    <string name="treatment_options_which">Which entry?</string>
 </resources>

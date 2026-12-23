@@ -183,21 +183,46 @@
 
     </FrameLayout>
 
-    <com.eveningoutpost.dexdrip.carblookup.CenteredIconButton
-        android:id="@+id/logMealButton"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
-        android:backgroundTint="@color/colorPrimary"
-        android:drawableStart="@drawable/ic_save_white_24dp"
-        android:drawablePadding="8dp"
-        android:gravity="start|center_vertical"
-        android:insetLeft="0dp"
-        android:insetRight="0dp"
-        android:minHeight="48dp"
-        android:text="@string/carblookup_log_meal"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+        android:orientation="horizontal">
+
+        <!-- the dose is only kept here, and logged together with the meal -->
+        <Button
+            android:id="@+id/insulinDoseButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:backgroundTint="@color/colorPrimary"
+            android:drawableStart="@drawable/ic_colorize_white_24dp"
+            android:drawablePadding="4dp"
+            android:insetLeft="0dp"
+            android:insetRight="0dp"
+            android:maxLines="2"
+            android:minHeight="48dp"
+            android:text="@string/carblookup_add_insulin"
+            android:textSize="12sp" />
+
+        <com.eveningoutpost.dexdrip.carblookup.CenteredIconButton
+            android:id="@+id/logMealButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:backgroundTint="@color/colorPrimary"
+            android:drawableStart="@drawable/ic_save_white_24dp"
+            android:drawablePadding="8dp"
+            android:gravity="start|center_vertical"
+            android:insetLeft="0dp"
+            android:insetRight="0dp"
+            android:minHeight="48dp"
+            android:text="@string/carblookup_log_meal"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"

@@ -4,7 +4,10 @@ import static com.eveningoutpost.dexdrip.utilitymodels.Constants.DAY_IN_MS;
 import static com.google.common.truth.Truth.assertThat;
 import static org.mockito.Mockito.mock;
 
+import android.content.Intent;
+
 import com.activeandroid.query.Select;
+import com.eveningoutpost.dexdrip.PhoneKeypadInputActivity;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
 import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
@@ -83,6 +86,30 @@ public class MealAndReminderDoseTest extends RobolectricTestWithConfig {
 
         assertThat(Treatments.byuuid(meal.treatmentUuid)).isNull();
         assertThat(Treatments.byuuid(ReminderDoseLogger.uuidFor(reminder))).isNotNull();
+    }
+
+    @Test
+    public void doseEnteredWithMeal_isItsOwnTreatmentAndSurvivesMealDelete() {
+        final long now = JoH.tsl();
+        final String insulin = InsulinManager.getProfile(0).getName();
+        final MealDose entered = MealDose.fromResult(new Intent()
+                .putExtra(PhoneKeypadInputActivity.EXTRA_DOSE_INSULINS, new String[]{insulin})
+                .putExtra(PhoneKeypadInputActivity.EXTRA_DOSE_UNITS, new double[]{6}));
+        final MealLogService service = new MealLogService(mock(MealRepository.class));
+        final MealSummary meal = service.logMeal("Dinner", 45, new ArrayList<>(), null, "dinner", now);
+        assertThat(allTreatments()).hasSize(1); // nothing logged for the dose yet
+
+        assertThat(service.logDose(entered, now)).isTrue();
+        assertThat(allTreatments()).hasSize(2);
+        Treatments.delete_by_uuid(meal.treatmentUuid, true);
+
+        final Treatments dose = allTreatments().get(0);
+        assertThat(allTreatments()).hasSize(1);
+        assertThat(dose.insulin).isEqualTo(6.0);
+        assertThat(dose.carbs).isEqualTo(0.0);
+        assertThat(dose.timestamp).isEqualTo(now + 1000);
+        assertThat(dose.getInsulinInjections()).hasSize(1);
+        assertThat(dose.getInsulinInjections().get(0).getInsulin()).isEqualTo(insulin);
     }
 
     @Test

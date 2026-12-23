@@ -11,9 +11,12 @@ import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.Treatments;
 
+import org.junit.Before;
 import org.junit.Test;
 import org.robolectric.Robolectric;
 import org.robolectric.shadows.ShadowAlertDialog;
+
+import java.util.List;
 
 /**
  * Tapping a treatment on the chart: Options, then Delete with a confirm step.
@@ -22,6 +25,11 @@ public class TreatmentDeleteDialogTest extends RobolectricTestWithConfig {
 
     private static Treatments carbs(String uuid) {
         return Treatments.create(32.4, 0, JoH.tsl() - 60_000, uuid);
+    }
+
+    @Before
+    public void startEmpty() {
+        Treatments.delete_all(); // other test classes leave entries at about "now"
     }
 
     @Test
@@ -40,6 +48,28 @@ public class TreatmentDeleteDialogTest extends RobolectricTestWithConfig {
         assertThat(Treatments.byuuid("del-test-keep")).isNotNull();
         assertThat(TreatmentDeleteDialog.delete("no-such-uuid")).isFalse();
         Treatments.delete_by_uuid("del-test-keep");
+    }
+
+    @Test
+    public void overlappingEntries_areAllOffered() {
+        final long when = JoH.tsl() - 60_000;
+        Treatments.create(45, 0, when, "del-test-meal");
+        Treatments.create(0, 6, when + 1000, "del-test-dose");
+        Treatments.create(20, 0, when - 3_600_000, "del-test-earlier");
+        final Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+
+        final List<Treatments> together = TreatmentDeleteDialog.overlapping(Treatments.byuuid("del-test-meal"));
+        assertThat(together).hasSize(2);
+        assertThat(together.get(0).uuid).isEqualTo("del-test-meal");
+        assertThat(together.get(1).uuid).isEqualTo("del-test-dose");
+        assertThat(TreatmentDeleteDialog.overlapping(Treatments.byuuid("del-test-earlier"))).hasSize(1);
+
+        TreatmentDeleteDialog.show(activity, "del-test-meal");
+        final AlertDialog dialog = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+        assertThat(dialog.getListView().getAdapter().getCount()).isEqualTo(2);
+        for (String uuid : new String[]{"del-test-meal", "del-test-dose", "del-test-earlier"}) {
+            Treatments.delete_by_uuid(uuid);
+        }
     }
 
     @Test
