@@ -1,13 +1,17 @@
 package com.eveningoutpost.dexdrip.carblookup.db;
 
 import android.content.Context;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteException;
 import android.database.sqlite.SQLiteOpenHelper;
 
 import androidx.annotation.Nullable;
 
+import com.eveningoutpost.dexdrip.models.UserError;
+
 public class CarbLookupDatabase extends SQLiteOpenHelper {
-    private static final String DATABASE_NAME = "CarbLookupDatabase.db";
+    public static final String DATABASE_NAME = "CarbLookupDatabase.db";
     private static final int DATABASE_VERSION = 10;
 
     // Singleton instance
@@ -31,6 +35,17 @@ public class CarbLookupDatabase extends SQLiteOpenHelper {
             }
         }
         return instance;
+    }
+
+    /** Path of the database file, after writing any pending changes into it, ready to be copied. */
+    public static String prepareForBackup(Context context) {
+        try (Cursor cursor = getInstance(context).getWritableDatabase()
+                .rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null)) {
+            cursor.moveToFirst();
+        } catch (SQLiteException e) {
+            UserError.Log.e("CarbLookupDatabase", "Could not checkpoint before backup: " + e);
+        }
+        return context.getDatabasePath(DATABASE_NAME).getPath();
     }
 
     /**

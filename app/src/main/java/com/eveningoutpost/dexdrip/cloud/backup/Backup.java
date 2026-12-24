@@ -15,7 +15,10 @@ import android.net.Uri;
 import android.os.Build;
 import android.util.Pair;
 
+import androidx.annotation.VisibleForTesting;
+
 import com.activeandroid.Configuration;
+import com.eveningoutpost.dexdrip.carblookup.db.CarbLookupDatabase;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.R;
@@ -310,7 +313,8 @@ public class Backup {
 
     public static boolean doCompleteBackup(final BackupStatus status) {
         UserError.Log.d(TAG, "doCompleteBackup() called");
-        return compressEncryptFilesToUri(status, getBackupUri(), getPreferencesPath(), getDatabasePath());
+        return compressEncryptFilesToUri(status, getBackupUri(), getPreferencesPath(), getDatabasePath(),
+                CarbLookupDatabase.prepareForBackup(xdrip.getAppContext()));
     }
 
     public static String cleanPhoneName() {
@@ -344,7 +348,8 @@ public class Backup {
     }
 
     @SuppressWarnings("ResultOfMethodCallIgnored")
-    private static void moveFileToFinalDestination(final String sourcePath) {
+    @VisibleForTesting
+    static void moveFileToFinalDestination(final String sourcePath) {
 
         val s = new File(sourcePath);
         UserError.Log.d(TAG, "Processing final destination: " + s.getName());
@@ -353,14 +358,23 @@ public class Backup {
                 moveIt(sourcePath, getPreferencesPath());
                 break;
             case "DexDrip.db":
-                val dbpath = getDatabasePath();
-                moveIt(sourcePath, dbpath);
-                for (val suffix : dbSuffix) {
-                    new File(dbpath + suffix).delete();
-                }
+                moveDatabase(sourcePath, getDatabasePath());
+                break;
+            case CarbLookupDatabase.DATABASE_NAME:
+                val carbDb = xdrip.getAppContext().getDatabasePath(CarbLookupDatabase.DATABASE_NAME);
+                carbDb.getParentFile().mkdirs();
+                moveDatabase(sourcePath, carbDb.getPath());
                 break;
             default:
                 UserError.Log.wtf(TAG, "Don't know how to move to destination for: " + s.getName());
+        }
+    }
+
+    @SuppressWarnings("ResultOfMethodCallIgnored")
+    private static void moveDatabase(final String sourcePath, final String dbpath) {
+        moveIt(sourcePath, dbpath);
+        for (val suffix : dbSuffix) {
+            new File(dbpath + suffix).delete();
         }
     }
 
