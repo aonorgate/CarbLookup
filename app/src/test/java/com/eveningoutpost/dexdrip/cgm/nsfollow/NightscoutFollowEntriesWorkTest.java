@@ -161,11 +161,12 @@ public class NightscoutFollowEntriesWorkTest extends RobolectricTestWithConfig {
         assertThat(actualCutoff).isAtLeast(expectedCutoffFloor);
     }
 
-    // ===== Count-only on first run (no prior readings) =======================================
+    // ===== First run (no prior readings) still backfills 24h =================================
 
     @Test
-    public void work_usesCountOnly_whenNoLastReading() throws Exception {
-        // :: Setup — DB is empty (no BgReadings)
+    public void work_backfills24Hours_whenNoLastReading() throws Exception {
+        // :: Setup — DB is empty (no BgReadings), as on a brand-new phone
+        final long expectedCutoffFloor = JoH.tsl() - Constants.DAY_IN_MS - 2000L;
         server.setDispatcher(new okhttp3.mockwebserver.Dispatcher() {
             @Override
             public MockResponse dispatch(RecordedRequest request) {
@@ -176,10 +177,13 @@ public class NightscoutFollowEntriesWorkTest extends RobolectricTestWithConfig {
         // :: Act
         NightscoutFollow.work(false);
 
-        // :: Verify — entries request has count but no date filter
-        String entriesPath = awaitRequestPathContaining("entries");
-        assertThat(entriesPath).contains("count=");
-        String decoded = URLDecoder.decode(entriesPath, "UTF-8");
-        assertThat(decoded).doesNotContain("find[date][$gt]");
+        // :: Verify — first run uses the date filter with a ~now-24h cutoff (not just count=10)
+        String decoded = URLDecoder.decode(awaitRequestPathContaining("entries"), "UTF-8");
+        assertThat(decoded).contains("find[date][$gt]=");
+        assertThat(decoded).contains("count=2880");
+        String afterGt = decoded.substring(decoded.indexOf("find[date][$gt]=") + "find[date][$gt]=".length());
+        long actualCutoff = Long.parseLong(afterGt.split("&")[0]);
+        assertThat(actualCutoff).isAtLeast(expectedCutoffFloor);
+        assertThat(actualCutoff).isLessThan(JoH.tsl());
     }
 }
