@@ -52,6 +52,9 @@ public class CarbLookupActivity extends AppCompatActivity {
     static final int REQUEST_INSULIN_DOSE = 1007;
     // xDrip refuses treatments more than an hour ahead, so the dose would be lost
     private static final long MAX_DOSE_AHEAD_MS = 60 * 60 * 1000L;
+    // xDrip refuses treatments more than one hour in the future
+    private static final long MAX_FUTURE_MS = 60 * 60 * 1000L;
+    private static final long MAX_YESTERDAY_AGE_MS = 12 * 60 * 60 * 1000L;
     private static final String[] MEAL_KEYS = {"any", "breakfast", "lunch", "dinner", "snack"};
     private static final Pattern MEAL_CLOCK_TIME_PATTERN = Pattern.compile("^(\\d{1,2}):(\\d{2})$");
 
@@ -292,9 +295,8 @@ public class CarbLookupActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.carblookup_no_items_added, Toast.LENGTH_SHORT).show();
             return;
         }
-        Long mealTimestamp = selectedMealTimestamp();
+        Long mealTimestamp = validMealTimestampOrToast();
         if (mealTimestamp == null) {
-            Toast.makeText(this, R.string.carblookup_invalid_meal_clock_time, Toast.LENGTH_SHORT).show();
             return;
         }
         if (doseTimeTooFarAhead(mealTimestamp)) {
@@ -304,6 +306,9 @@ public class CarbLookupActivity extends AppCompatActivity {
                 ? getString(R.string.carblookup_confirm_log_meal_message, totalCarbs)
                 : getString(R.string.carblookup_confirm_log_meal_and_dose_message, totalCarbs,
                         pendingDose.describe(), formatMealClockTime(mealTimestamp));
+        if (!isToday(mealTimestamp)) {
+            message += "\n" + getString(R.string.carblookup_confirm_log_yesterday, formatMealClockTime(mealTimestamp));
+        }
         new AlertDialog.Builder(this)
                 .setTitle(pendingDose == null ? R.string.carblookup_confirm_log_title
                         : R.string.carblookup_confirm_log_with_dose_title)
@@ -317,9 +322,8 @@ public class CarbLookupActivity extends AppCompatActivity {
         if (currentMeal.isEmpty()) {
             return;
         }
-        Long mealTimestamp = selectedMealTimestamp();
+        Long mealTimestamp = validMealTimestampOrToast();
         if (mealTimestamp == null) {
-            Toast.makeText(this, R.string.carblookup_invalid_meal_clock_time, Toast.LENGTH_SHORT).show();
             return;
         }
         if (doseTimeTooFarAhead(mealTimestamp)) {
@@ -330,8 +334,13 @@ public class CarbLookupActivity extends AppCompatActivity {
             buildSelectedMealNamePrefix(),
             formatMealClockTime(mealTimestamp));
         String notes = mealNotesEditText.getText().toString().trim();
-        mealLogService.logMeal(mealName, totalCarbs, currentMeal.getItems(),
+        MealSummary logged = mealLogService.logMeal(mealName, totalCarbs, currentMeal.getItems(),
                 notes.isEmpty() ? null : notes, selectedMealTimeKey(), mealTimestamp);
+        if (logged == null) {
+            // keep the meal on screen so it can be corrected and logged again
+            Toast.makeText(this, R.string.carblookup_meal_not_logged, Toast.LENGTH_LONG).show();
+            return;
+        }
 
         String saved = getString(R.string.carblookup_meal_saved_format, mealName);
         if (pendingDose != null) {
@@ -370,6 +379,32 @@ public class CarbLookupActivity extends AppCompatActivity {
         return selected >= 0 && selected < MEAL_KEYS.length ? MEAL_KEYS[selected] : MEAL_KEYS[0];
     }
 
+    private Long validMealTimestampOrToast() {
+        Long timestamp = selectedMealTimestamp();
+        if (timestamp == null) {
+            Toast.makeText(this, R.string.carblookup_invalid_meal_clock_time, Toast.LENGTH_SHORT).show();
+            return null;
+        }
+        if (timestamp - getCurrentTimeMillis() > MAX_FUTURE_MS) {
+            Toast.makeText(this, R.string.toast_treatment_more_than_one_hour_in_the_future, Toast.LENGTH_LONG).show();
+            return null;
+        }
+        return timestamp;
+    }
+
+    private boolean isToday(long timestamp) {
+        Calendar now = Calendar.getInstance();
+        now.setTimeInMillis(getCurrentTimeMillis());
+        Calendar then = Calendar.getInstance();
+        then.setTimeInMillis(timestamp);
+        return now.get(Calendar.YEAR) == then.get(Calendar.YEAR)
+                && now.get(Calendar.DAY_OF_YEAR) == then.get(Calendar.DAY_OF_YEAR);
+    }
+
+    /**
+     * The entered clock time today, or yesterday when that would be too far in the future and
+     * yesterday's is recent, e.g. 23:50 entered at 00:10. Null when the time is not valid.
+     */
     private Long selectedMealTimestamp() {
         int[] mealClockTime = parseMealClockTime();
         if (mealClockTime == null) {
@@ -381,7 +416,15 @@ public class CarbLookupActivity extends AppCompatActivity {
         calendar.set(Calendar.MINUTE, mealClockTime[1]);
         calendar.set(Calendar.SECOND, 0);
         calendar.set(Calendar.MILLISECOND, 0);
-        return calendar.getTimeInMillis();
+        long today = calendar.getTimeInMillis();
+        if (today - getCurrentTimeMillis() > MAX_FUTURE_MS) {
+            calendar.add(Calendar.DAY_OF_YEAR, -1);
+            long yesterday = calendar.getTimeInMillis();
+            if (getCurrentTimeMillis() - yesterday <= MAX_YESTERDAY_AGE_MS) {
+                return yesterday;
+            }
+        }
+        return today;
     }
 
     private int[] parseMealClockTime() {

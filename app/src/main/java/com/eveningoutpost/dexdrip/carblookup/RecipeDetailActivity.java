@@ -202,7 +202,10 @@ public class RecipeDetailActivity extends AppCompatActivity {
 
         double carbs = currentResult.getTotalCarbsGrams();
 
-        mealLogService.logMeal(buildLoggedMealName(), carbs, buildMealItems());
+        if (mealLogService.logMeal(buildLoggedMealName(), carbs, buildMealItems()) == null) {
+            Toast.makeText(this, R.string.carblookup_meal_not_logged, Toast.LENGTH_LONG).show();
+            return;
+        }
         repo.incrementUseCount(recipeId);
 
         Toast.makeText(this,

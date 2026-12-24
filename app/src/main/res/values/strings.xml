@@ -2238,6 +2238,8 @@
     <string name="carblookup_source_cached_product">Source: cached product</string>
     <string name="carblookup_source_saved_item">Source: saved item</string>
     <string name="carblookup_source_standard_food_format">Source: %s</string>
+    <string name="carblookup_confirm_log_yesterday">Time: yesterday at %s</string>
+    <string name="carblookup_meal_not_logged">Carbs were not logged, so the meal was not saved.</string>
     <string name="carblookup_warning_zero_carbs">Nutrition data says 0g carbs per 100g. Check before logging.</string>
     <string name="carblookup_warning_high_carbs">Carbs per 100g looks unusually high. Check before logging.</string>
     <string name="carblookup_carbs_per_100_unit_format">Carbs per 100%2$s: %1$.1fg</string>

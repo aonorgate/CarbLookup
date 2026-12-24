@@ -1,5 +1,6 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
+import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
 import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
 import com.eveningoutpost.dexdrip.models.Treatments;
@@ -13,10 +14,35 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-public class MealLogServiceTest {
+public class MealLogServiceTest extends RobolectricTestWithConfig {
+
+    @Test
+    public void logMeal_savesNothingWhenTreatmentIsRefused() {
+        MealRepository repository = mock(MealRepository.class);
+        TestMealLogService service = new TestMealLogService(repository);
+        service.refuseTreatment = true;
+
+        assertNull(service.logMeal("Dinner", 45, new ArrayList<>(), null, "dinner", 1L));
+
+        verify(repository, never()).saveMeal(any());
+    }
+
+    @Test
+    public void logMeal_savesZeroCarbMealWithoutTreatment() {
+        MealRepository repository = mock(MealRepository.class);
+        TestMealLogService service = new TestMealLogService(repository);
+        service.refuseTreatment = true;
+
+        MealSummary meal = service.logMeal("Eggs", 0, new ArrayList<>(), null, "any", 1L);
+
+        verify(repository).saveMeal(meal);
+        assertNull(meal.treatmentUuid);
+    }
 
     @Test
     public void logMeal_savesCopiedItemsNotesAndRefreshes() {
@@ -43,7 +69,7 @@ public class MealLogServiceTest {
         assertEquals(1, saved.itemCount);
         assertEquals("Toast", saved.items.get(0).productName);
         assertNotSame(item, saved.items.get(0));
-        assertNull(saved.treatmentUuid);
+        assertEquals("test-uuid", saved.treatmentUuid);
         assertEquals(timestamp, service.lastTreatmentTimestamp);
         assertEquals(1, service.refreshCalls);
         assertEquals(1, service.treatmentCalls);
@@ -51,6 +77,7 @@ public class MealLogServiceTest {
     }
 
     private static class TestMealLogService extends MealLogService {
+        boolean refuseTreatment;
         int treatmentCalls;
         int refreshCalls;
         long lastTreatmentTimestamp;
@@ -65,7 +92,12 @@ public class MealLogServiceTest {
             treatmentCalls++;
             lastTreatmentTimestamp = timestamp;
             lastNote = note;
-            return null;
+            if (refuseTreatment) {
+                return null;
+            }
+            Treatments treatment = new Treatments();
+            treatment.uuid = "test-uuid";
+            return treatment;
         }
 
         @Override

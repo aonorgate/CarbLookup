@@ -62,9 +62,13 @@ class MealLogService {
         return Treatments.create(0, dose.totalUnits(), dose.injections(), timestamp, UUID.randomUUID().toString());
     }
 
+    /** Returns null, saving nothing, when the carbs could not be logged as a treatment. */
     private MealSummary saveLoggedMeal(double totalCarbs, long timestamp, MealSummary meal) {
         Treatments treatment = createTreatment(totalCarbs, timestamp,
                 MealNote.build(meal.name, meal.items, meal.notes));
+        if (treatment == null && totalCarbs > 0) {
+            return null;
+        }
         meal.treatmentUuid = treatment != null ? treatment.uuid : null;
         mealRepository.saveMeal(meal);
         refreshCharts();

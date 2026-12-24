@@ -34,6 +34,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -49,6 +50,86 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         TestCarbLookupActivity.sourceOverride = FoodDbSource.WORLD;
         TestCarbLookupActivity.hourOverride = 12;
         TestCarbLookupActivity.currentTimeOverride = null;
+    }
+
+    @Test
+    public void logMeal_afterMidnightUsesYesterdayForLateEveningTime() {
+        CapturingMealLogService service = new CapturingMealLogService(mock(MealRepository.class));
+        TestCarbLookupActivity activity = activityWithMealAt(service, timestampAt(2026, Calendar.JUNE, 1, 0, 10));
+        ((EditText) activity.findViewById(R.id.currentMealClockTimeEditText)).setText("23:50");
+
+        activity.findViewById(R.id.logMealButton).performClick();
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertNotNull(dialog);
+        assertTrue(shadowOf(dialog).getMessage().toString().contains("yesterday at 23:50"));
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+
+        assertEquals(timestampAt(2026, Calendar.MAY, 31, 23, 50), service.loggedTimestamp);
+    }
+
+    @Test
+    public void logMeal_refusesTimeLaterToday() {
+        CapturingMealLogService service = new CapturingMealLogService(mock(MealRepository.class));
+        TestCarbLookupActivity activity = activityWithMealAt(service, timestampAt(2026, Calendar.MAY, 31, 14, 0));
+        ((EditText) activity.findViewById(R.id.currentMealClockTimeEditText)).setText("18:00");
+
+        activity.findViewById(R.id.logMealButton).performClick();
+
+        assertNull(ShadowAlertDialog.getLatestAlertDialog());
+        assertEquals(0, service.logCalls);
+    }
+
+    @Test
+    public void logMeal_allowsTimeWithinTheNextHour() {
+        CapturingMealLogService service = new CapturingMealLogService(mock(MealRepository.class));
+        TestCarbLookupActivity activity = activityWithMealAt(service, timestampAt(2026, Calendar.MAY, 31, 12, 0));
+        ((EditText) activity.findViewById(R.id.currentMealClockTimeEditText)).setText("12:30");
+
+        logMealAndConfirm(activity);
+
+        assertEquals(timestampAt(2026, Calendar.MAY, 31, 12, 30), service.loggedTimestamp);
+    }
+
+    @Test
+    public void logMeal_keepsMealWhenCarbsAreRefused() {
+        CapturingMealLogService service = new CapturingMealLogService(mock(MealRepository.class));
+        service.refuse = true;
+        TestCarbLookupActivity activity = activityWithMealAt(service, timestampAt(2026, Calendar.MAY, 31, 12, 0));
+
+        logMealAndConfirm(activity);
+
+        assertEquals(1, service.logCalls);
+        assertEquals(1, ((ListView) activity.findViewById(R.id.currentMealListView)).getAdapter().getCount());
+    }
+
+    private void logMealAndConfirm(TestCarbLookupActivity activity) {
+        activity.findViewById(R.id.logMealButton).performClick();
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertNotNull(dialog);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private TestCarbLookupActivity activityWithMealAt(MealLogService service, long now) {
+        TestCarbLookupActivity.currentTimeOverride = now;
+        TestCarbLookupActivity.mealRepositoryOverride = mock(MealRepository.class);
+        TestCarbLookupActivity.recipeRepositoryOverride = mock(RecipeRepository.class);
+        TestCarbLookupActivity.mealLogServiceOverride = service;
+        TestCarbLookupActivity activity = Robolectric.buildActivity(TestCarbLookupActivity.class)
+                .create()
+                .start()
+                .resume()
+                .get();
+        activity.onActivityResult(1002, Activity.RESULT_OK, toastResult());
+        return activity;
+    }
+
+    private Intent toastResult() {
+        Intent productResult = new Intent();
+        ProductDetailContract.putProductResult(productResult,
+                "Toast", "Bakery", "12345", 45.0, 41.1, 18.5);
+        return productResult;
     }
 
     @Test
@@ -486,6 +567,7 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
     }
 
     private static class CapturingMealLogService extends MealLogService {
+        boolean refuse;
         int logCalls;
         long loggedTimestamp;
         String loggedMealName;
@@ -513,6 +595,9 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
             loggedTimestamp = timestamp;
             loggedMealName = mealName;
             loggedMealTime = mealTime;
+            if (refuse) {
+                return null;
+            }
             return buildMeal(mealName, totalCarbs, timestamp, items, notes, mealTime);
         }
     }
