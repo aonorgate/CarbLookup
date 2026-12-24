@@ -48,7 +48,7 @@ class FoodSearchResultAdapter extends ArrayAdapter<ProductData.Product> {
         String brandText = product.brands != null ? product.brands.trim() : "";
         brand.setText(brandText);
         brand.setVisibility(brandText.isEmpty() ? View.GONE : View.VISIBLE);
-        if (product.nutriments != null && product.nutriments.carbohydrates100g > 0.0) {
+        if (product.hasCarbs() && product.nutriments.carbohydrates100g > 0.0) {
             carbs.setText(getContext().getString(R.string.carblookup_food_search_carbs_format,
                     product.nutriments.carbohydrates100g));
         } else {

@@ -187,7 +187,8 @@ public class ProductDetailActivity extends AppCompatActivity {
         try {
             ProductCacheRepository cacheRepo = createProductCacheRepository();
             ProductCacheRepository.CachedProduct cached = cacheRepo.lookup(foodDbSource.key(), barcode);
-            if (cached != null) {
+            // older versions cached missing carbs as 0g, so look those up again
+            if (cached != null && cached.carbsPer100g > 0) {
                 productName = cached.productName != null ? cached.productName : barcode;
                 brand = cached.brands != null ? cached.brands : "";
                 carbsPer100g = cached.carbsPer100g;
@@ -196,13 +197,18 @@ public class ProductDetailActivity extends AppCompatActivity {
                 return;
             }
 
+            carbsPer100g = -1.0; // not known until the lookup finishes
             productNameTextView.setText(R.string.carblookup_loading);
             createOpenFoodFactsClient().fetchByBarcode(barcode, new OpenFoodFactsClient.ProductCallback() {
                 @Override
                 public void onSuccess(ProductData.Product product) {
                     productName = product.productName != null ? product.productName : barcode;
                     brand = product.brands != null ? product.brands : "";
-                    carbsPer100g = product.nutriments != null ? product.nutriments.carbohydrates100g : 0.0;
+                    if (!product.hasCarbs()) {
+                        showManualEntryForMissingCarbs(product);
+                        return;
+                    }
+                    carbsPer100g = product.nutriments.carbohydrates100g;
 
                     bindProductDetails(productName, brand, carbsPer100g, product.servingSize, product.quantity,
                             foodDbSource.sourceLabel());
@@ -255,6 +261,17 @@ public class ProductDetailActivity extends AppCompatActivity {
         lookupSourceTextView.setVisibility(View.GONE);
         nutritionWarningTextView.setVisibility(View.GONE);
         manualEntryLayout.setVisibility(View.VISIBLE);
+    }
+
+    private void showManualEntryForMissingCarbs(ProductData.Product product) {
+        showManualEntry(getString(R.string.carblookup_nutrition_missing));
+        manualProductNameEditText.setText(productName);
+        manualBrandEditText.setText(brand);
+        double servingGrams = parseGramAmount(product.servingSize);
+        if (servingGrams > 0 && portionGramsEditText.getText().toString().trim().isEmpty()) {
+            portionGramsEditText.setText(formatDecimal(servingGrams));
+        }
+        updateCarbsResult();
     }
 
     private boolean hasExistingItemExtras() {

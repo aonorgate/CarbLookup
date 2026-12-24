@@ -32,6 +32,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -59,6 +60,63 @@ public class ProductDetailActivityTest extends RobolectricTestWithConfig {
             database.close();
         }
         testDatabases.clear();
+    }
+
+    @Test
+    public void lookedUpProduct_withoutCarbsAsksForThem() {
+        final ProductData.Product product = new ProductData.Product();
+        product.productName = "Mystery Bar";
+        product.brands = "Snack Co";
+        product.servingSize = "1 large bar (45 g)";
+        product.nutriments = new ProductData.Nutriments();
+        TestProductDetailActivity.clientOverride = new OpenFoodFactsClient() {
+            @Override
+            public void fetchByBarcode(String barcode, ProductCallback callback) {
+                callback.onSuccess(product);
+            }
+        };
+        ProductCacheRepository cache = createIsolatedCacheRepository();
+        TestProductDetailActivity.cacheRepositoryOverride = cache;
+        TestProductDetailActivity activity = Robolectric.buildActivity(
+                        TestProductDetailActivity.class, buildIntent("9999999999999"))
+                .create()
+                .start()
+                .resume()
+                .get();
+
+        assertEquals(android.view.View.VISIBLE, activity.findViewById(R.id.manualEntryLayout).getVisibility());
+        assertEquals("45", ((EditText) activity.findViewById(R.id.portionGramsEditText)).getText().toString());
+        activity.findViewById(R.id.addToMealButton).performClick();
+        assertFalse(activity.isFinishing());
+        assertNull(cache.lookup(FoodDbSource.WORLD.key(), "9999999999999"));
+
+        ((EditText) activity.findViewById(R.id.manualCarbsPer100gEditText)).setText("60");
+        activity.findViewById(R.id.addToMealButton).performClick();
+        Intent result = shadowOf(activity).getResultIntent();
+        assertEquals("Mystery Bar", result.getStringExtra(ProductDetailActivity.EXTRA_PRODUCT_NAME));
+        assertEquals(27.0, result.getDoubleExtra(ProductDetailActivity.EXTRA_CARBS_FOR_PORTION, 0.0), 0.01);
+    }
+
+    @Test
+    public void lookupStillLoading_cannotAddItem() {
+        TestProductDetailActivity.clientOverride = new OpenFoodFactsClient() {
+            @Override
+            public void fetchByBarcode(String barcode, ProductCallback callback) {
+                // never answers
+            }
+        };
+        TestProductDetailActivity.cacheRepositoryOverride = createIsolatedCacheRepository();
+        TestProductDetailActivity activity = Robolectric.buildActivity(
+                        TestProductDetailActivity.class, buildIntent("9999999999999"))
+                .create()
+                .start()
+                .resume()
+                .get();
+
+        ((EditText) activity.findViewById(R.id.portionGramsEditText)).setText("50");
+        activity.findViewById(R.id.addToMealButton).performClick();
+
+        assertFalse(activity.isFinishing());
     }
 
     @Test

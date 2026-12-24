@@ -23,11 +23,16 @@ public class ProductData {
         public String servingSize;
 
         public Nutriments nutriments;
+
+        /** False when the database has no carbs value, which is not the same as 0g. */
+        public boolean hasCarbs() {
+            return nutriments != null && nutriments.carbohydrates100g != null;
+        }
     }
 
     public static class Nutriments {
         @SerializedName("carbohydrates_100g")
-        public double carbohydrates100g;
+        public Double carbohydrates100g; // null when missing
 
         @SerializedName("sugars_100g")
         public double sugars100g;

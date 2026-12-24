@@ -55,7 +55,8 @@ public class ProductCacheRepository {
     }
 
     public void store(String source, String barcode, ProductData.Product product) {
-        if (barcode == null || barcode.isEmpty() || product == null) return;
+        // without a carbs value a cached copy would look like 0g carbs
+        if (barcode == null || barcode.isEmpty() || product == null || !product.hasCarbs()) return;
         String normalizedSource = normalizeSource(source);
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         db.beginTransaction();
@@ -66,7 +67,7 @@ public class ProductCacheRepository {
             cv.put("barcode", barcode);
             cv.put("product_name", product.productName);
             cv.put("brands", product.brands);
-            cv.put("carbs_per_100g", product.nutriments != null ? product.nutriments.carbohydrates100g : 0.0);
+            cv.put("carbs_per_100g", product.nutriments.carbohydrates100g);
             cv.put("serving_size", product.servingSize);
             cv.put("gi_override", existingGiOverride);
             cv.put("fetched_at", System.currentTimeMillis());
