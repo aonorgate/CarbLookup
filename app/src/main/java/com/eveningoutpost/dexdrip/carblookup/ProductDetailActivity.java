@@ -446,6 +446,10 @@ public class ProductDetailActivity extends AppCompatActivity {
                 brand = manualBrandEditText.getText().toString().trim();
             }
             double portionGrams = gramsForDisplayAmount(Double.parseDouble(portionText));
+            if (!(portionGrams > 0)) {
+                Toast.makeText(this, R.string.carblookup_please_enter_portion, Toast.LENGTH_SHORT).show();
+                return;
+            }
             if (portionGrams > MAX_PORTION_GRAMS) {
                 Toast.makeText(this, getString(R.string.carblookup_portion_too_large, (int) MAX_PORTION_GRAMS), Toast.LENGTH_SHORT).show();
                 return;

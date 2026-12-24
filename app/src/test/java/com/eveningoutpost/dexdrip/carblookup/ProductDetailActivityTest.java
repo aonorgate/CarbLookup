@@ -63,6 +63,25 @@ public class ProductDetailActivityTest extends RobolectricTestWithConfig {
     }
 
     @Test
+    public void zeroPortion_isRefusedWithoutCrashing() {
+        Intent intent = new Intent();
+        intent.putExtra(ProductDetailActivity.EXTRA_MANUAL_ENTRY, true);
+        TestProductDetailActivity activity = Robolectric.buildActivity(TestProductDetailActivity.class, intent)
+                .create()
+                .start()
+                .resume()
+                .get();
+        ((EditText) activity.findViewById(R.id.manualProductNameEditText)).setText("Soup");
+        ((EditText) activity.findViewById(R.id.manualCarbsPer100gEditText)).setText("8.5");
+        ((EditText) activity.findViewById(R.id.portionGramsEditText)).setText("0");
+
+        activity.findViewById(R.id.addToMealButton).performClick();
+
+        assertFalse(activity.isFinishing());
+        assertEquals("Please enter a portion size", ShadowToast.getTextOfLatestToast());
+    }
+
+    @Test
     public void lookedUpProduct_withoutCarbsAsksForThem() {
         final ProductData.Product product = new ProductData.Product();
         product.productName = "Mystery Bar";
