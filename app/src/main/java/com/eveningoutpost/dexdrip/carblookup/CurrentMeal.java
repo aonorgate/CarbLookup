@@ -75,6 +75,16 @@ class CurrentMeal {
         editingItemIndex = -1;
     }
 
+    int editingItemIndex() {
+        return editingItemIndex;
+    }
+
+    void restore(List<MealItem> savedItems, int savedEditingItemIndex) {
+        items.clear();
+        addAll(savedItems);
+        editingItemIndex = savedEditingItemIndex < items.size() ? savedEditingItemIndex : -1;
+    }
+
     void cancelEdit() {
         editingItemIndex = -1;
     }

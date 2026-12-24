@@ -3,6 +3,7 @@ package com.eveningoutpost.dexdrip.carblookup;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.os.Bundle;
 import android.os.Looper;
 import android.view.View;
 import android.widget.Button;
@@ -26,6 +27,7 @@ import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import org.junit.Before;
 import org.junit.Test;
 import org.robolectric.Robolectric;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.shadows.ShadowActivity.IntentForResult;
 import org.robolectric.shadows.ShadowAlertDialog;
 
@@ -50,6 +52,27 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         TestCarbLookupActivity.sourceOverride = FoodDbSource.WORLD;
         TestCarbLookupActivity.hourOverride = 12;
         TestCarbLookupActivity.currentTimeOverride = null;
+    }
+
+    @Test
+    public void currentMeal_survivesRecreation() {
+        TestCarbLookupActivity.mealRepositoryOverride = mock(MealRepository.class);
+        TestCarbLookupActivity.recipeRepositoryOverride = mock(RecipeRepository.class);
+        ActivityController<TestCarbLookupActivity> first = Robolectric.buildActivity(TestCarbLookupActivity.class).setup();
+        first.get().onActivityResult(1002, Activity.RESULT_OK, toastResult());
+        ((EditText) first.get().findViewById(R.id.mealNotesEditText)).setText("with butter");
+        ((EditText) first.get().findViewById(R.id.currentMealClockTimeEditText)).setText("09:15");
+        Bundle state = new Bundle();
+        first.saveInstanceState(state);
+
+        TestCarbLookupActivity activity = Robolectric.buildActivity(TestCarbLookupActivity.class).setup(state).get();
+
+        ListView mealList = activity.findViewById(R.id.currentMealListView);
+        assertEquals(1, mealList.getAdapter().getCount());
+        assertEquals("Toast", ((MealItem) mealList.getAdapter().getItem(0)).productName);
+        assertEquals("Carbs: 18.5g", ((TextView) activity.findViewById(R.id.carbsResultTextView)).getText().toString());
+        assertEquals("with butter", ((EditText) activity.findViewById(R.id.mealNotesEditText)).getText().toString());
+        assertEquals("09:15", ((EditText) activity.findViewById(R.id.currentMealClockTimeEditText)).getText().toString());
     }
 
     @Test

@@ -31,9 +31,13 @@ import com.eveningoutpost.dexdrip.carblookup.model.Recipe;
 import com.eveningoutpost.dexdrip.carblookup.standard.StandardCarbItem;
 import com.eveningoutpost.dexdrip.carblookup.utils.CarbLookupCalculator;
 import com.eveningoutpost.dexdrip.models.JoH;
+import com.eveningoutpost.dexdrip.models.UserError;
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
 import java.text.SimpleDateFormat;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
@@ -43,6 +47,8 @@ import java.util.regex.Pattern;
 
 public class CarbLookupActivity extends AppCompatActivity {
 
+    private static final String STATE_MEAL_ITEMS = "carblookup_meal_items";
+    private static final String STATE_EDITING_INDEX = "carblookup_editing_index";
     private static final int REQUEST_CAMERA_PERMISSION = 1001;
     private static final int REQUEST_PRODUCT_DETAIL = 1002;
     private static final int REQUEST_TEMPLATE_PICK = 1003;
@@ -138,7 +144,30 @@ public class CarbLookupActivity extends AppCompatActivity {
         myRecipesButton.setOnClickListener(v ->
                 startActivityForResult(new Intent(this, RecipeListActivity.class), REQUEST_TEMPLATE_PICK));
 
+        restoreCurrentMeal(savedInstanceState);
         focusMealNotes();
+    }
+
+    /** Keeps the meal through rotation, and when Android closes the app behind the scanner. */
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_MEAL_ITEMS, new Gson().toJson(currentMeal.getItems().toArray(new MealItem[0])));
+        outState.putInt(STATE_EDITING_INDEX, currentMeal.editingItemIndex());
+    }
+
+    private void restoreCurrentMeal(Bundle state) {
+        String json = state != null ? state.getString(STATE_MEAL_ITEMS) : null;
+        if (json == null) {
+            return;
+        }
+        try {
+            currentMeal.restore(Arrays.asList(new Gson().fromJson(json, MealItem[].class)),
+                    state.getInt(STATE_EDITING_INDEX, -1));
+            updateMealDisplay();
+        } catch (JsonParseException e) {
+            UserError.Log.e("CarbLookupActivity", "Could not restore the current meal: " + e);
+        }
     }
 
     @Override
