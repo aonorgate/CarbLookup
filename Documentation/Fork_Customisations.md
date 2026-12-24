@@ -290,6 +290,7 @@ The fork is refreshed from upstream master with merge commits, never rebases, so
 |---|---|---|
 | 24 Nov 2026 | 567 | Only conflict was the end of `strings.xml`, where both sides added strings. Tag `pre-refresh-2026-11-24` marks the state before it. Building moved to JDK 17. |
 | 19 Dec 2026 | 58 | Merge commit `7ce17486c`. |
+| 24 Dec 2026 | 4 | No conflicts. Up to upstream `c3c833a17`: alert sound crash fix, missed reading alerts no longer cut off by glucose checks, Libre readings from a sensor's first hour not stored. |
 
 To refresh:
 
