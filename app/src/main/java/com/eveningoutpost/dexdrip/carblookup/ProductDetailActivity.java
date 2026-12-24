@@ -503,25 +503,30 @@ public class ProductDetailActivity extends AppCompatActivity {
         return info;
     }
 
-    private double parseGramAmount(String text) {
+    // the unit must be a whole word: "1 large egg" is not one litre, "1 glass" is not one gram
+    private static final String AMOUNT = "(\\d+(?:\\.\\d+)?)\\s*(kg|gms?|grs?|g|mg|ml|l|grams?|milligrams?|kilograms?|milliliters?|millilitres?|liters?|litres?)(?![a-z])";
+    private static final Pattern AMOUNT_PATTERN = Pattern.compile(AMOUNT);
+    private static final Pattern MULTIPLIED_AMOUNT_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*[x×]\\s*" + AMOUNT);
+
+    static double parseGramAmount(String text) {
         if (text == null) {
             return 0.0;
         }
         String normalized = text.toLowerCase(Locale.US).replace(',', '.');
-        Matcher multiplierMatcher = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*[x×]\\s*(\\d+(?:\\.\\d+)?)\\s*(kg|g|mg|ml|l|grams?|milligrams?|kilograms?|milliliters?|millilitres?|liters?|litres?)").matcher(normalized);
+        Matcher multiplierMatcher = MULTIPLIED_AMOUNT_PATTERN.matcher(normalized);
         if (multiplierMatcher.find()) {
             double count = Double.parseDouble(multiplierMatcher.group(1));
             double amount = Double.parseDouble(multiplierMatcher.group(2));
             return count * convertToGrams(amount, multiplierMatcher.group(3));
         }
-        Matcher matcher = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*(kg|g|mg|ml|l|grams?|milligrams?|kilograms?|milliliters?|millilitres?|liters?|litres?)").matcher(normalized);
+        Matcher matcher = AMOUNT_PATTERN.matcher(normalized);
         if (matcher.find()) {
             return convertToGrams(Double.parseDouble(matcher.group(1)), matcher.group(2));
         }
         return 0.0;
     }
 
-    private double convertToGrams(double amount, String unit) {
+    private static double convertToGrams(double amount, String unit) {
         if (unit.startsWith("kg") || unit.startsWith("kilogram")) {
             return amount * 1000.0;
         }

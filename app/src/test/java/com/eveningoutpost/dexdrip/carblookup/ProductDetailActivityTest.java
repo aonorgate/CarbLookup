@@ -62,6 +62,20 @@ public class ProductDetailActivityTest extends RobolectricTestWithConfig {
     }
 
     @Test
+    public void parseGramAmount_onlyMatchesWholeUnits() {
+        assertEquals(50.0, ProductDetailActivity.parseGramAmount("1 large egg (50 g)"), 0.01);
+        assertEquals(200.0, ProductDetailActivity.parseGramAmount("1 glass (200 ml)"), 0.01);
+        assertEquals(80.0, ProductDetailActivity.parseGramAmount("2 large slices (80g)"), 0.01);
+        assertEquals(0.0, ProductDetailActivity.parseGramAmount("1 large egg"), 0.01);
+        assertEquals(37.5, ProductDetailActivity.parseGramAmount("37,5g"), 0.01);
+        assertEquals(30.0, ProductDetailActivity.parseGramAmount("30 gr"), 0.01);
+        assertEquals(1500.0, ProductDetailActivity.parseGramAmount("1.5 L"), 0.01);
+        assertEquals(0.5, ProductDetailActivity.parseGramAmount("500 mg"), 0.01);
+        assertEquals(1980.0, ProductDetailActivity.parseGramAmount("6 x 330 ml"), 0.01);
+        assertEquals(2000.0, ProductDetailActivity.parseGramAmount("2 kilograms"), 0.01);
+    }
+
+    @Test
     public void missingBarcode_finishesImmediately() {
         ProductDetailActivity activity = Robolectric.buildActivity(ProductDetailActivity.class)
                 .create()
