@@ -114,10 +114,16 @@ public class MealDetailActivity extends AppCompatActivity {
     }
 
     protected void deleteAssociatedTreatment(MealSummary meal) {
+        deleteLinkedTreatment(meal);
+    }
+
+    /**
+     * Only ever deletes the treatment this meal created. Matching by time instead could remove
+     * something else logged at the same moment, such as an insulin dose.
+     */
+    static void deleteLinkedTreatment(MealSummary meal) {
         if (meal.treatmentUuid != null && !meal.treatmentUuid.isEmpty()) {
             Treatments.delete_by_uuid(meal.treatmentUuid, true);
-        } else {
-            Treatments.delete_by_timestamp(meal.savedAt, 1500, true);
         }
     }
 }

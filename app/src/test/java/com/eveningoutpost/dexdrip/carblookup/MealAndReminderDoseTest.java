@@ -57,6 +57,19 @@ public class MealAndReminderDoseTest extends RobolectricTestWithConfig {
     }
 
     @Test
+    public void deletingMealWithoutTreatment_keepsDoseLoggedAtSameMoment() {
+        final long now = JoH.tsl();
+        final Reminder reminder = dueDoseReminder(now - 60_000);
+        ReminderDoseLogger.logDose(reminder, now);
+        final MealSummary meal = new MealSummary("Eggs", 0);
+        meal.savedAt = now;
+
+        MealDetailActivity.deleteLinkedTreatment(meal);
+
+        assertThat(Treatments.byuuid(ReminderDoseLogger.uuidFor(reminder))).isNotNull();
+    }
+
+    @Test
     public void mealAndDoseAtSameMoment_areSeparateTreatments() {
         final long now = JoH.tsl();
         final Reminder reminder = dueDoseReminder(now - 60_000);
@@ -81,8 +94,7 @@ public class MealAndReminderDoseTest extends RobolectricTestWithConfig {
         final MealSummary meal = logMeal(now);
         ReminderDoseLogger.logDose(reminder, now);
 
-        // what MealHistoryActivity / MealDetailActivity do when a meal is deleted
-        Treatments.delete_by_uuid(meal.treatmentUuid, true);
+        MealDetailActivity.deleteLinkedTreatment(meal);
 
         assertThat(Treatments.byuuid(meal.treatmentUuid)).isNull();
         assertThat(Treatments.byuuid(ReminderDoseLogger.uuidFor(reminder))).isNotNull();

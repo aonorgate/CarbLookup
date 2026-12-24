@@ -12,7 +12,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
 import com.eveningoutpost.dexdrip.models.JoH;
-import com.eveningoutpost.dexdrip.models.Treatments;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 
 import java.util.ArrayList;
@@ -61,11 +60,7 @@ public class MealHistoryActivity extends AppCompatActivity {
                     .setTitle(R.string.carblookup_delete_meal_title)
                     .setMessage(getString(R.string.carblookup_delete_meal_message, meal.name))
                     .setPositiveButton(R.string.carblookup_context_delete, (d, w) -> {
-                        if (meal.treatmentUuid != null && !meal.treatmentUuid.isEmpty()) {
-                            Treatments.delete_by_uuid(meal.treatmentUuid, true);
-                        } else {
-                            Treatments.delete_by_timestamp(meal.savedAt, 1500, true);
-                        }
+                        MealDetailActivity.deleteLinkedTreatment(meal);
                         mealRepository.deleteMeal(meal.id);
                         loadMeals();
                         Toast.makeText(this, R.string.carblookup_meal_deleted, Toast.LENGTH_SHORT).show();
