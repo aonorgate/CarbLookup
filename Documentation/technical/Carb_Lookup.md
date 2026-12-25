@@ -165,6 +165,7 @@ Everything outside the `carblookup` package is kept small, so that merging upstr
 | `xdrip_plus_prefs.xml`, `Preferences.java`, `arrays.xml` | The food database setting |
 | `strings.xml`, `colors.xml` | Text and one colour |
 | `build.gradle`, ProGuard files | On-device tests, and classes they need kept |
+| `etc/CheckBuild/check-release.sh` | App size limit raised from 22 to 24 MB |
 
 ## Tests
 
