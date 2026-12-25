@@ -1,11 +1,10 @@
-# Fork Customisations (aonorgate/CarbLookup)
+# Personal customisations (`personal` branch)
 
-This fork of [NightscoutFoundation/xDrip](https://github.com/NightscoutFoundation/xDrip) adds a carb calculator, reminder dose logging, a Semglee insulin profile, a lock screen chart, and several home chart changes. This page lists every customisation: what it does, where to switch it on, and where the code lives.
+The `personal` branch is `master` (xDrip+ with Carb Lookup) plus the changes on this page: what each one does, where to switch it on, and where the code lives. For Carb Lookup itself, see the [Carb Lookup guide](Carb_Lookup_Guide.md).
 
-The fork is kept for personal use. None of these changes have been offered upstream.
+These are for personal use. None of them have been offered to the xDrip project.
 
 - [Branches and building](#branches-and-building)
-- [Carb Lookup (carb calculator)](#carb-lookup-carb-calculator)
 - [Reminder dose logging](#reminder-dose-logging)
 - [Semglee insulin profile](#semglee-insulin-profile)
 - [Lock screen number wall](#lock-screen-number-wall)
@@ -14,12 +13,10 @@ The fork is kept for personal use. None of these changes have been offered upstr
 - [Chart element toggles](#chart-element-toggles)
 - [90 day stats in the header](#90-day-stats-in-the-header)
 - [Nightscout refresh button](#nightscout-refresh-button)
-- [Favourites shortcut and quick log](#favourites-shortcut-and-quick-log)
 - [Delete a treatment from the chart](#delete-a-treatment-from-the-chart)
-- [Insulin dose with a meal](#insulin-dose-with-a-meal)
 - [General bug fixes](#general-bug-fixes)
 - [Settings reference](#settings-reference)
-- [Upstream refreshes](#upstream-refreshes)
+- [Keeping up with xDrip+](#keeping-up-with-xdrip)
 - [Change history](#change-history)
 
 ---
@@ -28,8 +25,10 @@ The fork is kept for personal use. None of these changes have been offered upstr
 
 | Branch | Contents |
 |---|---|
-| `CarbLookup` | Main branch: everything on this page |
-| `reminder-dose` | Reminder dose logging only, built from upstream master |
+| `master` | xDrip+ with Carb Lookup only |
+| `personal` | `master` plus everything on this page. This is the version on the phone |
+
+**Where a change goes:** Carb Lookup changes are made on `master`, then merged into `personal`. Everything else is made on `personal`. `personal` is never merged into `master`.
 
 **Building** needs JDK 17, matching upstream CI. The debug build used on the phone is the `fastDebug` variant:
 
@@ -40,32 +39,6 @@ The fork is kept for personal use. None of these changes have been offered upstr
 The APK is written to `app/build/outputs/apk/fast/debug/app-fast-debug.apk`. The version name includes the git commit hash, so commit before the final build.
 
 **Signing:** builds are signed with the laptop's debug keystore. A phone that already has an xDrip signed with a different key must uninstall it before this build will install over it. That uninstall wipes xDrip's data, so export settings first.
-
----
-
-## Carb Lookup (carb calculator)
-
-A carbohydrate calculator, meal logger and recipe manager, opened from the knife-and-fork icon on the home screen or from the menu.
-
-- **Barcode scan** looks products up in Open Food Facts. Pick the region under Settings → Profile → **Food Database Source**: World, US, UK, France or Germany.
-- **Item Search** searches Open Food Facts by name.
-- **Manual Entry** for foods with no barcode.
-- **Common Foods** is a built-in list of everyday foods in 12 groups, with small, medium and large portions. Names and portions follow the food database region (US, UK or European). The **Meat, fish & eggs** group was added on 20 December 2026. Most plain meat and fish is 0 g carbs, while breaded, battered and processed items carry carbs, for example sausages, fish fingers, nuggets, black pudding and sausage rolls.
-- **Your own common foods:** put a JSON file at `/sdcard/xdrip/common_foods.json` to add items or override built-in ones. Items are matched by category and name. Format details are in [Carb_Lookup.md](technical/Carb_Lookup.md#user-customisable-common-foods-json-file).
-- **Current meal:** build a meal from several items, then set its meal time (breakfast, lunch, dinner or snack), clock time and notes. Logging it creates a carb treatment in xDrip.
-- **After logging** a meal or a recipe, Carb Lookup closes and returns to the home chart.
-- **Meal note for Nightscout:** each logged meal's carb treatment carries a short note, which is uploaded to Nightscout with the carbs. For example: `Meal: Breakfast 09:15 | Weetabix 38g 25.7C; Semi-skimmed milk 150g 7.2C | GL 12 | with banana`.
-  - The note starts with `Meal:` and the meal's name and time.
-  - Items follow with portion and carbs, largest carbs first, then the total glycaemic load if known, then your own meal notes. Sections are separated by `|`.
-  - It is kept under 250 characters. Long meals end with `+N more`.
-- **Recipes (templates):** save a meal as a reusable recipe, then log a number of portions.
-- **Favourites:** frequently used items with a default portion.
-- **Meal History:** saved meals for the last 30, 90 or 180 days. Copy one back into the current meal, or delete it along with its xDrip treatment.
-
-Carb Lookup keeps its own database (`CarbLookupDatabase.db`), separate from xDrip's main database.
-
-**Code:** `app/src/main/java/com/eveningoutpost/dexdrip/carblookup/`
-**Details:** [technical/Carb_Lookup.md](technical/Carb_Lookup.md)
 
 ---
 
@@ -207,18 +180,6 @@ The icon is only shown when the data source is Nightscout follower.
 
 ---
 
-## Favourites shortcut and quick log
-
-- **Star icon** on the home screen, below the Carb Lookup knife and fork, opens your Carb Lookup favourites. Undo and redo now sit below it.
-- **Log button** (plus, next to edit and delete) on every favourites row logs that item as a meal of its own, without the meal page. A short confirm box shows the item's usual portion and its carbs. You can change the grams before tapping **Log now**.
-- The logged meal is the same as saving it from the meal page: it goes into meal history, the carb treatment is created with its Nightscout meal note, the favourite's use count goes up, and the meal is named and timed by the time of day, for example `Lunch 12:30`.
-- Opened from the star, tapping a row also asks to log it. Afterwards you return to the chart.
-- Opened from the meal page, tapping a row still adds it to the meal you're building. The log button logs the item on its own and takes you back to that meal, unchanged.
-
-**Code:** `carblookup/FavoriteItemsActivity.java` (`confirmQuickLog`, `quickLog`), `carblookup/FavoriteQuickLog.java`
-
----
-
 ## Delete a treatment from the chart
 
 Tap a dose or carb entry on the home chart. The bar at the bottom shows what it is and offers **Options**, with:
@@ -228,18 +189,6 @@ Tap a dose or carb entry on the home chart. The bar at the bottom shows what it 
 Upstream xDrip could only delete the most recent treatment, by voice ("delete last treatment"), or undo within 30 minutes. If entries overlap on the chart, such as a meal and its insulin, **Options** first asks which one you mean. Pen-synced doses keep xDrip's own Adjust Dose box. Tapping a glucose reading or a note works as before.
 
 **Code:** `ui/dialog/TreatmentDeleteDialog.java`, `BgGraphBuilder` (each treatment point carries its ID)
-
----
-
-## Insulin dose with a meal
-
-**Add insulin** on the meal page, next to **Log meal**, opens the standard insulin popup with only the insulin choices. The tick puts the dose on the button, for example "6 U Novorapid". Nothing is logged at that point.
-- **Log meal** shows the carbs, insulin and time together, and logs both when you confirm.
-- Tap the button again to change or remove the dose. **Clear** removes it, and leaving the page discards it.
-- The dose is logged as its own treatment at the meal's time (one second later). Deleting the meal from the history never deletes the dose; delete that from the chart.
-- With a dose waiting, a meal time over an hour ahead is refused, because xDrip won't log insulin that far ahead.
-
-**Code:** `carblookup/MealDose.java`, `CarbLookupActivity`, `MealLogService.logDose`, `PhoneKeypadInputActivity` (`EXTRA_DOSE_ONLY`)
 
 ---
 
@@ -254,17 +203,21 @@ These are fixes to existing xDrip behaviour, as opposed to new features.
 | 20 Dec 2026 | Configure number wall | The preview did not match the lock screen, and a large number was drawn with clipped edges. | The preview is cropped to the visible screen at 1:1. The number is capped at 96% of the screen width and drawn from its true text bounds. |
 | 21 Dec 2026 | Add treatment (keypad) with Multiple insulin types on | The insulin type buttons, for example NovoRapid and Semglee, were out of line when one name wrapped onto two lines and the other did not. The row aligned the buttons by text baseline. | The row no longer aligns by baseline. All three buttons are the same height, with the text centred and up to two lines (`keypad_activity_phone.xml`). |
 | 22 Dec 2026 | Add treatment (keypad) | The window was narrow (about 260dp). The header text ran under the tick in the top right, and insulin names such as NovoRapid still wrapped onto two lines. | The window is wider (about 310dp, at most 92% of the screen). The header keeps clear of the tick, and insulin names stay on one line, shrinking slightly if needed (`PhoneKeypadInputActivity`, `keypad_activity_phone.xml`). |
+| 25 Dec 2026 | Nightscout follower | Readings dated in the future were accepted, and readings that reached Nightscout late were missed. A new phone only got the latest few readings. | Future readings are ignored, the last day is checked again every 15 minutes, and a new phone fetches the last 24 hours. |
+| 25 Dec 2026 | Nightscout treatments | One bad record stopped the rest. Treatments deleted on the phone could come back. | Each record is handled on its own, and local deletes and edits are remembered. |
+| 25 Dec 2026 | Nightscout uploads | A treatment upload or delete that failed was marked as sent and never retried. | It stays queued until Nightscout has it, and one refused treatment no longer holds up the others. |
+| 25 Dec 2026 | Alerts | The missed reading alert gave up after 6 hours without readings, and the persistent high alert didn't notice a changed High Value. | The missed reading alert continues for 24 hours, and persistent high uses the current High Value. |
+| 25 Dec 2026 | Reminder doses | An automatic dose could be logged long after it was due. | More than an hour late, the reminder asks instead of logging. |
+| 25 Dec 2026 | Insulin on board | A dose with an unknown insulin name broke the calculation. | It counts as bolus insulin. |
 
 ---
 
 ## Settings reference
 
-All keys added by the fork:
+Keys added by the changes on this page. Carb Lookup's own settings are in its guide.
 
 | Key | Type | Default | Where |
 |---|---|---|---|
-| `carblookup_food_db_source` | list | World | Profile → Food Database Source |
-| `carblookup_history_retention_days` | list | 90 | Carb Lookup → Meal History |
 | `number_wall_chart` | checkbox | off | Number wall on lock screen → Show BG chart |
 | `numberwall_chart_y_param` | slider 0–100 | 62 | Configure number wall → chart slider |
 | `bg_chart_line` | checkbox | off | Graph Settings → Draw glucose as a line |
@@ -282,24 +235,29 @@ Reminder dose details are stored on each reminder in the `dose_units`, `dose_ins
 
 ---
 
-## Upstream refreshes
+## Keeping up with xDrip+
 
-The fork is refreshed from upstream master with merge commits, never rebases, so the fork's own commits stay intact.
+Updates flow one way: xDrip+ → `master` → `personal`. Always merge, never rebase or force push.
+
+```bash
+git fetch upstream
+```
+
+```bash
+git switch master && git merge upstream/master
+```
+
+```bash
+git switch personal && git merge master
+```
+
+Test and push `master` before merging it into `personal`, then test `personal` too. If a string conflicts in `app/src/main/res/values/strings.xml`, it is usually two additions side by side: keep both.
 
 | Date | Upstream commits merged | Notes |
 |---|---|---|
 | 24 Nov 2026 | 567 | Only conflict was the end of `strings.xml`, where both sides added strings. Tag `pre-refresh-2026-11-24` marks the state before it. Building moved to JDK 17. |
 | 19 Dec 2026 | 58 | Merge commit `7ce17486c`. |
 | 24 Dec 2026 | 4 | No conflicts. Up to upstream `c3c833a17`: alert sound crash fix, missed reading alerts no longer cut off by glucose checks, Libre readings from a sensor's first hour not stored. |
-
-To refresh:
-
-```bash
-git fetch upstream
-git merge upstream/master
-```
-
-New strings from both sides usually meet at the end of `app/src/main/res/values/strings.xml`. Keep both sets.
 
 ---
 
@@ -325,5 +283,3 @@ New strings from both sides usually meet at the end of `app/src/main/res/values/
 | 22 Dec 2026 | see git log | Nightscout refresh button, favourites shortcut and quick log, "Shade BG area" name |
 | 22 Dec 2026 | see git log | Delete a treatment by tapping it on the chart |
 | 23 Dec 2026 | see git log | Insulin dose with a meal; choose between overlapping entries on the chart |
-
-The original Carb Lookup module predates this table. See [CarbLookup_Branch_Summary.md](../CarbLookup_Branch_Summary.md) for its file-by-file breakdown.

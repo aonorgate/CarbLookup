@@ -1,4 +1,6 @@
-# Carb Lookup
+# Carb Lookup: technical notes
+
+For how to use it, see the [Carb Lookup guide](../Carb_Lookup_Guide.md).
 
 Carb Lookup is an Activity-based Java feature under `com.eveningoutpost.dexdrip.carblookup`. It uses a separate `SQLiteOpenHelper` database, `CarbLookupDatabase`, rather than the main xDrip ActiveAndroid database.
 
@@ -104,27 +106,65 @@ Example:
 
 `StandardCarbFileLoader` handles reading, caching, and merging. Tests for this feature are in `StandardCarbFileLoaderTest`.
 
-## Templates
+## Recipes
 
-The Carb Lookup home page can create templates from the current meal. The Add Template button opens `RecipeEditActivity` and passes a copied snapshot of the current meal items as new recipe ingredients. The current meal stays unchanged, and the recipe editor owns its copy until the user saves or discards the template.
+The code and some string names call recipes "templates". On screen they are always recipes.
 
-The home page keeps saved-content actions at the top: Add Template, Saved Recipes, Favourites, and Meal History. Tapping a Favourite row adds it to the current meal immediately when it has a default portion; the row edit and delete icons remain separate actions. New-item actions stay below the meal logging area: Scan Barcode, Manual Entry, Item Search, and Common Foods. The recipe editor keeps its ingredient-adding actions at the bottom near Save Recipe.
+The Carb Lookup home page can create recipes from the current meal. The **Add Recipe** button opens `RecipeEditActivity` and passes a copied snapshot of the current meal items as new recipe ingredients. The current meal stays unchanged, and the recipe editor owns its copy until the user saves or discards the recipe.
 
-Saved templates can be deleted from the list context menu, the edit screen, or the recipe detail page. The recipe detail page exposes delete as a top-right bin icon, uses the same confirmation strings as the other deletion flows, and returns without adding anything to the current meal when deletion is confirmed.
+The home page keeps saved-content actions at the top: Add Recipe, Saved Recipes, Favourites, and Meal History. Tapping a Favourite row adds it to the current meal immediately when it has a default portion; the row log, edit and delete icons are separate actions. New-item actions stay below the meal logging area: Scan Barcode, Manual Entry, Item Search, and Common Foods. The recipe editor keeps its ingredient-adding actions at the bottom near Save Recipe.
+
+Saved recipes can be deleted from the list context menu, the edit screen, or the recipe detail page. The recipe detail page exposes delete as a top-right bin icon, uses the same confirmation strings as the other deletion flows, and returns without adding anything to the current meal when deletion is confirmed.
 
 ## Meal History
 
 Saved meals store notes and a structured meal-time key (`any`, `breakfast`, `lunch`, `dinner`, or `snack`) in `saved_meals`. The meal history row shows notes followed by the meal-time label when both exist, for example `Cornflakes with milk - Breakfast`.
 
-Opening a meal history row shows Meal Details. The header keeps the copy action and delete action together as icon buttons: copy returns the saved meal id so the current meal can reuse its items, while delete asks for confirmation, removes the saved meal, and removes the associated xDrip treatment by `treatmentUuid` when available or by timestamp fallback.
+Opening a meal history row shows Meal Details. The header keeps the copy action and delete action together as icon buttons: copy returns the saved meal id so the current meal can reuse its items, while delete asks for confirmation, removes the saved meal, and removes the xDrip treatment the meal created, found by `treatmentUuid`. There is deliberately no match by time, because that could delete an insulin dose logged at the same moment.
 
-The home page also has an editable `HH:mm` clock-time field beside the meal-time dropdown. It defaults to the current time, accepts `H:mm` or `HH:mm`, and controls the timestamp used for both the saved meal record and the xDrip carb treatment. Use it when logging a meal eaten earlier the same day.
+The home page also has an editable `HH:mm` clock-time field beside the meal-time dropdown. It defaults to the current time, accepts `H:mm` or `HH:mm`, and controls the timestamp used for both the saved meal record and the xDrip carb treatment. Use it when logging a meal eaten earlier. A time that would be more than an hour ahead is taken as yesterday when that is within the last 12 hours, for example 23:50 entered at 00:10. Otherwise it is refused, because xDrip does not accept treatments more than an hour ahead.
 
 Logging a meal from the home page, or a recipe from its detail page, closes Carb Lookup and returns to the xDrip home chart (`CarbLookupNavigation.returnToChart`, which starts `Home` with `FLAG_ACTIVITY_CLEAR_TOP`).
 
 Logged meals create their carb treatment with `Treatments.createWithNote`, so the treatment's `notes` field holds a one-line description built by `MealNote`: `Meal: <name> | <item> <g>g <carbs>C; ... | GL <n> | <user notes>`. Items are listed largest carbs first, and the note is capped at 250 characters with `+N more`. It is set before the treatment is saved and queued for upload, so Nightscout gets it with the carbs.
 
 Meal History is filtered by a persisted retention-window setting, `carblookup_history_retention_days`. The supported windows are 30, 90, and 180 days, with 90 days as the default. This setting controls which saved meals are listed; it does not delete older saved meal records.
+
+## Insulin Dose with a Meal
+
+`MealDose` holds a dose entered on the meal page. It is kept in memory, and through rotation, until the meal is logged. **Add insulin** opens `PhoneKeypadInputActivity` with `EXTRA_DOSE_ONLY`. In that mode the keypad shows only the insulin choices, keeps its own values, and returns the dose as the activity result instead of logging it.
+
+`MealLogService.logDose` creates the dose as its own treatment, one second after the meal (`DOSE_OFFSET_MS`), so deleting the meal never removes it.
+
+## Favourites and Quick Log
+
+`FavoriteItemsActivity` opens from the star on the home screen, or from the meal page with `EXTRA_PICK_MODE`. The log button on each row (`confirmQuickLog`, `FavoriteQuickLog`) logs that food as a meal of its own.
+
+## Limits and Checks
+
+- Carbs per 100 g over 100 are refused, and a portion must be above zero and no more than 5,000 g.
+- Meals over 150 g of carbs ask for a second look, and meals over 400 g are refused (`LARGE_MEAL_CARBS_G` and `MAX_MEAL_CARBS_G` in `MealLogService`).
+- If xDrip refuses the carb treatment, the meal is not saved and stays on screen.
+- Products with no carbs value in the database ask for one instead of assuming 0 g.
+
+## Backup
+
+`Backup` includes `CarbLookupDatabase.db` (`CarbLookupDatabase.prepareForBackup`). Backups made before this was added still restore, without Carb Lookup data.
+
+## Changes to xDrip's Own Files
+
+Everything outside the `carblookup` package is kept small, so that merging upstream stays easy:
+
+| File | Change |
+|---|---|
+| `Home.java`, `activity_home.xml`, `menu_home.xml` | Knife and fork, star, and menu entry |
+| `AndroidManifest.xml` | Carb Lookup's screens |
+| `Treatments.java` | `createWithNote`, so the carbs and note are saved and uploaded together |
+| `PhoneKeypadInputActivity.java`, `keypad_activity_phone.xml` | Dose-only mode, and a wider window so the insulin names fit |
+| `Backup.java`, `BackupActivity.java`, `BackupMetaData.java` | Carb Lookup's database in backups, and safer restores |
+| `xdrip_plus_prefs.xml`, `Preferences.java`, `arrays.xml` | The food database setting |
+| `strings.xml`, `colors.xml` | Text and one colour |
+| `build.gradle`, ProGuard files | On-device tests, and classes they need kept |
 
 ## Tests
 
@@ -135,14 +175,14 @@ Focused coverage includes:
 - Open Food Facts search request shape, empty-query behavior, malformed search responses, and filtering unusable results
 - Common Foods group display, row styling, Back navigation, regional item launch, category filtering, cheese entries, liquid ml row display, and data invariants
 - Common Foods JSON file loading, user overrides, additions, liquid items, invalid JSON fallback, unknown category skipping, seed file export, and cache invalidation
-- Template creation from current meal items, recipe-editor ingredient prefill, edit-screen deletion, and recipe detail deletion
+- Recipe creation from current meal items, recipe-editor ingredient prefill, edit-screen deletion, and recipe detail deletion
 - Editable meal clock-time defaults, historic meal logging timestamps, saved meal-time persistence, Meal History notes-plus-meal-time display, retention-window filtering, Meal Details reuse, and Meal Details deletion
 - Product Detail portion entry, standard-food portion suggestions, liquid ml-to-grams conversion, favorite row selection, favorites, manual entry, and nutrition warnings
 
 Run focused Carb Lookup tests after changes:
 
-```powershell
-$javaPath = (Get-Command java).Source; $env:JAVA_HOME = Split-Path (Split-Path $javaPath -Parent) -Parent; .\gradlew.bat :app:clean :app:testFastDebugUnitTest --tests "com.eveningoutpost.dexdrip.carblookup.*" --no-daemon
+```bash
+./gradlew :app:testFastDebugUnitTest --tests "com.eveningoutpost.dexdrip.carblookup.*"
 ```
 
-Use `:app:clean` for this suite after resource or layout changes. Non-clean runs can hit stale Android resource intermediates in this workspace.
+If resource or layout changes don't seem to be picked up, run `:app:clean` first.
