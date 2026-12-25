@@ -55,6 +55,7 @@ public class MissedDoseCheckTest extends RobolectricTestWithConfig {
 
     @After
     public void closeDatabase() {
+        MealHistoryFixture.restore();
         database.close();
     }
 

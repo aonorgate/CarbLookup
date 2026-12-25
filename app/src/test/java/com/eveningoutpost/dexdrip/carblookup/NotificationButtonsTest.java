@@ -32,6 +32,7 @@ public class NotificationButtonsTest extends RobolectricTestWithConfig {
 
     @After
     public void resetLayout() {
+        MealHistoryFixture.restore();
         Pref.setBoolean("ongoing_notification_aodchipstyle", false);
     }
 

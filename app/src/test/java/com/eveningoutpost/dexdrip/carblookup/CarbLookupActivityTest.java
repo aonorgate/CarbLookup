@@ -24,6 +24,7 @@ import com.eveningoutpost.dexdrip.carblookup.standard.StandardCarbItem;
 import com.eveningoutpost.dexdrip.insulin.InsulinManager;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.robolectric.Robolectric;
@@ -53,6 +54,11 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         TestCarbLookupActivity.sourceOverride = FoodDbSource.WORLD;
         TestCarbLookupActivity.hourOverride = 12;
         TestCarbLookupActivity.currentTimeOverride = null;
+    }
+
+    @After
+    public void restoreSettings() {
+        MealHistoryFixture.restore();
     }
 
     @Test

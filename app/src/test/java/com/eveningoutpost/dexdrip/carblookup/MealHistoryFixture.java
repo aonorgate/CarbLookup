@@ -33,6 +33,14 @@ final class MealHistoryFixture {
         Pref.setString("units", "mmol");
     }
 
+    /** Settings outlive a test class, so put back the ones changed here and in the tests that use this. */
+    static void restore() {
+        for (final String setting : new String[]{"units", "multiple_insulin_types", "compact_persistent_notification",
+                "ongoing_notification_aodchipstyle", MissedDoseCheck.PREF_ENABLED, NotificationButtons.PREF_ENABLED}) {
+            Pref.removeItem(setting);
+        }
+    }
+
     static MealItem item(final String name, final double carbs) {
         final MealItem item = new MealItem();
         item.productName = name;
