@@ -11,6 +11,7 @@ import com.eveningoutpost.dexdrip.models.InsulinInjection;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.Treatments;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -24,6 +25,11 @@ public class RapidDosesTest extends RobolectricTestWithConfig {
     @Before
     public void clear() {
         MealHistoryFixture.reset();
+    }
+
+    @After
+    public void restoreSettings() {
+        MealHistoryFixture.restore();
     }
 
     private double unitsInLastHour() {

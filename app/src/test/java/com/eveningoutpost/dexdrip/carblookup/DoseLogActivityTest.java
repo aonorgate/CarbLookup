@@ -21,6 +21,7 @@ import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.Treatments;
 import com.eveningoutpost.dexdrip.xdrip;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.robolectric.Robolectric;
@@ -36,6 +37,11 @@ public class DoseLogActivityTest extends RobolectricTestWithConfig {
     @Before
     public void clear() {
         MealHistoryFixture.reset();
+    }
+
+    @After
+    public void restoreSettings() {
+        MealHistoryFixture.restore();
     }
 
     private static List<Treatments> treatments() {

@@ -48,6 +48,7 @@ public class SimilarMealTest extends RobolectricTestWithConfig {
 
     @After
     public void closeDatabase() {
+        MealHistoryFixture.restore();
         database.close();
     }
 
