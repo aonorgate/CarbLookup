@@ -8,7 +8,9 @@ import com.eveningoutpost.dexdrip.carblookup.MealSummary;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class MealRepository {
     private final CarbLookupDatabase db;
@@ -28,6 +30,29 @@ public class MealRepository {
 
     public List<MealSummary> getMealsSince(long earliestSavedAt) {
         return getMealSummaries("m.saved_at >= ?", new String[]{String.valueOf(earliestSavedAt)});
+    }
+
+    /** As {@link #getMealsSince}, with each meal's items filled in. */
+    public List<MealSummary> getMealsWithItemsSince(long earliestSavedAt) {
+        List<MealSummary> meals = getMealsSince(earliestSavedAt);
+        Map<Long, MealSummary> mealsById = new HashMap<>();
+        for (MealSummary meal : meals) {
+            mealsById.put(meal.id, meal);
+        }
+        Cursor cursor = db.getReadableDatabase().rawQuery("SELECT i.* FROM saved_meal_items i "
+                + "JOIN saved_meals m ON m.id = i.meal_id WHERE m.saved_at >= ? "
+                + "ORDER BY i.item_order ASC, i.id ASC", new String[]{String.valueOf(earliestSavedAt)});
+        if (cursor != null) {
+            int mealIdIndex = cursor.getColumnIndexOrThrow("meal_id");
+            while (cursor.moveToNext()) {
+                MealSummary meal = mealsById.get(cursor.getLong(mealIdIndex));
+                if (meal != null) {
+                    meal.items.add(cursorToMealItem(cursor));
+                }
+            }
+            cursor.close();
+        }
+        return meals;
     }
 
     private List<MealSummary> getMealSummaries(String whereClause, String[] whereArgs) {

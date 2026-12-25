@@ -214,6 +214,29 @@
             android:label="@string/carblookup_title"
             android:exported="false" />
 
+        <!-- opens over whatever app is in use, and returns to it -->
+        <activity
+            android:name=".carblookup.DoseLogActivity"
+            android:label="@string/carblookup_log_insulin"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=":quicklog"
+            android:theme="@style/CarbLookupQuickBox"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+
+        <activity
+            android:name=".carblookup.SnackLogActivity"
+            android:label="@string/carblookup_log_snack"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=":quicklog"
+            android:theme="@style/CarbLookupQuickBox"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+
+        <receiver
+            android:name=".carblookup.MissedDoseReceiver"
+            android:exported="false" />
+
         <activity
             android:name=".carblookup.ProductDetailActivity"
             android:label="@string/carblookup_product_details"

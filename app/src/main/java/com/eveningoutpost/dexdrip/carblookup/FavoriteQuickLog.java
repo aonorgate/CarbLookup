@@ -6,6 +6,7 @@ import com.eveningoutpost.dexdrip.carblookup.model.FavoriteItem;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
 import com.eveningoutpost.dexdrip.carblookup.utils.CarbLookupCalculator;
 
+import java.util.Calendar;
 import java.util.Locale;
 
 /**
@@ -27,6 +28,22 @@ final class FavoriteQuickLog {
         if (hour >= 11 && hour < 14) return 2;
         if (hour >= 17 && hour < 21) return 3;
         return 4;
+    }
+
+    /** The meal's type; one saved as "any" goes by its time of day. */
+    static String mealTimeKey(final MealSummary meal) {
+        if (meal.mealTime != null && !meal.mealTime.equals(MEAL_KEYS[0])) return meal.mealTime;
+        final Calendar calendar = Calendar.getInstance();
+        calendar.setTimeInMillis(meal.savedAt);
+        return MEAL_KEYS[mealTimeIndexForHour(calendar.get(Calendar.HOUR_OF_DAY))];
+    }
+
+    /** The name to show for one of {@link #MEAL_KEYS}. */
+    static int mealName(final String mealKey) {
+        for (int i = 0; i < MEAL_KEYS.length; i++) {
+            if (MEAL_KEYS[i].equals(mealKey)) return MEAL_NAMES[i];
+        }
+        return MEAL_NAMES[0];
     }
 
     static MealItem toMealItem(final FavoriteItem favorite, final double portionGrams) {

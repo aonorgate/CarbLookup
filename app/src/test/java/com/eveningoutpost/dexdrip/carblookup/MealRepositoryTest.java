@@ -47,6 +47,23 @@ public class MealRepositoryTest extends RobolectricTestWithConfig {
         assertEquals(1, oldMeal.items.size());
     }
 
+    @Test
+    public void mealsWithItems_keepsEachMealsOwnItems() {
+        MealRepository repository = createRepository();
+        long now = 1_800_000_000_000L;
+        repository.saveMeal(meal("Old meal", now - days(100), null, "lunch"));
+        repository.saveMeal(meal("Toast", now - days(2), null, "breakfast"));
+        repository.saveMeal(meal("Soup", now - days(1), null, "lunch"));
+
+        List<MealSummary> meals = repository.getMealsWithItemsSince(now - days(30));
+
+        assertEquals(2, meals.size());
+        assertEquals(1, meals.get(0).items.size());
+        assertEquals("Soup", meals.get(0).items.get(0).productName);
+        assertEquals(1, meals.get(1).items.size());
+        assertEquals("Toast", meals.get(1).items.get(0).productName);
+    }
+
     private MealRepository createRepository() {
         CarbLookupDatabase database = CarbLookupDatabase.createInMemoryInstance(
                 RuntimeEnvironment.getApplication());

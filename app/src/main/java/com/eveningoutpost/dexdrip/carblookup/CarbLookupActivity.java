@@ -7,6 +7,8 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.MenuItem;
+import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -37,13 +39,12 @@ import com.google.gson.JsonParseException;
 import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class CarbLookupActivity extends AppCompatActivity {
 
@@ -60,11 +61,7 @@ public class CarbLookupActivity extends AppCompatActivity {
     static final int REQUEST_INSULIN_DOSE = 1007;
     // xDrip refuses treatments more than an hour ahead, so the dose would be lost
     private static final long MAX_DOSE_AHEAD_MS = 60 * 60 * 1000L;
-    // xDrip refuses treatments more than one hour in the future
-    private static final long MAX_FUTURE_MS = 60 * 60 * 1000L;
-    private static final long MAX_YESTERDAY_AGE_MS = 12 * 60 * 60 * 1000L;
     private static final String[] MEAL_KEYS = {"any", "breakfast", "lunch", "dinner", "snack"};
-    private static final Pattern MEAL_CLOCK_TIME_PATTERN = Pattern.compile("^(\\d{1,2}):(\\d{2})$");
 
     private TextView carbsResultTextView;
     private EditText mealNotesEditText;
@@ -79,6 +76,9 @@ public class CarbLookupActivity extends AppCompatActivity {
     private final CurrentMeal currentMeal = new CurrentMeal();
     private MealItemAdapter mealItemAdapter;
     private Button insulinDoseButton;
+    private TextView similarMealTextView;
+    private View usualFoodsView;
+    private int hintsRequest; // so a slow search never replaces the answer to a newer one
     private MealDose pendingDose; // entered but not logged; only logged together with the meal
 
     @Override
@@ -100,6 +100,8 @@ public class CarbLookupActivity extends AppCompatActivity {
         mealItemAdapter = new MealItemAdapter(this, currentMeal.getItems(),
                 (item, position) -> editMealItem(position),
                 (item, position) -> removeMealItem(position));
+        similarMealTextView = findViewById(R.id.similarMealTextView);
+        usualFoodsView = findViewById(R.id.usualFoodsView);
         setupMealTimeSpinner();
             resetMealClockTimeToNow();
 
@@ -148,6 +150,17 @@ public class CarbLookupActivity extends AppCompatActivity {
 
         restoreCurrentMeal(savedInstanceState);
         focusMealNotes();
+    }
+
+    /** Opened again, from the glucose notification: carry on with a meal, or start one for now. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (currentMeal.isEmpty() && pendingDose == null) {
+            mealTimeSpinner.setSelection(defaultMealTimeIndex());
+            resetMealClockTimeToNow();
+            refreshHints();
+        }
     }
 
     /** Keeps the meal through rotation, and when Android closes the app behind the scanner. */
@@ -199,6 +212,16 @@ public class CarbLookupActivity extends AppCompatActivity {
         mealAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         mealTimeSpinner.setAdapter(mealAdapter);
         mealTimeSpinner.setSelection(defaultMealTimeIndex());
+        mealTimeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                refreshHints();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
     }
 
     private int defaultMealTimeIndex() {
@@ -435,7 +458,7 @@ public class CarbLookupActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.carblookup_invalid_meal_clock_time, Toast.LENGTH_SHORT).show();
             return null;
         }
-        if (timestamp - getCurrentTimeMillis() > MAX_FUTURE_MS) {
+        if (timestamp - getCurrentTimeMillis() > ClockTime.MAX_FUTURE_MS) {
             Toast.makeText(this, R.string.toast_treatment_more_than_one_hour_in_the_future, Toast.LENGTH_LONG).show();
             return null;
         }
@@ -443,58 +466,11 @@ public class CarbLookupActivity extends AppCompatActivity {
     }
 
     private boolean isToday(long timestamp) {
-        Calendar now = Calendar.getInstance();
-        now.setTimeInMillis(getCurrentTimeMillis());
-        Calendar then = Calendar.getInstance();
-        then.setTimeInMillis(timestamp);
-        return now.get(Calendar.YEAR) == then.get(Calendar.YEAR)
-                && now.get(Calendar.DAY_OF_YEAR) == then.get(Calendar.DAY_OF_YEAR);
+        return ClockTime.isSameDay(timestamp, getCurrentTimeMillis());
     }
 
-    /**
-     * The entered clock time today, or yesterday when that would be too far in the future and
-     * yesterday's is recent, e.g. 23:50 entered at 00:10. Null when the time is not valid.
-     */
     private Long selectedMealTimestamp() {
-        int[] mealClockTime = parseMealClockTime();
-        if (mealClockTime == null) {
-            return null;
-        }
-        Calendar calendar = Calendar.getInstance();
-        calendar.setTimeInMillis(getCurrentTimeMillis());
-        calendar.set(Calendar.HOUR_OF_DAY, mealClockTime[0]);
-        calendar.set(Calendar.MINUTE, mealClockTime[1]);
-        calendar.set(Calendar.SECOND, 0);
-        calendar.set(Calendar.MILLISECOND, 0);
-        long today = calendar.getTimeInMillis();
-        if (today - getCurrentTimeMillis() > MAX_FUTURE_MS) {
-            calendar.add(Calendar.DAY_OF_YEAR, -1);
-            long yesterday = calendar.getTimeInMillis();
-            if (getCurrentTimeMillis() - yesterday <= MAX_YESTERDAY_AGE_MS) {
-                return yesterday;
-            }
-        }
-        return today;
-    }
-
-    private int[] parseMealClockTime() {
-        if (mealClockTimeEditText == null) {
-            return null;
-        }
-        Matcher matcher = MEAL_CLOCK_TIME_PATTERN.matcher(mealClockTimeEditText.getText().toString().trim());
-        if (!matcher.matches()) {
-            return null;
-        }
-        try {
-            int hour = Integer.parseInt(matcher.group(1));
-            int minute = Integer.parseInt(matcher.group(2));
-            if (hour < 0 || hour > 23 || minute < 0 || minute > 59) {
-                return null;
-            }
-            return new int[]{hour, minute};
-        } catch (NumberFormatException e) {
-            return null;
-        }
+        return ClockTime.resolve(mealClockTimeEditText.getText().toString(), getCurrentTimeMillis());
     }
 
     private void resetMealClockTimeToNow() {
@@ -504,7 +480,7 @@ public class CarbLookupActivity extends AppCompatActivity {
     }
 
     private String formatMealClockTime(long timestamp) {
-        return new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(timestamp));
+        return ClockTime.format(timestamp);
     }
 
     protected long getCurrentTimeMillis() {
@@ -618,6 +594,59 @@ public class CarbLookupActivity extends AppCompatActivity {
         totalCarbs = currentMeal.totalCarbs();
         mealItemAdapter.notifyDataSetChanged();
         carbsResultTextView.setText(String.format(Locale.getDefault(), getString(R.string.carblookup_carbs_format), totalCarbs));
+        refreshHints();
+    }
+
+    /** An empty meal offers the usual foods; otherwise, what happened after the last meal like this one. */
+    private void refreshHints() {
+        final int request = ++hintsRequest;
+        final List<MealItem> items = new ArrayList<>(currentMeal.getItems());
+        final double carbs = totalCarbs;
+        final String mealTime = selectedMealTimeKey();
+        final long now = getCurrentTimeMillis();
+        if (items.isEmpty()) {
+            showSimilarMeal(null);
+            Background.run(() -> {
+                final List<UsualFood> usual = UsualFood.find(mealRepository, mealTime, now);
+                runOnUiThread(() -> {
+                    if (request == hintsRequest) {
+                        showUsualFoods(usual);
+                    }
+                });
+            });
+            return;
+        }
+        usualFoodsView.setVisibility(View.GONE);
+        Background.run(() -> {
+            final SimilarMeal similar = SimilarMeal.find(mealRepository, items, carbs, mealTime, now);
+            final String text = similar != null ? similar.describe(this, now) : null;
+            runOnUiThread(() -> {
+                if (request == hintsRequest) {
+                    showSimilarMeal(text);
+                }
+            });
+        });
+    }
+
+    private void showUsualFoods(List<UsualFood> foods) {
+        final LinearLayout row = findViewById(R.id.usualFoodsRow);
+        row.removeAllViews();
+        for (UsualFood food : foods) {
+            final Button button = (Button) getLayoutInflater().inflate(R.layout.carblookup_usual_food, row, false);
+            button.setText(food.describe(this));
+            button.setOnClickListener(v -> {
+                if (currentMeal.isEmpty()) { // not twice, for a double tap
+                    reuseMealItems(food.lastMeal.id);
+                }
+            });
+            row.addView(button);
+        }
+        usualFoodsView.setVisibility(foods.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    private void showSimilarMeal(String text) {
+        similarMealTextView.setText(text);
+        similarMealTextView.setVisibility(text != null ? View.VISIBLE : View.GONE);
     }
 
     @Override

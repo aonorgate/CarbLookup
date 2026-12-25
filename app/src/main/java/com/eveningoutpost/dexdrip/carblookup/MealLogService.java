@@ -68,6 +68,9 @@ class MealLogService {
     boolean logDose(MealDose dose, long mealTimestamp) {
         Treatments treatment = createDose(dose, mealTimestamp + DOSE_OFFSET_MS);
         refreshCharts();
+        if (treatment != null && RapidDoses.rapidUnits(treatment) > 0) {
+            MissedDoseCheck.doseLogged();
+        }
         return treatment != null;
     }
 
@@ -87,6 +90,7 @@ class MealLogService {
         }
         meal.treatmentUuid = treatment != null ? treatment.uuid : null;
         mealRepository.saveMeal(meal);
+        MissedDoseCheck.mealLogged(meal, System.currentTimeMillis());
         refreshCharts();
         return meal;
     }

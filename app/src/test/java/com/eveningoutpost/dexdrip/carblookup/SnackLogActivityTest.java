@@ -1,0 +1,215 @@
+package com.eveningoutpost.dexdrip.carblookup;
+
+import static com.eveningoutpost.dexdrip.carblookup.MealHistoryFixture.DAY;
+import static com.eveningoutpost.dexdrip.carblookup.MealHistoryFixture.MINUTE;
+import static com.eveningoutpost.dexdrip.carblookup.MealHistoryFixture.RAPID;
+import static com.google.common.truth.Truth.assertThat;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.os.Bundle;
+import android.os.Looper;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.RadioGroup;
+import android.widget.TextView;
+
+import com.activeandroid.query.Select;
+import com.eveningoutpost.dexdrip.PhoneKeypadInputActivity;
+import com.eveningoutpost.dexdrip.R;
+import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
+import com.eveningoutpost.dexdrip.carblookup.db.CarbLookupDatabase;
+import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
+import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
+import com.eveningoutpost.dexdrip.models.JoH;
+import com.eveningoutpost.dexdrip.models.Treatments;
+import com.eveningoutpost.dexdrip.xdrip;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.robolectric.Robolectric;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.shadows.ShadowAlertDialog;
+
+import java.util.List;
+
+public class SnackLogActivityTest extends RobolectricTestWithConfig {
+
+    private final long now = JoH.tsl();
+    private CarbLookupDatabase database;
+
+    @Before
+    public void setUpHistory() {
+        MealHistoryFixture.reset();
+        ShadowAlertDialog.reset();
+        database = CarbLookupDatabase.createInMemoryInstance(RuntimeEnvironment.getApplication());
+        TestSnackLogActivity.repository = new MealRepository(database);
+        for (int day = 1; day <= 2; day++) {
+            TestSnackLogActivity.repository.saveMeal(MealHistoryFixture.meal("snack", now - day * DAY,
+                    MealHistoryFixture.item("Biscuit", 10)));
+        }
+    }
+
+    @After
+    public void closeDatabase() {
+        database.close();
+    }
+
+    private static ActivityController<TestSnackLogActivity> controller() {
+        return Robolectric.buildActivity(TestSnackLogActivity.class, SnackLogActivity.intent(xdrip.getAppContext()));
+    }
+
+    private static TestSnackLogActivity open() {
+        return controller().setup().get();
+    }
+
+    private static void pickBiscuit(final Activity activity) {
+        ((ViewGroup) activity.findViewById(R.id.snackChoices)).getChildAt(0).performClick();
+    }
+
+    private static Button log(final Activity activity) {
+        return activity.findViewById(R.id.snackLogButton);
+    }
+
+    private static List<Treatments> treatments() {
+        return new Select().from(Treatments.class).orderBy("timestamp asc").execute();
+    }
+
+    private MealSummary lastSnack() {
+        final MealSummary snack = TestSnackLogActivity.repository.getMealsWithItemsSince(0).get(0);
+        assertThat(snack.mealTime).isEqualTo("snack");
+        return snack;
+    }
+
+    @Test
+    public void usualSnackLogsInTwoTapsAndOnlyOnce() {
+        final TestSnackLogActivity activity = open();
+        assertThat(log(activity).isEnabled()).isFalse();
+        pickBiscuit(activity);
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 10 g");
+        assertThat(treatments()).isEmpty();
+
+        log(activity).performClick();
+        log(activity).performClick();
+
+        assertThat(treatments()).hasSize(1);
+        assertThat(treatments().get(0).carbs).isEqualTo(10.0);
+        assertThat(treatments().get(0).insulin).isEqualTo(0.0);
+        assertThat(TestSnackLogActivity.repository.getAllMeals()).hasSize(3);
+        assertThat(lastSnack().items.get(0).productName).isEqualTo("Biscuit");
+        assertThat(activity.isFinishing()).isTrue();
+        assertThat(shadowOf(activity).getNextStartedActivity()).isNull(); // not the xDrip chart
+    }
+
+    @Test
+    public void portionCanBeChanged() {
+        final TestSnackLogActivity activity = open();
+        pickBiscuit(activity);
+        final EditText amount = activity.findViewById(R.id.snackItemAmount);
+        assertThat(amount.getText().toString()).isEqualTo("20");
+        amount.setText("");
+        assertThat(log(activity).isEnabled()).isFalse();
+        amount.setText("30");
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 15 g");
+        log(activity).performClick();
+        assertThat(lastSnack().items.get(0).portionGrams).isEqualTo(30.0);
+        assertThat(lastSnack().totalCarbs).isEqualTo(15.0);
+    }
+
+    @Test
+    public void secondTapTakesTheSnackOffAgain() {
+        final TestSnackLogActivity activity = open();
+        pickBiscuit(activity);
+        pickBiscuit(activity);
+        assertThat(((ViewGroup) activity.findViewById(R.id.snackItems)).getChildCount()).isEqualTo(0);
+        assertThat(log(activity).isEnabled()).isFalse();
+    }
+
+    @Test
+    public void carbsAloneNeedNoFood() {
+        final TestSnackLogActivity activity = open();
+        ((EditText) activity.findViewById(R.id.snackCarbsEditText)).setText("12.5");
+        ((RadioGroup) activity.findViewById(R.id.logTimeChoices)).check(R.id.logTime60);
+        log(activity).performClick();
+        assertThat(lastSnack().totalCarbs).isEqualTo(12.5);
+        assertThat(lastSnack().items).isEmpty();
+        assertThat(Math.abs(treatments().get(0).timestamp - (now - 60 * MINUTE))).isLessThan(MINUTE);
+    }
+
+    @Test
+    public void typedCarbsAddToAChosenSnack() {
+        final TestSnackLogActivity activity = open();
+        pickBiscuit(activity);
+        ((EditText) activity.findViewById(R.id.snackCarbsEditText)).setText("5");
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 15 g");
+        log(activity).performClick();
+        double itemCarbs = 0;
+        for (final MealItem item : lastSnack().items) itemCarbs += item.carbsForPortion;
+        assertThat(itemCarbs).isEqualTo(15.0);
+        assertThat(lastSnack().totalCarbs).isEqualTo(15.0);
+    }
+
+    @Test
+    public void insulinIsOptionalAndItsOwnTreatment() {
+        MealHistoryFixture.dose(now - 5 * MINUTE, 4, RAPID);
+        final TestSnackLogActivity activity = open();
+        final TextView already = activity.findViewById(R.id.alreadyLoggedTextView);
+        assertThat(already.getVisibility()).isEqualTo(View.VISIBLE);
+        assertThat(already.getText().toString()).startsWith("Already logged: 4 U at ");
+        pickBiscuit(activity);
+        activity.findViewById(R.id.snackInsulinButton).performClick();
+        final Intent popup = shadowOf(activity).getNextStartedActivityForResult().intent;
+        assertThat(popup.hasExtra(PhoneKeypadInputActivity.EXTRA_DOSE_UNITS)).isFalse();
+        shadowOf(activity).receiveResult(popup, Activity.RESULT_OK, new Intent()
+                .putExtra(PhoneKeypadInputActivity.EXTRA_DOSE_INSULINS, new String[]{RAPID})
+                .putExtra(PhoneKeypadInputActivity.EXTRA_DOSE_UNITS, new double[]{2}));
+        assertThat(((Button) activity.findViewById(R.id.snackInsulinButton)).getText().toString()).isEqualTo("2 U " + RAPID);
+        log(activity).performClick();
+        assertThat(treatments()).hasSize(3);
+        assertThat(treatments().get(1).carbs).isEqualTo(10.0);
+        assertThat(treatments().get(2).insulin).isEqualTo(2.0);
+    }
+
+    @Test
+    public void sameSizeChecksAsTheMealPage() {
+        final TestSnackLogActivity activity = open();
+        final EditText carbs = activity.findViewById(R.id.snackCarbsEditText);
+        carbs.setText("401");
+        log(activity).performClick();
+        assertThat(treatments()).isEmpty();
+        carbs.setText("160");
+        log(activity).performClick();
+        assertThat(treatments()).isEmpty();
+        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertThat(treatments()).hasSize(1);
+    }
+
+    @Test
+    public void survivesRotation() {
+        final ActivityController<TestSnackLogActivity> first = controller().setup();
+        pickBiscuit(first.get());
+        ((EditText) first.get().findViewById(R.id.snackItemAmount)).setText("40");
+        final Bundle state = new Bundle();
+        first.saveInstanceState(state);
+        final TestSnackLogActivity activity = controller().setup(state).get();
+        assertThat(((EditText) activity.findViewById(R.id.snackItemAmount)).getText().toString()).isEqualTo("40");
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 20 g");
+        assertThat(((ViewGroup) activity.findViewById(R.id.snackChoices)).getChildAt(0).isActivated()).isTrue();
+    }
+
+    public static class TestSnackLogActivity extends SnackLogActivity {
+        static MealRepository repository;
+
+        @Override
+        protected MealRepository createMealRepository() {
+            return repository;
+        }
+    }
+}

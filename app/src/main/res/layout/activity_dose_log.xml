@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:id="@+id/doseTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/alreadyLoggedTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="@color/carbsHighlight"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <include layout="@layout/carblookup_log_time" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/doseCancelButton"
+                style="@style/CarbLookupBoxButton"
+                android:layout_marginStart="0dp"
+                android:text="@string/carblookup_cancel" />
+
+            <Button
+                android:id="@+id/doseChangeButton"
+                style="@style/CarbLookupBoxButton"
+                android:text="@string/carblookup_dose_change" />
+
+            <Button
+                android:id="@+id/doseLogButton"
+                style="@style/CarbLookupBoxButton"
+                android:text="@string/carblookup_log"
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</ScrollView>

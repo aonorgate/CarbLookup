@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <RadioGroup
+            android:id="@+id/logTimeChoices"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:checkedButton="@+id/logTimeNow"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/logTimeNow"
+                style="@style/CarbLookupChoice"
+                android:text="@string/carblookup_time_now" />
+
+            <RadioButton
+                android:id="@+id/logTime15"
+                style="@style/CarbLookupChoice"
+                android:text="@string/carblookup_time_15" />
+
+            <RadioButton
+                android:id="@+id/logTime30"
+                style="@style/CarbLookupChoice"
+                android:text="@string/carblookup_time_30" />
+
+            <RadioButton
+                android:id="@+id/logTime60"
+                style="@style/CarbLookupChoice"
+                android:text="@string/carblookup_time_60" />
+
+        </RadioGroup>
+
+        <EditText
+            android:id="@+id/logTimeEditText"
+            android:layout_width="68dp"
+            android:layout_height="wrap_content"
+            android:hint="@string/carblookup_meal_clock_time_hint"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
+            android:inputType="time"
+            android:maxLength="5"
+            android:selectAllOnFocus="true"
+            android:singleLine="true"
+            android:textAlignment="center"
+            android:textSize="14sp" />
+
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/logTimeNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/carbsHighlight"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+</merge>

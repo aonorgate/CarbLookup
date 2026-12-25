@@ -12,6 +12,7 @@ import androidx.preference.PreferenceManager;
 import androidx.annotation.StringRes;
 import android.util.Log;
 
+import com.eveningoutpost.dexdrip.carblookup.MissedDoseCheck;
 import com.eveningoutpost.dexdrip.models.AlertType;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.Reminder;
@@ -146,6 +147,7 @@ public class xdrip extends Application {
             BlueJayEntry.initialStartIfEnabled();
             XdripWebService.immortality();
             VersionTracker.updateDevice();
+            MissedDoseCheck.resume();
 
         } else {
             Log.d(TAG, "Detected running test mode, holding back on background processes");

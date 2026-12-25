@@ -26,6 +26,7 @@ import androidx.preference.PreferenceManager;
 import android.text.SpannableString;
 import android.widget.RemoteViews;
 
+import com.eveningoutpost.dexdrip.carblookup.NotificationButtons;
 import com.eveningoutpost.dexdrip.AddCalibration;
 import com.eveningoutpost.dexdrip.BestGlucose;
 import com.eveningoutpost.dexdrip.DoubleCalibrationActivity;
@@ -726,6 +727,8 @@ public class Notifications extends IntentService {
             b.setCustomContentView(null);
             b.setCustomBigContentView(null);
         }
+
+        NotificationButtons.addTo(b, mContext);
 
         // strips channel ID if disabled
         return XdripNotification.build(b);

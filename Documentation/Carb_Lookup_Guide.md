@@ -6,6 +6,9 @@ Carb Lookup works out the carbs in a meal and logs them in xDrip. For how it is 
 - [Adding foods](#adding-foods)
 - [Logging the meal](#logging-the-meal)
 - [Adding an insulin dose](#adding-an-insulin-dose)
+- [Last time you ate this](#last-time-you-ate-this)
+- [Missed insulin reminder](#missed-insulin-reminder)
+- [Quick log buttons](#quick-log-buttons)
 - [Favourites](#favourites)
 - [Recipes](#recipes)
 - [Meal history](#meal-history)
@@ -23,9 +26,13 @@ On the xDrip home screen:
 - The **star** below it opens your favourites.
 - **Carb Lookup** in the three-dot menu also opens the meal page.
 
+Without opening xDrip, use the [quick log buttons](#quick-log-buttons) on its glucose notification.
+
 ## Adding foods
 
-There are four ways to add a food from the meal page:
+While the meal is empty, a row at the top offers your **usual foods**: up to four foods or meals you've logged most often at this meal in the last 60 days. Tap one to add it with last time's portions, which you can still change. A food appears once you've logged it at least twice.
+
+There are four other ways to add a food from the meal page:
 
 | Button | Use it for |
 |---|---|
@@ -66,6 +73,42 @@ Carb Lookup then closes and returns to the chart.
 The dose is a separate treatment. Deleting the meal later doesn't delete the dose.
 
 Carb Lookup never suggests a dose. It only records the one you enter.
+
+## Last time you ate this
+
+When the meal you're building is like one you've logged before, a line above **Add insulin** shows what happened then:
+
+```
+Last similar breakfast (Thu): 30 g, 5 U
+6.9 → peak 15.1 → 6.2 after 4 h. Extra dose later
+```
+
+That is the carbs, the rapid insulin, and your glucose at the start, at its highest and after four hours. It also says if there was an extra dose or more food in those four hours, or if you went below 3.9 mmol/L (70 mg/dL).
+
+It looks back 90 days for the same main food, or else the same meal time, with total carbs within 25%. It only uses meals with a rapid dose logged close to them and glucose readings at both ends. If there isn't one, nothing is shown.
+
+These are facts about one earlier meal, not advice on what to take now.
+
+## Missed insulin reminder
+
+If you log a breakfast, lunch or dinner and there's no rapid insulin 15 minutes later, one notification says so, for example "No insulin logged for lunch (45 g)".
+
+- **Add dose** opens the insulin keypad, then a box to check the dose and its time. The time starts as the meal's.
+- **Not needed** closes it. It doesn't come back.
+
+A dose up to an hour before the meal counts. Long-acting insulin doesn't. Snacks are never checked, and neither are meals logged more than two hours late.
+
+## Quick log buttons
+
+Expand xDrip's ongoing glucose notification to see three buttons:
+
+- **Dose:** the insulin keypad, then a box to check the dose and its time.
+- **Snack:** a small box with your usual snacks, or just type the grams of carbs. Insulin is optional. It's saved as a snack in Meal History.
+- **Meal:** the full meal page. If you're part way through a meal, it takes you back to it.
+
+Dose and Snack can be logged for **now**, **15 min**, **30 min** or **1 h ago**, or for a time you type. They tell you if rapid insulin was logged in the last 30 minutes. Nothing is saved until you tap **Log**, and then you're back in the app you were using.
+
+On the lock screen, you have to unlock the phone first.
 
 ## Favourites
 
@@ -126,6 +169,8 @@ Portions are in grams. A food with the same category and name as a built-in one 
 | Setting | Where | Choices |
 |---|---|---|
 | **Carb lookup food database** | xDrip settings → **Predictive simulations** | World / Europe (default), United States, United Kingdom, France, Germany |
+| **Missed insulin reminder** | xDrip settings → **Predictive simulations** | On (default) or off |
+| **Quick log buttons** | xDrip settings → **Predictive simulations** | On (default) or off |
 | **History window** | Meal History | 30, 90 (default) or 180 days |
 
 The food database setting also decides which Common Foods names and portions you see: US, UK or European.
