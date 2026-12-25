@@ -223,6 +223,15 @@
             android:theme="@style/CarbLookupQuickBox"
             android:windowSoftInputMode="stateHidden|adjustResize" />
 
+        <activity
+            android:name=".carblookup.SnackLogActivity"
+            android:label="@string/carblookup_log_snack"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=":quicklog"
+            android:theme="@style/CarbLookupQuickBox"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+
         <receiver
             android:name=".carblookup.MissedDoseReceiver"
             android:exported="false" />

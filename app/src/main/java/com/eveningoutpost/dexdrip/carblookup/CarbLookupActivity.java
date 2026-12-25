@@ -152,6 +152,17 @@ public class CarbLookupActivity extends AppCompatActivity {
         focusMealNotes();
     }
 
+    /** Opened again, from the glucose notification: carry on with a meal, or start one for now. */
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (currentMeal.isEmpty() && pendingDose == null) {
+            mealTimeSpinner.setSelection(defaultMealTimeIndex());
+            resetMealClockTimeToNow();
+            refreshHints();
+        }
+    }
+
     /** Keeps the meal through rotation, and when Android closes the app behind the scanner. */
     @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {

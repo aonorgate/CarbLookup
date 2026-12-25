@@ -4,7 +4,7 @@
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
     android:layout_marginEnd="8dp"
-    android:background="@drawable/carblookup_option_row_background"
+    android:background="@drawable/carblookup_choice_background"
     android:ellipsize="end"
     android:maxWidth="170dp"
     android:maxLines="3"

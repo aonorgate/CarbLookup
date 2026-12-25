@@ -77,6 +77,9 @@ public class Constants {
     public static final int MISSED_DOSE_CHECK_ID = 2009;
     public static final int MISSED_DOSE_ADD_ID = 2010;
     public static final int MISSED_DOSE_NOT_NEEDED_ID = 2011;
+    public static final int NOTIFICATION_DOSE_ID = 2012;
+    public static final int NOTIFICATION_SNACK_ID = 2013;
+    public static final int NOTIFICATION_MEAL_ID = 2014;
 
     // increments from this start number
     public static final int INCOMPATIBLE_BASE_ID = 5000;

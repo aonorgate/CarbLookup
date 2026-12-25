@@ -2486,6 +2486,17 @@
     <string name="carblookup_last_time_extra_dose">Extra dose later</string>
     <string name="carblookup_last_time_more_food">More food later</string>
     <string name="carblookup_last_time_went_low">Went low</string>
+    <string name="carblookup_buttons_setting_title">Quick log buttons</string>
+    <string name="carblookup_buttons_setting_summary">Dose, Snack and Meal buttons on the ongoing glucose notification. Changes show with the next reading</string>
+    <string name="carblookup_button_dose">Dose</string>
+    <string name="carblookup_button_snack">Snack</string>
+    <string name="carblookup_button_meal">Meal</string>
+    <string name="carblookup_log_snack">Log a snack</string>
+    <string name="carblookup_snack_carbs_hint">Or just carbs (g)</string>
+    <string name="carblookup_other_carbs">Other carbs</string>
+    <string name="carblookup_log_carbs_format">Log %1$s g</string>
+    <string name="carblookup_grams">g</string>
+    <string name="carblookup_grams_of_carbs">g carbs</string>
     <string name="carblookup_usual_foods">Usual foods for this meal</string>
     <string name="carblookup_missed_dose_setting_title">Missed insulin reminder</string>
     <string name="carblookup_missed_dose_setting_summary">One notification when a breakfast, lunch or dinner was logged 15 minutes ago with no rapid insulin</string>

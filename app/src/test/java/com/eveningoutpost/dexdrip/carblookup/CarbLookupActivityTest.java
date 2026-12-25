@@ -620,6 +620,30 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         assertEquals(View.GONE, activity.findViewById(R.id.usualFoodsView).getVisibility()); // none for breakfast
     }
 
+    @Test
+    public void openedAgain_keepsAMealBeingBuiltButStartsAnEmptyOneForNow() {
+        TestCarbLookupActivity.mealRepositoryOverride = mock(MealRepository.class);
+        TestCarbLookupActivity.recipeRepositoryOverride = mock(RecipeRepository.class);
+        TestCarbLookupActivity.currentTimeOverride = timestampAt(2026, Calendar.MAY, 31, 12, 0);
+        ActivityController<TestCarbLookupActivity> controller =
+                Robolectric.buildActivity(TestCarbLookupActivity.class).setup();
+        Spinner mealTime = controller.get().findViewById(R.id.currentMealTimeSpinner);
+        EditText clock = controller.get().findViewById(R.id.currentMealClockTimeEditText);
+        assertEquals(2, mealTime.getSelectedItemPosition());
+
+        TestCarbLookupActivity.hourOverride = 18;
+        TestCarbLookupActivity.currentTimeOverride = timestampAt(2026, Calendar.MAY, 31, 18, 5);
+        controller.newIntent(new Intent());
+        assertEquals(3, mealTime.getSelectedItemPosition());
+        assertEquals("18:05", clock.getText().toString());
+
+        controller.get().onActivityResult(1002, Activity.RESULT_OK, toastResult());
+        TestCarbLookupActivity.hourOverride = 22;
+        controller.newIntent(new Intent());
+        assertEquals(3, mealTime.getSelectedItemPosition());
+        assertEquals(1, ((ListView) controller.get().findViewById(R.id.currentMealListView)).getAdapter().getCount());
+    }
+
     private int findCategoryPosition(AlertDialog dialog, StandardCarbCategory category) {
         for (int i = 0; i < dialog.getListView().getAdapter().getCount(); i++) {
             if (category == dialog.getListView().getAdapter().getItem(i)) {
