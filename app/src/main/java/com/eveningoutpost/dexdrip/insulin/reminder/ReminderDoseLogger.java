@@ -28,6 +28,7 @@ public class ReminderDoseLogger {
 
     private static final String TAG = "ReminderDose";
     public static final double MAX_UNITS = 100;
+    private static final long AUTO_LOG_MAX_LATE_MS = 60 * 60 * 1000;
 
     public enum Result {
         LOGGED,
@@ -150,7 +151,20 @@ public class ReminderDoseLogger {
     public static boolean shouldAutoLog(final Reminder reminder) {
         return reminder != null && reminder.isAutoDose()
                 && reminder.dose_logged_for != -reminder.next_due
-                && isDosePending(reminder);
+                && isDosePending(reminder)
+                && !isTooLate(reminder);
+    }
+
+    /** True when an automatic dose is so late (e.g. the phone was off) that it has to be confirmed instead. */
+    public static boolean needsConfirmingAsLate(final Reminder reminder) {
+        return reminder != null && reminder.isAutoDose()
+                && reminder.dose_logged_for != -reminder.next_due
+                && isDosePending(reminder)
+                && isTooLate(reminder);
+    }
+
+    private static boolean isTooLate(final Reminder reminder) {
+        return JoH.msSince(reminder.next_due) > AUTO_LOG_MAX_LATE_MS;
     }
 
     /**

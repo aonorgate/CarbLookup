@@ -1350,6 +1350,9 @@ public class Reminders extends ActivityWithRecycler implements SensorEventListen
                             content = xdrip.gs(R.string.reminder_dose_auto_failed_notification, ReminderDoseLogger.describe(reminder), ReminderDoseLogger.message(result, reminder));
                         }
                     }
+                    if (ReminderDoseLogger.needsConfirmingAsLate(reminder)) {
+                        content = xdrip.gs(R.string.reminder_dose_auto_late_notification, ReminderDoseLogger.describe(reminder), JoH.hourMinuteString(due));
+                    }
                     if (ReminderDoseLogger.isDosePending(reminder)) {
                         actions.add(doseAction(xdrip.gs(R.string.reminder_dose_taken_button, ReminderDoseLogger.describe(reminder)), reminder, EXTRA_DOSE_TAKEN, due, NOTIFICATION_ID + 2));
                         actions.add(doseAction(xdrip.gs(R.string.reminder_dose_snooze_button), reminder, "snooze", due, NOTIFICATION_ID + 3));

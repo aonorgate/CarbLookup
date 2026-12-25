@@ -24,6 +24,7 @@ import com.eveningoutpost.dexdrip.models.UserError.Log;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.services.SyncService;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
+import com.eveningoutpost.dexdrip.utilitymodels.NightscoutTreatments;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.utilitymodels.PumpStatus;
 import com.eveningoutpost.dexdrip.utilitymodels.UndoRedo;
@@ -133,7 +134,7 @@ public class Treatments extends Model {
     public String getInsulinInjectionsShortString() { // public for the chart delete dialog (fork)
         final StringBuilder sb = new StringBuilder();
         for (InsulinInjection injection : insulinInjections) {
-            sb.append(injection.getProfile().getName());
+            sb.append(injection.getProfile() != null ? injection.getProfile().getName() : injection.getInsulin());
             sb.append(" ");
             sb.append(injection.getUnits() + "U ");
         }
@@ -164,12 +165,6 @@ public class Treatments extends Model {
 
                     insulinInjections = new Gson().fromJson(insulinJSON, new TypeToken<ArrayList<InsulinInjection>>() {
                     }.getType());
-
-                    StringBuilder x = new StringBuilder();
-                    for (InsulinInjection y : insulinInjections) {
-                        x.append(y.getProfile().getName() + " " + y.getUnits()+" ");
-                    }
-
 
                 } catch (Exception e) {
                     if (JoH.ratelimit("ij-json-error", 60)) {
@@ -657,6 +652,7 @@ public class Treatments extends Model {
         if (thistreat != null) {
 
             UploaderQueue.newEntry("delete", thistreat);
+            NightscoutTreatments.rememberDeleted(uuid);
             if (from_interactive) {
                 GcmActivity.push_delete_treatment(thistreat);
                 SyncService.startSyncService(3000); // sync in 3 seconds
@@ -677,6 +673,7 @@ public class Treatments extends Model {
                 //gdrive.deleteTreatmentAtRemote(thistreat.uuid);
             }
             UploaderQueue.newEntry("delete", thistreat);
+            NightscoutTreatments.rememberDeleted(thistreat.uuid);
             thistreat.delete();
         }
         return null;
@@ -901,8 +898,10 @@ public class Treatments extends Model {
 
             for (final InsulinInjection injection : injectionsList)
                 if (injection.getUnits() > 0 && (useBasal || !injection.isBasal())) {
-                    iobContrib += injection.getUnits() * abs(injection.getProfile().calculateIOB((time - treatment.timestamp) / MINUTE_IN_MS));
-                    activityContrib += injection.getUnits() * abs(injection.getProfile().calculateActivity((time - treatment.timestamp) / MINUTE_IN_MS));
+                    final Insulin profile = injection.getProfileOrBolus();
+                    if (profile == null) continue;
+                    iobContrib += injection.getUnits() * abs(profile.calculateIOB((time - treatment.timestamp) / MINUTE_IN_MS));
+                    activityContrib += injection.getUnits() * abs(profile.calculateActivity((time - treatment.timestamp) / MINUTE_IN_MS));
                 }
             if (iobContrib < 0) iobContrib = 0;
             if (activityContrib < 0) activityContrib = 0;

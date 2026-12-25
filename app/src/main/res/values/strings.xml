@@ -1936,6 +1936,7 @@
     <string name="change_google_account">Change Google Account</string>
     <string name="attempting_restore">Attempting Restore</string>
     <string name="restore_succeeded_restarting">Restore succeeded - restarting app</string>
+    <string name="restore_incomplete_restarting">Main data restored, but the backup is damaged, so Carb Lookup meals may be missing - restarting app</string>
     <string name="restore_failed">Restore FAILED!</string>
     <string name="error_exclamation">Error!</string>
     <string name="checking_file">Checking file</string>
@@ -2491,6 +2492,7 @@
     <string name="reminder_dose_done_only">Done only</string>
     <string name="reminder_dose_checkbox">Log insulin dose</string>
     <string name="reminder_dose_units_hint">Units</string>
+    <string name="reminder_dose_auto_late_notification">%1$s was due at %2$s. It was not logged automatically because the reminder is late. Tap Taken if you took it.</string>
     <string name="reminder_dose_auto_checkbox">Log automatically when due</string>
     <string name="reminder_dose_auto_warning">The dose will be logged even if you miss it. Use Undo on the notification if it was not taken.</string>
     <string name="reminder_dose_no_insulins">No insulin types available</string>

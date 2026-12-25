@@ -41,6 +41,23 @@ public class MissedReadingServiceReraiseTest extends RobolectricTestWithConfig {
         Pref.removeItem(OTHER_ALERTS_SNOOZE_KEY);                // Pref's cache outlives this class; don't leak the 25
     }
 
+    // ===== When to alert =============================================================================================
+
+    @Test
+    public void missedReadings_keepAlertingOvernight() {
+        final long minute = 60_000;
+        assertThat(MissedReadingService.isMissed(29 * minute, 30)).isFalse();
+        assertThat(MissedReadingService.isMissed(30 * minute, 30)).isTrue();
+        assertThat(MissedReadingService.isMissed(10 * 60 * minute, 30)).isTrue();
+        assertThat(MissedReadingService.isMissed(24 * 60 * minute, 30)).isFalse();
+    }
+
+    @Test
+    public void recheck_isNotEveryFewSeconds_whenNothingIsAhead() {
+        assertThat(MissedReadingService.recheckDelay(-1_000_000, -5_000)).isEqualTo(5 * 60_000);
+        assertThat(MissedReadingService.recheckDelay(-1_000_000, 60_000)).isEqualTo(60_000);
+    }
+
     // ===== Re-raise on ===============================================================================================
 
     /** With re-raise on, the delay is the alert's own re-raise setting, in seconds. */

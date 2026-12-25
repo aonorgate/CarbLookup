@@ -62,6 +62,9 @@ public class NightscoutFollow {
         Call<List<DeviceStatus>> getDeviceStatus(@Header("api-secret") String secret);
     }
 
+    @VisibleForTesting
+    static final String LATE_READINGS_RATELIMIT = "nsfollow-late-readings";
+
     private static Nightscout getService() {
         if (service == null) {
             try {
@@ -109,7 +112,10 @@ public class NightscoutFollow {
                 final long lastTs = (last != null) ? last.timestamp : 0;
                 // On first run (no prior reading) lastTs is 0, so the cutoff floors to now-24h and
                 // the follower still backfills the last 24 hours instead of only the newest entries.
-                final long cutoff = Math.max(lastTs, JoH.tsl() - Constants.DAY_IN_MS);
+                final long dayAgo = JoH.tsl() - Constants.DAY_IN_MS;
+                // Every so often ask for the whole day again, as readings can reach Nightscout late,
+                // after a newer one we already have. Those we already have are skipped.
+                final long cutoff = JoH.ratelimit(LATE_READINGS_RATELIMIT, 15 * 60) ? dayAgo : Math.max(lastTs, dayAgo);
                 final int safetyLimit = 2 * 24 * 60; // 2× headroom: fits 24h at any upload rate
                 UserError.Log.d(TAG, "Fetching entries since: " + cutoff + " (limit " + safetyLimit + ")");
                 getService().getEntriesSince(session.url.getHashedSecret(), safetyLimit, cutoff, JoH.tsl() + "").enqueue(session.entriesCallback);

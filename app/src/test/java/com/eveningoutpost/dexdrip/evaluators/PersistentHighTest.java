@@ -6,6 +6,7 @@ import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.Sensor;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
+import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 
 import org.junit.After;
 import org.junit.Before;
@@ -99,5 +100,20 @@ public class PersistentHighTest extends RobolectricTestWithConfig {
 
         // Print all logs
         printLogs("PersistentHigh");
+    }
+
+    @Test
+    public void changedHighValue_isUsedStraightAway() {
+        Pref.setString("units", "mgdl");
+        Pref.setBoolean("high_value_is_persistent_high_threshold", true);
+        Pref.setString("highValue", "200");
+        PersistentHigh.checkForPersistentHigh();
+        assertThat(PersistentHigh.persistentHighThreshold).isEqualTo(200.0);
+
+        Pref.setString("highValue", "150");
+        PersistentHigh.checkForPersistentHigh();
+        assertThat(PersistentHigh.persistentHighThreshold).isEqualTo(150.0);
+        Pref.removeItem("highValue");
+        Pref.removeItem("units");
     }
 }

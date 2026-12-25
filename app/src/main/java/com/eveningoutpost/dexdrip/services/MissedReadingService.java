@@ -12,6 +12,8 @@ import com.eveningoutpost.dexdrip.Home;
 import com.eveningoutpost.dexdrip.models.AlertType;
 import com.eveningoutpost.dexdrip.models.BgReading;
 import com.eveningoutpost.dexdrip.models.DesertSync;
+import androidx.annotation.VisibleForTesting;
+
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.Reminder;
 import com.eveningoutpost.dexdrip.models.Sensor;
@@ -46,6 +48,7 @@ public class MissedReadingService extends IntentService {
     private final static String TAG = MissedReadingService.class.getSimpleName();
     private static volatile PendingIntent serviceIntent = null;
     private static int aggressive_backoff_timer = 120;
+    private static final long GIVE_UP_AFTER_MS = Constants.DAY_IN_MS;
 
     public MissedReadingService() {
         super("MissedReadingService");
@@ -136,9 +139,8 @@ public class MissedReadingService extends IntentService {
             final long now = JoH.tsl();
 
             // check if readings have been missed
-            if (BgReading.getTimeSinceLastReading() >= (bg_missed_minutes * 1000 * 60) &&
+            if (isMissed(BgReading.getTimeSinceLastReading(), bg_missed_minutes) &&
                     Pref.getLong("alerts_disabled_until", 0) <= now &&
-                    (BgReading.getTimeSinceLastReading() < (Constants.HOUR_IN_MS * 6)) &&
                     inTimeFrame()) {
                 Notifications.bgMissedAlert(xdrip.getAppContext());
                 checkBackAfterSnoozeTime(xdrip.getAppContext(), now);
@@ -147,12 +149,25 @@ public class MissedReadingService extends IntentService {
                 long disabletime = Pref.getLong("alerts_disabled_until", 0) - now;
 
                 long missedTime = bg_missed_minutes * 1000 * 60 - BgReading.getTimeSinceLastReading();
-                long alarmIn = Math.max(disabletime, missedTime);
-                checkBackAfterMissedTime(alarmIn);
+                checkBackAfterMissedTime(recheckDelay(disabletime, missedTime));
             }
         } finally {
             JoH.releaseWakeLock(wl);
         }
+    }
+
+    /** Long enough without a reading to alert, but not so long that following has clearly been given up. */
+    @VisibleForTesting
+    static boolean isMissed(final long sinceLastReading, final int missedMinutes) {
+        return sinceLastReading >= missedMinutes * MINUTE_IN_MS && sinceLastReading < GIVE_UP_AFTER_MS;
+    }
+
+    @VisibleForTesting
+    static long recheckDelay(final long untilAlertsEnabled, final long untilMissed) {
+        final long delay = Math.max(untilAlertsEnabled, untilMissed);
+        // Neither is ahead when it's outside the alert's hours or we have given up. Without this
+        // we would wake the phone every 5 seconds.
+        return delay > 0 ? delay : 5 * MINUTE_IN_MS;
     }
 
     private boolean inTimeFrame() {

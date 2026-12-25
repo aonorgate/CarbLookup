@@ -209,7 +209,7 @@ public class BackupActivity extends BackupBaseActivity implements BackupStatus {
                 Inevitable.task("do backup", 200, () -> {
                     try {
                         val metaData = Backup.restoreBackFromDefaultUri();
-                        status(metaData.successResult ? getString(R.string.restore_succeeded_restarting) : getString(R.string.restore_failed));
+                        status(metaData.successResult ? getString(metaData.incomplete ? R.string.restore_incomplete_restarting : R.string.restore_succeeded_restarting) : getString(R.string.restore_failed));
                         if (metaData.exception != null) {
                             status(getString(R.string.error_exclamation) + " " + metaData.exception);
                         }

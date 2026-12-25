@@ -75,11 +75,37 @@ public class NightscoutFollowEntriesWorkTest extends RobolectricTestWithConfig {
         return bg;
     }
 
+    /** Pretend the regular check for late readings has just been done. */
+    private static void lateReadingsJustChecked() {
+        JoH.clearRatelimit(NightscoutFollow.LATE_READINGS_RATELIMIT);
+        JoH.ratelimit(NightscoutFollow.LATE_READINGS_RATELIMIT, 15 * 60);
+    }
+
+    @Test
+    public void work_regularlyAsksForTheWholeDay_soLateReadingsArrive() throws Exception {
+        JoH.clearRatelimit(NightscoutFollow.LATE_READINGS_RATELIMIT);
+        final long lastTs = JoH.tsl() - 5 * Constants.MINUTE_IN_MS;
+        insertReading(lastTs);
+        server.setDispatcher(new okhttp3.mockwebserver.Dispatcher() {
+            @Override
+            public MockResponse dispatch(RecordedRequest request) {
+                return new MockResponse().setBody("[]");
+            }
+        });
+
+        NightscoutFollow.work(false);
+
+        final String decoded = URLDecoder.decode(awaitRequestPathContaining("entries"), "UTF-8");
+        final long cutoff = Long.parseLong(decoded.split("\\[\\$gt]=")[1].split("&")[0]);
+        assertThat(cutoff).isLessThan(JoH.tsl() - 23 * Constants.HOUR_IN_MS);
+    }
+
     // ===== Date filter when prior reading exists =============================================
 
     @Test
     public void work_usesDateFilter_whenLastReadingExists() throws Exception {
         // :: Setup
+        lateReadingsJustChecked();
         final long lastTs = JoH.tsl() - 5 * Constants.MINUTE_IN_MS;
         insertReading(lastTs);
         server.setDispatcher(new okhttp3.mockwebserver.Dispatcher() {

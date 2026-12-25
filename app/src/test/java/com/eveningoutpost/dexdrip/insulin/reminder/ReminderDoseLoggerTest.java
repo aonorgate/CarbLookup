@@ -223,6 +223,25 @@ public class ReminderDoseLoggerTest extends RobolectricTestWithConfig {
     }
 
     @Test
+    public void autoMode_whenVeryLate_asksInstead() {
+        final Reminder reminder = dueDoseReminder(14, Reminder.DOSE_MODE_AUTO);
+        assertThat(ReminderDoseLogger.needsConfirmingAsLate(reminder)).isFalse();
+
+        reminder.next_due = JoH.tsl() - 8 * 60 * MINUTE_IN_MS; // e.g. the phone was off overnight
+
+        assertThat(ReminderDoseLogger.shouldAutoLog(reminder)).isFalse();
+        assertThat(ReminderDoseLogger.needsConfirmingAsLate(reminder)).isTrue();
+        assertThat(ReminderDoseLogger.isDosePending(reminder)).isTrue(); // Taken is still offered
+    }
+
+    @Test
+    public void otherApps_cannotReachTheReminderReceiver() throws Exception {
+        final android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
+        assertThat(context.getPackageManager().getReceiverInfo(new android.content.ComponentName(context,
+                com.eveningoutpost.dexdrip.receiver.ReminderReceiver.class), 0).exported).isFalse();
+    }
+
+    @Test
     public void confirmMode_neverAutoLogs() {
         final Reminder reminder = dueDoseReminder(14, Reminder.DOSE_MODE_CONFIRM);
 
