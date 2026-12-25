@@ -43,13 +43,25 @@ class MealDose {
     /** Null unless the result holds at least one dose above zero. */
     static MealDose fromResult(final Intent data) {
         if (data == null) return null;
-        final String[] insulins = data.getStringArrayExtra(PhoneKeypadInputActivity.EXTRA_DOSE_INSULINS);
-        final double[] units = data.getDoubleArrayExtra(PhoneKeypadInputActivity.EXTRA_DOSE_UNITS);
+        return fromArrays(data.getStringArrayExtra(PhoneKeypadInputActivity.EXTRA_DOSE_INSULINS),
+                data.getDoubleArrayExtra(PhoneKeypadInputActivity.EXTRA_DOSE_UNITS));
+    }
+
+    /** Null unless there is at least one dose above zero. */
+    static MealDose fromArrays(final String[] insulins, final double[] units) {
         if (insulins == null || units == null || insulins.length != units.length || units.length == 0) return null;
         for (final double u : units) {
             if (!(u > 0)) return null;
         }
         return new MealDose(insulins, units);
+    }
+
+    String[] insulinNames() {
+        return insulins.clone();
+    }
+
+    double[] unitsPerInsulin() {
+        return units.clone();
     }
 
     double totalUnits() {

@@ -172,8 +172,11 @@ public class FavoriteItemsActivity extends AppCompatActivity {
         final String mealName = getString(R.string.carblookup_meal_name_format, getString(FavoriteQuickLog.MEAL_NAMES[meal]),
                 new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(now)));
         final MealItem mealItem = FavoriteQuickLog.toMealItem(item, portionGrams);
-        createMealLogService().logMeal(mealName, mealItem.carbsForPortion, Collections.singletonList(mealItem),
-                null, FavoriteQuickLog.MEAL_KEYS[meal], now);
+        if (createMealLogService().logMeal(mealName, mealItem.carbsForPortion, Collections.singletonList(mealItem),
+                null, FavoriteQuickLog.MEAL_KEYS[meal], now) == null) {
+            Toast.makeText(this, R.string.carblookup_meal_not_logged, Toast.LENGTH_LONG).show();
+            return;
+        }
         repository.incrementUseCount(item.id);
         Toast.makeText(this, getString(R.string.carblookup_quick_log_done_format, item.productName,
                 FavoriteQuickLog.number(mealItem.carbsForPortion)), Toast.LENGTH_SHORT).show();

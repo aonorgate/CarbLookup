@@ -49,6 +49,8 @@ public class CarbLookupActivity extends AppCompatActivity {
 
     private static final String STATE_MEAL_ITEMS = "carblookup_meal_items";
     private static final String STATE_EDITING_INDEX = "carblookup_editing_index";
+    private static final String STATE_DOSE_INSULINS = "carblookup_dose_insulins";
+    private static final String STATE_DOSE_UNITS = "carblookup_dose_units";
     private static final int REQUEST_CAMERA_PERMISSION = 1001;
     private static final int REQUEST_PRODUCT_DETAIL = 1002;
     private static final int REQUEST_TEMPLATE_PICK = 1003;
@@ -154,9 +156,20 @@ public class CarbLookupActivity extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         outState.putString(STATE_MEAL_ITEMS, new Gson().toJson(currentMeal.getItems().toArray(new MealItem[0])));
         outState.putInt(STATE_EDITING_INDEX, currentMeal.editingItemIndex());
+        if (pendingDose != null) {
+            outState.putStringArray(STATE_DOSE_INSULINS, pendingDose.insulinNames());
+            outState.putDoubleArray(STATE_DOSE_UNITS, pendingDose.unitsPerInsulin());
+        }
     }
 
     private void restoreCurrentMeal(Bundle state) {
+        if (state != null) {
+            MealDose dose = MealDose.fromArrays(state.getStringArray(STATE_DOSE_INSULINS),
+                    state.getDoubleArray(STATE_DOSE_UNITS));
+            if (dose != null) {
+                setPendingDose(dose);
+            }
+        }
         String json = state != null ? state.getString(STATE_MEAL_ITEMS) : null;
         if (json == null) {
             return;
