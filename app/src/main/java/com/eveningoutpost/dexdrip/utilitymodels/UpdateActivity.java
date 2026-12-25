@@ -89,8 +89,8 @@ public class UpdateActivity extends BaseAppCompatActivity {
     }
 
     public static void checkForAnUpdate(final Context context, final boolean fromUi) {
+        if (!fromUi) return; // this fork isn't updated from the official builds, so only look when asked to
         if (prefs == null) prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        if ((last_check_time != -1) && (!prefs.getBoolean(AUTO_UPDATE_PREFS_NAME, true))) return;
         String channel = prefs.getString("update_channel", "beta");
         if (last_check_time == 0)
             last_check_time = prefs.getLong(last_update_check_time, 0);
@@ -219,7 +219,7 @@ public class UpdateActivity extends BaseAppCompatActivity {
     public static void forceUpdateCheckNow() {
         JoH.static_toast_long(xdrip.gs(R.string.checking_for_update));
         UpdateActivity.last_check_time = -2;
-        UpdateActivity.checkForAnUpdate(xdrip.getAppContext());
+        UpdateActivity.checkForAnUpdate(xdrip.getAppContext(), true);
     }
 
     public static boolean testAndSetNightly(final boolean set) {
@@ -261,6 +261,7 @@ public class UpdateActivity extends BaseAppCompatActivity {
         updateMessageText = (TextView) findViewById(R.id.updatemessage);
 
         Switch autoUpdateSwitch = (Switch) findViewById(R.id.autoupdate);
+        autoUpdateSwitch.setVisibility(View.GONE); // there are no automatic checks to switch
         autoUpdateSwitch.setChecked(prefs.getBoolean(AUTO_UPDATE_PREFS_NAME, true));
         autoUpdateSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override

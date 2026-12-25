@@ -1,5 +1,6 @@
 package com.eveningoutpost.dexdrip.utilitymodels;
 
+import com.eveningoutpost.dexdrip.alert.UpdateAvailable;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
 import com.eveningoutpost.dexdrip.xdrip;
@@ -87,6 +88,34 @@ public class UpdateActivityPreferencesTest extends RobolectricTestWithConfig {
         // :: Verify
         assertThat(((TextView) activity.findViewById(R.id.update_channel)).getText().toString())
                 .isEqualTo("Update Channel: Alpha");
+    }
+
+    // ===== No official update prompts in this fork ===================================================================
+
+    /** An automatic check does nothing, even with the switch still stored as on. */
+    @Test
+    public void automaticChecksDoNothing() {
+        // :: Setup
+        store().edit().putBoolean("auto_update_download", true).commit();
+        UpdateActivity.last_check_time = 0;
+
+        // :: Act
+        UpdateActivity.checkForAnUpdate(xdrip.getAppContext());
+
+        // :: Verify
+        assertThat(UpdateActivity.last_check_time).isEqualTo(0);
+        assertThat(store().contains("last_update_check_time")).isFalse();
+    }
+
+    /** An update flagged before this change can't raise a notification. */
+    @Test
+    public void flaggedUpdateIsNotAnnounced() {
+        // :: Setup
+        store().edit().putBoolean("auto_update_download", true).commit();
+        PersistentStore.setBoolean(UpdateAvailable.XDRIP_UPDATE_NOTIFICATION_PENDING, true);
+
+        // :: Verify
+        assertThat(new UpdateAvailable().isMet()).isFalse();
     }
 
     // =================================================================================================================

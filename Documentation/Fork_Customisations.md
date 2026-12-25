@@ -14,6 +14,7 @@ These are for personal use. None of them have been offered to the xDrip project.
 - [90 day stats in the header](#90-day-stats-in-the-header)
 - [Nightscout refresh button](#nightscout-refresh-button)
 - [Delete a treatment from the chart](#delete-a-treatment-from-the-chart)
+- [No official update prompts](#no-official-update-prompts)
 - [General bug fixes](#general-bug-fixes)
 - [Settings reference](#settings-reference)
 - [Keeping up with xDrip+](#keeping-up-with-xdrip)
@@ -192,6 +193,18 @@ Upstream xDrip could only delete the most recent treatment, by voice ("delete la
 
 ---
 
+## No official update prompts
+
+This version is updated by building it, not from the official releases, so xDrip no longer looks for them by itself:
+
+- The automatic check does nothing, whatever the phone had saved for **Automatic update check**. That switch is gone from the settings.
+- There is no "update available" notification, and no reminder to turn update checks back on.
+- **Check for updates** in the menu still works, but it offers official xDrip+ builds. They don't have Carb Lookup or anything on this page.
+
+**Code:** `utilitymodels/UpdateActivity.java` (`checkForAnUpdate`), `alert/UpdateAvailable.java`, `ui/dialog/HeyFamUpdateOptInDialog.java`
+
+---
+
 ## General bug fixes
 
 These are fixes to existing xDrip behaviour, as opposed to new features.
@@ -283,3 +296,5 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 22 Dec 2026 | see git log | Nightscout refresh button, favourites shortcut and quick log, "Shade BG area" name |
 | 22 Dec 2026 | see git log | Delete a treatment by tapping it on the chart |
 | 23 Dec 2026 | see git log | Insulin dose with a meal; choose between overlapping entries on the chart |
+| 25 Dec 2026 | see git log | Carb Lookup: last similar meal, missed insulin reminder, usual foods, and Dose, Snack and Meal buttons on the notification |
+| 25 Dec 2026 | see git log | No official update prompts |
