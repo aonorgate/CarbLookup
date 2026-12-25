@@ -24,6 +24,19 @@ class MealLogService {
         this.mealItemFactory = mealItemFactory;
     }
 
+    /** Above this the user is asked to check the portions before logging. */
+    static final int LARGE_MEAL_CARBS_G = 150;
+    /** Nothing above this is logged: it is far more likely a typing mistake than a meal. */
+    static final int MAX_MEAL_CARBS_G = 400;
+
+    static boolean isTooLarge(double totalCarbs) {
+        return totalCarbs > MAX_MEAL_CARBS_G;
+    }
+
+    static boolean isLarge(double totalCarbs) {
+        return totalCarbs > LARGE_MEAL_CARBS_G;
+    }
+
     MealSummary logMeal(String mealName, double totalCarbs, List<MealItem> items) {
         long timestamp = System.currentTimeMillis();
         MealSummary meal = buildMeal(mealName, totalCarbs, timestamp, items, null, null);
@@ -64,6 +77,9 @@ class MealLogService {
 
     /** Returns null, saving nothing, when the carbs could not be logged as a treatment. */
     private MealSummary saveLoggedMeal(double totalCarbs, long timestamp, MealSummary meal) {
+        if (isTooLarge(totalCarbs) || Double.isNaN(totalCarbs)) {
+            return null;
+        }
         Treatments treatment = createTreatment(totalCarbs, timestamp,
                 MealNote.build(meal.name, meal.items, meal.notes));
         if (treatment == null && totalCarbs > 0) {

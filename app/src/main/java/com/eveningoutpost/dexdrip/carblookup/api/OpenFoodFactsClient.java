@@ -86,7 +86,14 @@ public class OpenFoodFactsClient {
                         return;
                     }
 
-                    String responseBody = response.body().string();
+                    final String responseBody;
+                    try {
+                        responseBody = response.body().string();
+                    } catch (IOException readException) {
+                        // the connection dropped part way through: OkHttp would only log this
+                        postToMain(() -> callback.onError("Failed to fetch product: " + readException.getMessage()));
+                        return;
+                    }
                     final ProductData productData;
                     try {
                         productData = new Gson().fromJson(responseBody, ProductData.class);
@@ -166,7 +173,18 @@ public class OpenFoodFactsClient {
                         return;
                     }
 
-                    String responseBody = response.body().string();
+                    final String responseBody;
+                    try {
+                        responseBody = response.body().string();
+                    } catch (IOException readException) {
+                        // the connection dropped part way through: OkHttp would only log this
+                        if (attempt < MAX_SEARCH_ATTEMPTS) {
+                            retrySearch(request, callback, attempt + 1);
+                        } else {
+                            postToMain(() -> callback.onError("Failed to search products: " + readException.getMessage()));
+                        }
+                        return;
+                    }
                     final ProductSearchData searchData;
                     try {
                         searchData = new Gson().fromJson(responseBody, ProductSearchData.class);

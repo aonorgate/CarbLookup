@@ -7,12 +7,13 @@ import android.database.sqlite.SQLiteException;
 import android.database.sqlite.SQLiteOpenHelper;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.eveningoutpost.dexdrip.models.UserError;
 
 public class CarbLookupDatabase extends SQLiteOpenHelper {
     public static final String DATABASE_NAME = "CarbLookupDatabase.db";
-    private static final int DATABASE_VERSION = 10;
+    private static final int DATABASE_VERSION = 11;
 
     // Singleton instance
     private static volatile CarbLookupDatabase instance;
@@ -35,6 +36,15 @@ public class CarbLookupDatabase extends SQLiteOpenHelper {
             }
         }
         return instance;
+    }
+
+    /** Tests share one process but each has its own data folder, so the instance must not outlive a test. */
+    @VisibleForTesting
+    public static void resetInstanceForTesting() {
+        synchronized (lock) {
+            if (instance != null) instance.close();
+            instance = null;
+        }
     }
 
     /** Path of the database file, after writing any pending changes into it, ready to be copied. */
@@ -120,6 +130,7 @@ public class CarbLookupDatabase extends SQLiteOpenHelper {
                 "serving_size TEXT, " +
                 "gi_override INTEGER NOT NULL DEFAULT 0, " +
             "fetched_at INTEGER NOT NULL, " +
+            "quantity TEXT, " +
             "PRIMARY KEY (source, barcode)" +
                 ")");
 
@@ -229,6 +240,11 @@ public class CarbLookupDatabase extends SQLiteOpenHelper {
                 }
         if (oldVersion < 10) {
             db.execSQL("ALTER TABLE saved_meals ADD COLUMN meal_time TEXT NOT NULL DEFAULT 'any'");
+        }
+        if (oldVersion < 11) {
+            db.execSQL("ALTER TABLE scanned_products ADD COLUMN quantity TEXT");
+            // older versions cached missing carbs as 0g: drop those once, so a cached 0g can now be trusted
+            db.execSQL("DELETE FROM scanned_products WHERE carbs_per_100g <= 0");
         }
     }
 

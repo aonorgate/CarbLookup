@@ -44,6 +44,7 @@ public class ProductCacheRepository {
         cached.brands = cursor.getString(cursor.getColumnIndexOrThrow("brands"));
         cached.carbsPer100g = cursor.getDouble(cursor.getColumnIndexOrThrow("carbs_per_100g"));
         cached.servingSize = cursor.getString(cursor.getColumnIndexOrThrow("serving_size"));
+        cached.quantity = cursor.getString(cursor.getColumnIndexOrThrow("quantity"));
         cached.giOverride = cursor.getInt(cursor.getColumnIndexOrThrow("gi_override"));
         cached.fetchedAt = fetchedAt;
         cursor.close();
@@ -69,6 +70,7 @@ public class ProductCacheRepository {
             cv.put("brands", product.brands);
             cv.put("carbs_per_100g", product.nutriments.carbohydrates100g);
             cv.put("serving_size", product.servingSize);
+            cv.put("quantity", product.quantity);
             cv.put("gi_override", existingGiOverride);
             cv.put("fetched_at", System.currentTimeMillis());
             db.insertWithOnConflict("scanned_products", null, cv, SQLiteDatabase.CONFLICT_REPLACE);
@@ -126,6 +128,7 @@ public class ProductCacheRepository {
         public String brands;
         public double carbsPer100g;
         public String servingSize;
+        public String quantity;
         public int giOverride;
         public long fetchedAt;
     }

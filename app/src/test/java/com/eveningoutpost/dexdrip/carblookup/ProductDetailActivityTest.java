@@ -153,6 +153,58 @@ public class ProductDetailActivityTest extends RobolectricTestWithConfig {
     }
 
     @Test
+    public void cachedZeroCarbProduct_opensWithoutALookupAndKeepsPortions() {
+        ProductData.Product product = new ProductData.Product();
+        product.productName = "Diet Cola";
+        product.quantity = "990 ml";
+        product.servingSize = "330 ml";
+        product.nutriments = new ProductData.Nutriments();
+        product.nutriments.carbohydrates100g = 0.0;
+        ProductCacheRepository cache = createIsolatedCacheRepository();
+        cache.store(FoodDbSource.WORLD.key(), "555", product);
+        TestProductDetailActivity.cacheRepositoryOverride = cache;
+        TestProductDetailActivity.clientOverride = new OpenFoodFactsClient() {
+            @Override
+            public void fetchByBarcode(String barcode, ProductCallback callback) {
+                throw new AssertionError("should have come from the cache");
+            }
+        };
+        TestProductDetailActivity activity = Robolectric.buildActivity(
+                TestProductDetailActivity.class, buildIntent("555")).create().start().resume().get();
+
+        assertEquals("Diet Cola", ((TextView) activity.findViewById(R.id.productNameTextView)).getText().toString());
+        assertEquals("Serving size: 330 ml | Portions: 3.0",
+                ((TextView) activity.findViewById(R.id.servingSizeTextView)).getText().toString());
+    }
+
+    @Test
+    public void manualEntry_acceptsCommaDecimalsAndRefusesOver100() {
+        TestProductDetailActivity.cacheRepositoryOverride = createIsolatedCacheRepository();
+        Intent intent = new Intent();
+        intent.putExtra(ProductDetailActivity.EXTRA_MANUAL_ENTRY, true);
+        TestProductDetailActivity activity = Robolectric.buildActivity(
+                TestProductDetailActivity.class, intent).create().start().resume().get();
+        ((EditText) activity.findViewById(R.id.manualProductNameEditText)).setText("Soup");
+        EditText portion = activity.findViewById(R.id.portionGramsEditText);
+        EditText carbs = activity.findViewById(R.id.manualCarbsPer100gEditText);
+        // the test locale's keyboard filter would strip the comma
+        portion.setFilters(new android.text.InputFilter[0]);
+        carbs.setFilters(new android.text.InputFilter[0]);
+        portion.setKeyListener(null);
+        carbs.setKeyListener(null);
+        portion.setText("150");
+
+        carbs.setText("850");
+        activity.findViewById(R.id.addToMealButton).performClick();
+        assertFalse(activity.isFinishing());
+
+        carbs.setText("8,5");
+        activity.findViewById(R.id.addToMealButton).performClick();
+        assertEquals(12.8, shadowOf(activity).getResultIntent()
+                .getDoubleExtra(ProductDetailActivity.EXTRA_CARBS_FOR_PORTION, 0.0), 0.01);
+    }
+
+    @Test
     public void missingBarcode_finishesImmediately() {
         ProductDetailActivity activity = Robolectric.buildActivity(ProductDetailActivity.class)
                 .create()

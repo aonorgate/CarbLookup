@@ -126,6 +126,26 @@ public class RecipeEditActivityTest extends RobolectricTestWithConfig {
     }
 
     @Test
+    public void refusedIngredient_keepsTheRecipeOpenInsteadOfCrashing() {
+        RecipeRepository repository = mock(RecipeRepository.class);
+        TestRecipeEditActivity.recipeRepositoryOverride = repository;
+        TestRecipeEditActivity.cacheRepositoryOverride = mock(ProductCacheRepository.class);
+        when(repository.getRecipeById(42L)).thenReturn(buildRecipe());
+        org.mockito.Mockito.doThrow(new IllegalArgumentException("over 100"))
+                .when(repository).updateRecipe(org.mockito.ArgumentMatchers.any());
+        Intent intent = new Intent();
+        intent.putExtra(RecipeEditActivity.EXTRA_RECIPE_ID, 42L);
+        TestRecipeEditActivity activity = Robolectric.buildActivity(
+                TestRecipeEditActivity.class, intent).create().start().resume().get();
+
+        activity.findViewById(R.id.saveRecipeButton).performClick();
+
+        verify(repository).updateRecipe(org.mockito.ArgumentMatchers.any());
+        org.junit.Assert.assertFalse(activity.isFinishing());
+        assertTrue(ShadowToast.getTextOfLatestToast().startsWith("The recipe was not saved"));
+    }
+
+    @Test
     public void existingRecipe_deleteTemplateButtonConfirmsAndDeletesRecipe() {
         RecipeRepository repository = mock(RecipeRepository.class);
         TestRecipeEditActivity.recipeRepositoryOverride = repository;

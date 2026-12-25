@@ -344,12 +344,20 @@ public class CarbLookupActivity extends AppCompatActivity {
         if (doseTimeTooFarAhead(mealTimestamp)) {
             return;
         }
+        if (MealLogService.isTooLarge(totalCarbs)) {
+            Toast.makeText(this, getString(R.string.carblookup_meal_too_large, MealLogService.MAX_MEAL_CARBS_G),
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
         String message = pendingDose == null
                 ? getString(R.string.carblookup_confirm_log_meal_message, totalCarbs)
                 : getString(R.string.carblookup_confirm_log_meal_and_dose_message, totalCarbs,
                         pendingDose.describe(), formatMealClockTime(mealTimestamp));
         if (!isToday(mealTimestamp)) {
             message += "\n" + getString(R.string.carblookup_confirm_log_yesterday, formatMealClockTime(mealTimestamp));
+        }
+        if (MealLogService.isLarge(totalCarbs)) {
+            message += "\n\n" + getString(R.string.carblookup_confirm_large_meal, MealLogService.LARGE_MEAL_CARBS_G);
         }
         new AlertDialog.Builder(this)
                 .setTitle(pendingDose == null ? R.string.carblookup_confirm_log_title

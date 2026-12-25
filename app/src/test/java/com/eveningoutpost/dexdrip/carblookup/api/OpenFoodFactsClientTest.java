@@ -17,6 +17,7 @@ import okhttp3.OkHttpClient;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
+import okhttp3.mockwebserver.SocketPolicy;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -37,6 +38,40 @@ public class OpenFoodFactsClientTest extends RobolectricTestWithConfig {
     @After
     public void tearDownServer() throws IOException {
         server.shutdown();
+    }
+
+    @Test
+    public void fetchByBarcode_connectionDroppedMidBody_reportsAnError() throws Exception {
+        server.enqueue(new MockResponse().setResponseCode(200)
+                .setBody("{\"status\":1,\"product\":{\"product_name\":\"Weetabix\"}}")
+                .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY));
+
+        CallbackRecorder recorder = new CallbackRecorder();
+        OpenFoodFactsClient client = new OpenFoodFactsClient(new OkHttpClient(), server.url("/api/v2/product/").toString());
+
+        client.fetchByBarcode("5000169105306", recorder);
+        awaitCallback(recorder);
+
+        assertNotNull(recorder.errorMessage);
+        assertNull(recorder.product);
+    }
+
+    @Test
+    public void searchProducts_connectionDroppedMidBodyTwice_reportsAnErrorAfterOneRetry() throws Exception {
+        for (int i = 0; i < 2; i++) {
+            server.enqueue(new MockResponse().setResponseCode(200)
+                    .setBody("{\"count\":1,\"products\":[{\"code\":\"1\",\"product_name\":\"Rice\"}]}")
+                    .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY));
+        }
+
+        SearchRecorder recorder = new SearchRecorder();
+        OpenFoodFactsClient client = new OpenFoodFactsClient(new OkHttpClient(), server.url("/api/v2/product/").toString(), 0L);
+
+        client.searchProducts("rice", 12, recorder);
+        awaitCallback(recorder);
+
+        assertNotNull(recorder.errorMessage);
+        assertEquals(2, server.getRequestCount());
     }
 
     @Test

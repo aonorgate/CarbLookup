@@ -1,5 +1,6 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
+import com.eveningoutpost.dexdrip.carblookup.utils.DecimalInput;
 import android.Manifest;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -400,7 +401,7 @@ public class RecipeEditActivity extends AppCompatActivity {
         double total = 0;
         double portions;
         try {
-            portions = Double.parseDouble(portionCountEditText.getText().toString());
+            portions = DecimalInput.parse(portionCountEditText.getText());
             if (portions <= 0) portions = 1;
         } catch (NumberFormatException e) {
             portions = 1;
@@ -421,7 +422,7 @@ public class RecipeEditActivity extends AppCompatActivity {
         }
         double portions;
         try {
-            portions = Double.parseDouble(portionCountEditText.getText().toString());
+            portions = DecimalInput.parse(portionCountEditText.getText());
             if (portions <= 0) throw new NumberFormatException();
         } catch (NumberFormatException e) {
             portionCountEditText.setError(getString(R.string.carblookup_invalid_portions));
@@ -438,14 +439,30 @@ public class RecipeEditActivity extends AppCompatActivity {
         currentRecipe.notes        = notesEditText.getText().toString().trim();
         currentRecipe.items        = new ArrayList<>(items);
 
-        if (currentRecipe.id == 0) {
-            repo.saveRecipe(currentRecipe);
-            Toast.makeText(this, R.string.carblookup_recipe_saved, Toast.LENGTH_SHORT).show();
-        } else {
-            repo.updateRecipe(currentRecipe);
-            Toast.makeText(this, R.string.carblookup_recipe_updated, Toast.LENGTH_SHORT).show();
+        try {
+            if (currentRecipe.id == 0) {
+                repo.saveRecipe(currentRecipe);
+                Toast.makeText(this, R.string.carblookup_recipe_saved, Toast.LENGTH_SHORT).show();
+            } else {
+                repo.updateRecipe(currentRecipe);
+                Toast.makeText(this, R.string.carblookup_recipe_updated, Toast.LENGTH_SHORT).show();
+            }
+        } catch (IllegalArgumentException e) {
+            // the repository refuses ingredients with no weight or over 100 g of carbs per 100 g
+            Toast.makeText(this, getString(R.string.carblookup_recipe_ingredient_invalid, firstBadIngredientName()),
+                    Toast.LENGTH_LONG).show();
+            return;
         }
         finish();
+    }
+
+    private String firstBadIngredientName() {
+        for (RecipeItem item : items) {
+            if (item.itemWeightGrams <= 0 || item.carbsPer100g < 0 || item.carbsPer100g > 100) {
+                return item.productName;
+            }
+        }
+        return "";
     }
 
     private void confirmDeleteTemplate() {

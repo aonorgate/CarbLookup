@@ -1,5 +1,6 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
+import com.eveningoutpost.dexdrip.carblookup.utils.DecimalInput;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
@@ -187,12 +188,11 @@ public class ProductDetailActivity extends AppCompatActivity {
         try {
             ProductCacheRepository cacheRepo = createProductCacheRepository();
             ProductCacheRepository.CachedProduct cached = cacheRepo.lookup(foodDbSource.key(), barcode);
-            // older versions cached missing carbs as 0g, so look those up again
-            if (cached != null && cached.carbsPer100g > 0) {
+            if (cached != null) {
                 productName = cached.productName != null ? cached.productName : barcode;
                 brand = cached.brands != null ? cached.brands : "";
                 carbsPer100g = cached.carbsPer100g;
-                bindProductDetails(productName, brand, carbsPer100g, cached.servingSize, null,
+                bindProductDetails(productName, brand, carbsPer100g, cached.servingSize, cached.quantity,
                     foodDbSource.cachedSourceLabel());
                 return;
             }
@@ -404,7 +404,7 @@ public class ProductDetailActivity extends AppCompatActivity {
             return;
         }
         try {
-            carbsPer100g = Double.parseDouble(val);
+            carbsPer100g = DecimalInput.parse(val);
         } catch (NumberFormatException ignored) {
             carbsPer100g = -1.0;
         }
@@ -417,7 +417,7 @@ public class ProductDetailActivity extends AppCompatActivity {
             return;
         }
         try {
-            double portionGrams = gramsForDisplayAmount(Double.parseDouble(portionText));
+            double portionGrams = gramsForDisplayAmount(DecimalInput.parse(portionText));
             double carbs = CarbLookupCalculator.calculateCarbs(carbsPer100g, portionGrams);
             carbsResultTextView.setText(getString(R.string.carblookup_carbs_format, carbs));
         } catch (Exception ignored) {
@@ -435,6 +435,10 @@ public class ProductDetailActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.carblookup_please_enter_carbs, Toast.LENGTH_SHORT).show();
             return;
         }
+        if (manualEntryLayout.getVisibility() == View.VISIBLE && carbsPer100g > 100.0) {
+            Toast.makeText(this, R.string.carblookup_carbs_per_100g_too_high, Toast.LENGTH_LONG).show();
+            return;
+        }
         try {
             if (manualEntryLayout.getVisibility() == View.VISIBLE) {
                 String manualName = manualProductNameEditText.getText().toString().trim();
@@ -445,7 +449,7 @@ public class ProductDetailActivity extends AppCompatActivity {
                 productName = manualName;
                 brand = manualBrandEditText.getText().toString().trim();
             }
-            double portionGrams = gramsForDisplayAmount(Double.parseDouble(portionText));
+            double portionGrams = gramsForDisplayAmount(DecimalInput.parse(portionText));
             if (!(portionGrams > 0)) {
                 Toast.makeText(this, R.string.carblookup_please_enter_portion, Toast.LENGTH_SHORT).show();
                 return;
@@ -477,6 +481,10 @@ public class ProductDetailActivity extends AppCompatActivity {
             return;
         }
 
+        if (manualEntryLayout.getVisibility() == View.VISIBLE && carbsPer100g > 100.0) {
+            Toast.makeText(this, R.string.carblookup_carbs_per_100g_too_high, Toast.LENGTH_LONG).show();
+            return;
+        }
         String favName = productName;
         String favBrand = brand;
         if (manualEntryLayout.getVisibility() == View.VISIBLE) {
@@ -493,7 +501,7 @@ public class ProductDetailActivity extends AppCompatActivity {
         String portionText = portionGramsEditText.getText().toString().trim();
         if (!portionText.isEmpty()) {
             try {
-                portionGrams = gramsForDisplayAmount(Double.parseDouble(portionText));
+                portionGrams = gramsForDisplayAmount(DecimalInput.parse(portionText));
             } catch (NumberFormatException ignored) {
             }
         }

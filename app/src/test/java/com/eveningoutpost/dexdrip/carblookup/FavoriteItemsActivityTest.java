@@ -99,7 +99,7 @@ public class FavoriteItemsActivityTest extends RobolectricTestWithConfig {
     @Test
     public void quickLogButton_confirmsPortionThenLogsMealAndReturnsToChart() {
         FavoriteItemRepository repository = mock(FavoriteItemRepository.class);
-        MealLogService log = mock(MealLogService.class);
+        MealLogService log = acceptingLog();
         TestFavoriteItemsActivity activity = open(false, repository, log);
 
         ListView listView = activity.findViewById(R.id.favoritesListView);
@@ -157,13 +157,31 @@ public class FavoriteItemsActivityTest extends RobolectricTestWithConfig {
 
     @Test
     public void quickLogFromMealPage_goesBackToTheMeal() {
-        MealLogService log = mock(MealLogService.class);
+        MealLogService log = acceptingLog();
         TestFavoriteItemsActivity activity = open(true, mock(FavoriteItemRepository.class), log);
         activity.quickLog(favorite(), 40);
 
         verify(log).logMeal(eq("Lunch 12:30"), eq(18.0), anyList(), isNull(), eq("lunch"), anyLong());
         assertTrue(activity.isFinishing());
         assertEquals(null, shadowOf(activity).getNextStartedActivity());
+    }
+
+    @Test
+    public void quickLog_refused_staysOpenAndDoesNotCountAsUsed() {
+        FavoriteItemRepository repository = mock(FavoriteItemRepository.class);
+        // an unstubbed logMeal returns null: the carbs were refused
+        TestFavoriteItemsActivity activity = open(false, repository, mock(MealLogService.class));
+        activity.quickLog(favorite(), 40);
+
+        verify(repository, never()).incrementUseCount(7L);
+        assertFalse(activity.isFinishing());
+    }
+
+    private MealLogService acceptingLog() {
+        MealLogService log = mock(MealLogService.class);
+        org.mockito.Mockito.when(log.logMeal(any(), anyDouble(), anyList(), any(), any(), anyLong()))
+                .thenReturn(new MealSummary());
+        return log;
     }
 
     private FavoriteItem favorite() {

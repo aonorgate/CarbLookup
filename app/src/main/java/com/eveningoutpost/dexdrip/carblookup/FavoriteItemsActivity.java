@@ -139,8 +139,15 @@ public class FavoriteItemsActivity extends AppCompatActivity {
                 .create();
         final Runnable update = () -> {
             final double portion = FavoriteQuickLog.parseGrams(grams.getText().toString());
-            carbs.setText(portion > 0 ? getString(R.string.carblookup_quick_log_carbs_format,
-                    FavoriteQuickLog.number(FavoriteQuickLog.toMealItem(item, portion).carbsForPortion)) : "");
+            String summary = "";
+            if (portion > 0) {
+                final double portionCarbs = FavoriteQuickLog.toMealItem(item, portion).carbsForPortion;
+                summary = getString(R.string.carblookup_quick_log_carbs_format, FavoriteQuickLog.number(portionCarbs));
+                if (MealLogService.isLarge(portionCarbs)) {
+                    summary += "\n" + getString(R.string.carblookup_confirm_large_meal, MealLogService.LARGE_MEAL_CARBS_G);
+                }
+            }
+            carbs.setText(summary);
             final Button log = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             if (log != null) log.setEnabled(portion > 0);
         };
@@ -172,6 +179,11 @@ public class FavoriteItemsActivity extends AppCompatActivity {
         final String mealName = getString(R.string.carblookup_meal_name_format, getString(FavoriteQuickLog.MEAL_NAMES[meal]),
                 new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(now)));
         final MealItem mealItem = FavoriteQuickLog.toMealItem(item, portionGrams);
+        if (MealLogService.isTooLarge(mealItem.carbsForPortion)) {
+            Toast.makeText(this, getString(R.string.carblookup_meal_too_large, MealLogService.MAX_MEAL_CARBS_G),
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
         if (createMealLogService().logMeal(mealName, mealItem.carbsForPortion, Collections.singletonList(mealItem),
                 null, FavoriteQuickLog.MEAL_KEYS[meal], now) == null) {
             Toast.makeText(this, R.string.carblookup_meal_not_logged, Toast.LENGTH_LONG).show();

@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
 import static org.mockito.ArgumentMatchers.any;
@@ -74,6 +75,35 @@ public class MealLogServiceTest extends RobolectricTestWithConfig {
         assertEquals(1, service.refreshCalls);
         assertEquals(1, service.treatmentCalls);
         assertEquals("Meal: Breakfast | Toast 42g 18.5C | estimated", service.lastNote);
+    }
+
+    @Test
+    public void refusesAMealOverTheLimitAndSavesNothing() {
+        MealRepository repository = mock(MealRepository.class);
+        TestMealLogService service = new TestMealLogService(repository);
+
+        assertNull(service.logMeal("Typo", MealLogService.MAX_MEAL_CARBS_G + 1, new ArrayList<>(), null, "any", 1L));
+        assertNull(service.logMeal("Not a number", Double.NaN, new ArrayList<>(), null, "any", 1L));
+
+        assertEquals(0, service.treatmentCalls);
+        verify(repository, never()).saveMeal(any());
+    }
+
+    @Test
+    public void logsAMealExactlyAtTheLimit() {
+        MealRepository repository = mock(MealRepository.class);
+        TestMealLogService service = new TestMealLogService(repository);
+
+        assertNotNull(service.logMeal("Big", MealLogService.MAX_MEAL_CARBS_G, new ArrayList<>(), null, "any", 1L));
+        assertEquals(1, service.treatmentCalls);
+    }
+
+    @Test
+    public void largeMealWarningStartsAbove150() {
+        assertEquals(false, MealLogService.isLarge(150));
+        assertEquals(true, MealLogService.isLarge(150.1));
+        assertEquals(false, MealLogService.isTooLarge(400));
+        assertEquals(true, MealLogService.isTooLarge(400.1));
     }
 
     private static class TestMealLogService extends MealLogService {

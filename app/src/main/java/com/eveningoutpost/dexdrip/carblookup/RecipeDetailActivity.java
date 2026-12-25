@@ -1,5 +1,6 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
+import com.eveningoutpost.dexdrip.carblookup.utils.DecimalInput;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
@@ -131,7 +132,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
     private void refreshBreakdown() {
         double portions;
         try {
-            portions = Double.parseDouble(portionsEditText.getText().toString());
+            portions = DecimalInput.parse(portionsEditText.getText());
             if (portions <= 0) {
                 clearBreakdownState();
                 return;
@@ -189,9 +190,18 @@ public class RecipeDetailActivity extends AppCompatActivity {
             return;
         }
 
+        if (MealLogService.isTooLarge(carbs)) {
+            Toast.makeText(this, getString(R.string.carblookup_meal_too_large, MealLogService.MAX_MEAL_CARBS_G),
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        String message = getString(R.string.carblookup_confirm_log_meal_message, carbs);
+        if (MealLogService.isLarge(carbs)) {
+            message += "\n\n" + getString(R.string.carblookup_confirm_large_meal, MealLogService.LARGE_MEAL_CARBS_G);
+        }
         new AlertDialog.Builder(this)
                 .setTitle(R.string.carblookup_confirm_log_title)
-                .setMessage(getString(R.string.carblookup_confirm_log_meal_message, carbs))
+                .setMessage(message)
                 .setPositiveButton(R.string.carblookup_log, (d, w) -> logMeal())
                 .setNegativeButton(R.string.carblookup_cancel, null)
                 .show();

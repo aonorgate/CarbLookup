@@ -1,5 +1,6 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
+import com.eveningoutpost.dexdrip.carblookup.utils.DecimalInput;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.text.Editable;
@@ -8,6 +9,7 @@ import android.text.TextWatcher;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.carblookup.model.RecipeItem;
@@ -74,8 +76,8 @@ public class RecipeItemEditDialog {
             @Override public void afterTextChanged(Editable s) {}
             @Override public void onTextChanged(CharSequence s, int st, int b, int c) {
                 try {
-                    double grams = Double.parseDouble(weightEdit.getText().toString());
-                    double carbsPer100g = Double.parseDouble(carbsEdit.getText().toString());
+                    double grams = DecimalInput.parse(weightEdit.getText());
+                    double carbsPer100g = DecimalInput.parse(carbsEdit.getText());
                     previewText.setText(carbsPreview(context, carbsPer100g, grams));
                 } catch (NumberFormatException e) {
                     previewText.setText(context.getString(R.string.carblookup_carbs_preview_empty));
@@ -104,8 +106,12 @@ public class RecipeItemEditDialog {
                 .setPositiveButton(R.string.carblookup_update, (dialog, which) -> {
                     try {
                         String productName = nameEdit.getText().toString().trim();
-                        double carbsPer100g = Double.parseDouble(carbsEdit.getText().toString());
-                        double grams = Double.parseDouble(weightEdit.getText().toString());
+                        double carbsPer100g = DecimalInput.parse(carbsEdit.getText());
+                        double grams = DecimalInput.parse(weightEdit.getText());
+                        if (carbsPer100g > 100) {
+                            Toast.makeText(context, R.string.carblookup_carbs_per_100g_too_high, Toast.LENGTH_LONG).show();
+                            return;
+                        }
                         if (!productName.isEmpty() && grams > 0 && carbsPer100g >= 0) {
                             item.productName = productName;
                             item.brand = brandEdit.getText().toString().trim();

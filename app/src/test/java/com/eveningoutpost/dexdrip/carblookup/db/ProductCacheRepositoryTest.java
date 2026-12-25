@@ -57,6 +57,42 @@ public class ProductCacheRepositoryTest extends RobolectricTestWithConfig {
         assertEquals(73, repository.getGiOverride(FoodDbSource.US.key(), "123"));
     }
 
+    @Test
+    public void store_keepsZeroCarbsAndPackSize() {
+        ProductCacheRepository repository = createRepository();
+        ProductData.Product water = product("Water", 0.0);
+        water.quantity = "500 ml";
+        repository.store(FoodDbSource.WORLD.key(), "1", water);
+
+        ProductCacheRepository.CachedProduct cached = repository.lookup(FoodDbSource.WORLD.key(), "1");
+        assertNotNull(cached);
+        assertEquals(0.0, cached.carbsPer100g, 0.001);
+        assertEquals("500 ml", cached.quantity);
+    }
+
+    @Test
+    public void upgradeFrom10_dropsUntrustedZerosAndKeepsTheRest() {
+        try (android.database.sqlite.SQLiteDatabase old = android.database.sqlite.SQLiteDatabase.create(null)) {
+            old.execSQL("CREATE TABLE scanned_products (source TEXT NOT NULL DEFAULT 'off_world', barcode TEXT NOT NULL, "
+                    + "product_name TEXT, brands TEXT, carbs_per_100g REAL NOT NULL DEFAULT 0, serving_size TEXT, "
+                    + "gi_override INTEGER NOT NULL DEFAULT 0, fetched_at INTEGER NOT NULL, PRIMARY KEY (source, barcode))");
+            old.execSQL("INSERT INTO scanned_products (barcode, carbs_per_100g, gi_override, fetched_at) VALUES ('zero', 0, 0, 1)");
+            old.execSQL("INSERT INTO scanned_products (barcode, carbs_per_100g, gi_override, fetched_at) VALUES ('rice', 28, 73, 1)");
+            CarbLookupDatabase helper = CarbLookupDatabase.createInMemoryInstance(RuntimeEnvironment.getApplication());
+            testDatabases.add(helper);
+
+            helper.onUpgrade(old, 10, 11);
+
+            try (android.database.Cursor c = old.rawQuery("SELECT barcode, gi_override, quantity FROM scanned_products", null)) {
+                assertEquals(1, c.getCount());
+                c.moveToFirst();
+                assertEquals("rice", c.getString(0));
+                assertEquals(73, c.getInt(1));
+                assertEquals(true, c.isNull(2));
+            }
+        }
+    }
+
     private ProductCacheRepository createRepository() {
         CarbLookupDatabase database = CarbLookupDatabase.createInMemoryInstance(
                 RuntimeEnvironment.getApplication());

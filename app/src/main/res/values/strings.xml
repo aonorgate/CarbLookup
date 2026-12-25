@@ -2242,6 +2242,10 @@
     <string name="carblookup_meal_not_logged">Carbs were not logged, so the meal was not saved.</string>
     <string name="carblookup_nutrition_missing">No carbs value in the food database. Enter it from the label.</string>
     <string name="carblookup_warning_zero_carbs">Nutrition data says 0g carbs per 100g. Check before logging.</string>
+    <string name="carblookup_carbs_per_100g_too_high">Carbs per 100g cannot be more than 100. Check the value.</string>
+    <string name="carblookup_recipe_ingredient_invalid">The recipe was not saved: %s has carbs per 100g over 100 or no weight. Check that ingredient.</string>
+    <string name="carblookup_confirm_large_meal">That is a large meal (over %dg of carbs). Check the portions before logging.</string>
+    <string name="carblookup_meal_too_large">A meal of more than %dg of carbs cannot be logged. Check the portions.</string>
     <string name="carblookup_warning_high_carbs">Carbs per 100g looks unusually high. Check before logging.</string>
     <string name="carblookup_carbs_per_100_unit_format">Carbs per 100%2$s: %1$.1fg</string>
     <string name="carblookup_portion_small_format">Small %.0fg</string>

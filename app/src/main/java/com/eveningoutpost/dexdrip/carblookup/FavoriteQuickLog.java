@@ -1,5 +1,6 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
+import com.eveningoutpost.dexdrip.carblookup.utils.DecimalInput;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.carblookup.model.FavoriteItem;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
@@ -43,7 +44,7 @@ final class FavoriteQuickLog {
     /** Grams typed in the confirm box, or 0 if it isn't a usable portion. */
     static double parseGrams(final String text) {
         try {
-            final double grams = Double.parseDouble(text.trim().replace(',', '.'));
+            final double grams = DecimalInput.parse(text);
             return grams > 0 && grams < 10000 ? grams : 0;
         } catch (NumberFormatException e) {
             return 0;
