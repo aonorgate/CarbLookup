@@ -35,6 +35,7 @@ import java.util.Calendar;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -561,6 +562,30 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         item.carbsForPortion = 18.5;
         meal.items.add(item);
         return meal;
+    }
+
+    @Test
+    public void similarMealLine_showsForAMealLikeAnEarlierOneAndHidesWhenCleared() {
+        MealHistoryFixture.reset();
+        long now = com.eveningoutpost.dexdrip.models.JoH.tsl();
+        long lastTime = now - 2 * MealHistoryFixture.DAY;
+        MealRepository repository = mock(MealRepository.class);
+        MealSummary earlier = MealHistoryFixture.meal("lunch", lastTime, MealHistoryFixture.item("Soup", 20));
+        when(repository.getMealsWithItemsSince(org.mockito.ArgumentMatchers.anyLong()))
+                .thenReturn(java.util.Collections.singletonList(earlier));
+        when(repository.getMealById(7L)).thenReturn(earlier);
+        MealHistoryFixture.dose(lastTime, 4, MealHistoryFixture.RAPID);
+        MealHistoryFixture.readingsAfter(lastTime);
+        TestCarbLookupActivity.mealRepositoryOverride = repository;
+        TestCarbLookupActivity activity = Robolectric.buildActivity(TestCarbLookupActivity.class).setup().get();
+        TextView line = activity.findViewById(R.id.similarMealTextView);
+        assertEquals(View.GONE, line.getVisibility());
+
+        activity.handleMealHistoryReuseResult(7L);
+
+        assertEquals(View.VISIBLE, line.getVisibility());
+        assertTrue(line.getText().toString().contains("20 g, 4 U"));
+        assertFalse(line.isClickable());
     }
 
     private int findCategoryPosition(AlertDialog dialog, StandardCarbCategory category) {

@@ -29,6 +29,14 @@ final class FavoriteQuickLog {
         return 4;
     }
 
+    /** The name to show for one of {@link #MEAL_KEYS}. */
+    static int mealName(final String mealKey) {
+        for (int i = 0; i < MEAL_KEYS.length; i++) {
+            if (MEAL_KEYS[i].equals(mealKey)) return MEAL_NAMES[i];
+        }
+        return MEAL_NAMES[0];
+    }
+
     static MealItem toMealItem(final FavoriteItem favorite, final double portionGrams) {
         final MealItem item = new MealItem();
         item.productName = favorite.productName;

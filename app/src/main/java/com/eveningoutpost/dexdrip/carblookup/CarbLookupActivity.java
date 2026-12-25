@@ -7,6 +7,8 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.MenuItem;
+import android.view.View;
+import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -37,6 +39,7 @@ import com.google.gson.JsonParseException;
 import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
@@ -79,6 +82,8 @@ public class CarbLookupActivity extends AppCompatActivity {
     private final CurrentMeal currentMeal = new CurrentMeal();
     private MealItemAdapter mealItemAdapter;
     private Button insulinDoseButton;
+    private TextView similarMealTextView;
+    private int hintsRequest; // so a slow search never replaces the answer to a newer one
     private MealDose pendingDose; // entered but not logged; only logged together with the meal
 
     @Override
@@ -100,6 +105,7 @@ public class CarbLookupActivity extends AppCompatActivity {
         mealItemAdapter = new MealItemAdapter(this, currentMeal.getItems(),
                 (item, position) -> editMealItem(position),
                 (item, position) -> removeMealItem(position));
+        similarMealTextView = findViewById(R.id.similarMealTextView);
         setupMealTimeSpinner();
             resetMealClockTimeToNow();
 
@@ -199,6 +205,16 @@ public class CarbLookupActivity extends AppCompatActivity {
         mealAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         mealTimeSpinner.setAdapter(mealAdapter);
         mealTimeSpinner.setSelection(defaultMealTimeIndex());
+        mealTimeSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                refreshHints();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
     }
 
     private int defaultMealTimeIndex() {
@@ -618,6 +634,34 @@ public class CarbLookupActivity extends AppCompatActivity {
         totalCarbs = currentMeal.totalCarbs();
         mealItemAdapter.notifyDataSetChanged();
         carbsResultTextView.setText(String.format(Locale.getDefault(), getString(R.string.carblookup_carbs_format), totalCarbs));
+        refreshHints();
+    }
+
+    /** Looks up what happened after the last meal like this one. */
+    private void refreshHints() {
+        final int request = ++hintsRequest;
+        final List<MealItem> items = new ArrayList<>(currentMeal.getItems());
+        final double carbs = totalCarbs;
+        final String mealTime = selectedMealTimeKey();
+        final long now = getCurrentTimeMillis();
+        if (items.isEmpty()) {
+            showSimilarMeal(null);
+            return;
+        }
+        Background.run(() -> {
+            final SimilarMeal similar = SimilarMeal.find(mealRepository, items, carbs, mealTime, now);
+            final String text = similar != null ? similar.describe(this, now) : null;
+            runOnUiThread(() -> {
+                if (request == hintsRequest) {
+                    showSimilarMeal(text);
+                }
+            });
+        });
+    }
+
+    private void showSimilarMeal(String text) {
+        similarMealTextView.setText(text);
+        similarMealTextView.setVisibility(text != null ? View.VISIBLE : View.GONE);
     }
 
     @Override

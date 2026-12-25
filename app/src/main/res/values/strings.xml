@@ -2482,4 +2482,8 @@
     <string name="carblookup_confirm_log_meal_and_dose_message">Carbs: %1$.1fg\nInsulin: %2$s\nTime: %3$s</string>
     <string name="carblookup_dose_time_ahead">Nothing logged: the meal time is over an hour ahead, too far for an insulin dose. Check the time.</string>
     <string name="carblookup_dose_log_failed">Meal saved, but %1$s was NOT logged. Add it from the chart.</string>
+    <string name="carblookup_last_time_format">Last similar %1$s (%2$s): %3$s g, %4$s U\n%5$s → peak %6$s → %7$s after 4 h</string>
+    <string name="carblookup_last_time_extra_dose">Extra dose later</string>
+    <string name="carblookup_last_time_more_food">More food later</string>
+    <string name="carblookup_last_time_went_low">Went low</string>
 </resources>
