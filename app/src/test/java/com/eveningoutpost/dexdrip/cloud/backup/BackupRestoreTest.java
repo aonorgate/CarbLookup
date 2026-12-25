@@ -5,6 +5,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.content.Context;
 
+import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
 import com.eveningoutpost.dexdrip.utilitymodels.Inevitable;
 import com.eveningoutpost.dexdrip.xdrip;
@@ -147,5 +148,21 @@ public class BackupRestoreTest extends RobolectricTestWithConfig {
     public void missingFile_isNotReportedAsAGoodBackup() {
         assertWithMessage("backup of a missing file").that(Backup.compressEncryptFilesToOutputStream(
                 new ByteArrayOutputStream(), new File(source, "missing").getPath())).isFalse();
+    }
+
+    @Test
+    public void result_saysWhatHappenedBeforeTheTechnicalDetail() {
+        final BackupMetaData metaData = new BackupMetaData();
+        metaData.exception = new java.io.IOException("cut short");
+        assertThat(BackupActivity.getRestoreResult(metaData)).startsWith(xdrip.gs(R.string.restore_failed));
+        assertThat(BackupActivity.getRestoreResult(metaData)).contains("cut short");
+
+        metaData.successResult = true;
+        metaData.incomplete = true;
+        assertThat(BackupActivity.getRestoreResult(metaData)).startsWith(xdrip.gs(R.string.restore_incomplete_restarting));
+
+        metaData.incomplete = false;
+        metaData.exception = null;
+        assertThat(BackupActivity.getRestoreResult(metaData)).isEqualTo(xdrip.gs(R.string.restore_succeeded_restarting));
     }
 }

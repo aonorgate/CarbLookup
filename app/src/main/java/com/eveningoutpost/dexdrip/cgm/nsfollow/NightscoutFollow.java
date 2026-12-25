@@ -13,6 +13,7 @@ import com.eveningoutpost.dexdrip.utilitymodels.PumpStatus;
 import com.eveningoutpost.dexdrip.cgm.nsfollow.messages.DeviceStatus;
 import com.eveningoutpost.dexdrip.cgm.nsfollow.messages.Entry;
 import com.eveningoutpost.dexdrip.cgm.nsfollow.utils.NightscoutUrl;
+import com.eveningoutpost.dexdrip.Home;
 import com.eveningoutpost.dexdrip.models.BgReading;
 import com.eveningoutpost.dexdrip.utils.framework.RetrofitService;
 
@@ -98,7 +99,9 @@ public class NightscoutFollow {
         session.treatmentsCallback = new NightscoutCallback<ResponseBody>("NS treatments download", session, () -> {
             // process data
             try {
-                NightscoutTreatments.processTreatmentResponse(session.treatments.string());
+                if (NightscoutTreatments.processTreatmentResponse(session.treatments.string())) {
+                    Home.staticRefreshBGChartsOnIdle(); // or insulin on board would show the old figure
+                }
                 NightscoutFollowService.updateTreatmentDownloaded();
             } catch (Exception e) {
                 msg("Treatments: " + e);

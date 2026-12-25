@@ -49,6 +49,13 @@ public class NightscoutTreatments {
         deleted.add(uuid);
     }
 
+    /** Changed here, with Nightscout still to be told, so what it has is older than ours. */
+    private static boolean hasUnsentChange(final Treatments treatment) {
+        // those which came from Nightscout are never sent back
+        return (treatment.enteredBy == null || !treatment.enteredBy.contains(NightscoutUploader.VIA_NIGHTSCOUT_TAG))
+                && UploaderQueue.isTreatmentWaitingForNightscout(treatment.uuid);
+    }
+
     /** True if Nightscout has the field empty, zero or not at all. Something unreadable is not blank. */
     private static boolean isBlank(final JSONObject tr, final String field) {
         if (tr.isNull(field)) return true;
@@ -214,6 +221,10 @@ public class NightscoutTreatments {
                             UserError.Log.d(TAG, "Treatment with uuid: " + uuid + " / " + nightscout_id + " already exists");
                         if (notes == null) notes = "";
                         if (existing.notes == null) existing.notes = "";
+                        if (hasUnsentChange(existing)) {
+                            UserError.Log.d(TAG, "Keeping our version, which has not been sent yet: " + existing.uuid);
+                            return new_data;
+                        }
                         if ((existing.carbs != carbs) || (existing.insulin != insulin) || ((existing.timestamp / Constants.SECOND_IN_MS) != (timestamp / Constants.SECOND_IN_MS))
                                 || (!existing.notes.contains(notes))) {
                             UserError.Log.ueh(TAG, "Treatment changes from Nightscout: " + carbs + " Insulin: " + insulin + " timestamp: " + JoH.dateTimeText(timestamp) + " " + notes + " " + " vs " + existing.carbs + " " + existing.insulin + " " + JoH.dateTimeText(existing.timestamp) + " " + existing.notes);
@@ -239,7 +250,7 @@ public class NightscoutTreatments {
             // cleared in Nightscout since we downloaded it
             Treatments existing = Treatments.byuuid(nightscout_id);
             if (existing == null) existing = Treatments.byuuid(uuid);
-            if (existing != null && (existing.carbs > 0 || existing.insulin > 0 || !JoH.emptyString(existing.notes))) {
+            if (existing != null && !hasUnsentChange(existing) && (existing.carbs > 0 || existing.insulin > 0 || !JoH.emptyString(existing.notes))) {
                 UserError.Log.ueh(TAG, "Removing treatment cleared in Nightscout: " + JoH.dateTimeText(existing.timestamp));
                 if (Home.get_show_wear_treatments()) UploaderQueue.newEntryForWatch("delete", existing);
                 existing.delete();
