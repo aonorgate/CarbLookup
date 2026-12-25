@@ -3,6 +3,7 @@ package com.eveningoutpost.dexdrip;
 import static com.eveningoutpost.dexdrip.Home.startHomeWithExtra;
 
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.util.DisplayMetrics;
@@ -24,7 +25,9 @@ import com.eveningoutpost.dexdrip.wearintegration.WatchUpdaterService;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -50,6 +53,14 @@ public class PhoneKeypadInputActivity extends BaseActivity {
     private static final String LAST_TAB_STORE = "phone-keypad-treatment-last-tab";
     private static final String TAG = "KeypadInput";
     private static Map<String, String> values = new HashMap<String, String>();
+
+    // Dose-only mode (fork): opened from the meal page, hands the dose back as the activity
+    // result and never logs it. It has its own values so it can't mix with a half-typed treatment.
+    public static final String EXTRA_DOSE_ONLY = "dose_only";
+    public static final String EXTRA_DOSE_INSULINS = "dose_insulins"; // String[]
+    public static final String EXTRA_DOSE_UNITS = "dose_units"; // double[], same order
+    private static Map<String, String> doseValues = new HashMap<String, String>();
+    private boolean doseOnly = false;
     private String bgUnits;
     private Insulin insulinProfile1 = null;
     private Insulin insulinProfile2 = null;
@@ -69,7 +80,8 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         int height = dm.heightPixels;
         final int refdpi = 320;
         Log.d(TAG, "Width height: " + width + " " + height + " DPI:" + dm.densityDpi);
-        getWindow().setLayout((int) Math.min(((520 * dm.densityDpi) / refdpi), width), (int) Math.min((650 * dm.densityDpi) / refdpi, height));
+        // a little wider than upstream's 520 so the header and insulin names fit (fork)
+        getWindow().setLayout((int) Math.min(((620 * dm.densityDpi) / refdpi), width * 0.92), (int) Math.min((650 * dm.densityDpi) / refdpi, height));
         getWindow().setBackgroundDrawableResource(android.R.color.transparent);
         WindowManager.LayoutParams lp = getWindow().getAttributes();
         lp.dimAmount = 0.5f;
@@ -77,6 +89,12 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         insulinProfile1 = InsulinManager.getProfile(0);
         insulinProfile2 = InsulinManager.getProfile(1);
         insulinProfile3 = InsulinManager.getProfile(2);
+
+        doseOnly = getIntent().getBooleanExtra(EXTRA_DOSE_ONLY, false);
+        if (doseOnly) {
+            currenttab = "insulin-1";
+            if (savedInstanceState == null) loadDoseValues();
+        }
 
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
 
@@ -258,7 +276,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         backSpaceButton.setOnLongClickListener(new View.OnLongClickListener() {
             @Override
             public boolean onLongClick(View v) {
-                values.put(currenttab, "");
+                currentValues().put(currenttab, "");
                 updateTab();
                 return true;
             }
@@ -298,14 +316,67 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         } else {
             bgUnits = "mmol/l";
         }
+        if (doseOnly) {
+            // the meal page already has the carbs and time, and voice input would log straight away
+            bloodtesttabbutton.setVisibility(View.GONE);
+            carbstabbutton.setVisibility(View.GONE);
+            timetabbutton.setVisibility(View.GONE);
+            speakbutton.setVisibility(View.INVISIBLE);
+        }
         updateTab();
+    }
+
+    private Insulin[] insulinProfiles() {
+        return new Insulin[]{insulinProfile1, insulinProfile2, insulinProfile3};
+    }
+
+    // start from the dose already on the meal, if there is one
+    private void loadDoseValues() {
+        doseValues = new HashMap<String, String>();
+        final String[] insulins = getIntent().getStringArrayExtra(EXTRA_DOSE_INSULINS);
+        final double[] units = getIntent().getDoubleArrayExtra(EXTRA_DOSE_UNITS);
+        if (insulins == null || units == null) return;
+        final DecimalFormat df = new DecimalFormat("0.###", new DecimalFormatSymbols(Locale.ENGLISH));
+        final Insulin[] profiles = insulinProfiles();
+        for (int i = 0; i < Math.min(insulins.length, units.length); i++) {
+            for (int p = 0; p < profiles.length; p++) {
+                if (profiles[p] != null && profiles[p].getName().equals(insulins[i])) {
+                    doseValues.put("insulin-" + (p + 1), df.format(units[i]));
+                }
+            }
+        }
+    }
+
+    private void returnDose() {
+        final Insulin[] profiles = insulinProfiles();
+        final List<String> insulins = new ArrayList<>();
+        final List<Double> amounts = new ArrayList<>();
+        for (int p = 0; p < (multipleInsulins ? profiles.length : 1); p++) {
+            final String tab = "insulin-" + (p + 1);
+            if (profiles[p] != null && isNonzeroValueInTab(tab)) {
+                insulins.add(profiles[p].getName());
+                amounts.add(Double.parseDouble(getValue(tab)));
+            }
+        }
+        if (insulins.isEmpty()) return; // the tick can be tapped while hidden
+        final double[] units = new double[amounts.size()];
+        for (int i = 0; i < units.length; i++) units[i] = amounts.get(i);
+        setResult(RESULT_OK, new Intent()
+                .putExtra(EXTRA_DOSE_INSULINS, insulins.toArray(new String[0]))
+                .putExtra(EXTRA_DOSE_UNITS, units));
+        finish();
+    }
+
+    private Map<String, String> currentValues() {
+        return doseOnly ? doseValues : values;
     }
 
     public static void resetValues() {
         values = new HashMap<String, String>();
     }
 
-    private static String getValue(String tab) {
+    private String getValue(String tab) {
+        final Map<String, String> values = currentValues();
         if (values.containsKey(tab)) {
             return values.get(tab);
         } else {
@@ -314,12 +385,13 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         }
     }
 
-    private static String appendValue(String tab, String append) {
+    private String appendValue(String tab, String append) {
+        final Map<String, String> values = currentValues();
         values.put(tab, getValue(tab) + append);
         return values.get(tab);
     }
 
-    private static String appendCurrent(String append) {
+    private String appendCurrent(String append) {
         String cval = getValue(currenttab);
         if (cval.length() < 6) {
             if ((cval.length() == 0) && (append.equals("."))) append = "0.";
@@ -337,7 +409,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
     private void appBackSpace() {
         String cval = getValue(currenttab);
         if (cval.length() > 0) {
-            values.put(currenttab, cval.substring(0, cval.length() - 1));
+            currentValues().put(currenttab, cval.substring(0, cval.length() - 1));
         }
         updateTab();
     }
@@ -375,6 +447,10 @@ public class PhoneKeypadInputActivity extends BaseActivity {
     }
 
     private void submitAll() {
+        if (doseOnly) {
+            returnDose();
+            return;
+        }
 
         boolean nonzeroBloodValue = isNonzeroValueInTab("bloodtest");
         boolean nonzeroCarbsValue = isNonzeroValueInTab("carbs");
@@ -548,7 +624,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
 
     @Override
     protected void onResume() {
-        final String savedtab = PersistentStore.getString(LAST_TAB_STORE);
+        final String savedtab = doseOnly ? "" : PersistentStore.getString(LAST_TAB_STORE);
         if (savedtab.length() > 0) currenttab = savedtab;
         if (!multipleInsulins) {
             // snap back to insulin-1 tab if we have saved position on multiple insulins tabs
@@ -562,7 +638,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
 
     @Override
     protected void onPause() {
-        PersistentStore.setString(LAST_TAB_STORE, currenttab);
+        if (!doseOnly) PersistentStore.setString(LAST_TAB_STORE, currenttab);
         super.onPause();
     }
 }

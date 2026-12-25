@@ -1,10 +1,63 @@
-# Nightscout xDrip
-> Enhanced personal research version of xDrip
+# xDrip+ with Carb Lookup
+> xDrip+ with a built-in carb calculator and meal logger
 
- <img align="right" src="Documentation/images/download-xdrip-plus-qr-code.png">
- Info page and APK download: https://jamorham.github.io/#xdrip-plus
+This is a fork of [NightscoutFoundation/xDrip](https://github.com/NightscoutFoundation/xDrip) with one addition: **Carb Lookup**. Scan, search for or pick the foods in your meal, enter the portions, and the total carbs are logged as a normal xDrip treatment. Everything else is xDrip+ as published by the Nightscout Foundation.
 
-<img align="right" src="https://travis-ci.org/jamorham/xDrip-plus.svg?branch=master"><a align="right" title="Crowdin" target="_blank" href="https://crowdin.com/project/xdrip"><img align="right" src="https://badges.crowdin.net/xdrip/localized.svg"></a>
+It is a personal project, not an official xDrip release, and it isn't supported by the xDrip or Nightscout teams. Please don't report Carb Lookup problems to them.
+
+## What Carb Lookup does
+
+- **Scan a barcode** or **search by name** in [Open Food Facts](https://world.openfoodfacts.org), with World, US, UK, France and Germany versions
+- **Common Foods:** a built-in list of everyday foods in 12 groups, with small, medium and large portions, and your own additions from a file
+- **Manual entry** for anything else
+- **Build a meal** from several foods, with a running carb total
+- **Log it to xDrip** as a carb treatment, with a short note listing the foods. If you upload to Nightscout, both go there too
+- **Add an insulin dose** to the same meal, logged with it as a separate treatment
+- **Favourites**, which can be logged from the home screen in a few taps
+- **Recipes** you can log by the portion, and a **meal history** you can copy from
+
+## Using it
+
+Tap the **knife and fork** on the xDrip home screen to build a meal, or the **star** below it for your favourites. Carb Lookup is also in the three-dot menu.
+
+1. Add foods with **Scan Barcode**, **Item Search**, **Common Foods** or **Manual Entry**, and enter a portion for each.
+2. Check the meal time, and add notes or an insulin dose if you want.
+3. Tap **Log Meal** and confirm.
+
+Choose your country's food database in xDrip's settings: **Predictive simulations** → **Carb lookup food database**.
+
+The [Carb Lookup guide](Documentation/Carb_Lookup_Guide.md) covers every screen. The [technical notes](Documentation/technical/Carb_Lookup.md) cover the code.
+
+## Before you rely on it
+
+Carb Lookup adds up carbs. It doesn't recommend insulin doses. Open Food Facts is written by volunteers and can be wrong or out of date, and the Common Foods values are typical figures, so check them against the label. Glycaemic values are rough estimates based on the food's name. Don't use this app to make medical decisions.
+
+Barcode scans and searches are sent to Open Food Facts and need an internet connection. Common Foods, Manual Entry, Favourites and Recipes work offline.
+
+## Installing
+
+There is no ready-made download, so you need to build it. With JDK 17 and the Android SDK:
+
+```bash
+./gradlew :app:assembleFastDebug
+```
+
+The APK is written to `app/build/outputs/apk/fast/debug/app-fast-debug.apk`.
+
+**If you already have xDrip+ installed,** Android won't install this over it, because the two are signed with different keys. You would have to uninstall xDrip+ first, which **deletes its data and settings**, so back those up before you start.
+
+## Branches
+
+| Branch | Contents |
+|---|---|
+| `master` | xDrip+ with Carb Lookup |
+| `personal` | `master` plus the owner's own tweaks, such as chart changes and reminder doses |
+
+---
+
+# About xDrip+
+
+The rest of this page is from the original project. For official information and downloads, see the [xDrip+ info page](https://jamorham.github.io/#xdrip-plus).
 
 ## Features
 * Voice, Keypad or Watch input of Treatments (Insulin/Carbs/Notes)

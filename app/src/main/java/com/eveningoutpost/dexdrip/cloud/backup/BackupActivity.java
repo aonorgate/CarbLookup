@@ -23,6 +23,8 @@ import com.eveningoutpost.dexdrip.utilitymodels.PrefsViewImpl;
 import com.eveningoutpost.dexdrip.databinding.ActivityBackupPickerBinding;
 import com.eveningoutpost.dexdrip.ui.dialog.GenericConfirmDialog;
 import com.eveningoutpost.dexdrip.xdrip;
+
+import androidx.annotation.VisibleForTesting;
 import com.google.api.client.googleapis.extensions.android.gms.auth.UserRecoverableAuthIOException;
 
 import java.io.IOException;
@@ -58,6 +60,15 @@ public class BackupActivity extends BackupBaseActivity implements BackupStatus {
         super.onResume();
         binding.getVm().readMetaData();
 
+    }
+
+    /** What happened comes first, with any technical detail after it. */
+    @VisibleForTesting
+    static String getRestoreResult(final BackupMetaData metaData) {
+        final String result = xdrip.gs(!metaData.successResult ? R.string.restore_failed
+                : metaData.incomplete ? R.string.restore_incomplete_restarting : R.string.restore_succeeded_restarting);
+        return metaData.exception == null ? result
+                : result + "\n\n" + xdrip.gs(R.string.error_exclamation) + " " + metaData.exception;
     }
 
     void selectAutomaticFile() {
@@ -209,10 +220,7 @@ public class BackupActivity extends BackupBaseActivity implements BackupStatus {
                 Inevitable.task("do backup", 200, () -> {
                     try {
                         val metaData = Backup.restoreBackFromDefaultUri();
-                        status(metaData.successResult ? getString(R.string.restore_succeeded_restarting) : getString(R.string.restore_failed));
-                        if (metaData.exception != null) {
-                            status(getString(R.string.error_exclamation) + " " + metaData.exception);
-                        }
+                        status(getRestoreResult(metaData));
                         InfoContentProvider.ping("pref");
                     } finally {
                         idle.set(true);

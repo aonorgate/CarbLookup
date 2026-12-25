@@ -15,7 +15,10 @@ import android.net.Uri;
 import android.os.Build;
 import android.util.Pair;
 
+import androidx.annotation.VisibleForTesting;
+
 import com.activeandroid.Configuration;
+import com.eveningoutpost.dexdrip.carblookup.db.CarbLookupDatabase;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.R;
@@ -38,6 +41,7 @@ import java.security.InvalidAlgorithmParameterException;
 import java.security.InvalidKeyException;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
@@ -64,6 +68,10 @@ public class Backup {
     public static final String PREF_AUTO_BACKUP = "backup-automatic-enabled";
     public static final String PREF_AUTO_BACKUP_MOBILE = "backup-automatic-mobile";
     private static final String XDRIP_CONTENT_TYPE = "xDripBackup://";
+    @VisibleForTesting
+    static final String RESTART_TASK = "kill all";
+    private static final String PREFERENCES = "com.eveningoutpost.dexdrip_preferences.xml";
+    private static final String MAIN_DATABASE = "DexDrip.db";
     private static final String[] dbSuffix = {"-journal", "-shm", "-wal"};
 
     public static boolean compressEncryptFilesToUri(final BackupStatus status, final String destinationUri, final String... sourcePaths) {
@@ -245,28 +253,55 @@ public class Backup {
             return true;
         }
         if (metaData.looksOkay()) {
+            val completedFileList = new ArrayList<String>();
             try (val cipherInputStream = new CipherInputStream(inputStream, getCipher(false, metaData))) {
                 try (val gzipInputStream = new GZIPInputStream(cipherInputStream)) {
-                    val completedFileList = new ArrayList<String>();
                     while (pullFileFromStreamWithHeader(gzipInputStream, completedFileList)) {
                         UserError.Log.d(TAG, "More data in stream...");
                     }
-                    if (completedFileList.size() == 0) {
-                        UserError.Log.e(TAG, "Didn't get a single valid element");
-                        return false;
-                    } else {
-                        for (val file : completedFileList) {
-                            moveFileToFinalDestination(file);
-                        }
-                        Inevitable.task("kill all", 1000, SdcardImportExport::hardReset);
-                    }
                 }
+            } catch (IOException e) {
+                UserError.Log.wtf(TAG, "Backup is damaged or cut short: " + e);
+                metaData.exception = e;
+                metaData.incomplete = true;
             }
-            return true;
+            return putFilesInPlace(completedFileList);
         } else {
             UserError.Log.wtf(TAG, "Unrecognized backup type " + metaData.id);
             return false;
         }
+    }
+
+    /** Nothing is replaced unless both the settings and the main database arrived whole. */
+    private static boolean putFilesInPlace(final List<String> files) {
+        // most important first, so that if it can't be replaced nothing else has been
+        final String[] order = {MAIN_DATABASE, CarbLookupDatabase.DATABASE_NAME, PREFERENCES};
+        val byName = new HashMap<String, String>();
+        for (val file : files) {
+            byName.put(new File(file).getName(), file);
+        }
+        boolean ok = byName.containsKey(MAIN_DATABASE) && byName.containsKey(PREFERENCES);
+        boolean changed = false;
+        if (!ok) {
+            UserError.Log.e(TAG, "Backup lacks the settings or the main database - nothing restored");
+        } else {
+            for (val name : order) {
+                if (!byName.containsKey(name)) continue; // older backups have no Carb Lookup data
+                if (!moveFileToFinalDestination(byName.get(name))) {
+                    UserError.Log.wtf(TAG, "Could not put in place: " + name);
+                    ok = false;
+                    break;
+                }
+                changed = true;
+            }
+        }
+        for (val file : files) {
+            new File(file).delete(); // whatever was not moved
+        }
+        if (changed) {
+            Inevitable.task(RESTART_TASK, 1000, SdcardImportExport::hardReset);
+        }
+        return ok;
     }
 
     public static void setXdripManagedBackupUri(final String fileId, final String name) {
@@ -310,7 +345,8 @@ public class Backup {
 
     public static boolean doCompleteBackup(final BackupStatus status) {
         UserError.Log.d(TAG, "doCompleteBackup() called");
-        return compressEncryptFilesToUri(status, getBackupUri(), getPreferencesPath(), getDatabasePath());
+        return compressEncryptFilesToUri(status, getBackupUri(), getPreferencesPath(), getDatabasePath(),
+                CarbLookupDatabase.prepareForBackup(xdrip.getAppContext()));
     }
 
     public static String cleanPhoneName() {
@@ -344,24 +380,34 @@ public class Backup {
     }
 
     @SuppressWarnings("ResultOfMethodCallIgnored")
-    private static void moveFileToFinalDestination(final String sourcePath) {
+    @VisibleForTesting
+    static boolean moveFileToFinalDestination(final String sourcePath) {
 
         val s = new File(sourcePath);
         UserError.Log.d(TAG, "Processing final destination: " + s.getName());
         switch (s.getName()) {
-            case "com.eveningoutpost.dexdrip_preferences.xml":
-                moveIt(sourcePath, getPreferencesPath());
-                break;
-            case "DexDrip.db":
-                val dbpath = getDatabasePath();
-                moveIt(sourcePath, dbpath);
-                for (val suffix : dbSuffix) {
-                    new File(dbpath + suffix).delete();
-                }
-                break;
+            case PREFERENCES:
+                return moveIt(sourcePath, getPreferencesPath());
+            case MAIN_DATABASE:
+                return moveDatabase(sourcePath, getDatabasePath());
+            case CarbLookupDatabase.DATABASE_NAME:
+                val carbDb = xdrip.getAppContext().getDatabasePath(CarbLookupDatabase.DATABASE_NAME);
+                carbDb.getParentFile().mkdirs();
+                return moveDatabase(sourcePath, carbDb.getPath());
             default:
                 UserError.Log.wtf(TAG, "Don't know how to move to destination for: " + s.getName());
+                return false;
         }
+    }
+
+    @SuppressWarnings("ResultOfMethodCallIgnored")
+    private static boolean moveDatabase(final String sourcePath, final String dbpath) {
+        // these can hold recent data of the current database, so keep them if it was not replaced
+        if (!moveIt(sourcePath, dbpath)) return false;
+        for (val suffix : dbSuffix) {
+            new File(dbpath + suffix).delete();
+        }
+        return true;
     }
 
     private static boolean robustMove(final File source, final File dest) {
@@ -439,79 +485,79 @@ public class Backup {
         });
     }
 
-    private static void pushFileToStreamWithHeader(final String sourcePath, final OutputStream outputStream) {
-        try {
-            val file = new File(sourcePath);
-            if (file.exists()) {
-                try (val input = new FileInputStream(file)) {
-                    UserError.Log.d(TAG, "Saving: " + sourcePath + " (" + file.length() + ")");
-
-                    outputStream.write((file.getName() + "\n").getBytes(StandardCharsets.UTF_8));
-                    outputStream.write((file.length() + "\n").getBytes(StandardCharsets.UTF_8));
-
-                    final byte[] buffer = new byte[1024 * 1024];
-                    int bytes_read;
-                    while ((bytes_read = input.read(buffer)) != -1) {
-                        UserError.Log.d(TAG, "Writing buffer bytes: " + bytes_read);
-                        outputStream.write(buffer, 0, bytes_read);
-                    }
-                }
-            } else {
-                UserError.Log.wtf(TAG, "Cannot find file to backup: " + sourcePath);
-            }
-        } catch (IOException e) {
-            UserError.Log.wtf(TAG, "Error reading input file: " + e);
+    private static void pushFileToStreamWithHeader(final String sourcePath, final OutputStream outputStream) throws IOException {
+        val file = new File(sourcePath);
+        if (!file.exists()) {
+            throw new IOException("Cannot find file to backup: " + file.getName());
         }
-    }
+        try (val input = new FileInputStream(file)) {
+            // Write exactly the size given in the header, even if the file grows meanwhile,
+            // or the files after it could not be read back
+            long remaining = file.length();
+            UserError.Log.d(TAG, "Saving: " + sourcePath + " (" + remaining + ")");
 
-    private static boolean pullFileFromStreamWithHeader(final InputStream inputStream, final List<String> completedFileList) {
-        try {
-            val filename = readLine(inputStream);
-            if (filename == null) return false;
-            val sizes = readLine(inputStream);
-            if (sizes == null) return false;
-            long size = Long.parseLong(sizes);
-
-            if (size > 1024 * 1024 * 500) {
-                UserError.Log.wtf(TAG, "Can't process files > 500MB !");
-                return false;
-            }
-
-            UserError.Log.d(TAG, "Found file: " + filename + " size: " + sizes);
-
-            val outputDir = xdrip.getAppContext().getFilesDir().getAbsolutePath();
-            val outputFile = new File(outputDir, filename);
-            UserError.Log.d(TAG, "Writing to: " + outputFile.getAbsolutePath());
-            val outputStream = new FileOutputStream(outputFile);
+            outputStream.write((file.getName() + "\n").getBytes(StandardCharsets.UTF_8));
+            outputStream.write((remaining + "\n").getBytes(StandardCharsets.UTF_8));
 
             final byte[] buffer = new byte[1024 * 1024];
-            long bytes_total = 0;
-            int bytes_read;
-            while (((bytes_read = inputStream.read(buffer, 0, (int) Math.min(size - bytes_total, buffer.length))) != -1) && bytes_total < size) {
-                bytes_total += bytes_read;
+            while (remaining > 0) {
+                val bytes_read = input.read(buffer, 0, (int) Math.min(remaining, buffer.length));
+                if (bytes_read == -1) {
+                    throw new IOException("File became shorter during backup: " + file.getName());
+                }
                 outputStream.write(buffer, 0, bytes_read);
-                // UserError.Log.d(TAG, "Reading buffer bytes: " + bytes_read);
+                remaining -= bytes_read;
             }
-
-            outputStream.close();
-
-            if (bytes_total == size) {
-                UserError.Log.d(TAG, "Correct loading of file size: " + bytes_total);
-                completedFileList.add(outputFile.getPath());
-                return true;
-
-            } else {
-                UserError.Log.wtf(TAG, "Invalid file size for: " + filename + " " + bytes_total + " instead of " + size);
-                outputFile.delete();
-                return false;
-            }
-
-        } catch (NumberFormatException | NullPointerException | IOException e) {
-            UserError.Log.wtf(TAG, "Error reading data: " + e);
         }
-        return false;
     }
 
+    /** @return false at the end of the backup. Anything damaged or cut short is an exception. */
+    private static boolean pullFileFromStreamWithHeader(final InputStream inputStream, final List<String> completedFileList) throws IOException {
+        val first = inputStream.read();
+        if (first == -1) return false;
+        val filename = (char) first + readHeaderLine(inputStream);
+        if (!new File(filename).getName().equals(filename)) {
+            throw new IOException("Invalid file name in backup");
+        }
+        final long size;
+        try {
+            size = Long.parseLong(readHeaderLine(inputStream));
+        } catch (NumberFormatException e) {
+            throw new IOException("Invalid file size in backup");
+        }
+        if (size < 0 || size > 1024 * 1024 * 500) {
+            throw new IOException("Can't process files > 500MB !");
+        }
+
+        UserError.Log.d(TAG, "Found file: " + filename + " size: " + size);
+
+        val outputFile = new File(xdrip.getAppContext().getFilesDir().getAbsolutePath(), filename);
+        UserError.Log.d(TAG, "Writing to: " + outputFile.getAbsolutePath());
+        boolean complete = false;
+        try (val outputStream = new FileOutputStream(outputFile)) {
+            final byte[] buffer = new byte[1024 * 1024];
+            long remaining = size;
+            while (remaining > 0) {
+                val bytes_read = inputStream.read(buffer, 0, (int) Math.min(remaining, buffer.length));
+                if (bytes_read == -1) {
+                    throw new IOException("Backup ends in the middle of " + filename);
+                }
+                outputStream.write(buffer, 0, bytes_read);
+                remaining -= bytes_read;
+            }
+            complete = true;
+        } finally {
+            if (!complete) outputFile.delete();
+        }
+        completedFileList.add(outputFile.getPath());
+        return true;
+    }
+
+    private static String readHeaderLine(final InputStream inputStream) throws IOException {
+        val line = readLine(inputStream);
+        if (line == null) throw new IOException("Invalid header in backup");
+        return line;
+    }
 
     private static Cipher getCipher(final boolean encrypt, final BackupMetaData metaData) {
         try {

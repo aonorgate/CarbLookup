@@ -38,6 +38,7 @@ public class BackupMetaData {
     public volatile long size;
     public volatile boolean getMetaDataOnly;
     public volatile boolean successResult;
+    public volatile boolean incomplete; // damaged or cut short
 
     public boolean populateFromInputStream(final InputStream inputStream) {
         id = readLine(inputStream);

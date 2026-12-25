@@ -1,0 +1,143 @@
+# Carb Lookup guide
+
+Carb Lookup works out the carbs in a meal and logs them in xDrip. For how it is built, see the [technical notes](technical/Carb_Lookup.md).
+
+- [Opening it](#opening-it)
+- [Adding foods](#adding-foods)
+- [Logging the meal](#logging-the-meal)
+- [Adding an insulin dose](#adding-an-insulin-dose)
+- [Favourites](#favourites)
+- [Recipes](#recipes)
+- [Meal history](#meal-history)
+- [What appears in xDrip and Nightscout](#what-appears-in-xdrip-and-nightscout)
+- [Your own common foods](#your-own-common-foods)
+- [Settings](#settings)
+- [Backups](#backups)
+- [Accuracy and privacy](#accuracy-and-privacy)
+
+## Opening it
+
+On the xDrip home screen:
+
+- The **knife and fork** opens the meal page.
+- The **star** below it opens your favourites.
+- **Carb Lookup** in the three-dot menu also opens the meal page.
+
+## Adding foods
+
+There are four ways to add a food from the meal page:
+
+| Button | Use it for |
+|---|---|
+| **Scan Barcode** | Packaged food. Looks the product up in Open Food Facts. |
+| **Item Search** | Finding a product by name in Open Food Facts. Type at least two characters. |
+| **Common Foods** | Everyday foods with no barcode. Pick a group, then a food. |
+| **Manual Entry** | Anything else. Enter the name and the carbs per 100 g from the label. |
+
+Each one opens **Product Details**, where you enter the portion. Common Foods offers small, medium and large portions. Drinks and sauces are measured in ml.
+
+If the database has no carbs value for a product, you're asked to enter it from the label. You also get a warning when the value is 0 g or looks unusually high.
+
+On the meal page, tap a food to change it. Touch and hold it to remove it. The current meal survives turning the phone.
+
+## Logging the meal
+
+1. Choose the **meal time**: breakfast, lunch, dinner, snack or any time. It starts on the likeliest one for the time of day.
+2. Check the **clock time**. It starts at the current time. Change it if you ate earlier.
+3. Add **notes** if you want them.
+4. Tap **Log Meal** and confirm.
+
+Carb Lookup then closes and returns to the chart.
+
+- **After midnight:** a time such as 23:50 entered at 00:10 is taken as yesterday, and the confirm box says so.
+- **Future times:** a time more than an hour ahead is refused.
+- **Large meals:** over 150 g of carbs, you're asked to check the portions. Over 400 g, the meal can't be logged.
+
+**Clear** empties the meal, including its notes and any insulin dose.
+
+## Adding an insulin dose
+
+**Add insulin**, next to **Log Meal**, opens xDrip's insulin keypad. Enter the dose and tap the tick. The button then shows the dose, for example "6 U NovoRapid", but **nothing is logged yet**.
+
+- **Log Meal** shows the carbs, insulin and time together, and logs both when you confirm.
+- To change or remove the dose before logging, tap the button again.
+- If you leave the page without logging, the dose is discarded.
+
+The dose is a separate treatment. Deleting the meal later doesn't delete the dose.
+
+Carb Lookup never suggests a dose. It only records the one you enter.
+
+## Favourites
+
+To add one, tap **Save to Favourites** when viewing a product.
+
+- **From the star on the home screen:** tap a favourite to log it straight away. You can change the grams first, then tap **Log now**.
+- **From the meal page:** tap a favourite to add it to the meal you're building. The **plus** on its row logs it as a meal of its own instead, and leaves your current meal as it was.
+
+Each row also has edit and delete buttons.
+
+## Recipes
+
+A recipe is a saved list of ingredients with a number of portions.
+
+- **Add Recipe** on the meal page starts a new recipe from the foods in the current meal. The meal itself isn't changed.
+- **Saved Recipes** lists them. You can search, sort, and filter by meal time. Touch and hold one to edit, duplicate or delete it.
+- Open a recipe, enter how many portions you're having, then log it straight away or add it to the current meal.
+
+## Meal history
+
+**Meal History** lists the meals you've logged over the last 30, 90 or 180 days. Changing this only changes what is listed; older meals are kept.
+
+Open a meal to see its foods, copy it into the current meal, or delete it. Deleting a meal also deletes the carb treatment it created.
+
+## What appears in xDrip and Nightscout
+
+Each meal is logged as a carb treatment with a note, for example:
+
+```
+Meal: Breakfast 09:15 | Weetabix 38g 25.7C; Semi-skimmed milk 150g 7.2C | GL 12 | with banana
+```
+
+The foods are listed with their portion and carbs, most carbs first, then the estimated glycaemic load if known, then your own notes. The note is kept to 250 characters, and longer meals end with `+N more`.
+
+If xDrip is set to upload treatments to Nightscout, the carbs and the note go there together.
+
+## Your own common foods
+
+Put a file at `/sdcard/xdrip/common_foods.json` to add foods or replace built-in ones:
+
+```json
+[
+  {
+    "category": "FRUIT",
+    "name": "Kiwi",
+    "carbsPer100g": 14.7,
+    "smallPortion": 60,
+    "mediumPortion": 90,
+    "largePortion": 130
+  }
+]
+```
+
+Portions are in grams. A food with the same category and name as a built-in one replaces it. The [technical notes](technical/Carb_Lookup.md#user-customisable-common-foods-json-file) list every field, including those for liquids.
+
+## Settings
+
+| Setting | Where | Choices |
+|---|---|---|
+| **Carb lookup food database** | xDrip settings → **Predictive simulations** | World / Europe (default), United States, United Kingdom, France, Germany |
+| **History window** | Meal History | 30, 90 (default) or 180 days |
+
+The food database setting also decides which Common Foods names and portions you see: US, UK or European.
+
+## Backups
+
+Meals, recipes and favourites are included in xDrip's own backup and restored with it.
+
+## Accuracy and privacy
+
+- Open Food Facts is written by volunteers. Check the carbs against the label.
+- Common Foods values are typical figures. Brands and recipes vary.
+- Glycaemic index and load are rough estimates based on words in the food's name. "Partial" means some foods in the meal weren't recognised.
+- Barcodes and searches are sent to Open Food Facts. Your meals, glucose and insulin are not.
+- Scanned products are remembered on the phone for 90 days, so scanning one again within that time works offline.

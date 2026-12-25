@@ -268,6 +268,15 @@ public class Treatments extends Model {
     }
 
     public static synchronized Treatments create(final double carbs, final double insulinSum, final List<InsulinInjection> insulin, long timestamp, double position, String suggested_uuid) {
+        return create(carbs, insulinSum, insulin, timestamp, position, suggested_uuid, null);
+    }
+
+    // Carbs with a note saved and uploaded together, e.g. a Carb Lookup meal description
+    public static synchronized Treatments createWithNote(final double carbs, final long timestamp, final String suggested_uuid, final String notes) {
+        return create(carbs, 0, null, timestamp, -1, suggested_uuid, notes);
+    }
+
+    private static synchronized Treatments create(final double carbs, final double insulinSum, final List<InsulinInjection> insulin, long timestamp, double position, String suggested_uuid, final String notes) {
         // TODO sanity check values
         Log.d(TAG, "Creating treatment: " +
                 "Insulin: " + insulinSum + " / " +
@@ -296,6 +305,7 @@ public class Treatments extends Model {
         treatment.timestamp = timestamp;
         treatment.created_at = DateUtil.toISOString(timestamp);
         treatment.uuid = suggested_uuid != null ? suggested_uuid : UUID.randomUUID().toString();
+        if (notes != null && !notes.isEmpty()) treatment.notes = notes;
         treatment.save();
         // GcmActivity.pushTreatmentAsync(Treatment);
         //  NSClientChat.pushTreatmentAsync(Treatment);
