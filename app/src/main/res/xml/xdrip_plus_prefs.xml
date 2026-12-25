@@ -835,6 +835,11 @@
                 android:title="@string/carblookup_food_db_source_title" />
             <CheckBoxPreference
                 android:defaultValue="true"
+                android:key="carblookup_missed_dose_check"
+                android:summary="@string/carblookup_missed_dose_setting_summary"
+                android:title="@string/carblookup_missed_dose_setting_title" />
+            <CheckBoxPreference
+                android:defaultValue="true"
                 android:key="predict_use_momentum"
                 android:summary="@string/calculate_including_glucose_trend"
                 android:title="@string/use_trend_momentum" />

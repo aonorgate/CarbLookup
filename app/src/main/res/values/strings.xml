@@ -2486,4 +2486,19 @@
     <string name="carblookup_last_time_extra_dose">Extra dose later</string>
     <string name="carblookup_last_time_more_food">More food later</string>
     <string name="carblookup_last_time_went_low">Went low</string>
+    <string name="carblookup_missed_dose_setting_title">Missed insulin reminder</string>
+    <string name="carblookup_missed_dose_setting_summary">One notification when a breakfast, lunch or dinner was logged 15 minutes ago with no rapid insulin</string>
+    <string name="carblookup_missed_dose_title">No insulin logged for %1$s (%2$s g)</string>
+    <string name="carblookup_missed_dose_text">Meal time %s</string>
+    <string name="carblookup_missed_dose_add">Add dose</string>
+    <string name="carblookup_missed_dose_not_needed">Not needed</string>
+    <string name="carblookup_log_insulin">Log insulin</string>
+    <string name="carblookup_dose_logged_format">Logged %1$s at %2$s</string>
+    <string name="carblookup_dose_not_logged">The insulin was NOT logged. Check the time and try again.</string>
+    <string name="carblookup_already_logged_format">Already logged: %s</string>
+    <string name="carblookup_units_at_time_format">%1$s U at %2$s</string>
+    <string name="carblookup_time_now">Now</string>
+    <string name="carblookup_time_15">15 min</string>
+    <string name="carblookup_time_30">30 min</string>
+    <string name="carblookup_time_60">1 h ago</string>
 </resources>

@@ -47,6 +47,33 @@
         <item name="windowNoTitle">true</item>
 
     </style>
+    <!-- a small box over whatever app is in use -->
+    <style name="CarbLookupQuickBox" parent="Theme.AppCompat.Dialog">
+        <item name="android:windowMinWidthMinor">92%</item>
+        <item name="android:windowMinWidthMajor">60%</item>
+    </style>
+    <style name="CarbLookupChoice">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:background">@drawable/carblookup_choice_background</item>
+        <item name="android:button">@null</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+    <style name="CarbLookupBoxButton" parent="Widget.AppCompat.Button">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:backgroundTint">@color/colorPrimary</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:textSize">13sp</item>
+    </style>
     <style name="KeypadButton">
         <item name="android:layout_margin">5dp</item>
         <item name="android:background">#666666</item>
