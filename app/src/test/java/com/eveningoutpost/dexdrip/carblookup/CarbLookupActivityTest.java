@@ -588,6 +588,38 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         assertFalse(line.isClickable());
     }
 
+    @Test
+    public void usualFoods_addTheirItemsInOneTapAndOnlyShowForAnEmptyMeal() {
+        MealRepository repository = mock(MealRepository.class);
+        MealSummary soup = MealHistoryFixture.meal("lunch", 2_000L, MealHistoryFixture.item("Soup", 20));
+        soup.id = 7L;
+        MealSummary earlierSoup = MealHistoryFixture.meal("lunch", 1_000L, MealHistoryFixture.item("Soup", 15));
+        when(repository.getMealsWithItemsSince(org.mockito.ArgumentMatchers.anyLong()))
+                .thenReturn(java.util.Arrays.asList(soup, earlierSoup));
+        when(repository.getMealById(7L)).thenReturn(soup);
+        TestCarbLookupActivity.mealRepositoryOverride = repository;
+        TestCarbLookupActivity activity = Robolectric.buildActivity(TestCarbLookupActivity.class).setup().get();
+        shadowOf(Looper.getMainLooper()).idle();
+        android.view.ViewGroup row = activity.findViewById(R.id.usualFoodsRow);
+        assertEquals(View.VISIBLE, activity.findViewById(R.id.usualFoodsView).getVisibility());
+        assertEquals(1, row.getChildCount());
+        Button button = (Button) row.getChildAt(0);
+        assertEquals("Soup\n20 g carbs", button.getText().toString());
+
+        button.performClick();
+        button.performClick();
+
+        assertEquals(1, ((ListView) activity.findViewById(R.id.currentMealListView)).getAdapter().getCount());
+        assertEquals("Add insulin", ((Button) activity.findViewById(R.id.insulinDoseButton)).getText().toString());
+        assertEquals(View.GONE, activity.findViewById(R.id.usualFoodsView).getVisibility());
+
+        ((Spinner) activity.findViewById(R.id.currentMealTimeSpinner)).setSelection(1);
+        activity.findViewById(R.id.clearMealButton).performClick();
+        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(View.GONE, activity.findViewById(R.id.usualFoodsView).getVisibility()); // none for breakfast
+    }
+
     private int findCategoryPosition(AlertDialog dialog, StandardCarbCategory category) {
         for (int i = 0; i < dialog.getListView().getAdapter().getCount(); i++) {
             if (category == dialog.getListView().getAdapter().getItem(i)) {

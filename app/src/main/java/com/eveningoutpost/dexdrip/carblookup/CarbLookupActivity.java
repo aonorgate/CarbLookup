@@ -77,6 +77,7 @@ public class CarbLookupActivity extends AppCompatActivity {
     private MealItemAdapter mealItemAdapter;
     private Button insulinDoseButton;
     private TextView similarMealTextView;
+    private View usualFoodsView;
     private int hintsRequest; // so a slow search never replaces the answer to a newer one
     private MealDose pendingDose; // entered but not logged; only logged together with the meal
 
@@ -100,6 +101,7 @@ public class CarbLookupActivity extends AppCompatActivity {
                 (item, position) -> editMealItem(position),
                 (item, position) -> removeMealItem(position));
         similarMealTextView = findViewById(R.id.similarMealTextView);
+        usualFoodsView = findViewById(R.id.usualFoodsView);
         setupMealTimeSpinner();
             resetMealClockTimeToNow();
 
@@ -584,7 +586,7 @@ public class CarbLookupActivity extends AppCompatActivity {
         refreshHints();
     }
 
-    /** Looks up what happened after the last meal like this one. */
+    /** An empty meal offers the usual foods; otherwise, what happened after the last meal like this one. */
     private void refreshHints() {
         final int request = ++hintsRequest;
         final List<MealItem> items = new ArrayList<>(currentMeal.getItems());
@@ -593,8 +595,17 @@ public class CarbLookupActivity extends AppCompatActivity {
         final long now = getCurrentTimeMillis();
         if (items.isEmpty()) {
             showSimilarMeal(null);
+            Background.run(() -> {
+                final List<UsualFood> usual = UsualFood.find(mealRepository, mealTime, now);
+                runOnUiThread(() -> {
+                    if (request == hintsRequest) {
+                        showUsualFoods(usual);
+                    }
+                });
+            });
             return;
         }
+        usualFoodsView.setVisibility(View.GONE);
         Background.run(() -> {
             final SimilarMeal similar = SimilarMeal.find(mealRepository, items, carbs, mealTime, now);
             final String text = similar != null ? similar.describe(this, now) : null;
@@ -604,6 +615,22 @@ public class CarbLookupActivity extends AppCompatActivity {
                 }
             });
         });
+    }
+
+    private void showUsualFoods(List<UsualFood> foods) {
+        final LinearLayout row = findViewById(R.id.usualFoodsRow);
+        row.removeAllViews();
+        for (UsualFood food : foods) {
+            final Button button = (Button) getLayoutInflater().inflate(R.layout.carblookup_usual_food, row, false);
+            button.setText(food.describe(this));
+            button.setOnClickListener(v -> {
+                if (currentMeal.isEmpty()) { // not twice, for a double tap
+                    reuseMealItems(food.lastMeal.id);
+                }
+            });
+            row.addView(button);
+        }
+        usualFoodsView.setVisibility(foods.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     private void showSimilarMeal(String text) {

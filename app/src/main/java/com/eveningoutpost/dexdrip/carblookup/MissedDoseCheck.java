@@ -19,7 +19,6 @@ import com.eveningoutpost.dexdrip.utilitymodels.XdripNotificationCompat;
 import com.eveningoutpost.dexdrip.xdrip;
 
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
@@ -115,13 +114,7 @@ public final class MissedDoseCheck {
 
     /** The name of the breakfast, lunch or dinner this is, or 0 for a snack. */
     private static int mainMealName(final MealSummary meal) {
-        String key = meal.mealTime;
-        if (key == null || key.equals(FavoriteQuickLog.MEAL_KEYS[0])) {
-            final Calendar calendar = Calendar.getInstance();
-            calendar.setTimeInMillis(meal.savedAt);
-            key = FavoriteQuickLog.MEAL_KEYS[
-                    FavoriteQuickLog.mealTimeIndexForHour(calendar.get(Calendar.HOUR_OF_DAY))];
-        }
+        final String key = FavoriteQuickLog.mealTimeKey(meal);
         return key.equals("snack") ? 0 : FavoriteQuickLog.mealName(key);
     }
 
