@@ -19,6 +19,7 @@ final class UsualFood {
 
     static final int MAX_SHOWN = 4;
     private static final int MIN_USES = 2;
+    private static final int MAX_NAME_LENGTH = 40;
     private static final long HISTORY_MS = 60 * Constants.DAY_IN_MS;
 
     final MealSummary lastMeal;
@@ -71,6 +72,10 @@ final class UsualFood {
         for (final MealItem item : lastMeal.items) {
             if (text.length() > 0) text.append(" + ");
             text.append(item.productName.trim());
+        }
+        if (text.length() > MAX_NAME_LENGTH) { // leaves room for the carbs
+            text.setLength(MAX_NAME_LENGTH - 1);
+            text.append('…');
         }
         return text + "\n" + context.getString(R.string.carblookup_quick_log_carbs_format,
                 FavoriteQuickLog.number(lastMeal.totalCarbs));

@@ -3,7 +3,7 @@ package com.eveningoutpost.dexdrip.carblookup;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
+import android.view.WindowManager;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -86,7 +86,10 @@ public class DoseLogActivity extends AppCompatActivity {
     }
 
     private void showDose() {
-        setVisible(dose != null); // only the popup shows until there is a dose to check
+        // only the popup shows until there is a dose to check
+        final WindowManager.LayoutParams window = getWindow().getAttributes();
+        window.alpha = dose != null ? 1 : 0;
+        getWindow().setAttributes(window);
         if (dose == null) return;
         ((TextView) findViewById(R.id.doseTextView)).setText(dose.describe());
         AlreadyLogged.show(this, findViewById(R.id.alreadyLoggedTextView), mealTime());

@@ -96,6 +96,14 @@ public class UsualFoodTest extends RobolectricTestWithConfig {
     }
 
     @Test
+    public void longNamesAreShortened() {
+        final String name = "Slow cooked beef casserole with dumplings and mash";
+        log("dinner", 1, name, 60);
+        log("dinner", 2, name, 60);
+        assertThat(usual("dinner")).containsExactly("Slow cooked beef casserole with dumplin…, 60 g carbs");
+    }
+
+    @Test
     public void carbsLoggedWithoutAFoodAreNotAUsualFood() {
         repository.saveMeal(new MealSummary("Snack", 10));
         repository.saveMeal(new MealSummary("Snack", 10));
