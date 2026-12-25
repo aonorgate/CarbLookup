@@ -136,6 +136,26 @@ Meal History is filtered by a persisted retention-window setting, `carblookup_hi
 
 `MealLogService.logDose` creates the dose as its own treatment, one second after the meal (`DOSE_OFFSET_MS`), so deleting the meal never removes it.
 
+## Looking Back at Earlier Meals
+
+`RapidDoses` finds the rapid insulin in a time window. It adds up the injections that aren't basal, so a treatment holding both kinds counts only its rapid part. Insulin with no name, or one xDrip has no profile for, counts as rapid. Everything that uses it runs through `Background`, off the main thread.
+
+`SimilarMeal` finds the last similar meal for the line above **Add insulin**. It needs a rapid dose from 30 minutes before to 60 minutes after the meal, and readings within 15 minutes of both the start and four hours later. Meals whose dose was read from an insulin pen (`enteredBy` starts with "xDrip NFC scan") are skipped, because those reads can be wrong. It reports facts only: don't add a ratio or a suggested dose.
+
+`UsualFood` ranks the sets of foods logged at one meal type over 60 days. Meals saved as `any`, such as recipes, go by their time of day.
+
+## Missed Insulin Reminder
+
+`MealLogService.saveLoggedMeal` is the one place every meal is saved, so it calls `MissedDoseCheck.mealLogged` there. The dose is logged after its meal, so whether there is one is only decided when the check runs, 15 minutes later.
+
+The meals waiting are kept in `PersistentStore`, and `MissedDoseReceiver` is woken by an exact alarm. Alarms are lost when the phone restarts, so `xdrip.onCreate` calls `MissedDoseCheck.resume` to set it again. One reminder covers every meal waiting. Meals that have been deleted, or are over four hours old by then, are dropped. The setting key is `carblookup_missed_dose_check`.
+
+## Quick Log Buttons
+
+`NotificationButtons.addTo` adds Dose, Snack and Meal to the notification built in `Notifications.createOngoingNotification`. Android shows at most three buttons. The setting key is `carblookup_notification_buttons`.
+
+`DoseLogActivity` (also used by the reminder's **Add dose**) and `SnackLogActivity` are dialog-style screens in a task of their own (`taskAffinity=":quicklog"`), so finishing them returns to whatever app was open. Both use `LogTimePicker` and `AlreadyLogged`. Meal opens `CarbLookupActivity` with `FLAG_ACTIVITY_CLEAR_TOP` and `FLAG_ACTIVITY_SINGLE_TOP`, which keeps a meal being built.
+
 ## Favourites and Quick Log
 
 `FavoriteItemsActivity` opens from the star on the home screen, or from the meal page with `EXTRA_PICK_MODE`. The log button on each row (`confirmQuickLog`, `FavoriteQuickLog`) logs that food as a meal of its own.
@@ -158,12 +178,15 @@ Everything outside the `carblookup` package is kept small, so that merging upstr
 | File | Change |
 |---|---|
 | `Home.java`, `activity_home.xml`, `menu_home.xml` | Knife and fork, star, and menu entry |
-| `AndroidManifest.xml` | Carb Lookup's screens |
+| `AndroidManifest.xml` | Carb Lookup's screens, and the reminder's receiver |
+| `Notifications.java` | One line, to add the quick log buttons |
+| `xdrip.java` | One line, to resume the missed insulin reminder |
+| `Constants.java` | Ids for the reminder and the buttons |
 | `Treatments.java` | `createWithNote`, so the carbs and note are saved and uploaded together |
 | `PhoneKeypadInputActivity.java`, `keypad_activity_phone.xml` | Dose-only mode, and a wider window so the insulin names fit |
 | `Backup.java`, `BackupActivity.java`, `BackupMetaData.java` | Carb Lookup's database in backups, and safer restores |
-| `xdrip_plus_prefs.xml`, `Preferences.java`, `arrays.xml` | The food database setting |
-| `strings.xml`, `colors.xml` | Text and one colour |
+| `xdrip_plus_prefs.xml`, `Preferences.java`, `arrays.xml` | The food database, reminder and button settings |
+| `strings.xml`, `colors.xml`, `styles.xml` | Text, one colour, and the small boxes' styles |
 | `build.gradle`, ProGuard files | On-device tests, and classes they need kept |
 | `etc/CheckBuild/check-release.sh` | App size limit raised from 22 to 24 MB |
 
@@ -178,6 +201,9 @@ Focused coverage includes:
 - Common Foods JSON file loading, user overrides, additions, liquid items, invalid JSON fallback, unknown category skipping, seed file export, and cache invalidation
 - Recipe creation from current meal items, recipe-editor ingredient prefill, edit-screen deletion, and recipe detail deletion
 - Editable meal clock-time defaults, historic meal logging timestamps, saved meal-time persistence, Meal History notes-plus-meal-time display, retention-window filtering, Meal Details reuse, and Meal Details deletion
+- Rapid doses among mixed, long-acting and unknown insulins, similar-meal matching, missing readings, and both glucose units
+- The missed insulin reminder for each way to log a meal, after a restart, and when turned off
+- The quick log buttons in each notification style, the dose and snack boxes, and double taps
 - Product Detail portion entry, standard-food portion suggestions, liquid ml-to-grams conversion, favorite row selection, favorites, manual entry, and nutrition warnings
 
 Run focused Carb Lookup tests after changes:
