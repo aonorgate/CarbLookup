@@ -55,16 +55,14 @@
     </style>
 
     <!-- along the bottom of the chart screen: icon with its name -->
-    <style name="HomeButton" parent="LookButton">
+    <style name="HomeButton" parent="LookFixedButton">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_height">@dimen/home_button_height</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:minHeight">@dimen/home_button_height</item>
-        <item name="android:ellipsize">end</item>
         <item name="android:maxLines">1</item>
         <item name="android:paddingStart">4dp</item>
         <item name="android:paddingEnd">4dp</item>
-        <item name="android:textSize">14sp</item>
+        <item name="android:autoSizeMaxTextSize">14sp</item>
     </style>
 
     <style name="LookHeading">
@@ -104,6 +102,25 @@
         <item name="android:listDivider">@android:color/transparent</item>
         <item name="actionBarStyle">@style/LookActionBar</item>
         <item name="buttonStyle">@style/LookButton</item>
+        <item name="alertDialogTheme">@style/LookDialog</item>
+        <item name="android:alertDialogTheme">@style/LookDialog</item>
+    </style>
+
+    <!-- pop-ups: the same dark card and rounded corners as the entry window -->
+    <style name="LookDialog" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="colorAccent">@color/look_insulin</item>
+        <item name="android:windowBackground">@drawable/look_dialog</item>
+        <item name="android:textColorPrimary">@android:color/white</item>
+        <item name="android:textColorSecondary">@color/look_muted</item>
+        <item name="buttonBarButtonStyle">@style/LookDialogButton</item>
+        <item name="android:buttonBarButtonStyle">@style/LookDialogButton</item>
+    </style>
+
+    <style name="LookDialogButton" parent="Widget.AppCompat.Button.ButtonBar.AlertDialog">
+        <item name="android:minHeight">@dimen/look_touch</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">15sp</item>
     </style>
 
     <style name="LookActionBar" parent="Widget.AppCompat.ActionBar.Solid">
@@ -122,5 +139,7 @@
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:textColor">@android:color/white</item>
         <item name="colorAccent">@color/look_insulin</item>
+        <item name="alertDialogTheme">@style/LookDialog</item>
+        <item name="android:alertDialogTheme">@style/LookDialog</item>
     </style>
 </resources>
