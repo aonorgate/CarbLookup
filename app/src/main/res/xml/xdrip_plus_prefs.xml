@@ -468,13 +468,6 @@
                     android:key="chart_fit_height"
                     android:summary="@string/summary_chart_fit_height"
                     android:title="@string/title_chart_fit_height" />
-                <ListPreference
-                    android:defaultValue="20"
-                    android:entries="@array/chart_preview_height_entries"
-                    android:entryValues="@array/chart_preview_height_values"
-                    android:key="chart_preview_height"
-                    android:summary="%s"
-                    android:title="@string/title_chart_preview_height" />
                 <CheckBoxPreference
                     android:defaultValue="false"
                     android:key="bg_chart_line"

@@ -144,9 +144,11 @@ import com.eveningoutpost.dexdrip.nfc.NFControl;
 import com.eveningoutpost.dexdrip.profileeditor.DatePickerFragment;
 import com.eveningoutpost.dexdrip.profileeditor.ProfileAdapter;
 import com.eveningoutpost.dexdrip.ui.BaseShelf;
+import com.eveningoutpost.dexdrip.ui.HomeLabel;
 import com.eveningoutpost.dexdrip.ui.MicroStatus;
 import com.eveningoutpost.dexdrip.ui.MicroStatusImpl;
 import com.eveningoutpost.dexdrip.ui.NumberGraphic;
+import com.eveningoutpost.dexdrip.ui.ReadingAge;
 import com.eveningoutpost.dexdrip.ui.UiPing;
 import com.eveningoutpost.dexdrip.ui.dialog.ChooseInsulinPenDialog;
 import com.eveningoutpost.dexdrip.ui.dialog.DidYouCancelAlarm;
@@ -198,6 +200,7 @@ import javax.inject.Inject;
 import lecho.lib.hellocharts.gesture.ChartTouchHandler;
 import lecho.lib.hellocharts.gesture.ZoomType;
 import lecho.lib.hellocharts.listener.ViewportChangeListener;
+import lecho.lib.hellocharts.model.LineChartData;
 import lecho.lib.hellocharts.model.Viewport;
 import lecho.lib.hellocharts.view.LineChartView;
 import lecho.lib.hellocharts.view.PreviewLineChartView;
@@ -248,8 +251,6 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
     private BroadcastReceiver newDataReceiver;
     private BroadcastReceiver statusReceiver;
     public LineChartView chart;
-    private ImageButton btnSpeak;
-    private ImageButton btnNote;
     private ImageButton btnApprove;
     private ImageButton btnCancel;
     private ImageButton btnCarbohydrates;
@@ -257,8 +258,8 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
     private ImageButton buttonInsulinSingleDose;
     private ImageButton[] btnInsulinDose = new ImageButton[MAX_INSULIN_PROFILES];
     private ImageButton btnTime;
-    private ImageButton btnUndo;
-    private ImageButton btnRedo;
+    private View btnUndo;
+    private View btnRedo;
     private ImageButton btnVehicleMode;
     private TextView voiceRecognitionText;
     private TextView textCarbohydrates;
@@ -271,7 +272,6 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
     private static final int REQ_CODE_BATTERY_OPTIMIZATION = 1996;
     private static final int SHOWCASE_UNDO = 4;
     private static final int SHOWCASE_REDO = 5;
-    private static final int SHOWCASE_NOTE_LONG = 6;
     private static final int SHOWCASE_VARIANT = 7;
     public static final int SHOWCASE_STATISTICS = 8;
     private static final int SHOWCASE_G5FIRMWARE = 9;
@@ -295,6 +295,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
     private TextView sensorAge;
     private TextView currentBgValueText;
     private TextView notificationText;
+    private TextView ageText; // in the header: age of the reading over its change
     private TextView extraStatusLineText;
     private boolean alreadyDisplayedBgInfoCommon = false;
     private boolean recognitionRunning = false;
@@ -439,11 +440,15 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         sensorAge.setText("");
 
         if (BgGraphBuilder.isXLargeTablet(getApplicationContext())) {
-            this.currentBgValueText.setTextSize(100);
+            this.currentBgValueText.setTextSize(56);
         }
+        this.ageText = findViewById(R.id.homeAge);
+        ageText.setText("");
+        ageText.setOnClickListener(v -> refreshFromNightscout());
+        ageText.setOnLongClickListener(v -> mToolbar.performLongClick());
         this.notificationText = (TextView) findViewById(R.id.notices);
         if (BgGraphBuilder.isXLargeTablet(getApplicationContext())) {
-            this.notificationText.setTextSize(40);
+            this.notificationText.setTextSize(24);
         }
 
         is_newbie = Experience.isNewbie();
@@ -473,8 +478,8 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         this.btnCancel = (ImageButton) findViewById(R.id.cancelTreatment);
         this.btnApprove = (ImageButton) findViewById(R.id.approveTreatment);
         this.btnTime = (ImageButton) findViewById(R.id.timeButton);
-        this.btnUndo = (ImageButton) findViewById(R.id.btnUndo);
-        this.btnRedo = (ImageButton) findViewById(R.id.btnRedo);
+        this.btnUndo = findViewById(R.id.btnUndo);
+        this.btnRedo = findViewById(R.id.btnRedo);
         this.btnVehicleMode = (ImageButton) findViewById(R.id.vehicleModeButton);
         com.eveningoutpost.dexdrip.carblookup.HomeButtons.attach(this);
 
@@ -485,30 +490,6 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         }
         if (insulins == null)   // TODO only when using multiples?
             insulins = InsulinManager.getDefaultInstance();
-
-        this.btnSpeak = (ImageButton) findViewById(R.id.btnTreatment);
-        btnSpeak.setOnClickListener(v -> promptTextInput());
-        btnSpeak.setOnLongClickListener(v -> {
-            promptSpeechInput();
-            return true;
-        });
-
-        this.btnNote = (ImageButton) findViewById(R.id.btnNote);
-        btnNote.setOnLongClickListener(v -> {
-            if (Pref.getBooleanDefaultFalse("default_to_voice_notes")) {
-                showNoteTextInputDialog(v, 0);
-            } else {
-                promptSpeechNoteInput(v);
-            }
-            return false;
-        });
-        btnNote.setOnClickListener(v -> {
-            if (!Pref.getBooleanDefaultFalse("default_to_voice_notes")) {
-                showNoteTextInputDialog(v, 0);
-            } else {
-                promptSpeechNoteInput(v);
-            }
-        });
 
         btnCancel.setOnClickListener(v -> cancelTreatment());
 
@@ -595,9 +576,8 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         Log.d(TAG, "Width height: " + screen_width + " " + screen_height + " DPI:" + dm.densityDpi);
 
 
-        JoH.fixActionBar(this);
         try {
-            getSupportActionBar().setTitle(R.string.app_name);
+            getSupportActionBar().setDisplayShowTitleEnabled(false); // the readings have its place
         } catch (NullPointerException e) {
             Log.e(TAG, "Couldn't set title due to null pointer");
         }
@@ -700,7 +680,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                     + ((statusBWP.length() > 0) ? (" " + statusBWP) : "");
             Log.d(TAG, "Refresh Status Line: " + status);
             //if (status.length() > 0) {
-            getSupportActionBar().setSubtitle(status);
+            ((TextView) findViewById(R.id.homeInsulinStatus)).setText(status);
             // }
         } catch (NullPointerException e) {
             Log.e(TAG, "Could not set subtitle due to null pointer exception: " + e);
@@ -1958,13 +1938,13 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         expiryStatus.setRunning(true);
 
         if (BgGraphBuilder.isXLargeTablet(getApplicationContext())) {
-            this.currentBgValueText.setTextSize(100);
-            this.notificationText.setTextSize(40);
-            this.extraStatusLineText.setTextSize(40);
+            this.currentBgValueText.setTextSize(56);
+            this.notificationText.setTextSize(24);
+            this.extraStatusLineText.setTextSize(24);
         } else if (BgGraphBuilder.isLargeTablet(getApplicationContext())) {
-            this.currentBgValueText.setTextSize(70);
-            this.notificationText.setTextSize(34); // 35 too big 33 works
-            this.extraStatusLineText.setTextSize(35);
+            this.currentBgValueText.setTextSize(44);
+            this.notificationText.setTextSize(20);
+            this.extraStatusLineText.setTextSize(20);
         }
 
         _broadcastReceiver = new BroadcastReceiver() {
@@ -2097,15 +2077,9 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         updateStuff = false;
         chart = findViewById(R.id.chart);
 
-        if (BgGraphBuilder.isXLargeTablet(getApplicationContext())) {
-            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) chart.getLayoutParams();
-            params.topMargin = 130;
-            chart.setLayoutParams(params);
-        }
         chart.setBackgroundColor(getCol(X.color_home_chart_background));
         chart.setZoomType(ZoomType.HORIZONTAL);
         chart.setMaxZoom(50f);
-        applyPreviewHeight();
         updateHeaderStats();
 
         // inject our gesture handler if it hasn't already been done
@@ -2179,7 +2153,10 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
 
         previewChart.setBackgroundColor(getCol(X.color_home_chart_background));
         previewChart.setZoomType(ZoomType.HORIZONTAL);
-        previewChart.setLineChartData(bgGraphBuilder.previewLineData(chart.getLineChartData()));
+        final LineChartData previewData = bgGraphBuilder.previewLineData(chart.getLineChartData());
+        previewData.setAxisXBottom(null); // no room for figures on the slim slider
+        previewData.setAxisYLeft(null);
+        previewChart.setLineChartData(previewData);
         previewChart.setViewportCalculationEnabled(true);
         previewChart.setViewportChangeListener(new PreviewChartViewportListener());
         chart.setViewportCalculationEnabled(true);
@@ -2474,26 +2451,27 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         inRange.setText(HeaderStats.inRangeText(summary));
         a1c.setText(HeaderStats.a1cText(summary, HeaderStats.useMmolMol()));
         holder.setVisibility(HeaderStats.isEnabled() ? View.VISIBLE : View.GONE);
+        fitHeader();
     }
 
-    // overview chart height from Graph Settings; the main chart takes the rest
-    private void applyPreviewHeight() {
-        try {
-            final View holder = findViewById(R.id.home_layout_holder);
-            final View preview = findViewById(R.id.chart_preview);
-            if (holder == null || preview == null) return;
-            final float weight = ChartLayers.previewWeight();
-            final LinearLayout.LayoutParams previewParams = (LinearLayout.LayoutParams) preview.getLayoutParams();
-            final LinearLayout.LayoutParams holderParams = (LinearLayout.LayoutParams) holder.getLayoutParams();
-            if (previewParams.weight != weight) {
-                previewParams.weight = weight;
-                holderParams.weight = 1f - weight;
-                preview.setLayoutParams(previewParams);
-                holder.setLayoutParams(holderParams);
+    // the 90 day figures give way on a narrow screen or with large text, never the glucose or its age
+    private void fitHeader() {
+        final ViewGroup header = findViewById(R.id.homeHeader);
+        final View stats = findViewById(R.id.headerStats);
+        if (header == null || stats == null) return;
+        header.post(() -> {
+            if (header.getWidth() == 0 || !HeaderStats.isEnabled()) return;
+            final int any = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+            int needed = 0;
+            for (int i = 0; i < header.getChildCount(); i++) {
+                final View child = header.getChildAt(i);
+                if (child != stats && child.getVisibility() == View.GONE) continue;
+                child.measure(any, any);
+                needed += child.getMeasuredWidth();
             }
-        } catch (ClassCastException e) {
-            UserError.Log.e(TAG, "Could not set overview chart height: " + e);
-        }
+            stats.setVisibility(needed <= header.getWidth() ? View.VISIBLE : View.GONE);
+            header.requestLayout();
+        });
     }
 
     // show / hide chart elements other than the glucose readings; each tick applies straight away
@@ -2602,11 +2580,12 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         final TextView notificationText = (TextView) findViewById(R.id.notices);
         final TextView lowPredictText = (TextView) findViewById(R.id.lowpredict);
         if (BgGraphBuilder.isXLargeTablet(getApplicationContext())) {
-            notificationText.setTextSize(40);
-            lowPredictText.setTextSize(30);
+            notificationText.setTextSize(24);
+            lowPredictText.setTextSize(24);
         }
         notificationText.setText("");
         notificationText.setTextColor(Color.RED);
+        ageText.setText("");
 
         UndoRedo.purgeQueues();
 
@@ -2614,14 +2593,14 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             btnUndo.setVisibility(View.VISIBLE);
             showcasemenu(SHOWCASE_UNDO);
         } else {
-            btnUndo.setVisibility(View.INVISIBLE);
+            btnUndo.setVisibility(View.GONE);
         }
 
         if (UndoRedo.redoListHasItems()) {
             btnRedo.setVisibility(View.VISIBLE);
             showcasemenu(SHOWCASE_REDO);
         } else {
-            btnRedo.setVisibility(View.INVISIBLE);
+            btnRedo.setVisibility(View.GONE);
         }
 
         final DexCollectionType collector = DexCollectionType.getDexCollectionType();
@@ -2712,6 +2691,9 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                 }
             }
         }
+
+        ((HomeLabel) notificationText).tidy();
+        fitHeader();
 
         // TODO we need to consider noise level?
         // when to raise the alarm
@@ -3295,19 +3277,8 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             if (extrastring.length() > 0)
                 currentBgValueText.setText(extrastring + currentBgValueText.getText());
         }
-        int minutes = (int) (System.currentTimeMillis() - lastBgReading.timestamp) / (60 * 1000);
-
-        if ((!small_width) || (notificationText.length() > 0)) notificationText.append("\n");
-        if (!small_width) {
-            final String fmt = getString(R.string.minutes_ago);
-            notificationText.append(MessageFormat.format(fmt, minutes));
-            appendNightscoutRefreshIcon(notificationText);
-        } else {
-            // small screen
-            notificationText.append(minutes + getString(R.string.space_mins));
-            appendNightscoutRefreshIcon(notificationText);
-            currentBgValueText.setPadding(0, 0, 0, 0);
-        }
+        showAge(lastBgReading.timestamp, hide_slope);
+        if (small_width) currentBgValueText.setPadding(0, 0, 0, 0);
 
         if (small_screen) {
             if (currentBgValueText.getText().length() > 4)
@@ -3316,6 +3287,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
 
         if (itr != null) {
             itr.update((lastBgReading.hide_slope || hide_slope) ? null : dg.slope * 60000);
+            itr.get().setContentDescription(slope_arrow);
         }
 
         // do we actually need to do this query here if we again do it in unitizedDeltaString
@@ -3352,35 +3324,16 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         return true;
     }
 
-    // This function is needed in hebrew in order to allow printing the text (for exapmle) -3 mg/dl
-    // It seems that without this hack, printing it is impossibale. Android will print something like:
-    // -mg/dl 3 or mg/dl 3- or  mg/dl -3. (but never -3 mg/dl)
-    // The problem seems to happen becaud of the extra 0x0a char that somehow gets to the buffer.
-    // Since this text has high visabilty, I'm doing it. Will not be done in other places.
-    private void HebrewAppendDisplayData() {
-        // Do the append for the hebrew language
-        String original_text = notificationText.getText().toString();
-        Log.d(TAG, "original_text = " + HexDump.dumpHexString(original_text.getBytes()));
-        if (original_text.length() >= 1 && original_text.charAt(0) == 0x0a) {
-            Log.d(TAG, "removing first and appending " + display_delta);
-            notificationText.setText(display_delta + "  " + original_text.substring(1));
-        } else {
-            notificationText.setText(display_delta + "  " + original_text);
-        }
+    private void showAge(final long timestamp, final boolean stale) {
+        final String age = ReadingAge.text(getResources(), msSince(timestamp));
+        ageText.setText(age);
+        ageText.setTextColor(getResources().getColor(stale ? R.color.look_blood : R.color.look_muted));
+        ageText.setContentDescription(com.eveningoutpost.dexdrip.cgm.nsfollow.ManualRefresh.isAvailable()
+                ? getString(R.string.home_refresh_hint, age) : null);
     }
 
     private void addDisplayDelta() {
-        if (BgGraphBuilder.isXLargeTablet(getApplicationContext())) {
-            if (Locale.getDefault().getLanguage().equals("iw")) {
-                HebrewAppendDisplayData();
-            } else {
-                notificationText.append("  ");
-                notificationText.append(display_delta);
-            }
-        } else {
-            notificationText.append("\n");
-            notificationText.append(display_delta);
-        }
+        ageText.append("\n" + ReadingAge.change(display_delta));
     }
 
     @Override
@@ -3397,6 +3350,8 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_home, menu);
+        menu.findItem(R.id.action_add_note_other_way).setTitle(
+                Pref.getBooleanDefaultFalse("default_to_voice_notes") ? R.string.home_type_note : R.string.home_speak_note);
 
         //wear integration
         if (!Pref.getBoolean("wear_sync", false)) {
@@ -3453,7 +3408,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             switch (option) {
 
                 case SHOWCASE_MOTION_DETECTION:
-                    target = new ViewTarget(R.id.btnNote, this); // dummy
+                    target = new ViewTarget(R.id.my_toolbar, this); // dummy
                     size1 = 0;
                     size2 = 0;
                     title = getString(R.string.title_motion_detection_warning);
@@ -3461,7 +3416,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                     break;
 
                  /*   case SHOWCASE_G5FIRMWARE:
-                        target= new ViewTarget(R.id.btnNote, this); // dummy
+                        target= new ViewTarget(R.id.my_toolbar, this); // dummy
                         size1=0;
                         size2=0;
                         title="G5 Firmware Warning";
@@ -3469,18 +3424,13 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                         break;*/
 
                 case SHOWCASE_VARIANT:
-                    target = new ViewTarget(R.id.btnNote, this); // dummy
+                    target = new ViewTarget(R.id.my_toolbar, this); // dummy
                     size1 = 0;
                     size2 = 0;
                     title = getString(R.string.title_variant);
                     message = getString(R.string.message_variant);
                     break;
 
-                case SHOWCASE_NOTE_LONG:
-                    target = new ViewTarget(R.id.btnNote, this);
-                    title = getString(R.string.note_button);
-                    message = getString(R.string.showcase_note_long);
-                    break;
                 case SHOWCASE_REDO:
                     target = new ViewTarget(R.id.btnRedo, this);
                     title = getString(R.string.redo_button);
@@ -3491,10 +3441,6 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                     title = getString(R.string.undo_button);
                     message = getString(R.string.showcase_undo);
                     break;
-                case 3:
-                    target = new ViewTarget(R.id.btnTreatment, this);
-                    break;
-
                 case 1:
                     Toolbar toolbar = (Toolbar) findViewById(R.id.my_toolbar);
 
@@ -3673,6 +3619,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
 
     public void noteDefaultMethodChanged(View myitem) {
         Pref.setBoolean("default_to_voice_notes", !Pref.getBooleanDefaultFalse("default_to_voice_notes"));
+        invalidateOptionsMenu();
     }
 
     public void showNoteTextInputDialog(View myitem) {
@@ -3708,14 +3655,8 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                 Home.snackBar(R.string.add_note, getString(R.string.added) + ":    " + treatment_text, mOnClickListener, mActivity);
             }
 
-            if (Pref.getBooleanDefaultFalse("default_to_voice_notes")) {
-                showcasemenu(SHOWCASE_NOTE_LONG);
-            }
         });
         dialogBuilder.setNegativeButton(getString(R.string.cancel), (dialog, whichButton) -> {
-            if (Pref.getBooleanDefaultFalse("default_to_voice_notes")) {
-                showcasemenu(SHOWCASE_NOTE_LONG);
-            }
 
         });
         if (Treatments.byTimestamp(timestamp, (int) (2.5 * MINUTE_IN_MS)) != null) {
@@ -3807,6 +3748,18 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             openCarbLookup();
             return true;
         }
+        if (item.getItemId() == R.id.action_add_note) {
+            addNote(Pref.getBooleanDefaultFalse("default_to_voice_notes"));
+            return true;
+        }
+        if (item.getItemId() == R.id.action_add_note_other_way) {
+            addNote(!Pref.getBooleanDefaultFalse("default_to_voice_notes"));
+            return true;
+        }
+        if (item.getItemId() == R.id.action_speak_treatment) {
+            promptSpeechInput();
+            return true;
+        }
         if (item.getItemId() == R.id.action_chart_layers) {
             showChartLayers();
             return true;
@@ -3814,34 +3767,21 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         return super.onOptionsItemSelected(item);
     }
 
-    // refresh icon at the end of "x minutes ago": fetch from Nightscout now (follower mode only)
-    private void appendNightscoutRefreshIcon(final TextView text) {
-        if (!com.eveningoutpost.dexdrip.cgm.nsfollow.ManualRefresh.isAvailable()) return;
-        final android.graphics.drawable.Drawable icon = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_refresh_grey600_24dp);
-        if (icon == null) return;
-        final int size = Math.round(text.getLineHeight() * 1.15f);
-        icon.setBounds(0, 0, size, size);
-        final android.text.SpannableString button = new android.text.SpannableString("   ");
-        button.setSpan(new android.text.style.ImageSpan(icon, android.text.style.ImageSpan.ALIGN_BOTTOM), 1, 2,
-                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        button.setSpan(new android.text.style.ClickableSpan() {
-            @Override
-            public void onClick(@NonNull final View widget) {
-                if (com.eveningoutpost.dexdrip.cgm.nsfollow.ManualRefresh.request()) {
-                    JoH.static_toast_short(getString(R.string.nightscout_refresh_started));
-                    // show what arrived; new readings also refresh the chart themselves
-                    new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(Home::staticRefreshBGCharts, 6000);
-                }
-            }
+    // the age of the reading in the header: fetch from Nightscout now (follower mode only)
+    private void refreshFromNightscout() {
+        if (com.eveningoutpost.dexdrip.cgm.nsfollow.ManualRefresh.request()) {
+            JoH.static_toast_short(getString(R.string.nightscout_refresh_started));
+            // show what arrived; new readings also refresh the chart themselves
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(Home::staticRefreshBGCharts, 6000);
+        }
+    }
 
-            @Override
-            public void updateDrawState(@NonNull final android.text.TextPaint paint) {
-                // no link colour or underline
-            }
-        }, 0, button.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        text.append(button);
-        text.setContentDescription(null);
-        text.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
+    private void addNote(final boolean voice) {
+        if (voice) {
+            promptSpeechNoteInput(ageText);
+        } else {
+            showNoteTextInputDialog(ageText, 0);
+        }
     }
 
     private void openCarbLookup() {
@@ -3849,10 +3789,22 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                 com.eveningoutpost.dexdrip.carblookup.CarbLookupActivity.class));
     }
 
+    // the arrow styles are drawn for a large space: centre them and scale them down to the header
+    private void fitTrendArrow(final View arrow) {
+        arrow.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        final View holder = findViewById(R.id.trendArrowHolder);
+        final android.graphics.drawable.Drawable picture = ((android.widget.ImageView) arrow).getDrawable();
+        final boolean small = picture == null || picture.getIntrinsicWidth() <= holder.getLayoutParams().width;
+        final float scale = small ? 0.6f : 1f;
+        holder.setScaleX(scale);
+        holder.setScaleY(scale);
+    }
+
     public void initializeGraphicTrendArrow() {
         if (homeShelf.get("graphic_trend_arrow")) {
             if (itr == null) {
                 itr = TrendArrowFactory.create(findViewById(R.id.trendArrow));
+                fitTrendArrow(itr.get());
             }
         } else {
             if (itr != null) {

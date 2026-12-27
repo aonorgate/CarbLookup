@@ -12,7 +12,8 @@ These are for personal use. None of them have been offered to the xDrip project.
 - [Home chart fit and overview height](#home-chart-fit-and-overview-height)
 - [Chart element toggles](#chart-element-toggles)
 - [90 day stats in the header](#90-day-stats-in-the-header)
-- [Nightscout refresh button](#nightscout-refresh-button)
+- [Nightscout refresh](#nightscout-refresh)
+- [Chart screen layout](#chart-screen-layout)
 - [Delete a treatment from the chart](#delete-a-treatment-from-the-chart)
 - [No official update prompts](#no-official-update-prompts)
 - [General bug fixes](#general-bug-fixes)
@@ -125,9 +126,9 @@ Both settings are in Settings → Display settings → **Graph Settings**.
 - The high and low limits, the Y-axis range settings and **Auto-pan Y-axis** are not changed.
 - Trade-off: a reading far outside the Y-axis range squeezes the chart to fit it in, instead of the view panning to follow it.
 
-**Overview chart height:** the strip under the main chart, used to move the view sideways, can be Normal (20% of the screen), Short (14%) or Very short (10%). The main chart gets the space the strip gives up.
+The slider strip under the chart is a fixed, slim height, so the chart gets the rest of the screen.
 
-**Code:** `utilitymodels/ChartLayers.java` (`fitVertical`, `previewWeight`), applied in `Home.setHoursViewPort()` and `Home.applyPreviewHeight()`
+**Code:** `utilitymodels/ChartLayers.java` (`fitVertical`), applied in `Home.setHoursViewPort()`
 
 ---
 
@@ -171,13 +172,25 @@ The figures are recalculated in the background at most every 30 minutes. Reading
 
 ---
 
-## Nightscout refresh button
+## Nightscout refresh
 
-In Nightscout follower mode, a small refresh icon sits at the end of the **x minutes ago** line on the home screen. Tapping it fetches readings from Nightscout straight away instead of waiting for the next scheduled check. When treatment download is on, it fetches treatments too. A toast confirms the check has started, and the chart updates when anything new arrives. Taps within 5 seconds of each other are ignored.
+In Nightscout follower mode, tap the **x min ago** text in the header to fetch readings straight away instead of waiting for the next scheduled check. When treatment download is on, it fetches treatments too. A toast confirms the check has started, and the chart updates when anything new arrives. Taps within 5 seconds of each other are ignored.
 
-The icon is only shown when the data source is Nightscout follower.
+If Nightscout can't be reached, the chart screen says so in plain words, and the message goes when the next download works. The technical detail is on the Nightscout page of **System Status**.
 
-**Code:** `cgm/nsfollow/ManualRefresh.java`, `Home.appendNightscoutRefreshIcon()`
+**Code:** `cgm/nsfollow/ManualRefresh.java`, `cgm/nsfollow/ConnectionProblems.java`, `Home.refreshFromNightscout()`
+
+---
+
+## Chart screen layout
+
+- **Header:** one slim row with the menu, glucose, trend arrow, age and change, 90 day figures, layers and three-dot menu. The 90 day figures hide themselves if there's no room.
+- **Labels:** low prediction, missed signal, insulin on board and similar messages are small labels at the top left of the chart. A label with nothing to say takes no space. Dark colours are lightened so they can be read.
+- **Undo and redo:** at the top right of the chart, only when there's something to undo or redo.
+- **Notes:** **Add a note** and **Speak a note** are in the three-dot menu.
+- Long-press the header to choose what's shown.
+
+**Code:** `res/layout/activity_home.xml`, `home_header.xml`, `home_labels.xml`, `home_undo_buttons.xml`, `ui/HomeLabel.java`, `ui/ReadingAge.java`
 
 ---
 
@@ -236,7 +249,6 @@ Keys added by the changes on this page. Carb Lookup's own settings are in its gu
 | `bg_chart_line` | checkbox | off | Graph Settings → Draw glucose as a line |
 | `bg_chart_line_width` | list 2/3/4/6 | 3 | Graph Settings → Glucose line thickness |
 | `chart_fit_height` | checkbox | off | Graph Settings → Fit whole chart height |
-| `chart_preview_height` | list 20/14/10 | 20 | Graph Settings → Overview chart height |
 | `header_90day_stats` | checkbox | on | Graph Settings → 90 day stats in header |
 | `header_a1c_unit` | list | % | Graph Settings → Estimated A1c units |
 | `chart_show_shading` | boolean | on | Header bar → layers icon |

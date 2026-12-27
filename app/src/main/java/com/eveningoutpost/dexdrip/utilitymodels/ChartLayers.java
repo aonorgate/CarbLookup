@@ -10,8 +10,6 @@ import lecho.lib.hellocharts.model.Viewport;
 public final class ChartLayers {
 
     public static final String PREF_FIT_HEIGHT = "chart_fit_height";
-    public static final String PREF_PREVIEW_HEIGHT = "chart_preview_height";
-    public static final int DEFAULT_PREVIEW_PERCENT = 20;
 
     private ChartLayers() {
     }
@@ -61,11 +59,5 @@ public final class ChartLayers {
         if (target == null || max == null || max.top <= max.bottom) return;
         target.top = max.top;
         target.bottom = max.bottom;
-    }
-
-    /** Share of the screen given to the overview chart under the main chart, 0.05 to 0.20. */
-    public static float previewWeight() {
-        final int percent = Pref.getStringToInt(PREF_PREVIEW_HEIGHT, DEFAULT_PREVIEW_PERCENT);
-        return Math.max(5, Math.min(DEFAULT_PREVIEW_PERCENT, percent)) / 100f;
     }
 }

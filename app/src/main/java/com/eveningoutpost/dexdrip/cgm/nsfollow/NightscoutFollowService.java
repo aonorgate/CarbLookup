@@ -278,6 +278,9 @@ public class NightscoutFollowService extends ForegroundService {
         if (StringUtils.isNotBlank(lastState)) {
             statuses.add(new StatusItem("Last state", lastState));
         }
+        for (final String problem : ConnectionProblems.details()) {
+            statuses.add(new StatusItem("Problem", problem));
+        }
 
         return statuses;
     }
@@ -293,6 +296,8 @@ public class NightscoutFollowService extends ForegroundService {
     }
 
     public static SpannableString nanoStatus() {
+        final int problem = ConnectionProblems.message();
+        if (problem != 0) return new SpannableString(xdrip.gs(problem));
         return JoH.emptyString(lastState) ? null : new SpannableString(lastState);
     }
 }

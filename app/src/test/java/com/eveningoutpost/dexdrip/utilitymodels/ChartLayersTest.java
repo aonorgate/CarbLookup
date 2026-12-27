@@ -17,7 +17,6 @@ public class ChartLayersTest extends RobolectricTestWithConfig {
     @After
     public void tearDown() {
         Pref.setBoolean(ChartLayers.PREF_FIT_HEIGHT, false);
-        Pref.setString(ChartLayers.PREF_PREVIEW_HEIGHT, "20");
         Pref.setBoolean(GlucoseLine.PREF_ENABLED, false);
         for (final ChartLayers.Layer layer : ChartLayers.Layer.values()) {
             layer.setShown(layer.defaultOn);
@@ -50,17 +49,6 @@ public class ChartLayersTest extends RobolectricTestWithConfig {
         assertThat(ChartLayers.fitHeight()).isFalse();
         Pref.setBoolean(ChartLayers.PREF_FIT_HEIGHT, true);
         assertThat(ChartLayers.fitHeight()).isTrue();
-    }
-
-    @Test
-    public void previewWeight_followsSettingWithinLimits() {
-        assertThat(ChartLayers.previewWeight()).isEqualTo(0.20f);
-        Pref.setString(ChartLayers.PREF_PREVIEW_HEIGHT, "10");
-        assertThat(ChartLayers.previewWeight()).isEqualTo(0.10f);
-        Pref.setString(ChartLayers.PREF_PREVIEW_HEIGHT, "90");
-        assertThat(ChartLayers.previewWeight()).isEqualTo(0.20f);
-        Pref.setString(ChartLayers.PREF_PREVIEW_HEIGHT, "1");
-        assertThat(ChartLayers.previewWeight()).isEqualTo(0.05f);
     }
 
     @Test

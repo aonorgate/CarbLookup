@@ -91,9 +91,10 @@ public class NightscoutFollow {
             EntryProcessor.processEntries(session.entries, live);
             NightscoutFollowService.updateBgReceiveDelay();
             NightscoutFollowService.scheduleWakeUp();
+            ConnectionProblems.succeeded(ConnectionProblems.ENTRIES);
             msg("");
         })
-                .setOnFailure(() -> msg(session.entriesCallback.getStatus()));
+                .setOnFailure(() -> ConnectionProblems.failed(ConnectionProblems.ENTRIES, session.entriesCallback.getStatus()));
 
         // set up processing callback for treatments
         session.treatmentsCallback = new NightscoutCallback<ResponseBody>("NS treatments download", session, () -> {
@@ -103,11 +104,13 @@ public class NightscoutFollow {
                     Home.staticRefreshBGChartsOnIdle(); // or insulin on board would show the old figure
                 }
                 NightscoutFollowService.updateTreatmentDownloaded();
+                ConnectionProblems.succeeded(ConnectionProblems.TREATMENTS);
             } catch (Exception e) {
-                msg("Treatments: " + e);
+                UserError.Log.e(TAG, "Exception processing treatments: " + e);
+                ConnectionProblems.failed(ConnectionProblems.TREATMENTS, "Treatments: " + e);
             }
         })
-                .setOnFailure(() -> msg(session.treatmentsCallback.getStatus()));
+                .setOnFailure(() -> ConnectionProblems.failed(ConnectionProblems.TREATMENTS, session.treatmentsCallback.getStatus()));
 
         if (!emptyString(urlString)) {
             try {
@@ -124,15 +127,17 @@ public class NightscoutFollow {
                 getService().getEntriesSince(session.url.getHashedSecret(), safetyLimit, cutoff, JoH.tsl() + "").enqueue(session.entriesCallback);
             } catch (Exception e) {
                 UserError.Log.e(TAG, "Exception in entries work() " + e);
-                msg("Nightscout follow entries error: " + e);
+                ConnectionProblems.failed(ConnectionProblems.ENTRIES, "Nightscout follow entries error: " + e);
             }
-            if (treatmentDownloadEnabled()) {
+            if (!treatmentDownloadEnabled()) {
+                ConnectionProblems.succeeded(ConnectionProblems.TREATMENTS); // no longer asked for
+            } else {
                 if (JoH.ratelimit("nsfollow-treatment-download", 60)) {
                     try {
                         getService().getTreatments(session.url.getHashedSecret()).enqueue(session.treatmentsCallback);
                     } catch (Exception e) {
                         UserError.Log.e(TAG, "Exception in treatments work() " + e);
-                        msg("Nightscout follow treatments error: " + e);
+                        ConnectionProblems.failed(ConnectionProblems.TREATMENTS, "Nightscout follow treatments error: " + e);
                     }
                 }
             }
@@ -146,6 +151,7 @@ public class NightscoutFollow {
                 }
             }
         } else {
+            ConnectionProblems.clear();
             msg("Please define Nightscout follow URL");
         }
     }

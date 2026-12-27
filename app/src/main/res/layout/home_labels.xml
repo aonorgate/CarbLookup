@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+
+        <variable
+            name="vs"
+            type="com.eveningoutpost.dexdrip.ui.BaseShelf" />
+
+        <variable
+            name="nano"
+            type="com.eveningoutpost.dexdrip.utilitymodels.NanoStatus" />
+
+        <variable
+            name="expiry"
+            type="com.eveningoutpost.dexdrip.utilitymodels.NanoStatus" />
+    </data>
+
+    <!-- Small labels over the top left of the chart. Each shows only while it has something to say,
+         one under the other, so none can cover the low prediction at the top. -->
+    <LinearLayout
+        android:id="@+id/homeLabels"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="28dp"
+        android:paddingTop="2dp"
+        android:paddingEnd="4dp">
+
+        <com.eveningoutpost.dexdrip.ui.HomeLabel
+            android:id="@+id/lowpredict"
+            style="@style/HomeLabel"
+            android:textColor="#C30909"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <com.eveningoutpost.dexdrip.ui.HomeLabel
+            android:id="@+id/notices"
+            style="@style/HomeLabel"
+            android:textColor="#C30909" />
+
+        <com.eveningoutpost.dexdrip.ui.HomeLabel
+            android:id="@+id/nanoStatusText"
+            style="@style/HomeLabel"
+            android:text="@{nano.color_watch}"
+            app:showIfTrue="@{(safeUnbox(vs.included[`collector_nano_status`] &amp;&amp; nano.color_watch.length() > 0))}" />
+
+        <com.eveningoutpost.dexdrip.ui.HomeLabel
+            android:id="@+id/ExpiryStatusText"
+            style="@style/HomeLabel"
+            android:text="@{expiry.color_watch}"
+            app:showIfTrue="@{(safeUnbox(vs.included[`sensor_expiry`]) &amp;&amp; (expiry.color_watch.length() > 0))}" />
+
+        <com.eveningoutpost.dexdrip.ui.HomeLabel
+            android:id="@+id/homeInsulinStatus"
+            style="@style/HomeLabel" />
+
+        <com.eveningoutpost.dexdrip.ui.HomeLabel
+            android:id="@+id/extraStatusLine"
+            style="@style/HomeLabel" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.eveningoutpost.dexdrip.ui.HomeLabel
+                android:id="@+id/textBridgeBattery"
+                style="@style/HomeLabel"
+                android:layout_marginEnd="4dp"
+                android:textSize="12sp" />
+            <com.eveningoutpost.dexdrip.ui.HomeLabel
+                android:id="@+id/uploaderbattery"
+                style="@style/HomeLabel"
+                android:layout_marginEnd="4dp"
+                android:textSize="12sp" />
+            <com.eveningoutpost.dexdrip.ui.HomeLabel
+                android:id="@+id/libstatus"
+                style="@style/HomeLabel"
+                android:layout_marginEnd="4dp"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+</layout>

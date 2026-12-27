@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+
+        <variable
+            name="vs"
+            type="com.eveningoutpost.dexdrip.ui.BaseShelf" />
+    </data>
+
+    <!-- glucose is the largest text; the 90 day figures give way when there is no room (Home.fitHeader) -->
+    <LinearLayout
+        android:id="@+id/homeHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/home_header_height"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/currentBgValueRealTime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textSize="34sp" />
+
+        <!-- the arrow styles set their own size and margins, so the holder shrinks them to fit -->
+        <LinearLayout
+            android:id="@+id/trendArrowHolder"
+            android:layout_width="@dimen/home_arrow_size"
+            android:layout_height="@dimen/home_arrow_size"
+            android:gravity="center"
+            android:orientation="horizontal"
+            app:showIfTrue="@{safeUnbox(vs.included[`graphic_trend_arrow`])}">
+
+            <ImageView
+                android:id="@+id/trendArrow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@android:color/transparent"
+                app:showIfTrue="@{safeUnbox(vs.included[`graphic_trend_arrow`])}"
+                app:srcCompat="@drawable/ic_arrow_forward_color_24dp" />
+        </LinearLayout>
+
+        <!-- how old the reading is, over the change since the one before; tap to refresh from Nightscout -->
+        <TextView
+            android:id="@+id/homeAge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:maxLines="2"
+            android:minHeight="@dimen/home_header_height"
+            android:paddingStart="6dp"
+            android:paddingEnd="6dp"
+            android:textColor="@color/look_muted"
+            android:textSize="13sp" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <!-- time in range and estimated A1c: labels in one column, values in the next -->
+        <LinearLayout
+            android:id="@+id/headerStats"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/headerStatsInRangeLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/header_stats_tir_label"
+                    android:maxLines="1"
+                    android:textColor="@color/look_muted"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/headerStatsA1cLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/header_stats_a1c_label"
+                    android:maxLines="1"
+                    android:textColor="@color/look_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/headerStatsInRange"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:textColor="@color/look_muted"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/headerStatsA1c"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:textColor="@color/look_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</layout>

@@ -45,78 +45,31 @@
             android:orientation="vertical"
             android:padding="0dp">
 
+            <!-- one slim row: menu, glucose, age and change, 90 day figures, layers, more -->
             <androidx.appcompat.widget.Toolbar
                 android:id="@+id/my_toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="?attr/actionBarSize">
+                android:minHeight="@dimen/home_header_height"
+                android:theme="@style/HomeHeader"
+                app:contentInsetEnd="0dp"
+                app:contentInsetEndWithActions="0dp"
+                app:contentInsetStart="0dp"
+                app:contentInsetStartWithNavigation="0dp">
 
-                <!-- 90 day time in range and estimated A1c, just left of the menu icons:
-                     labels in one column, values in the next, both left aligned -->
-                <LinearLayout
-                    android:id="@+id/headerStats"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="end|center_vertical"
-                    android:layout_marginEnd="4dp"
-                    android:orientation="horizontal"
-                    android:visibility="gone">
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/headerStatsInRangeLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/header_stats_tir_label"
-                            android:textColor="?android:attr/textColorPrimary"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:id="@+id/headerStatsA1cLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/header_stats_a1c_label"
-                            android:textColor="?android:attr/textColorPrimary"
-                            android:textSize="13sp" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="8dp"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/headerStatsInRange"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textColor="?android:attr/textColorPrimary"
-                            android:textSize="13sp" />
-
-                        <TextView
-                            android:id="@+id/headerStatsA1c"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textColor="?android:attr/textColorPrimary"
-                            android:textSize="13sp" />
-                    </LinearLayout>
-                </LinearLayout>
+                <include
+                    layout="@layout/home_header"
+                    app:vs="@{vs}" />
             </androidx.appcompat.widget.Toolbar>
 
             <RelativeLayout
                 android:id="@+id/home_layout_holder"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_marginTop="-5dp"
-                android:layout_weight="0.80"
+                android:layout_weight="1"
                 android:paddingLeft="0dp"
                 android:paddingRight="0dp"
                 android:paddingTop="0dp">
-
 
                 <lecho.lib.hellocharts.view.LineChartView
                     android:id="@+id/chart"
@@ -124,201 +77,36 @@
                     android:layout_height="match_parent"
                     android:layout_alignParentEnd="true"
                     android:layout_alignParentStart="false"
-                    android:layout_marginTop="45dp"
                     android:padding="0dp" />
 
-                <TextView
-                    android:id="@+id/notices"
-                    android:layout_width="match_parent"
+                <include
+                    android:id="@+id/homeLabelsHolder"
+                    layout="@layout/home_labels"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignParentLeft="true"
+                    android:layout_alignParentStart="true"
                     android:layout_alignParentTop="true"
-                    android:background="@android:color/transparent"
-                    android:gravity="left|top"
-                    android:paddingEnd="10dp"
-                    android:paddingStart="10dp"
-                    android:text="@string/alerts"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="#C30909" />
+                    android:layout_toStartOf="@+id/homeUndoButtons"
+                    app:expiry="@{expiry}"
+                    app:nano="@{nano}"
+                    app:vs="@{vs}" />
 
-
-                <LinearLayout
+                <include
+                    android:id="@+id/homeUndoButtons"
+                    layout="@layout/home_undo_buttons"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
-                    android:layout_margin="0dp"
-                    android:padding="0dp"
-                    android:id="@+id/layoutCurrentBgValueRealTime"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/currentBgValueRealTime"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="right"
-                        android:layout_marginBottom="4dp"
-                        android:layout_marginTop="-10dp"
-                        android:layout_toStartOf="@+id/trendArrow"
-                        android:layout_weight="1"
-                        android:background="@android:color/transparent"
-                        android:gravity="right"
-                        android:paddingEnd="20dp"
-                        android:paddingTop="0dp"
-                        android:text="13.3"
-                        android:textSize="50sp" />
-
-                    <ImageView
-                        android:id="@+id/trendArrow"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_alignParentTop="true"
-                        android:layout_marginRight="25dp"
-                        android:layout_marginLeft="10dp"
-                        android:layout_marginTop="18dp"
-                        android:layout_weight="1"
-                        android:background="@android:color/transparent"
-                        android:gravity="right"
-                        android:inflatedId="@+id/trendArrowView"
-                        android:paddingBottom="0dp"
-                        android:paddingEnd="0dp"
-                        android:paddingStart="0dp"
-                        android:paddingTop="0dp"
-
-                        app:srcCompat="@drawable/ic_arrow_forward_color_24dp"
-                        app:showIfTrue="@{safeUnbox(vs.included[`graphic_trend_arrow`])}" />
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/extraStatusLine"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentStart="true"
-                    android:layout_below="@+id/notices"
-                    android:background="@android:color/transparent"
-                    android:gravity="left|top"
-                    android:paddingEnd="10dp"
-                    android:paddingStart="10dp"
-                    android:shadowColor="#ff212121"
-                    android:shadowDx="0"
-                    android:shadowDy="0"
-                    android:shadowRadius="14"
-                    android:text="Extra status line"
-                    android:textAppearance="?android:attr/textAppearanceSmall" />
-
-                <TextView
-                    android:id="@+id/textBridgeBattery"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentStart="true"
-                    android:layout_below="@+id/extraStatusLine"
-                    android:layout_marginLeft="10dp"
-                    android:background="@android:color/transparent"
-                    android:inputType="none"
-                    android:text="Battery Status"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textSize="12sp"
-                    android:textStyle="normal" />
-
-                <TextView
-                    android:id="@+id/lowpredict"
-                    android:layout_width="fill_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentStart="true"
-                    android:layout_below="@+id/textBridgeBattery"
-                    android:layout_marginRight="5dp"
-                    android:layout_marginTop="-2dp"
-                    android:background="@android:color/transparent"
-                    android:gravity="left|top"
-                    android:paddingEnd="30dp"
-                    android:paddingStart="35dp"
-                    android:shadowColor="#ff212121"
-                    android:shadowDx="0"
-                    android:shadowDy="0"
-                    android:shadowRadius="14"
-                    android:text="Low prediction"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textColor="#C30909"
-                    android:textStyle="bold" />
-
-                <ImageButton
-                    android:id="@+id/btnTreatment"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_below="@+id/layoutCurrentBgValueRealTime"
-                    android:layout_alignEnd="@+id/layoutCurrentBgValueRealTime"
-                    android:layout_marginTop="1dp"
-                    android:layout_marginRight="6dp"
-                    android:background="@android:color/transparent"
-                    android:contentDescription="@string/speaktreatment"
-                    android:gravity="right"
-                    android:nestedScrollingEnabled="false"
-                    android:paddingLeft="2dp"
-                    android:paddingTop="2dp"
-                    android:paddingRight="4dp"
-                    android:paddingBottom="1dp"
-                    android:src="@drawable/ic_eyedropper_variant_grey600_24dp" />
-
-                <ImageButton
-                    android:id="@+id/btnNote"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignEnd="@+id/lowpredict"
-                    android:layout_below="@+id/btnTreatment"
-                    android:layout_marginRight="0dp"
-                    android:layout_marginTop="4dp"
-                    android:background="@android:color/transparent"
-                    android:contentDescription="Add note"
-                    android:gravity="right"
-                    android:onClick="showNoteTextInputDialog"
-                    android:paddingBottom="2dp"
-                    android:paddingLeft="2dp"
-                    android:paddingRight="6dp"
-                    android:paddingTop="2dp"
-                    android:src="@drawable/ic_note_plus_grey600_24dp" />
-
-                <ImageButton
-                    android:id="@+id/btnUndo"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignStart="@+id/btnNote"
-                    android:layout_below="@+id/btnNote"
-                    android:layout_marginTop="8dp"
-                    android:background="@android:color/transparent"
-
-                    android:contentDescription="Undo last"
-                    android:onClick="undoButtonClick"
-                    android:paddingBottom="3dp"
-                    android:paddingLeft="1dp"
-                    android:paddingRight="3dp"
-                    android:paddingTop="2dp"
-                    android:src="@drawable/ic_undo_variant_grey600_24dp" />
-
-
-                <ImageButton
-                    android:id="@+id/btnRedo"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignStart="@+id/btnUndo"
-                    android:layout_below="@+id/btnUndo"
-                    android:layout_marginTop="8dp"
-                    android:background="@android:color/transparent"
-                    android:contentDescription="Redo last"
-                    android:onClick="redoButtonClick"
-                    android:paddingBottom="1dp"
-                    android:paddingLeft="1dp"
-                    android:paddingRight="3dp"
-                    android:paddingTop="1dp"
-                    android:src="@drawable/ic_redo_variant_grey600_24dp" />
-
+                    android:layout_alignParentTop="true" />
 
                 <TextView
                     android:id="@+id/treatmentTextView"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_alignTop="@+id/btnTreatment"
-                    android:layout_marginTop="6dp"
-                    android:layout_toStartOf="@+id/btnTreatment"
+                    android:layout_alignParentEnd="true"
+                    android:layout_alignParentTop="true"
+                    android:layout_marginTop="56dp"
+                    android:layout_marginEnd="40dp"
                     android:background="@android:color/transparent"
                     android:gravity="right"
                     android:shadowColor="@android:color/black"
@@ -336,7 +124,8 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentStart="true"
-                    android:layout_below="@+id/btnTreatment"
+                    android:layout_alignParentTop="true"
+                    android:layout_marginTop="88dp"
                     android:layout_marginStart="29dp"
                     android:contentDescription="Confirm Treatment"
                     android:src="@android:drawable/ic_input_add" />
@@ -400,7 +189,6 @@
                     android:layout_below="@+id/textCarbohydrate"
                     android:layout_alignLeft="@+id/buttonCarbs"
                     android:src="@drawable/ic_colorize_white_48dp" />
-
 
                 <TextView
                     android:id="@+id/textInsulinSumUnits"
@@ -501,40 +289,12 @@
                     android:textSize="22dp"
                     android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/uploaderbattery"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_below="@+id/extraStatusLine"
-                    android:layout_marginLeft="10dp"
-                    android:layout_toEndOf="@+id/textBridgeBattery"
-                    android:background="@android:color/transparent"
-                    android:inputType="none"
-                    android:text="Battery Status"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textSize="12sp"
-                    android:textStyle="normal" />
-
-                <TextView
-                    android:id="@+id/libstatus"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_below="@+id/extraStatusLine"
-                    android:layout_marginLeft="10dp"
-                    android:layout_toEndOf="@+id/uploaderbattery"
-                    android:background="@android:color/transparent"
-                    android:inputType="none"
-                    android:text="Sensor Age"
-                    android:textAppearance="?android:attr/textAppearanceSmall"
-                    android:textSize="12sp"
-                    android:textStyle="normal" />
-
                 <ImageButton
                     android:id="@+id/vehicleModeButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
-                    android:layout_below="@+id/btnRedo"
+                    android:layout_below="@+id/homeUndoButtons"
                     android:layout_marginRight="8dp"
                     android:layout_marginTop="8dp"
                     android:background="@android:color/transparent"
@@ -580,41 +340,7 @@
                     android:text="99999"
                     android:textSize="10sp" />
 
-
             </RelativeLayout>
-
-            <LinearLayout
-                android:id="@+id/nanoStatus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:gravity="center_horizontal"
-                android:orientation="horizontal"
-                app:showIfTrue="@{(safeUnbox(vs.included[`collector_nano_status`]) || safeUnbox(vs.included[`sensor_expiry`]))}">
-
-
-                <TextView
-                    android:id="@+id/nanoStatusText"
-                    android:layout_width="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:layout_marginStart="5dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@{nano.color_watch, default=`Nano Status`}"
-                    app:showIfTrue="@{(safeUnbox(vs.included[`collector_nano_status`] &amp;&amp; nano.color_watch.length() > 0))}"/>
-
-                <TextView
-                    android:id="@+id/ExpiryStatusText"
-                    android:layout_width="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:layout_marginStart="5dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginEnd="5dp"
-                    android:text="@{expiry.color_watch, default=`Expiry Status`}"
-                    app:showIfTrue="@{(safeUnbox(vs.included[`sensor_expiry`]) &amp;&amp; (expiry.color_watch.length() > 0))}"/>
-
-            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/sourcewizard"
@@ -624,7 +350,6 @@
                 android:gravity="center_horizontal"
                 android:orientation="horizontal"
                 app:showIfTrue="@{safeUnbox(vs.included[`source_wizard`])}">
-
 
                 <Button
                     android:id="@+id/sourceWizardButton"
@@ -694,19 +419,20 @@
 
             </LinearLayout>
 
+            <!-- drag to move the main chart; its height is fixed so the chart gets the rest -->
             <lecho.lib.hellocharts.view.PreviewLineChartView
                 android:id="@+id/chart_preview"
-                android:layout_width="wrap_content"
-                android:layout_height="0dp"
-                android:layout_alignParentBottom="true"
-                android:layout_alignParentStart="true"
-                android:layout_weight=".20"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/home_slider_height"
+                android:layout_marginStart="8dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="8dp"
+                android:background="@color/home_slider"
                 android:visibility="@{safeUnbox(vs.included[`chart_preview`]) ? View.VISIBLE: View.GONE}" />
 
             <include layout="@layout/carblookup_home_buttons" />
 
         </LinearLayout>
-
 
         <fragment
             android:id="@+id/navigation_drawer"
@@ -715,7 +441,7 @@
             android:layout_width="@dimen/navigation_drawer_width"
             android:layout_height="match_parent"
             android:layout_gravity="start"
-            android:layout_marginTop="?attr/actionBarSize"
+            android:layout_marginTop="@dimen/home_header_height"
             tools:layout="@layout/fragment_navigation_drawer" />
     </androidx.drawerlayout.widget.DrawerLayout>
 

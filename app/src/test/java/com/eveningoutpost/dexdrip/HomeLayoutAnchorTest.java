@@ -24,6 +24,7 @@ import lombok.val;
 public class HomeLayoutAnchorTest {
 
     private static final String LAYOUT = "src/main/res/layout/activity_home.xml";
+    private static final String LABELS = "src/main/res/layout/home_labels.xml";
 
     // ===== activity_home anchors ========================================================================================
 
@@ -50,22 +51,20 @@ public class HomeLayoutAnchorTest {
 
     /** The sensor age view still anchors to something, so the removal cannot quietly unanchor it. */
     @Test
-    public void sensorAgeViewStillHasAnEndAnchor() throws Exception {
-        // :: Setup
-        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(locateLayout());
-
+    public void sensorAgeSitsInTheRowWithTheBatteries() throws Exception {
         // :: Act
-        String anchor = null;
+        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(locate(LABELS));
+        String row = null;
         val elements = document.getElementsByTagName("*");
         for (int i = 0; i < elements.getLength(); i++) {
             val element = (Element) elements.item(i);
             if ("@+id/libstatus".equals(element.getAttribute("android:id"))) {
-                anchor = element.getAttribute("android:layout_toEndOf");
+                row = ((Element) element.getParentNode()).getAttribute("android:orientation");
             }
         }
 
         // :: Verify
-        assertWithMessage("the sensor age view exists and carries an end anchor").that(anchor).isNotEmpty();
+        assertWithMessage("the sensor age is beside the batteries, not on top of them").that(row).isEqualTo("horizontal");
     }
 
     private static Set<String> collectDefinedIds(Document document) {
@@ -94,9 +93,13 @@ public class HomeLayoutAnchorTest {
     }
 
     private static File locateLayout() {
-        final File fromModule = new File(LAYOUT);
+        return locate(LAYOUT);
+    }
+
+    private static File locate(final String layout) {
+        final File fromModule = new File(layout);
         if (fromModule.isFile()) return fromModule;
-        final File fromRoot = new File("app/" + LAYOUT);
+        final File fromRoot = new File("app/" + layout);
         assertWithMessage("the layout file was found; working directory is " + new File(".").getAbsolutePath())
                 .that(fromRoot.isFile()).isTrue();
         return fromRoot;
