@@ -18,6 +18,7 @@
     <dimen name="look_gap">8dp</dimen>
     <dimen name="look_touch">48dp</dimen>
     <dimen name="home_button_height">64dp</dimen>
+    <dimen name="meal_button_height">52dp</dimen>
     <dimen name="look_log_height">60dp</dimen>
 
     <style name="LookButton">
@@ -63,6 +64,14 @@
         <item name="android:paddingStart">4dp</item>
         <item name="android:paddingEnd">4dp</item>
         <item name="android:autoSizeMaxTextSize">14sp</item>
+    </style>
+
+    <!-- the ways to add food on the meal page: icon with its name -->
+    <style name="MealButton" parent="HomeButton">
+        <item name="android:layout_height">@dimen/meal_button_height</item>
+        <item name="android:minHeight">@dimen/look_touch</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingBottom">3dp</item>
     </style>
 
     <style name="LookHeading">

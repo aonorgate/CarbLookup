@@ -2592,13 +2592,12 @@
     <string name="carblookup_today">Today</string>
     <string name="carblookup_yesterday">Yesterday</string>
     <string name="carblookup_new_meal">New meal</string>
-    <string name="carblookup_no_food_yet">No food yet. Tap a usual food or add one.</string>
-    <string name="carblookup_usual_at_format">Usual at %s</string>
-    <string name="carblookup_usual_any">Usual foods</string>
-    <string name="carblookup_usual_snacks">Usual snacks</string>
+    <string name="carblookup_no_food_yet">No food yet. Add some below.</string>
     <string name="carblookup_add_note">Add a note</string>
     <string name="carblookup_search">Search</string>
     <string name="carblookup_scan">Scan</string>
+    <string name="carblookup_common">Common</string>
+    <string name="carblookup_saved">Saved</string>
     <string name="carblookup_more">More</string>
     <string name="carblookup_type_it_in">Type it in</string>
     <string name="carblookup_clear_meal">Clear this meal</string>

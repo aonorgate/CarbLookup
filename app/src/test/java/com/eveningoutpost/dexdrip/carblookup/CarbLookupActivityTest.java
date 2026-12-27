@@ -27,6 +27,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.robolectric.Robolectric;
+import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.shadows.ShadowActivity.IntentForResult;
 import org.robolectric.shadows.ShadowAlertDialog;
@@ -299,7 +300,7 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
                 .resume()
                 .get();
 
-        more(activity, R.string.carblookup_common_foods);
+        activity.findViewById(R.id.commonFoodsButton).performClick();
         AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
         assertNotNull(dialog);
         assertEquals("Common foods - Open Food Facts US", shadowOf(dialog).getTitle().toString());
@@ -347,7 +348,7 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
                 .resume()
                 .get();
 
-        more(activity, R.string.carblookup_common_foods);
+        activity.findViewById(R.id.commonFoodsButton).performClick();
         AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
         assertNotNull(dialog);
         int dairyPosition = findCategoryPosition(dialog, StandardCarbCategory.DAIRY);
@@ -692,36 +693,30 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
     }
 
     @Test
-    public void usualFoods_addTheirItemsInOneTapAndTakeThemOffAgain() {
-        MealRepository repository = mock(MealRepository.class);
-        MealSummary soup = MealHistoryFixture.meal("lunch", 2_000L, MealHistoryFixture.item("Soup", 20));
-        soup.id = 7L;
-        MealSummary earlierSoup = MealHistoryFixture.meal("lunch", 1_000L, MealHistoryFixture.item("Soup", 15));
-        when(repository.getMealsWithItemsSince(org.mockito.ArgumentMatchers.anyLong()))
-                .thenReturn(java.util.Arrays.asList(soup, earlierSoup));
-        when(repository.getMealById(7L)).thenReturn(soup);
-        TestCarbLookupActivity.mealRepositoryOverride = repository;
+    public void savedButton_opensTheRecipePicker() {
+        TestCarbLookupActivity.mealRepositoryOverride = mock(MealRepository.class);
+        TestCarbLookupActivity.recipeRepositoryOverride = mock(RecipeRepository.class);
         TestCarbLookupActivity activity = Robolectric.buildActivity(TestCarbLookupActivity.class).setup().get();
-        shadowOf(Looper.getMainLooper()).idle();
-        android.view.ViewGroup row = (android.view.ViewGroup) ((android.view.ViewGroup) activity.findViewById(R.id.usualFoodsGrid)).getChildAt(0);
-        assertEquals("Usual at lunch", text(activity, R.id.usualFoodsHeading));
-        assertEquals(View.VISIBLE, activity.findViewById(R.id.usualFoodsView).getVisibility());
-        assertFalse(row.getChildAt(0).isSelected());
-        Button button = (Button) row.getChildAt(0);
-        assertEquals("Soup\n20 g carbs", button.getText().toString());
 
-        button.performClick();
-        shadowOf(Looper.getMainLooper()).idle();
-        assertEquals(1, items(activity).getChildCount());
-        assertEquals("Add insulin", doseButtonText(activity));
-        row = (android.view.ViewGroup) ((android.view.ViewGroup) activity.findViewById(R.id.usualFoodsGrid)).getChildAt(0);
-        assertTrue(row.getChildAt(0).isSelected());
-        row.getChildAt(0).performClick();
-        assertEquals(0, items(activity).getChildCount());
+        activity.findViewById(R.id.savedRecipesButton).performClick();
 
-        activity.setMealTime(1, System.currentTimeMillis());
-        shadowOf(Looper.getMainLooper()).idle();
-        assertEquals(View.GONE, activity.findViewById(R.id.usualFoodsView).getVisibility()); // none for breakfast
+        IntentForResult started = shadowOf(activity).getNextStartedActivityForResult();
+        assertEquals(RecipeListActivity.class.getName(), started.intent.getComponent().getClassName());
+    }
+
+    @Test
+    public void foodButtons_allHaveIconsBothWaysUp() {
+        TestCarbLookupActivity.mealRepositoryOverride = mock(MealRepository.class);
+        TestCarbLookupActivity.recipeRepositoryOverride = mock(RecipeRepository.class);
+        for (String way : new String[]{"port", "land"}) {
+            RuntimeEnvironment.setQualifiers("+" + way);
+            TestCarbLookupActivity activity = Robolectric.buildActivity(TestCarbLookupActivity.class).setup().get();
+            for (int id : new int[]{R.id.commonFoodsButton, R.id.savedRecipesButton, R.id.moreButton,
+                    R.id.favoritesButton, R.id.scanButton, R.id.itemSearchButton}) {
+                android.graphics.drawable.Drawable[] icons = ((Button) activity.findViewById(id)).getCompoundDrawablesRelative();
+                assertNotNull(way, "land".equals(way) ? icons[0] : icons[1]);
+            }
+        }
     }
 
     @Test

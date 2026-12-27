@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two rows, as there is no height for stacks when the phone is sideways -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:baselineAligned="false"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/commonFoodsButton"
+            style="@style/MealButton"
+            android:contentDescription="@string/carblookup_common_foods"
+            android:drawableStart="@drawable/look_ic_common"
+            android:text="@string/carblookup_common" />
+
+        <Button
+            android:id="@+id/savedRecipesButton"
+            style="@style/MealButton"
+            android:layout_marginStart="@dimen/look_gap"
+            android:contentDescription="@string/carblookup_my_recipes"
+            android:drawableStart="@drawable/look_ic_saved"
+            android:text="@string/carblookup_saved" />
+
+        <Button
+            android:id="@+id/moreButton"
+            style="@style/MealButton"
+            android:layout_marginStart="@dimen/look_gap"
+            android:drawableStart="@drawable/look_ic_more"
+            android:text="@string/carblookup_more" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/look_gap"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/favoritesButton"
+            style="@style/MealButton"
+            android:drawableStart="@drawable/look_ic_favourites"
+            android:text="@string/carblookup_favorites" />
+
+        <Button
+            android:id="@+id/scanButton"
+            style="@style/MealButton"
+            android:layout_marginStart="@dimen/look_gap"
+            android:drawableStart="@drawable/look_ic_scan"
+            android:text="@string/carblookup_scan" />
+
+        <Button
+            android:id="@+id/itemSearchButton"
+            style="@style/MealButton"
+            android:layout_marginStart="@dimen/look_gap"
+            android:drawableStart="@drawable/look_ic_search"
+            android:text="@string/carblookup_search" />
+
+    </LinearLayout>
+
+</LinearLayout>
