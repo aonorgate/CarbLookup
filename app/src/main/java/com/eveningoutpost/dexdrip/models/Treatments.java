@@ -131,7 +131,7 @@ public class Treatments extends Model {
         return foundBasal;
     }
 
-    private String getInsulinInjectionsShortString() {
+    public String getInsulinInjectionsShortString() {
         final StringBuilder sb = new StringBuilder();
         for (InsulinInjection injection : insulinInjections) {
             sb.append(injection.getProfile() != null ? injection.getProfile().getName() : injection.getInsulin());
