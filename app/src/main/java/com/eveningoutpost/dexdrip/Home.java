@@ -444,6 +444,10 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         }
         this.ageText = findViewById(R.id.homeAge);
         ageText.setText("");
+        // the toolbar's own buttons arrive later and take some of the width
+        findViewById(R.id.homeHeader).addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (right - left != oldRight - oldLeft) fitHeader();
+        });
         ageText.setOnClickListener(v -> refreshFromNightscout());
         ageText.setOnLongClickListener(v -> mToolbar.performLongClick());
         this.notificationText = (TextView) findViewById(R.id.notices);
@@ -3334,6 +3338,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
 
     private void addDisplayDelta() {
         ageText.append("\n" + ReadingAge.change(display_delta));
+        fitHeader();
     }
 
     @Override
