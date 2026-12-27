@@ -153,6 +153,9 @@ public class LockScreenWallPaper {
                 case LockScreenChart.PREF_POSITION:
                 case GlucoseLine.PREF_ENABLED:
                 case GlucoseLine.PREF_WIDTH:
+                case "color_low_values":
+                case "color_inrange_values":
+                case "color_high_values":
                     hardRefreshFromPreferenceChange();
                     break;
 

@@ -96,8 +96,9 @@ public class LockScreenChart {
             final RectF area = chartArea(target.getWidth(), target.getHeight(), getPosition(), stampSpace(density));
             draw(canvas, area, points, start, end, lowMgdl(), highMgdl(), density,
                     getCol(ColorCache.X.color_number_wall), getCol(ColorCache.X.color_number_wall_shadow),
-                    getCol(ColorCache.X.color_inrange_bg_values), getCol(ColorCache.X.color_high_bg_values),
-                    getCol(ColorCache.X.color_low_bg_values));
+                    // as on the main chart, rather than the colours of the glucose figure
+                    getCol(ColorCache.X.color_inrange_values), getCol(ColorCache.X.color_high_values),
+                    getCol(ColorCache.X.color_low_values));
             return target;
         } catch (Exception e) {
             UserError.Log.e(TAG, "Could not draw lock screen chart: " + e);
