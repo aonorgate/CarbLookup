@@ -234,6 +234,9 @@
         <receiver
             android:name=".carblookup.MissedDoseReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".carblookup.UndoLoggedReceiver"
+            android:exported="false" />
 
         <activity
             android:name=".carblookup.ProductDetailActivity"

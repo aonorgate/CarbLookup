@@ -258,9 +258,7 @@ public class RecipeDetailActivityTest extends RobolectricTestWithConfig {
                 .get();
 
         activity.findViewById(R.id.logMealButton).performClick();
-        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
-        assertNotNull(dialog);
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        activity.findViewById(R.id.logMealButton).performClick(); // a second tap logs nothing more
         ShadowLooper.idleMainLooper();
 
         assertEquals(1, TestRecipeDetailActivity.logCalls);

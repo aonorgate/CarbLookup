@@ -1,6 +1,9 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
+import android.content.Context;
+
 import com.eveningoutpost.dexdrip.Home;
+import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
 import com.eveningoutpost.dexdrip.models.Treatments;
@@ -72,14 +75,22 @@ class MealLogService {
     /**
      * Log the insulin entered with a meal. It is a treatment of its own, so deleting the meal
      * never removes the dose, and a mistyped dose can be deleted without losing the carbs.
+     *
+     * @return the treatment's uuid, or null when it could not be logged
      */
-    boolean logDose(MealDose dose, long mealTimestamp) {
+    String logDose(MealDose dose, long mealTimestamp) {
         Treatments treatment = createDose(dose, mealTimestamp + DOSE_OFFSET_MS);
         refreshCharts();
         if (treatment != null && RapidDoses.rapidUnits(treatment) > 0) {
             MissedDoseCheck.doseLogged();
         }
-        return treatment != null;
+        return treatment != null ? treatment.uuid : null;
+    }
+
+    /** What was logged, e.g. "40 g carbs + 5 U Novorapid". */
+    static String describe(Context context, double carbs, MealDose dose) {
+        String text = context.getString(R.string.carblookup_quick_log_carbs_format, FavoriteQuickLog.number(carbs));
+        return dose == null ? text : context.getString(R.string.carblookup_and_dose_format, text, dose.describe());
     }
 
     protected Treatments createDose(MealDose dose, long timestamp) {

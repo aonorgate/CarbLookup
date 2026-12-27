@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.AdapterView;
@@ -374,20 +375,22 @@ public class CarbLookupActivity extends AppCompatActivity {
                     Toast.LENGTH_LONG).show();
             return;
         }
-        String message = pendingDose == null
-                ? getString(R.string.carblookup_confirm_log_meal_message, totalCarbs)
-                : getString(R.string.carblookup_confirm_log_meal_and_dose_message, totalCarbs,
-                        pendingDose.describe(), formatMealClockTime(mealTimestamp));
-        if (!isToday(mealTimestamp)) {
-            message += "\n" + getString(R.string.carblookup_confirm_log_yesterday, formatMealClockTime(mealTimestamp));
+        // asked only when something looks wrong; anything else can be undone
+        List<String> questions = new ArrayList<>();
+        if (mealTimestamp < getCurrentTimeMillis() && !isToday(mealTimestamp)) {
+            questions.add(getString(R.string.carblookup_confirm_log_yesterday, formatMealClockTime(mealTimestamp)));
         }
         if (MealLogService.isLarge(totalCarbs)) {
-            message += "\n\n" + getString(R.string.carblookup_confirm_large_meal, MealLogService.LARGE_MEAL_CARBS_G);
+            questions.add(getString(R.string.carblookup_confirm_large_meal, MealLogService.LARGE_MEAL_CARBS_G));
+        }
+        if (questions.isEmpty()) {
+            saveMeal();
+            return;
         }
         new AlertDialog.Builder(this)
-                .setTitle(pendingDose == null ? R.string.carblookup_confirm_log_title
-                        : R.string.carblookup_confirm_log_with_dose_title)
-                .setMessage(message)
+                .setTitle(getString(R.string.carblookup_log_question_format,
+                        MealLogService.describe(this, totalCarbs, pendingDose)))
+                .setMessage(TextUtils.join("\n\n", questions))
                 .setPositiveButton(R.string.carblookup_log, (d, w) -> saveMeal())
                 .setNegativeButton(R.string.carblookup_cancel, null)
                 .show();
@@ -415,13 +418,17 @@ public class CarbLookupActivity extends AppCompatActivity {
         }
 
         String saved = getString(R.string.carblookup_meal_saved_format, MealTitle.of(this, logged));
-        if (pendingDose != null) {
-            MealDose dose = pendingDose;
+        MealDose dose = pendingDose;
+        String doseUuid = null;
+        if (dose != null) {
             setPendingDose(null);
-            saved = mealLogService.logDose(dose, mealTimestamp)
+            doseUuid = mealLogService.logDose(dose, mealTimestamp);
+            saved = doseUuid != null
                     ? saved + " + " + dose.describe()
                     : getString(R.string.carblookup_dose_log_failed, dose.describe());
         }
+        UndoLogged.offer(logged, doseUuid,
+                MealLogService.describe(this, totalCarbs, doseUuid != null ? dose : null), mealTimestamp);
 
         // Increment use count for any favourites used in this meal.
         for (MealItem item : currentMeal.getItems()) {

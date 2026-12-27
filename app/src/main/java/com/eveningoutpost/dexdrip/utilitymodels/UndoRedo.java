@@ -1,5 +1,6 @@
 package com.eveningoutpost.dexdrip.utilitymodels;
 
+import com.eveningoutpost.dexdrip.carblookup.UndoLogged;
 import com.eveningoutpost.dexdrip.models.Calibration;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.Treatments;
@@ -7,6 +8,7 @@ import com.eveningoutpost.dexdrip.models.UserError;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Created by jamorham on 16/06/2016.
@@ -73,22 +75,70 @@ public class UndoRedo {
         if (queueChanged) purgeQueues();
     }
 
+    /** Treatments logged together, such as a meal and its dose, are undone and redone together. */
+    public static void groupTreatments(final String... uuids) {
+        final String group = UUID.randomUUID().toString();
+        synchronized (queue_lock) {
+            for (final String uuid : uuids) {
+                final Undo_item item = find(undo_queue, uuid);
+                if (item != null) item.group = group;
+            }
+        }
+    }
+
+    /** Undoes this treatment, and any logged together with it, however long ago. False if it has gone. */
+    public static boolean undoTreatment(final String uuid) {
+        synchronized (queue_lock) {
+            final Undo_item item = find(undo_queue, uuid);
+            if (item != null) return undoGroup(item);
+        }
+        if (Treatments.byuuid(uuid) == null) return false;
+        Treatments.delete_by_uuid(uuid, true);
+        UndoLogged.treatmentUndone(uuid);
+        return true;
+    }
+
+    private static Undo_item find(final List<Undo_item> queue, final String uuid) {
+        for (final Undo_item item : queue) {
+            if (uuid.equals(item.Treatment_uuid)) return item;
+        }
+        return null;
+    }
+
+    private static List<Undo_item> loggedWith(final List<Undo_item> queue, final Undo_item item) {
+        final List<Undo_item> items = new ArrayList<>();
+        for (final Undo_item other : queue) {
+            if (other == item || (item.group != null && item.group.equals(other.group))) items.add(other);
+        }
+        return items;
+    }
+
+    private static boolean undoGroup(final Undo_item first) {
+        boolean undone = false;
+        for (final Undo_item item : loggedWith(undo_queue, first)) {
+            undo_queue.remove(item);
+            final Treatments treatment = Treatments.byuuid(item.Treatment_uuid);
+            if (treatment == null) {
+                UserError.Log.e(TAG, "Nothing to undo: the treatment has already been deleted");
+                continue;
+            }
+            item.saved_data = treatment.toJSON();
+            item.expires = JoH.ts() + EXPIRY_TIME;
+            redo_queue.add(item);
+            Treatments.delete_by_uuid(item.Treatment_uuid, true);
+            UndoLogged.treatmentUndone(item.Treatment_uuid);
+            undone = true;
+        }
+        return undone;
+    }
+
     public static boolean undoNextItem() {
         if (undoListHasItems()) {
             synchronized (queue_lock) {
                 final int location = undo_queue.size() - 1;
                 Undo_item item = undo_queue.get(location);
                 if (item.Treatment_uuid != null) {
-                    try {
-                        item.saved_data = Treatments.byuuid(item.Treatment_uuid).toJSON();
-                        item.expires = JoH.ts() + EXPIRY_TIME;
-                        redo_queue.add(item);
-                        undo_queue.remove(location);
-                        Treatments.delete_by_uuid(item.Treatment_uuid,true);
-                    } catch (NullPointerException e) {
-                        UserError.Log.wtf(TAG, "Null pointer exception in undoNext()");
-                        undo_queue.remove(location);
-                    }
+                    undoGroup(item);
                     return true;
                 } else if (item.Calibration_uuid != null) {
                     // TODO try catch
@@ -122,10 +172,16 @@ public class UndoRedo {
 
                 if (item.Treatment_uuid !=null)
                 {
-                    // TODO try catch
-                    Treatments.pushTreatmentFromJson(item.saved_data,true); // from interactive
-                    undo_queue.add(item);
-                    redo_queue.remove(location);
+                    for (final Undo_item together : loggedWith(redo_queue, item)) {
+                        redo_queue.remove(together);
+                        // not as if it had arrived from elsewhere, or a dose a second after its
+                        // meal would be merged into it
+                        if (Treatments.restore(together.saved_data)) {
+                            together.expires = JoH.ts() + EXPIRY_TIME;
+                            undo_queue.add(together);
+                            UndoLogged.treatmentRedone(together.Treatment_uuid);
+                        }
+                    }
                     return true;
                 }
 
@@ -149,6 +205,7 @@ public class UndoRedo {
         public String Treatment_uuid;
         public String Calibration_uuid;
         public String saved_data;
+        public String group;
 
 
         public Undo_item(String treatment_uuid, String calibration_uuid) {

@@ -304,10 +304,13 @@ public class SnackLogActivity extends AppCompatActivity {
             return;
         }
         String done = getString(R.string.carblookup_quick_log_done_format, MealTitle.of(this, meal), FavoriteQuickLog.number(total));
+        String doseUuid = null;
         if (dose != null) {
-            done = service.logDose(dose, timestamp) ? done + " + " + dose.describe()
+            doseUuid = service.logDose(dose, timestamp);
+            done = doseUuid != null ? done + " + " + dose.describe()
                     : getString(R.string.carblookup_dose_log_failed, dose.describe());
         }
+        UndoLogged.offer(meal, doseUuid, MealLogService.describe(this, total, doseUuid != null ? dose : null), timestamp);
         Toast.makeText(getApplicationContext(), done, Toast.LENGTH_LONG).show();
         finishAndRemoveTask(); // back to the app that was open
     }

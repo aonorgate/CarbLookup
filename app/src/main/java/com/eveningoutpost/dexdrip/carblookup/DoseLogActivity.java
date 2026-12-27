@@ -56,11 +56,13 @@ public class DoseLogActivity extends PhoneKeypadInputActivity {
     protected void submit() {
         final MealDose dose = MealDose.fromResult(doseResult());
         final long timestamp = time.timestamp();
-        if (dose == null || !createMealLogService().logDose(dose, timestamp)) {
+        final String uuid = dose != null ? createMealLogService().logDose(dose, timestamp) : null;
+        if (uuid == null) {
             allowResubmit();
             Toast.makeText(this, R.string.carblookup_dose_not_logged, Toast.LENGTH_LONG).show();
             return;
         }
+        UndoLogged.offer(null, uuid, dose.describe(), timestamp);
         Toast.makeText(getApplicationContext(), getString(R.string.carblookup_dose_logged_format,
                 dose.describe(), ClockTime.format(timestamp)), Toast.LENGTH_LONG).show();
         finishAndRemoveTask(); // back to the app that was open

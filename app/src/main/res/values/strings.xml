@@ -2515,6 +2515,12 @@
     <string name="carblookup_dose_not_logged">The insulin was NOT logged. Check the time and try again.</string>
     <string name="carblookup_already_logged_format">Already logged: %s</string>
     <string name="carblookup_units_at_time_format">%1$s U at %2$s</string>
+    <string name="carblookup_undo">Undo</string>
+    <string name="carblookup_undo_channel">Undo after logging</string>
+    <string name="carblookup_undone_format">Removed %s</string>
+    <string name="carblookup_already_undone">Already removed</string>
+    <string name="carblookup_and_dose_format">%1$s + %2$s</string>
+    <string name="carblookup_log_question_format">Log %s?</string>
     <string name="carblookup_time_now">Now</string>
     <string name="carblookup_time">Time</string>
     <string name="carblookup_time_step_back_hour">\u2212\u20091\u00a0h</string>

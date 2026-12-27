@@ -180,11 +180,13 @@ public class FavoriteItemsActivity extends AppCompatActivity {
                     Toast.LENGTH_LONG).show();
             return;
         }
-        if (createMealLogService().logMeal(mealName, mealItem.carbsForPortion, Collections.singletonList(mealItem),
-                null, FavoriteQuickLog.MEAL_KEYS[meal], now) == null) {
+        final MealSummary logged = createMealLogService().logMeal(mealName, mealItem.carbsForPortion,
+                Collections.singletonList(mealItem), null, FavoriteQuickLog.MEAL_KEYS[meal], now);
+        if (logged == null) {
             Toast.makeText(this, R.string.carblookup_meal_not_logged, Toast.LENGTH_LONG).show();
             return;
         }
+        UndoLogged.offer(logged, null, MealLogService.describe(this, mealItem.carbsForPortion, null), now);
         repository.incrementUseCount(item.id);
         Toast.makeText(this, getString(R.string.carblookup_quick_log_done_format, item.productName,
                 FavoriteQuickLog.number(mealItem.carbsForPortion)), Toast.LENGTH_SHORT).show();

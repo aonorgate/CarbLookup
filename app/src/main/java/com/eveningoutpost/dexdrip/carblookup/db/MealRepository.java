@@ -101,6 +101,14 @@ public class MealRepository {
         return meal;
     }
 
+    /** The meal that was logged as this treatment, with its items, or null. */
+    public MealSummary getMealByTreatment(String treatmentUuid) {
+        try (Cursor cursor = db.getReadableDatabase().query("saved_meals", new String[]{"id"},
+                "treatment_uuid = ?", new String[]{treatmentUuid}, null, null, null)) {
+            return cursor.moveToFirst() ? getMealById(cursor.getLong(0)) : null;
+        }
+    }
+
     public long saveMeal(final MealSummary meal) {
         SQLiteDatabase database = db.getWritableDatabase();
         database.beginTransaction();
