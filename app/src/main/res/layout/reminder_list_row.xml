@@ -9,12 +9,14 @@
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="9dp"
+        android:layout_marginStart="@dimen/look_gap"
+        android:layout_marginTop="@dimen/look_gap"
+        android:layout_marginEnd="@dimen/look_gap"
         card_view:cardElevation="4dp"
         android:layout_alignParentTop="true"
         android:layout_alignParentStart="true"
-        app:cardBackgroundColor="@color/cardview_dark_background"
-        app:cardCornerRadius="5dp"
+        app:cardBackgroundColor="@color/look_card"
+        app:cardCornerRadius="@dimen/look_corner"
         android:animateLayoutChanges="true">
 
         <RelativeLayout
@@ -33,7 +35,7 @@
                 android:layout_below="@+id/reminder_small_top_text"
                 android:layout_alignParentStart="true"
                 android:layout_alignParentEnd="true"
-                android:textColor="#e6ee9c"
+                android:textColor="@android:color/white"
                 android:layout_marginLeft="5dp"
                 android:textSize="18sp" />
 
@@ -49,7 +51,7 @@
                 android:layout_marginTop="0dp"
                 android:text="@string/reminder_period"
                 android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="#a5d6a7"
+                android:textColor="@color/look_muted"
                 android:textIsSelectable="false" />
 
             <TextView

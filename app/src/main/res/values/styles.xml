@@ -1,5 +1,7 @@
 <resources>
         <style name="AppTheme" parent="Theme.AppCompat">
+        <item name="alertDialogTheme">@style/LookDialog</item>
+        <item name="android:alertDialogTheme">@style/LookDialog</item>
         <item name="android:windowBackground">@drawable/holo_background</item>
         <item name="android:actionBarStyle">@style/MyActionBar</item>
         <item name="android:textColor">@android:color/white</item>
@@ -22,6 +24,10 @@
     <item name="android:textColor">@android:color/white</item>
 </style>
     <style name="AppThemeToolBarLite" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorAccent">@color/look_insulin</item>
+        <item name="android:windowBackground">@color/look_background</item>
+        <item name="alertDialogTheme">@style/LookDialog</item>
+        <item name="android:alertDialogTheme">@style/LookDialog</item>
         <item name="android:actionBarStyle">@style/MyActionBar</item>
         <item name="android:textColor">@android:color/white</item>
     </style>
