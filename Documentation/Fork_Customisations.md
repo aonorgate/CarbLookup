@@ -2,6 +2,8 @@
 
 The `personal` branch is `master` (xDrip+ with Carb Lookup) plus the changes on this page: what each one does, where to switch it on, and where the code lives. For Carb Lookup itself, see the [Carb Lookup guide](Carb_Lookup_Guide.md).
 
+To install it, set up a phone, back up or go back a version, see [Setting up and looking after the personal build](Personal_Setup_and_Maintenance.md).
+
 These are for personal use. None of them have been offered to the xDrip project.
 
 - [Branches and building](#branches-and-building)
@@ -189,10 +191,11 @@ If Nightscout can't be reached, the chart screen says so in plain words, and the
 
 ## Chart screen layout
 
-- **Header:** one slim row with the menu, glucose, trend arrow, age and change, 90 day figures, layers and three-dot menu. The 90 day figures hide themselves if there's no room.
+- **Header:** one slim row with the menu, glucose, trend arrow, age and change, 90 day figures, layers and three-dot menu. The 90 day figures shrink a little to fit, and hide if there still isn't room.
 - **Labels:** low prediction, missed signal, insulin on board and similar messages are small labels at the top left of the chart. A label with nothing to say takes no space. Dark colours are lightened so they can be read.
 - **Undo and redo:** at the top right of the chart, only when there's something to undo or redo.
 - **Notes:** **Add a note** and **Speak a note** are in the three-dot menu.
+- **Entries:** a dose, carbs or meal entered from the chart's own window is logged as soon as you confirm it there, without a second tick on the chart. It must match exactly what was entered. Blood tests, and anything that doesn't match, still wait for the tick.
 - Long-press the header to choose what's shown.
 
 **Code:** `res/layout/activity_home.xml`, `home_header.xml`, `home_labels.xml`, `home_undo_buttons.xml`, `ui/HomeLabel.java`, `ui/ReadingAge.java`
@@ -372,3 +375,4 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 27 Dec 2026 | see git log | Insulin and carb plots can reach the top of the chart |
 | 27 Dec 2026 | see git log | Meal page: food buttons stacked each side with icons, no usual foods list |
 | 27 Dec 2026 | see git log | Chart header figures shrink to fit instead of being cut off |
+| 27 Dec 2026 | see git log | New guide: setting up and looking after the personal build |

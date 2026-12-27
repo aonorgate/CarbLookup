@@ -1,3 +1,5 @@
+> **Out of date.** This describes an earlier version, and some build steps and screens have changed. For the current version, see [Personal customisations](Documentation/Fork_Customisations.md) and the [Carb Lookup technical notes](Documentation/technical/Carb_Lookup.md).
+
 # CarbLookup Branch – Summary of Changes vs Upstream
 
 This document summarises all differences between the NightscoutFoundation/xDrip origin/master branch and the local CarbCalc branch (which implements the CarbLookup feature). Changes that are NOT functionally part of the CarbLookup feature are explicitly called out at the end.

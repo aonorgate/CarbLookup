@@ -1,3 +1,5 @@
+> **Out of date.** This describes an earlier version, and some build steps and screens have changed. For the current version, see [Personal customisations](Documentation/Fork_Customisations.md) and the [Carb Lookup technical notes](Documentation/technical/Carb_Lookup.md).
+
 # CONTEXT DOCUMENT: xDrip+ Carb Lookup Module
 # Version: 2026-06 | Feed this to your local LLM at the start of each session
 # Purpose: Pre-loaded reference for the Carb Lookup module in the xDrip+ fork

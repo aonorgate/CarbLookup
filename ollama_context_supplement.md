@@ -1,3 +1,5 @@
+> **Out of date.** This describes an earlier version, and some build steps and screens have changed. For the current version, see [Personal customisations](Documentation/Fork_Customisations.md) and the [Carb Lookup technical notes](Documentation/technical/Carb_Lookup.md).
+
 # SUPPLEMENT DOCUMENT: xDrip+ Carb Lookup Current Notes
 
 # Version: 2026-05 | Append to primary context doc at session start
