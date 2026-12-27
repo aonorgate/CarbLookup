@@ -131,6 +131,8 @@ This setting is in Settings → Display settings → **Graph Settings**.
 
 The slider strip under the chart is a fixed, slim height, so the chart gets the rest of the screen.
 
+**Height of the insulin and carb plots:** they can now reach the top of the chart, and that limit rises when high glucose makes the chart taller. Before, they were cut off flat at 1.2 times the High Value, which was about 56 g of carbs for a High Value of 9.4. The scale hasn't changed: 1 unit, or 5 g of carbs, is still 1 mmol/L tall, so doses can be compared from day to day. With **Fit whole chart height** on, the plots also stay on the bottom of the chart when glucose is high.
+
 **Code:** `utilitymodels/ChartLayers.java` (`fitVertical`), applied in `Home.setHoursViewPort()`
 
 ---
@@ -368,3 +370,4 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 25 Dec 2026 | see git log | No official update prompts |
 | 27 Dec 2026 | see git log | New chart screen, lock screen chart in the main chart's colours, glucose widget, quiet notification, matching pop-ups, drawer and Reminders |
 | 27 Dec 2026 | see git log | Longer NovoRapid curve, as a setting |
+| 27 Dec 2026 | see git log | Insulin and carb plots can reach the top of the chart |

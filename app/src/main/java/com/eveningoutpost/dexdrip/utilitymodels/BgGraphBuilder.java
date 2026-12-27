@@ -353,9 +353,26 @@ public class BgGraphBuilder {
             return;
         }
 
+        if (ChartLayers.fitHeight()) { // the whole height is always shown, so nothing is panned (fork)
+            windowBottomOffset = (float) defaultMinY;
+            panCompensationOffset = 0f;
+            return;
+        }
+
         Viewport v = computeYViewport();
         windowBottomOffset = (float) v.bottom; // Bottom of the auto-panned glucose viewport
         panCompensationOffset = (float) (v.top - defaultMaxY); // Delta between the top of the auto-panned glucose viewport and the chosen top by the user
+    }
+
+    /** The tallest an insulin or carb plot can be: from its baseline to the top of the chart, which rises with high glucose (fork). */
+    private double tallestPlot() {
+        double top = defaultMaxY;
+        if (isAutoYPanEnabled() && !ChartLayers.fitHeight()) {
+            top = computeYViewport().top;
+        } else {
+            for (final PointValue reading : highValues) top = Math.max(top, reading.getY());
+        }
+        return top - windowBottomOffset;
     }
 
     private float clampNonGlucoseY(float y) {
@@ -1855,7 +1872,8 @@ public class BgGraphBuilder {
                     final double cobscale = 0.2 * bgScale;
                     final double initial_predicted_bg = predictedbg;
                     final double relaxed_predicted_bg_limit = initial_predicted_bg * 1.20;
-                    final double cob_insulin_max_draw_value = highMark * 1.20;
+                    final double cob_insulin_max_draw_value = highMark * 1.20; // also limits the prediction
+                    final double tallest_plot = tallestPlot();
                     // final List<Iob> iobinfo_old = Treatments.ioBForGraph(numValues, (start_time * FUZZER));
                     final List<Iob> iobinfo = (simulation_enabled) ? Treatments.ioBForGraph_new(start_time * FUZZER) : null; // for test
 
@@ -1880,15 +1898,15 @@ public class BgGraphBuilder {
                                 if (d) Log.d(TAG, "iob timestamp: " + iob.timestamp);
                                 if (iob.iob > Profile.minimum_shown_iob) {
                                     double height = iob.iob * iobscale;
-                                    if (height > cob_insulin_max_draw_value)
-                                        height = cob_insulin_max_draw_value;
+                                    if (height > tallest_plot)
+                                        height = tallest_plot;
                                     float yPosition = (float) height;
                                     yPosition = clampNonGlucoseY(yPosition + windowBottomOffset);
                                     PointValue pv = new HPointValue((double) fuzzed_timestamp, yPosition);
                                     iobValues.add(pv);
                                     double activityheight = iob.jActivity * 3; // currently scaled by profile
-                                    if (activityheight > cob_insulin_max_draw_value)
-                                        activityheight = cob_insulin_max_draw_value;
+                                    if (activityheight > tallest_plot)
+                                        activityheight = tallest_plot;
                                     yPosition = (float) activityheight;
                                     yPosition = clampNonGlucoseY(yPosition + windowBottomOffset);
                                     PointValue av = new HPointValue((double) fuzzed_timestamp, yPosition);
@@ -1897,8 +1915,8 @@ public class BgGraphBuilder {
 
                                 if (iob.cob > 0) {
                                     double height = iob.cob * cobscale;
-                                    if (height > cob_insulin_max_draw_value)
-                                        height = cob_insulin_max_draw_value;
+                                    if (height > tallest_plot)
+                                        height = tallest_plot;
                                     float yPosition = (float) height;
                                     yPosition = clampNonGlucoseY(yPosition + windowBottomOffset);
                                     PointValue pv = new HPointValue((double) fuzzed_timestamp, yPosition);
