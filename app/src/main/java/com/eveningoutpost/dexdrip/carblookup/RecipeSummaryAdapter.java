@@ -34,8 +34,9 @@ public class RecipeSummaryAdapter extends ArrayAdapter<RecipeSummary> {
         nameView.setText(recipe.name);
         detailView.setText(String.format(Locale.getDefault(),
             getContext().getString(R.string.carblookup_recipe_summary_format),
-            recipe.itemCount,
-            recipe.portionCount,
+            getContext().getResources().getQuantityString(R.plurals.carblookup_items, recipe.itemCount, recipe.itemCount),
+            getContext().getResources().getQuantityString(R.plurals.carblookup_portions,
+                    recipe.portionCount == 1 ? 1 : 2, FavoriteQuickLog.number(recipe.portionCount)),
                 mealTimeLabel(recipe.mealTime)));
         carbsView.setText(String.format(Locale.getDefault(), getContext().getString(R.string.carblookup_per_portion_format), recipe.carbsPerPortion));
 

@@ -102,9 +102,9 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
+        android:paddingStart="22dp"
         android:paddingTop="8dp"
-        android:paddingEnd="12dp"
+        android:paddingEnd="22dp"
         android:paddingBottom="8dp">
 
         <TextView
@@ -154,6 +154,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:baselineAligned="false"
         android:orientation="horizontal"
         android:paddingStart="16dp"
         android:paddingTop="8dp"
@@ -172,7 +173,7 @@
             android:id="@+id/addToCurrentMealButton"
             style="@style/LookFixedButton"
             android:layout_width="0dp"
-            android:layout_height="@dimen/look_touch"
+            android:layout_height="@dimen/look_log_height"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:text="@string/carblookup_add_to_current" />
