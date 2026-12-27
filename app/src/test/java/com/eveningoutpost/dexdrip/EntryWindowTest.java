@@ -34,6 +34,7 @@ public class EntryWindowTest extends RobolectricTestWithConfig {
 
     private static final String RAPID = "Novorapid";
     private static final String LONG_ACTING = "Lantus";
+    private static final String BUTTON = "Check "; // the chart screen asks for approval
     private final List<Insulin> disabled = new ArrayList<>();
 
     @Before
@@ -129,7 +130,7 @@ public class EntryWindowTest extends RobolectricTestWithConfig {
         tapAmount(activity, "5");
         tap(activity, R.id.carbstabbutton);
         tapAmount(activity, "40");
-        assertThat(logText(activity)).isEqualTo("Check 5 U " + RAPID + " + 40 g carbs");
+        assertThat(logText(activity)).isEqualTo(BUTTON + "5 U " + RAPID + " + 40 g carbs");
         tap(activity, R.id.entryLogButton, R.id.entryLogButton);
         assertThat(sent(activity)).isEqualTo("40.0 g carbs 5.0 " + RAPID + " 5.0 units ");
         assertThat(sent(activity)).isNull();
@@ -152,7 +153,7 @@ public class EntryWindowTest extends RobolectricTestWithConfig {
         assertThat(showsKeypad(activity)).isTrue();
         assertThat(activity.findViewById(R.id.entryLogButton).isEnabled()).isFalse();
         tap(activity, R.id.star_button, R.id.star_button, R.id.five_button); // "0.5"
-        assertThat(logText(activity)).isEqualTo("Check 0.5 U " + RAPID);
+        assertThat(logText(activity)).isEqualTo(BUTTON + "0.5 U " + RAPID);
         tap(activity, R.id.backspace_button, R.id.backspace_button, R.id.backspace_button, R.id.seven_button,
                 R.id.star_button, R.id.five_button);
 
@@ -160,6 +161,14 @@ public class EntryWindowTest extends RobolectricTestWithConfig {
         tap(activity, R.id.multi_button1);
         assertThat(showsKeypad(activity)).isFalse();
         assertThat(findText(activity.findViewById(R.id.entryAmounts), "7.5 U (change)")).isNotNull();
+    }
+
+    @Test
+    public void typesNoMoreThanTwoDecimals() { // the chart screen would read a third as another number
+        final PhoneKeypadInputActivity activity = open();
+        tapAmount(activity, "Other amount");
+        tap(activity, R.id.one_button, R.id.star_button, R.id.two_button, R.id.five_button, R.id.seven_button);
+        assertThat(logText(activity)).isEqualTo(BUTTON + "1.25 U " + RAPID);
     }
 
     @Test
@@ -182,7 +191,7 @@ public class EntryWindowTest extends RobolectricTestWithConfig {
         final PhoneKeypadInputActivity activity = open();
         assertThat(activity.findViewById(R.id.multi_button1).getVisibility()).isEqualTo(View.GONE);
         tapAmount(activity, "5");
-        assertThat(logText(activity)).isEqualTo("Check 5 U");
+        assertThat(logText(activity)).isEqualTo(BUTTON + "5 U");
         tap(activity, R.id.entryLogButton);
         assertThat(sent(activity)).isEqualTo("5.0 units ");
     }
@@ -265,7 +274,7 @@ public class EntryWindowTest extends RobolectricTestWithConfig {
         final PhoneKeypadInputActivity activity =
                 Robolectric.buildActivity(PhoneKeypadInputActivity.class).setup(state).get();
         assertThat(showsKeypad(activity)).isTrue();
-        assertThat(logText(activity)).isEqualTo("Check 7 U " + RAPID);
+        assertThat(logText(activity)).isEqualTo(BUTTON + "7 U " + RAPID);
         assertThat(((TextView) activity.findViewById(R.id.timeStepperValue)).getText().toString()).contains("1 h ago");
     }
 }
