@@ -143,8 +143,7 @@ The **layers** icon in the header bar, next to the three-dot menu, opens a check
 
 | Element | Setting key | Default |
 |---|---|---|
-| Shade BG area (listed only while glucose is drawn as a line) | `notification_glucose_view` | checkbox | on | Predictive simulations → Show glucose in the notification shade |
-| `chart_show_shading` | On |
+| Shade BG area (listed only while glucose is drawn as a line) | `chart_show_shading` | On |
 | Treatments and notes | `chart_show_treatments` | On |
 | Insulin on board (and insulin activity) | `chart_show_iob` | On |
 | Predictions and carbs (projected BG, carbs on board, momentum) | `chart_show_predictions` | On |
