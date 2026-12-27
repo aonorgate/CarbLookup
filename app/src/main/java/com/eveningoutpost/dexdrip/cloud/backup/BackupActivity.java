@@ -8,6 +8,7 @@ import static com.eveningoutpost.dexdrip.cloud.backup.DriveManager.BINARY_FILE_T
 
 import android.app.AlertDialog;
 import android.app.PendingIntent;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import androidx.databinding.ObservableArrayMap;
 import androidx.databinding.ObservableField;
@@ -19,6 +20,7 @@ import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.receiver.InfoContentProvider;
 import com.eveningoutpost.dexdrip.utilitymodels.Inevitable;
+import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.utilitymodels.PrefsViewImpl;
 import com.eveningoutpost.dexdrip.databinding.ActivityBackupPickerBinding;
 import com.eveningoutpost.dexdrip.ui.dialog.GenericConfirmDialog;
@@ -40,6 +42,7 @@ import lombok.val;
 public class BackupActivity extends BackupBaseActivity implements BackupStatus {
 
     private static final int REQUEST_CODE_CHOOSE_FILE = 2008;
+    private static final int REQUEST_CODE_CHOOSE_FOLDER = 2009;
     private static final String TAG = BackupActivity.class.getSimpleName();
 
     private ActivityBackupPickerBinding binding;
@@ -131,6 +134,34 @@ public class BackupActivity extends BackupBaseActivity implements BackupStatus {
     }
 
 
+    void selectFolder() {
+        try {
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                            | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION), REQUEST_CODE_CHOOSE_FOLDER);
+        } catch (ActivityNotFoundException e) {
+            status(getString(R.string.problem_with_file_selection));
+        }
+    }
+
+    /** Starts the daily backup and makes the first one now, which shows whether the folder works. */
+    private void useFolder(final Uri folder) {
+        try {
+            getContentResolver().takePersistableUriPermission(folder,
+                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (SecurityException e) {
+            UserError.Log.e(TAG, "Folder can't be kept: " + e);
+            status(getString(R.string.backup_folder_not_kept));
+            return;
+        }
+        FolderBackup.choose(folder.toString());
+        Pref.setBoolean(Backup.PREF_AUTO_BACKUP, true);
+        binding.setPrefs(new PrefsViewImpl());
+        binding.getVm().clear();
+        binding.getVm().showAuto.set(true);
+        binding.getVm().backupNow();
+    }
+
     public class ViewModel {
 
         public final ObservableField<String> status = new ObservableField<>("Ready");
@@ -164,6 +195,7 @@ public class BackupActivity extends BackupBaseActivity implements BackupStatus {
 
             builder.setNegativeButton(R.string.use_alternate_file, (dialog, which) -> t.selectFile(false));
             builder.setPositiveButton(R.string.automatically_manage_backup, (dialog, which) -> selectAutomaticFile());
+            builder.setNeutralButton(R.string.backup_folder_choose, (dialog, which) -> t.selectFolder());
 
             final AlertDialog dialog = builder.create();
             try {
@@ -294,6 +326,13 @@ public class BackupActivity extends BackupBaseActivity implements BackupStatus {
                 } catch (Exception e) {
                     JoH.static_toast_long(getString(R.string.problem_with_file_selection) + " " + e.getMessage());
                 }
+            } else {
+                status(getString(R.string.no_file_was_chosen));
+            }
+        }
+        if (requestCode == REQUEST_CODE_CHOOSE_FOLDER) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                useFolder(data.getData());
             } else {
                 status(getString(R.string.no_file_was_chosen));
             }

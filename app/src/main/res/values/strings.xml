@@ -1915,8 +1915,16 @@
     <string name="select_tone_for_alerts">Select tone for Alerts</string>
     <string name="show_unsmoothed">Show unsmoothed</string>
     <string name="show_unsmoothed_summary">Show unsmoothed data also if Graph Smoothing is enabled. If calibration plugin is used, will show unsmoothed data instead of plugin data.</string>
-    <string name="you_can_use_google_drive_for_backup">You can use Google Drive for backup</string>
+    <string name="you_can_use_google_drive_for_backup">Back up to Google Drive, or to a folder such as one on your own network drive</string>
     <string name="select_backup_location">Select Backup Location</string>
+    <string name="backup_folder_choose">Folder</string>
+    <string name="backup_folder_copying">Copying to the folder</string>
+    <string name="backup_folder_unreachable">Can\'t write to the backup folder. If it is on a network drive, check you are connected to it.</string>
+    <string name="backup_folder_damaged">The copy in the folder doesn\'t match, so it was not kept as a backup.</string>
+    <string name="backup_folder_empty">No backup in this folder yet</string>
+    <string name="backup_folder_not_kept">Android won\'t let xDrip keep using that folder. Please choose another.</string>
+    <string name="backup_folder_overdue_title">No backup for 3 days</string>
+    <string name="backup_folder_overdue">xDrip hasn\'t been able to save a backup to your folder. Tap to check it.</string>
     <string name="do_backup_now">Do Backup Now</string>
     <string name="automatic_daily_backup">Automatic daily backup</string>
     <string name="restore_from_backup">Restore From Backup</string>
@@ -1960,7 +1968,7 @@
     <string name="please_grant_permission">Please grant permission</string>
     <string name="drive_permission_blurb">To automatically back-up xDrip needs permission to use your Google Drive.\n\nxDrip developers cannot access any of your files or see your personal information.</string>
     <string name="cloud_backup">Cloud Backup</string>
-    <string name="select_automatic_or_select_alternate">Select Automatic for xDrip to manage files in Google Drive or select an alternate specific file to use if you need to restore from elsewhere.</string>
+    <string name="select_automatic_or_select_alternate">Automatically Manage: a file in your Google Drive.\n\nFolder: a new dated copy each day in any folder you choose. The latest 14 are kept.\n\nAlternate file: one particular file, for example to restore an older backup.</string>
     <string name="restoring_backup_will_erase_warning">Restoring a backup will erase your current settings and data with that from the backup.\n\nAre you absolutely sure you wish to do this?</string>
     <string name="you_cannot_undo_delete_alert">You will not be able to undo this!\n\nAre you sure you want to delete this alert?</string>
     <string name="this_backup_looks_like_came_from_different_format_string">This backup looks like it came from a different device:\n%s\nAre you sure you wish to restore from this backup?</string>

@@ -9,6 +9,7 @@ import android.os.PowerManager;
 import androidx.preference.PreferenceManager;
 
 import com.eveningoutpost.dexdrip.Home;
+import com.eveningoutpost.dexdrip.cloud.backup.FolderBackup;
 import com.eveningoutpost.dexdrip.WidgetUpdateService;
 import com.eveningoutpost.dexdrip.models.AlertType;
 import com.eveningoutpost.dexdrip.models.BgReading;
@@ -70,6 +71,7 @@ public class MissedReadingService extends IntentService {
             final long stale_millis = Home.stale_data_millis();
 
             WidgetUpdateService.keepRunning(); // the reading's age must keep counting when no readings arrive
+            FolderBackup.runIfDue();
 
 
             // send to pebble

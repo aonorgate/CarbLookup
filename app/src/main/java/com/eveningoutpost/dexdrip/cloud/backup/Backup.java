@@ -77,7 +77,9 @@ public class Backup {
     public static boolean compressEncryptFilesToUri(final BackupStatus status, final String destinationUri, final String... sourcePaths) {
         if (!emptyString(destinationUri)) {
             try {
-                if (isXdripManagedUri(destinationUri)) {
+                if (FolderBackup.isFolder(destinationUri)) {
+                    return FolderBackup.save(status, FolderBackup.open(destinationUri), sourcePaths);
+                } else if (isXdripManagedUri(destinationUri)) {
                     return compressEncryptFilesXdripStream(status, destinationUri, sourcePaths);
                 } else {
                     try (val pfd = xdrip.getAppContext().getContentResolver()
@@ -222,7 +224,7 @@ public class Backup {
                 if (isXdripManagedUri(sourceUri)) {
                     return processXdripStream(sourceUri, metaData);
                 } else {
-                    val sourceURI = Uri.parse(sourceUri);
+                    val sourceURI = FolderBackup.isFolder(sourceUri) ? FolderBackup.newest(FolderBackup.open(sourceUri)).getUri() : Uri.parse(sourceUri);
                     populateMetaDataAsync(metaData, sourceURI);
                     try (val pfd = xdrip.getAppContext().getContentResolver()
                             .openFileDescriptor(sourceURI, "r")) {
@@ -329,10 +331,14 @@ public class Backup {
     }
 
     public static boolean isBackupSuitableForAutomatic() {
-        return isBackupUriSet() && isXdripManagedUri(getBackupUri());
+        return isBackupUriSet() && (isXdripManagedUri(getBackupUri()) || FolderBackup.isFolder(getBackupUri()));
     }
 
     public static void doCompleteBackupIfEnabled() {
+        if (FolderBackup.isFolder(getBackupUri())) {
+            FolderBackup.runIfDue();
+            return;
+        }
         if (Pref.getBooleanDefaultFalse(PREF_AUTO_BACKUP)
                 && isBackupSuitableForAutomatic() && ((Pref.getBoolean(PREF_AUTO_BACKUP_MOBILE, true)) || (JoH.isLANConnected()))) {
             UserError.Log.e(TAG, "Attempting automatic backup");
