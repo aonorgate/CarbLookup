@@ -3,7 +3,11 @@ package com.eveningoutpost.dexdrip.carblookup;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.InputFilter;
+import android.text.InputType;
 import android.view.View;
+import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -26,6 +30,7 @@ public class MealDetailActivity extends AppCompatActivity {
 
     private MealRepository mealRepository;
     private MealSummary meal;
+    private TextView nameView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,15 +54,17 @@ public class MealDetailActivity extends AppCompatActivity {
             return;
         }
 
-        TextView nameView = findViewById(R.id.mealDetailNameTextView);
+        nameView = findViewById(R.id.mealDetailNameTextView);
         TextView carbsView = findViewById(R.id.mealDetailCarbsTextView);
         TextView notesView = findViewById(R.id.mealDetailNotesTextView);
         ListView itemListView = findViewById(R.id.mealDetailListView);
         itemListView.setEmptyView(findViewById(R.id.emptyMealDetailTextView));
 
-        String dateStr = DateFormat.getDateInstance(DateFormat.MEDIUM).format(meal.savedAt);
-        nameView.setText(meal.name + ", " + dateStr);
-        carbsView.setText(String.format(Locale.getDefault(),
+        showTitle();
+        nameView.setOnClickListener(v -> editTitle());
+        String when = getString(FavoriteQuickLog.mealName(meal.mealTime)) + ", "
+                + DateFormat.getDateInstance(DateFormat.MEDIUM).format(meal.savedAt) + " " + ClockTime.format(meal.savedAt);
+        carbsView.setText(when + "\n" + String.format(Locale.getDefault(),
                 getString(R.string.carblookup_meal_detail_carbs_items_format),
                 meal.totalCarbs, meal.itemCount));
         if (meal.notes != null && !meal.notes.trim().isEmpty()) {
@@ -79,6 +86,40 @@ public class MealDetailActivity extends AppCompatActivity {
         return new MealRepository(this);
     }
 
+    private void showTitle() {
+        nameView.setText(MealTitle.of(this, meal));
+    }
+
+    /** Changes the title on this phone only; the note already sent to Nightscout stays as it is. */
+    private void editTitle() {
+        EditText input = new EditText(this);
+        input.setId(R.id.mealTitleEditText);
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
+        input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(MealTitle.MAX_LENGTH)});
+        input.setText(MealTitle.typed(this, meal));
+        String automatic = MealTitle.fromFoods(this, meal.items);
+        input.setHint(automatic != null ? automatic : MealTitle.clockName(this, meal.mealTime, meal.savedAt));
+        FrameLayout box = new FrameLayout(this);
+        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+        box.setPadding(pad, 0, pad, 0);
+        box.addView(input);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.carblookup_edit_title)
+                .setView(box)
+                .setPositiveButton(R.string.carblookup_save, (dialog, which) -> saveTitle(input.getText().toString()))
+                .setNegativeButton(R.string.carblookup_cancel, null)
+                .show();
+    }
+
+    private void saveTitle(String typed) {
+        String title = MealTitle.oneLine(typed);
+        // cleared: back to the automatic title
+        meal.name = title.isEmpty() ? MealTitle.clockName(this, meal.mealTime, meal.savedAt) : title;
+        mealRepository.renameMeal(meal.id, meal.name);
+        showTitle();
+    }
+
     private void reuseMeal() {
         if (meal == null || meal.items == null || meal.items.isEmpty()) {
             Toast.makeText(this, R.string.carblookup_no_item_details, Toast.LENGTH_SHORT).show();
@@ -96,7 +137,7 @@ public class MealDetailActivity extends AppCompatActivity {
         }
         new AlertDialog.Builder(this)
                 .setTitle(R.string.carblookup_delete_meal_title)
-                .setMessage(getString(R.string.carblookup_delete_meal_message, meal.name))
+                .setMessage(getString(R.string.carblookup_delete_meal_message, MealTitle.of(this, meal)))
                 .setPositiveButton(R.string.carblookup_context_delete, (dialog, which) -> deleteMeal())
                 .setNegativeButton(R.string.carblookup_cancel, null)
                 .show();

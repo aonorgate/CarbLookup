@@ -57,8 +57,16 @@ class MealLogService {
 
     MealSummary logMeal(String mealName, double totalCarbs, List<MealItem> items, String notes,
             String mealTime, long timestamp) {
-        MealSummary meal = buildMeal(mealName, totalCarbs, timestamp, items, notes, mealTime);
-        return saveLoggedMeal(totalCarbs, timestamp, meal);
+        return logMeal(mealName, null, totalCarbs, items, notes, mealTime, timestamp);
+    }
+
+    /** @param title typed by the user, or null to leave the title to {@link MealTitle} */
+    MealSummary logMeal(String mealName, String title, double totalCarbs, List<MealItem> items, String notes,
+            String mealTime, long timestamp) {
+        boolean titled = title != null && !title.trim().isEmpty();
+        MealSummary meal = buildMeal(titled ? title.trim() : mealName, totalCarbs, timestamp, items, notes, mealTime);
+        // the nightly report expects the meal type and time first
+        return saveLoggedMeal(totalCarbs, timestamp, meal, titled ? mealName + " " + title.trim() : mealName);
     }
 
     /**
@@ -78,13 +86,17 @@ class MealLogService {
         return Treatments.create(0, dose.totalUnits(), dose.injections(), timestamp, UUID.randomUUID().toString());
     }
 
-    /** Returns null, saving nothing, when the carbs could not be logged as a treatment. */
     private MealSummary saveLoggedMeal(double totalCarbs, long timestamp, MealSummary meal) {
+        return saveLoggedMeal(totalCarbs, timestamp, meal, meal.name);
+    }
+
+    /** Returns null, saving nothing, when the carbs could not be logged as a treatment. */
+    private MealSummary saveLoggedMeal(double totalCarbs, long timestamp, MealSummary meal, String nameInNote) {
         if (isTooLarge(totalCarbs) || Double.isNaN(totalCarbs)) {
             return null;
         }
         Treatments treatment = createTreatment(totalCarbs, timestamp,
-                MealNote.build(meal.name, meal.items, meal.notes));
+                MealNote.build(nameInNote, meal.items, meal.notes));
         if (treatment == null && totalCarbs > 0) {
             return null;
         }

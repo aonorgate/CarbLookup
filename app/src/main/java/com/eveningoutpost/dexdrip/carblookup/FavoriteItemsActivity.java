@@ -23,12 +23,9 @@ import com.eveningoutpost.dexdrip.carblookup.model.FavoriteItem;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
 import com.eveningoutpost.dexdrip.models.JoH;
 
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 public class FavoriteItemsActivity extends AppCompatActivity {
 
@@ -176,8 +173,7 @@ public class FavoriteItemsActivity extends AppCompatActivity {
         final Calendar calendar = Calendar.getInstance();
         calendar.setTimeInMillis(now);
         final int meal = FavoriteQuickLog.mealTimeIndexForHour(calendar.get(Calendar.HOUR_OF_DAY));
-        final String mealName = getString(R.string.carblookup_meal_name_format, getString(FavoriteQuickLog.MEAL_NAMES[meal]),
-                new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(now)));
+        final String mealName = MealTitle.clockName(this, FavoriteQuickLog.MEAL_KEYS[meal], now);
         final MealItem mealItem = FavoriteQuickLog.toMealItem(item, portionGrams);
         if (MealLogService.isTooLarge(mealItem.carbsForPortion)) {
             Toast.makeText(this, getString(R.string.carblookup_meal_too_large, MealLogService.MAX_MEAL_CARBS_G),

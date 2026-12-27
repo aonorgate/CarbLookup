@@ -64,6 +64,7 @@ public class CarbLookupActivity extends AppCompatActivity {
     private static final String[] MEAL_KEYS = {"any", "breakfast", "lunch", "dinner", "snack"};
 
     private TextView carbsResultTextView;
+    private EditText mealTitleEditText;
     private EditText mealNotesEditText;
     private EditText mealClockTimeEditText;
     private Spinner mealTimeSpinner;
@@ -89,6 +90,7 @@ public class CarbLookupActivity extends AppCompatActivity {
         setTitle(R.string.carblookup_title);
 
         carbsResultTextView = findViewById(R.id.carbsResultTextView);
+        mealTitleEditText = findViewById(R.id.mealTitleEditText);
         mealNotesEditText = findViewById(R.id.mealNotesEditText);
         mealClockTimeEditText = findViewById(R.id.currentMealClockTimeEditText);
         mealTimeSpinner = findViewById(R.id.currentMealTimeSpinner);
@@ -402,12 +404,9 @@ public class CarbLookupActivity extends AppCompatActivity {
         if (doseTimeTooFarAhead(mealTimestamp)) {
             return;
         }
-        String mealName = getString(
-            R.string.carblookup_meal_name_format,
-            buildSelectedMealNamePrefix(),
-            formatMealClockTime(mealTimestamp));
+        String mealName = MealTitle.clockName(this, selectedMealTimeKey(), mealTimestamp);
         String notes = mealNotesEditText.getText().toString().trim();
-        MealSummary logged = mealLogService.logMeal(mealName, totalCarbs, currentMeal.getItems(),
+        MealSummary logged = mealLogService.logMeal(mealName, typedTitle(), totalCarbs, currentMeal.getItems(),
                 notes.isEmpty() ? null : notes, selectedMealTimeKey(), mealTimestamp);
         if (logged == null) {
             // keep the meal on screen so it can be corrected and logged again
@@ -415,7 +414,7 @@ public class CarbLookupActivity extends AppCompatActivity {
             return;
         }
 
-        String saved = getString(R.string.carblookup_meal_saved_format, mealName);
+        String saved = getString(R.string.carblookup_meal_saved_format, MealTitle.of(this, logged));
         if (pendingDose != null) {
             MealDose dose = pendingDose;
             setPendingDose(null);
@@ -432,6 +431,7 @@ public class CarbLookupActivity extends AppCompatActivity {
         }
 
         currentMeal.clear();
+        mealTitleEditText.setText("");
         mealNotesEditText.setText("");
         resetMealClockTimeToNow();
         updateMealDisplay();
@@ -439,12 +439,8 @@ public class CarbLookupActivity extends AppCompatActivity {
         CarbLookupNavigation.returnToChart(this);
     }
 
-    private String buildSelectedMealNamePrefix() {
-        int selected = mealTimeSpinner != null ? mealTimeSpinner.getSelectedItemPosition() : 0;
-        if (selected <= 0 || selected >= MEAL_KEYS.length) {
-            return getString(R.string.carblookup_meal_name_generic);
-        }
-        return mealTimeSpinner.getSelectedItem().toString();
+    private String typedTitle() {
+        return MealTitle.oneLine(mealTitleEditText.getText().toString());
     }
 
     private String selectedMealTimeKey() {
@@ -505,7 +501,8 @@ public class CarbLookupActivity extends AppCompatActivity {
     }
 
     private void confirmClearMeal() {
-        if (currentMeal.isEmpty() && pendingDose == null && mealNotesEditText.getText().toString().trim().isEmpty()) {
+        if (currentMeal.isEmpty() && pendingDose == null && typedTitle().isEmpty()
+                && mealNotesEditText.getText().toString().trim().isEmpty()) {
             Toast.makeText(this, R.string.carblookup_no_items_added, Toast.LENGTH_SHORT).show();
             return;
         }
@@ -520,6 +517,7 @@ public class CarbLookupActivity extends AppCompatActivity {
     private void clearCurrentMeal() {
         currentMeal.clear();
         setPendingDose(null);
+        mealTitleEditText.setText("");
         mealNotesEditText.setText("");
         resetMealClockTimeToNow();
         updateMealDisplay();
@@ -594,6 +592,8 @@ public class CarbLookupActivity extends AppCompatActivity {
         totalCarbs = currentMeal.totalCarbs();
         mealItemAdapter.notifyDataSetChanged();
         carbsResultTextView.setText(String.format(Locale.getDefault(), getString(R.string.carblookup_carbs_format), totalCarbs));
+        String automaticTitle = MealTitle.fromFoods(this, currentMeal.getItems());
+        mealTitleEditText.setHint(automaticTitle != null ? automaticTitle : getString(R.string.carblookup_title_hint));
         refreshHints();
     }
 
@@ -757,9 +757,13 @@ public class CarbLookupActivity extends AppCompatActivity {
             Toast.makeText(this, R.string.carblookup_no_item_details, Toast.LENGTH_SHORT).show();
             return;
         }
+        String title = MealTitle.typed(this, meal);
+        if (title != null && currentMeal.isEmpty() && typedTitle().isEmpty()) {
+            mealTitleEditText.setText(title);
+        }
         currentMeal.addAll(mealItemFactory.copyMealItems(meal.items));
         updateMealDisplay();
-        Toast.makeText(this, getString(R.string.carblookup_template_added_format, meal.name), Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, getString(R.string.carblookup_template_added_format, MealTitle.of(this, meal)), Toast.LENGTH_SHORT).show();
     }
 
     @Override

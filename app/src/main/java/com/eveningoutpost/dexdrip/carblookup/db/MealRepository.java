@@ -141,6 +141,12 @@ public class MealRepository {
         }
     }
 
+    public void renameMeal(long mealId, String name) {
+        ContentValues values = new ContentValues();
+        values.put("name", name);
+        db.getWritableDatabase().update("saved_meals", values, "id = ?", new String[]{String.valueOf(mealId)});
+    }
+
     public void deleteMeal(long mealId) {
         SQLiteDatabase database = db.getWritableDatabase();
         database.beginTransaction();

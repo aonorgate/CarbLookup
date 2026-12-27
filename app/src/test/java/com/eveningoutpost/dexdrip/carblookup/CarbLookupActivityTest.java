@@ -462,6 +462,44 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         assertTrue((next.getFlags() & Intent.FLAG_ACTIVITY_CLEAR_TOP) != 0);
     }
 
+    @Test
+    public void mealTitle_hintIsTheAutomaticOneAndOnlyATypedOneIsLogged() {
+        CapturingMealLogService service = new CapturingMealLogService(mock(MealRepository.class));
+        TestCarbLookupActivity activity = activityWithMealAt(service, timestampAt(2026, Calendar.MAY, 31, 12, 0));
+        EditText title = activity.findViewById(R.id.mealTitleEditText);
+        assertEquals("Toast", title.getHint().toString());
+        assertEquals("", title.getText().toString());
+        logMealAndConfirm(activity);
+        assertEquals("", service.loggedTitle);
+
+        activity = activityWithMealAt(service, timestampAt(2026, Calendar.MAY, 31, 12, 0));
+        ((EditText) activity.findViewById(R.id.mealTitleEditText)).setText(" Late lunch ");
+        logMealAndConfirm(activity);
+        assertEquals("Late lunch", service.loggedTitle);
+        assertTrue(service.loggedMealName.endsWith("12:00"));
+    }
+
+    @Test
+    public void typedMealTitle_isKeptWhenFoodIsAddedAndOnRotationAndGoesWhenCleared() {
+        TestCarbLookupActivity.mealRepositoryOverride = mock(MealRepository.class);
+        TestCarbLookupActivity.recipeRepositoryOverride = mock(RecipeRepository.class);
+        ActivityController<TestCarbLookupActivity> first = Robolectric.buildActivity(TestCarbLookupActivity.class).setup();
+        ((EditText) first.get().findViewById(R.id.mealTitleEditText)).setText("Late lunch");
+        first.get().onActivityResult(1002, Activity.RESULT_OK, toastResult());
+        Bundle state = new Bundle();
+        first.saveInstanceState(state);
+
+        TestCarbLookupActivity activity = Robolectric.buildActivity(TestCarbLookupActivity.class).setup(state).get();
+        EditText title = activity.findViewById(R.id.mealTitleEditText);
+        assertEquals("Late lunch", title.getText().toString());
+        assertEquals("Toast", title.getHint().toString());
+
+        activity.findViewById(R.id.clearMealButton).performClick();
+        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("", title.getText().toString());
+    }
+
     private static Intent doseResult(double units) {
         return new Intent()
                 .putExtra(PhoneKeypadInputActivity.EXTRA_DOSE_INSULINS,
@@ -681,6 +719,7 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         int logCalls;
         long loggedTimestamp;
         String loggedMealName;
+        String loggedTitle;
         String loggedMealTime;
         int doseCalls;
         double doseUnits;
@@ -699,9 +738,10 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         }
 
         @Override
-        MealSummary logMeal(String mealName, double totalCarbs, List<MealItem> items, String notes,
+        MealSummary logMeal(String mealName, String title, double totalCarbs, List<MealItem> items, String notes,
                 String mealTime, long timestamp) {
             logCalls++;
+            loggedTitle = title;
             loggedTimestamp = timestamp;
             loggedMealName = mealName;
             loggedMealTime = mealTime;

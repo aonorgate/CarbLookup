@@ -32,10 +32,10 @@ public class MealSummaryAdapter extends ArrayAdapter<MealSummary> {
         TextView detailTextView = convertView.findViewById(R.id.mealDetailTextView);
         TextView carbsTextView = convertView.findViewById(R.id.mealCarbsTextView);
 
-        nameTextView.setText(meal.name);
+        nameTextView.setText(MealTitle.of(getContext(), meal));
         String metaText = String.format(Locale.getDefault(),
                 getContext().getString(R.string.carblookup_meal_meta_format),
-                dateFormat.format(meal.savedAt),
+                dateFormat.format(meal.savedAt) + " " + ClockTime.format(meal.savedAt),
             meal.itemCount);
         String mealContext = mealContextText(meal);
         detailTextView.setText(mealContext.isEmpty() ? metaText

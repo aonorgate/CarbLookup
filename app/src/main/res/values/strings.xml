@@ -2469,6 +2469,12 @@
     <string name="li3_smoothing_summary">Average recent readings to make them smoother</string>
     <string name="sensor_cannot_be_calibrated">This sensor cannot be calibrated.</string>
     <string name="notification_listener_permission_explanation">Permission is needed to receive data from other applications. xDrip does not do anything beyond this scope. Please enable xDrip on the next screen</string>
+    <string name="carblookup_title_hint">Title</string>
+    <string name="carblookup_edit_title">Edit title</string>
+    <string name="carblookup_save">Save</string>
+    <string name="carblookup_title_comma_format">%1$s, %2$s</string>
+    <string name="carblookup_title_and_format">%1$s and %2$s</string>
+    <string name="carblookup_title_more_format">%1$s +%2$d more</string>
     <string name="carblookup_quick_log">Log now</string>
     <string name="carblookup_quick_log_title">Log %s now?</string>
     <string name="carblookup_quick_log_grams_hint">Portion in grams</string>

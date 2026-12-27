@@ -58,7 +58,7 @@ public class MealHistoryActivity extends AppCompatActivity {
             MealSummary meal = meals.get(position);
             new AlertDialog.Builder(this)
                     .setTitle(R.string.carblookup_delete_meal_title)
-                    .setMessage(getString(R.string.carblookup_delete_meal_message, meal.name))
+                    .setMessage(getString(R.string.carblookup_delete_meal_message, MealTitle.of(this, meal)))
                     .setPositiveButton(R.string.carblookup_context_delete, (d, w) -> {
                         MealDetailActivity.deleteLinkedTreatment(meal);
                         mealRepository.deleteMeal(meal.id);
@@ -124,7 +124,7 @@ public class MealHistoryActivity extends AppCompatActivity {
             return;
         }
         meals.clear();
-        meals.addAll(mealRepository.getMealsSince(historyCutoffTimestamp()));
+        meals.addAll(mealRepository.getMealsWithItemsSince(historyCutoffTimestamp()));
         adapter.notifyDataSetChanged();
     }
 
