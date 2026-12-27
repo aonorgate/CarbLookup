@@ -268,6 +268,24 @@ public class UploaderQueue extends Model {
     }
 
 
+    /** True if a change made here to this treatment has yet to reach Nightscout. */
+    public static boolean isTreatmentWaitingForNightscout(final String uuid) {
+        if (uuid == null || !Pref.getBooleanDefaultFalse("cloud_storage_api_enable")
+                || !Pref.getBooleanDefaultFalse("send_treatments_to_nightscout")) return false;
+        try {
+            return new Select()
+                    .from(UploaderQueue.class)
+                    .where("otype = ?", Treatments.class.getSimpleName())
+                    .where("reference_uuid = ?", uuid)
+                    .where("(bitfield_wanted & " + NIGHTSCOUT_RESTAPI + ") != 0")
+                    .where("(bitfield_complete & " + NIGHTSCOUT_RESTAPI + ") == 0")
+                    .executeSingle() != null;
+        } catch (android.database.sqlite.SQLiteException e) {
+            fixUpTable();
+            return false;
+        }
+    }
+
     private static int getLegacyCount(Class which, Boolean rest, Boolean mongo, Boolean and) {
         try {
             String where = "";

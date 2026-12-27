@@ -149,7 +149,7 @@ If you typed a title, it comes after the time, as in `Meal: Dinner 17:15 Date ni
 
 The foods are listed with their portion and carbs, most carbs first, then the estimated glycaemic load if known, then your own notes. The note is kept to 250 characters, and longer meals end with `+N more`.
 
-If xDrip is set to upload treatments to Nightscout, the carbs and the note go there together.
+If xDrip is set to upload treatments to Nightscout, the carbs and the note go there together. If Nightscout can't be reached, xDrip keeps them and tries again. A meal or dose you delete or undo is removed from Nightscout too.
 
 ## Your own common foods
 

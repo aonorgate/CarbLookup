@@ -163,6 +163,13 @@ public class NightscoutUploader {
 
     }
 
+    /** Some treatment uploads or deletes did not get through, so those have to stay in the queue. */
+    private volatile boolean treatmentsFailed = false;
+
+    boolean haveTreatmentsFailed() {
+        return treatmentsFailed;
+    }
+
     private class UploaderException extends RuntimeException {
         int code;
 
@@ -592,8 +599,9 @@ public class NightscoutUploader {
                 Log.d(TAG, "Skipping treatment upload due to preference disabled");
             }
         } catch (Exception e) {
+            treatmentsFailed = true; // readings can still be marked as sent but these must be tried again
             Log.e(TAG, "Exception uploading REST API treatments: ", e);
-            if (e.getMessage().equals("Not Found")) {
+            if ("Not Found".equals(e.getMessage())) {
                 final String msg = "Please ensure careportal plugin is enabled on nightscout for treatment upload!";
                 Log.wtf(TAG, msg);
                 Home.toaststaticnext(msg);
@@ -797,62 +805,67 @@ public class NightscoutUploader {
         if (tups != null) {
             JSONArray insert_array = new JSONArray();
             JSONArray upsert_array = new JSONArray();
+            Exception failure = null; // one the server refuses must not hold up the others
             for (UploaderQueue up : tups) {
-                if ((up.action.equals("insert") || (up.action.equals("update")))) {
-                    final Treatments treatment = Treatments.byid(up.reference_id);
-                    if (up.action.equals("insert")) {
-                        //populateV1APITreatmentEntry(insert_array, treatment);
-                        // TODO always use singular upserts for now
-                        populateV1APITreatmentEntry(upsert_array, treatment);
-                    } else if (up.action.equals("update")) {
-                        populateV1APITreatmentEntry(upsert_array, treatment);
-                    }
-                } else if (up.action.equals("delete")) {
-                    if (up.reference_uuid != null) {
-                        if (apiSecret != null) {
-                            // do we already have a nightscout style reference id
-                            String this_id = up.reference_uuid.length() == 24 ? up.reference_uuid : null;
-                            Response<ResponseBody> lookup = null;
-                            if (this_id == null) {
-                                // look up the _id to delete as we can't use find with delete action nor can we specify our own _id on submission circa nightscout 0.9.2
-                                lookup = nightscoutService.findTreatmentByUUID(apiSecret, up.reference_uuid).execute();
-                            }
-                            // throw an exception if we failed lookup
-                            if ((this_id == null) && (lookup != null) && !lookup.isSuccessful()) {
-                                throw new UploaderException(lookup.message(), lookup.code());
-                            } else {
-                                // parse the result
-                                if (this_id == null) {
-                                    try {
-                                        final String response = lookup.body().string();
-                                        final JSONArray jsonArray = new JSONArray(response);
-                                        final JSONObject tr = (JSONObject) jsonArray.get(0); // can only be one
-                                        this_id = tr.getString("_id");
-                                    } catch (Exception e) {
-                                        Log.e(TAG, "Got exception parsing treatment lookup response: " + e);
-                                    }
-                                }
-                                // is the id valid now?
-                                if ((this_id != null) && (this_id.length() == 24)) {
-                                    final Response<ResponseBody> r = nightscoutService.deleteTreatment(apiSecret, this_id).execute();
-                                    if (!r.isSuccessful()) {
-                                        throw new UploaderException(r.message(), r.code());
-                                    } else {
-                                        up.completed(THIS_QUEUE);
-                                        Log.d(TAG, "Success for RESTAPI treatment delete: " + up.reference_uuid + " _id: " + this_id);
-                                    }
-                                } else {
-                                    Log.wtf(TAG, "Couldn't find a reference _id for uuid: " + up.reference_uuid + " got: " + this_id);
-                                    up.completed(THIS_QUEUE); // don't retry
-                                }
-                            }
-                        } else {
-                            Log.wtf(TAG, "Cannot delete treatments without api secret being set");
+                try {
+                    if ((up.action.equals("insert") || (up.action.equals("update")))) {
+                        final Treatments treatment = Treatments.byid(up.reference_id);
+                        if (up.action.equals("insert")) {
+                            //populateV1APITreatmentEntry(insert_array, treatment);
+                            // TODO always use singular upserts for now
+                            populateV1APITreatmentEntry(upsert_array, treatment);
+                        } else if (up.action.equals("update")) {
+                            populateV1APITreatmentEntry(upsert_array, treatment);
                         }
+                    } else if (up.action.equals("delete")) {
+                        if (up.reference_uuid != null) {
+                            if (apiSecret != null) {
+                                // do we already have a nightscout style reference id
+                                String this_id = up.reference_uuid.length() == 24 ? up.reference_uuid : null;
+                                Response<ResponseBody> lookup = null;
+                                if (this_id == null) {
+                                    // look up the _id to delete as we can't use find with delete action nor can we specify our own _id on submission circa nightscout 0.9.2
+                                    lookup = nightscoutService.findTreatmentByUUID(apiSecret, up.reference_uuid).execute();
+                                }
+                                // throw an exception if we failed lookup
+                                if ((this_id == null) && (lookup != null) && !lookup.isSuccessful()) {
+                                    throw new UploaderException(lookup.message(), lookup.code());
+                                } else {
+                                    // parse the result
+                                    if (this_id == null) {
+                                        // a reply which is cut short or isn't a list is a failure, not proof that it is gone
+                                        final JSONArray jsonArray = new JSONArray(lookup.body().string());
+                                        if (jsonArray.length() > 0) {
+                                            this_id = jsonArray.getJSONObject(0).getString("_id"); // can only be one
+                                        }
+                                    }
+                                    // is the id valid now?
+                                    if ((this_id != null) && (this_id.length() == 24)) {
+                                        final Response<ResponseBody> r = nightscoutService.deleteTreatment(apiSecret, this_id).execute();
+                                        if (!r.isSuccessful()) {
+                                            throw new UploaderException(r.message(), r.code());
+                                        } else {
+                                            up.completed(THIS_QUEUE);
+                                            Log.d(TAG, "Success for RESTAPI treatment delete: " + up.reference_uuid + " _id: " + this_id);
+                                        }
+                                    } else {
+                                        Log.wtf(TAG, "Couldn't find a reference _id for uuid: " + up.reference_uuid + " got: " + this_id);
+                                        up.completed(THIS_QUEUE); // don't retry
+                                    }
+                                }
+                            } else {
+                                Log.wtf(TAG, "Cannot delete treatments without api secret being set");
+                            }
+                        }
+                    } else {
+                        Log.wtf(TAG, "Unsupported operation type for treatment: " + up.action);
+                        up.completed(THIS_QUEUE); // don't retry it
                     }
-                } else {
-                    Log.wtf(TAG, "Unsupported operation type for treatment: " + up.action);
-                    up.completed(THIS_QUEUE); // don't retry it
+                } catch (IOException e) {
+                    throw e; // no connection, so no point trying the rest now
+                } catch (Exception e) {
+                    Log.e(TAG, "Treatment " + up.action + " failed, will retry: " + up.reference_uuid + " " + e);
+                    failure = e;
                 }
             }
             // handle insert types
@@ -887,7 +900,8 @@ public class NightscoutUploader {
                     if (apiSecret != null) {
                         r = nightscoutService.upsertTreatments(apiSecret, body).execute();
                         if (!r.isSuccessful()) {
-                            throw new UploaderException(r.message(), r.code());
+                            Log.e(TAG, "Treatment upload failed, will retry: " + match_uuid + " " + r.code());
+                            failure = new UploaderException(r.message(), r.code());
                         } else {
                             Log.d(TAG, "Success for RESTAPI treatment upsert upload: " + match_uuid);
 
@@ -898,7 +912,6 @@ public class NightscoutUploader {
                                         && (up.reference_uuid.equals(match_uuid) || (uuid_to_id(up.reference_uuid).equals(match_uuid)))) {
                                     if (d) Log.d(TAG, "upsert: matched");
                                     up.completed(THIS_QUEUE); // approve all types for this queue
-                                    break;
                                 }
                             }
                             checkGzipSupport(r);
@@ -908,6 +921,9 @@ public class NightscoutUploader {
                         return;
                     }
                 }
+            }
+            if (failure != null) throw failure;
+            if (upsert_array.length() != 0) {
                 // if we got this far without exception then mark everything as completed to fix harmless erroneous queue entries
                 for (UploaderQueue up : tups) {
                     if (d) Log.d(TAG, "Marking all items completed");

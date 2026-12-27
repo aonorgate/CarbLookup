@@ -164,6 +164,7 @@ public class UploaderTask extends AsyncTask<String, Void, Void> {
 
                     Log.d(TAG, UploaderQueue.getCircuitName(THIS_QUEUE) + " Processing: " + bgReadings.size() + " BgReadings and " + calibrations.size() + " Calibrations " + bloodtests.size() + " bloodtests " + treatmentsAdd.size() + " treatmentsAdd " + treatmentsDel.size() + " treatmentsDel");
                     boolean uploadStatus = false;
+                    boolean treatmentsFailed = false;
 
                     if (THIS_QUEUE == UploaderQueue.MONGO_DIRECT) {
                         final NightscoutUploader uploader = new NightscoutUploader(xdrip.getAppContext());
@@ -171,6 +172,7 @@ public class UploaderTask extends AsyncTask<String, Void, Void> {
                     } else if (THIS_QUEUE == UploaderQueue.NIGHTSCOUT_RESTAPI) {
                         final NightscoutUploader uploader = new NightscoutUploader(xdrip.getAppContext());
                         uploadStatus = uploader.uploadRest(bgReadings, bloodtests, calibrations);
+                        treatmentsFailed = uploader.haveTreatmentsFailed();
                     } else if (THIS_QUEUE == UploaderQueue.INFLUXDB_RESTAPI) {
                         final InfluxDBUploader influxDBUploader = new InfluxDBUploader(xdrip.getAppContext());
                         uploadStatus = influxDBUploader.upload(bgReadings, calibrations, calibrations);
@@ -183,6 +185,8 @@ public class UploaderTask extends AsyncTask<String, Void, Void> {
 
                     if (uploadStatus) {
                         for (UploaderQueue up : items) {
+                            // those which did get through have already been marked individually
+                            if (treatmentsFailed && Treatments.class.getSimpleName().equals(up.type)) continue;
                             up.completed(THIS_QUEUE); // approve all types for this queue
                         }
                         Log.d(TAG, UploaderQueue.getCircuitName(THIS_QUEUE) + " Marking: " + items.size() + " Items as successful");
