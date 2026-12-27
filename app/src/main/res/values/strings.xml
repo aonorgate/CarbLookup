@@ -2384,11 +2384,11 @@
     <string name="carblookup_remove_item_desc">Remove item</string>
 
     <!-- Shared -->
-    <string name="carblookup_detail_separator">" · "</string>
+    <string name="carblookup_detail_separator">"\u00a0· "</string>
     <string name="carblookup_grams_format">%.0fg</string>
     <string name="carblookup_grams_spaced_format">%s g</string>
-    <string name="carblookup_detail_gl_format">" · GL %.1f"</string>
-    <string name="carblookup_detail_gi_format">" · GI %d"</string>
+    <string name="carblookup_detail_gl_format">"\u00a0· GL %.1f"</string>
+    <string name="carblookup_detail_gi_format">"\u00a0· GI %d"</string>
     <string name="carblookup_recipe_summary_format">%1$s · %2$s · %3$s</string>
     <string name="carblookup_per_portion_format">%.1fg / portion</string>
     <string name="carblookup_gl_unknown">\?</string>

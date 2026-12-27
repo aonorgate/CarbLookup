@@ -263,6 +263,31 @@ public class RecipeEditActivityTest extends RobolectricTestWithConfig {
         return recipe;
     }
 
+    @Test
+    public void turningThePhone_keepsTheRecipeBeingBuilt() {
+        RecipeItem toast = new RecipeItem();
+        toast.productName = "Toast";
+        toast.carbsPer100g = 45.0;
+        toast.itemWeightGrams = 40;
+        toast.itemCarbsGrams = 18.0;
+        org.robolectric.android.controller.ActivityController<RecipeEditActivity> before = Robolectric.buildActivity(
+                RecipeEditActivity.class, RecipeEditActivity.newRecipeWithItems(
+                        RuntimeEnvironment.getApplication(), java.util.Arrays.asList(toast, toast))).setup();
+        ((EditText) before.get().findViewById(R.id.recipeNameEditText)).setText("Breakfast");
+        ListView list = before.get().findViewById(R.id.recipeItemsListView);
+        list.getAdapter().getView(0, null, list).findViewById(R.id.removeItemButton).performClick();
+        android.os.Bundle state = new android.os.Bundle();
+        before.saveInstanceState(state).pause().stop().destroy();
+
+        RuntimeEnvironment.setQualifiers("+land");
+        RecipeEditActivity after = Robolectric.buildActivity(RecipeEditActivity.class, before.getIntent()).setup(state).get();
+
+        assertEquals(1, ((ListView) after.findViewById(R.id.recipeItemsListView)).getAdapter().getCount());
+        assertEquals("Breakfast", ((EditText) after.findViewById(R.id.recipeNameEditText)).getText().toString());
+        assertTrue(((TextView) after.findViewById(R.id.totalCarbsTextView)).getText().toString().contains("18.0g"));
+        assertNotNull(after.findViewById(R.id.commonFoodsButton));
+    }
+
     public static class TestRecipeEditActivity extends RecipeEditActivity {
         static RecipeRepository recipeRepositoryOverride;
         static ProductCacheRepository cacheRepositoryOverride;
