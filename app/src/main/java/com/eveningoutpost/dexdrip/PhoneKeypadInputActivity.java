@@ -177,7 +177,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
 
     /** False when the chart screen shows the amounts to be approved first. */
     private boolean logsAtOnce() {
-        return false;
+        return value(BLOOD) <= 0; // a blood test may calibrate, so it is always checked first (fork)
     }
 
     /** Called once, with at least one amount entered. */
@@ -388,7 +388,13 @@ public class PhoneKeypadInputActivity extends BaseActivity {
             units += units(i);
         }
         if (units > 0) words.append(df.format(units)).append(" units ");
-        startHomeWithExtra(this, WatchUpdaterService.WEARABLE_VOICE_PAYLOAD, words.toString());
+        if (logsAtOnce()) {
+            final int insulinTypes = MultipleInsulins.isEnabled() ? entered().size() : 0;
+            startHomeWithExtra(this, WatchUpdaterService.WEARABLE_VOICE_PAYLOAD, words.toString(),
+                    Home.entryCheck(units, value(CARBS), insulinTypes, !time.isNow()), describe());
+        } else {
+            startHomeWithExtra(this, WatchUpdaterService.WEARABLE_VOICE_PAYLOAD, words.toString());
+        }
         finish();
     }
 

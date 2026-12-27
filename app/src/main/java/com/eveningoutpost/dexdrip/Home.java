@@ -974,6 +974,32 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         staticRefreshBGCharts();
     }
 
+    /** What the entry window sent, to compare with what was understood before logging it. */
+    static String entryCheck(final double units, final double carbs, final int insulinTypes, final boolean timeSet) {
+        return String.format(Locale.ENGLISH, "%.2f units, %.2f g, %d insulins, time %b", units, carbs, insulinTypes, timeSet);
+    }
+
+    /** Logs amounts from the entry window at once, or leaves them to be approved if they don't match what was entered. */
+    private void logEntry(final String words, final String check, final String description) {
+        hideAllTreatmentButtons(); // clears anything left waiting for approval
+        voiceRecognitionText.setText(words);
+        voiceRecognitionText.setVisibility(View.VISIBLE);
+        last_speech_time = JoH.ts();
+        naturalLanguageRecognition(words);
+        int insulinTypes = 0;
+        for (int i = 0; i < maxInsulinProfiles; i++) {
+            if (insulinset[i] && thisinsulinprofile[i] != null) insulinTypes++;
+        }
+        final String understood = entryCheck(thisInsulinSumNumber, thiscarbsnumber, insulinTypes, timeset);
+        if (glucoseset || watchkeypad || !understood.equals(check)) {
+            UserError.Log.e(TAG, "Entry needs approval: sent " + check + ", understood " + understood);
+            return;
+        }
+        final String time = JoH.hourMinuteString(tsl() - (long) thistimeoffset);
+        processAndApproveTreatment();
+        JoH.static_toast_long(getString(R.string.carblookup_dose_logged_format, description, time));
+    }
+
     /** Marks an intent to Home as sent from inside xDrip, so its voice and watch commands are accepted. */
     public static Intent markInternal(final Intent intent) {
         return intent.putExtra(INTERNAL_TOKEN_EXTRA, internalToken());
@@ -1005,6 +1031,13 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                 }
             }
             String receivedText = internal ? bundle.getString(WatchUpdaterService.WEARABLE_VOICE_PAYLOAD) : null;
+            final String entryCheck = bundle.getString(WatchUpdaterService.WEARABLE_VOICE_PAYLOAD + "2");
+            if (receivedText != null && entryCheck != null && !entryCheck.isEmpty()) {
+                // a rebuilt home screen still holds the request that first opened it: that has been logged
+                if (!relaunch) logEntry(receivedText, entryCheck,
+                        bundle.getString(WatchUpdaterService.WEARABLE_VOICE_PAYLOAD + "3"));
+                return;
+            }
             if (receivedText != null) {
                 voiceRecognitionText.setText(receivedText);
                 voiceRecognitionText.setVisibility(View.VISIBLE);
