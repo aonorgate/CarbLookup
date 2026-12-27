@@ -2465,17 +2465,32 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         if (header == null || stats == null) return;
         header.post(() -> {
             if (header.getWidth() == 0 || !HeaderStats.isEnabled()) return;
-            final int any = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
-            int needed = 0;
-            for (int i = 0; i < header.getChildCount(); i++) {
-                final View child = header.getChildAt(i);
-                if (child != stats && child.getVisibility() == View.GONE) continue;
-                child.measure(any, any);
-                needed += child.getMeasuredWidth();
+            boolean fits = false;
+            for (int size = 12; size >= 10 && !fits; size--) { // a little smaller, before going altogether
+                for (final int id : new int[]{R.id.headerStatsInRangeLabel, R.id.headerStatsA1cLabel,
+                        R.id.headerStatsInRange, R.id.headerStatsA1c}) {
+                    ((TextView) findViewById(id)).setTextSize(size);
+                }
+                fits = widthNeeded(header, stats) <= header.getWidth();
             }
-            stats.setVisibility(needed <= header.getWidth() ? View.VISIBLE : View.GONE);
+            stats.setVisibility(fits ? View.VISIBLE : View.GONE);
             header.requestLayout();
         });
+    }
+
+    // everything shown in a row side by side, and one view whether it is shown or not
+    static int widthNeeded(final ViewGroup row, final View always) {
+        final int any = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+        int needed = 0;
+        for (int i = 0; i < row.getChildCount(); i++) {
+            final View child = row.getChildAt(i);
+            if (child != always && child.getVisibility() == View.GONE) continue;
+            final ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) child.getLayoutParams();
+            child.measure(any, any);
+            // the arrow's slot has a set width, wider than the arrow
+            needed += (params.width > 0 ? params.width : child.getMeasuredWidth()) + params.leftMargin + params.rightMargin;
+        }
+        return needed;
     }
 
     // show / hide chart elements other than the glucose readings; each tick applies straight away

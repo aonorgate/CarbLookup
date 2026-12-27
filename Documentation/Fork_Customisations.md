@@ -372,3 +372,4 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 27 Dec 2026 | see git log | Longer NovoRapid curve, as a setting |
 | 27 Dec 2026 | see git log | Insulin and carb plots can reach the top of the chart |
 | 27 Dec 2026 | see git log | Meal page: food buttons stacked each side with icons, no usual foods list |
+| 27 Dec 2026 | see git log | Chart header figures shrink to fit instead of being cut off |
