@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dose, meal, snack and favourites along the bottom of the chart screen -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/homeButtons"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingStart="8dp"
+    android:paddingTop="6dp"
+    android:paddingEnd="8dp"
+    android:paddingBottom="8dp">
+
+    <Button
+        android:id="@+id/homeDoseButton"
+        style="@style/HomeButton"
+        android:drawableTop="@drawable/look_ic_dose"
+        android:text="@string/carblookup_button_dose" />
+
+    <Button
+        android:id="@+id/homeMealButton"
+        style="@style/HomeButton"
+        android:layout_marginStart="@dimen/look_gap"
+        android:drawableTop="@drawable/look_ic_meal"
+        android:text="@string/carblookup_button_meal" />
+
+    <Button
+        android:id="@+id/homeSnackButton"
+        style="@style/HomeButton"
+        android:layout_marginStart="@dimen/look_gap"
+        android:drawableTop="@drawable/look_ic_snack"
+        android:text="@string/carblookup_button_snack" />
+
+    <Button
+        android:id="@+id/homeFavouritesButton"
+        style="@style/HomeButton"
+        android:layout_marginStart="@dimen/look_gap"
+        android:drawableTop="@drawable/look_ic_favourites"
+        android:text="@string/carblookup_favorites" />
+
+</LinearLayout>

@@ -221,43 +221,12 @@
                     android:paddingTop="2dp"
                     android:src="@drawable/ic_note_plus_grey600_24dp" />
 
-
-                <ImageButton
-                    android:id="@+id/carbLookupButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignStart="@+id/btnNote"
-                    android:layout_below="@+id/btnNote"
-                    android:layout_marginTop="8dp"
-                    android:background="@android:color/transparent"
-                    android:contentDescription="@string/carblookup_open_carb_lookup"
-                    android:paddingBottom="2dp"
-                    android:paddingLeft="1dp"
-                    android:paddingRight="3dp"
-                    android:paddingTop="2dp"
-                    app:srcCompat="@drawable/ic_local_dining_grey600_24dp" />
-
-                <ImageButton
-                    android:id="@+id/favouritesButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignStart="@+id/btnNote"
-                    android:layout_below="@+id/carbLookupButton"
-                    android:layout_marginTop="8dp"
-                    android:background="@android:color/transparent"
-                    android:contentDescription="@string/carblookup_title_favorites"
-                    android:paddingBottom="2dp"
-                    android:paddingLeft="1dp"
-                    android:paddingRight="3dp"
-                    android:paddingTop="2dp"
-                    app:srcCompat="@drawable/ic_star_grey600_24dp" />
-
                 <ImageButton
                     android:id="@+id/btnUndo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignStart="@+id/btnNote"
-                    android:layout_below="@+id/favouritesButton"
+                    android:layout_below="@+id/btnNote"
                     android:layout_marginTop="8dp"
                     android:background="@android:color/transparent"
 
@@ -677,6 +646,8 @@
                 android:layout_alignParentStart="true"
                 android:layout_weight=".20"
                 android:visibility="@{safeUnbox(vs.included[`chart_preview`]) ? View.VISIBLE: View.GONE}" />
+
+            <include layout="@layout/carblookup_home_buttons" />
 
         </LinearLayout>
 

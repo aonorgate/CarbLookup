@@ -2157,7 +2157,6 @@
 
     <!-- CarbLookup module strings -->
     <string name="carblookup_title">Carb Lookup</string>
-    <string name="carblookup_open_carb_lookup">Open Carb Lookup</string>
     <string name="carblookup_title_product_details">Carb Lookup - Product Details</string>
     <string name="carblookup_title_meal_history">Carb Lookup - Meal History</string>
     <string name="carblookup_title_meal_details">Carb Lookup - Meal Details</string>
