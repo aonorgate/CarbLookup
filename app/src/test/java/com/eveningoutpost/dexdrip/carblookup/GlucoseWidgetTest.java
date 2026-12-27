@@ -15,6 +15,7 @@ import android.widget.TextView;
 
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
+import com.eveningoutpost.dexdrip.WidgetUpdateService;
 import com.eveningoutpost.dexdrip.models.BgReading;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.Reminder;
@@ -28,8 +29,10 @@ import com.activeandroid.query.Delete;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.robolectric.Robolectric;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
+import org.robolectric.android.controller.ServiceController;
 import org.robolectric.shadows.ShadowApplication;
 
 public class GlucoseWidgetTest extends RobolectricTestWithConfig {
@@ -48,6 +51,28 @@ public class GlucoseWidgetTest extends RobolectricTestWithConfig {
         Pref.setString("units", "mgdl");
         Pref.setBoolean(Reminder.REMINDERS_ALL_DISABLED, false);
         if (Sensor.currentSensor() == null) Sensor.create(now - Constants.DAY_IN_MS);
+    }
+
+    // ===== refreshing ============================================================================
+
+    @Test
+    public void refreshService_isStartedAgainAfterItStopped() {
+        final ShadowApplication application = Shadows.shadowOf(RuntimeEnvironment.getApplication());
+        final ServiceController<WidgetUpdateService> service = Robolectric.buildService(WidgetUpdateService.class);
+        service.create().destroy(); // not running
+        while (application.getNextStartedService() != null) ;
+        WidgetUpdateService.keepRunning();
+        assertThat(application.getNextStartedService()).isNull(); // no widget, nothing to refresh
+
+        Shadows.shadowOf(AppWidgetManager.getInstance(context)).createWidget(GlucoseWidget.class, R.layout.glucose_widget);
+        while (application.getNextStartedService() != null) ;
+        WidgetUpdateService.keepRunning();
+        assertThat(application.getNextStartedService().getComponent().getClassName()).isEqualTo(WidgetUpdateService.class.getName());
+
+        final ServiceController<WidgetUpdateService> second = Robolectric.buildService(WidgetUpdateService.class).create();
+        WidgetUpdateService.keepRunning();
+        assertThat(application.getNextStartedService()).isNull(); // running already
+        second.destroy();
     }
 
     // ===== readings ==============================================================================

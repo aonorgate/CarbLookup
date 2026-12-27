@@ -5,7 +5,7 @@ This is a fork of [NightscoutFoundation/xDrip](https://github.com/NightscoutFoun
 
 It is a personal project, not an official xDrip release, and it isn't supported by the xDrip or Nightscout teams. Please don't report Carb Lookup problems to them.
 
-> **You are on the `personal` branch.** It has everything on `master` plus the owner's own tweaks: chart changes, reminder doses, a Semglee profile, a lock screen chart and Nightscout sync fixes. They are listed in [Personal customisations](Documentation/Fork_Customisations.md).
+> **You are on the `personal` branch.** It has everything on `master` plus the owner's own tweaks: chart changes, a glucose widget with quick log buttons, a quiet notification option, reminder doses, a Semglee profile, a lock screen chart and Nightscout sync fixes. They are listed in [Personal customisations](Documentation/Fork_Customisations.md).
 
 ## What Carb Lookup does
 

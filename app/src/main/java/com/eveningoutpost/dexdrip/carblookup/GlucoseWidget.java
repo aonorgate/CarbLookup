@@ -50,6 +50,7 @@ public class GlucoseWidget extends AppWidgetProvider {
 
     @Override
     public void onUpdate(final Context context, final AppWidgetManager manager, final int[] ids) {
+        WidgetUpdateService.keepRunning();
         final PowerManager.WakeLock wakeLock = JoH.getWakeLock("xdrip-glucose-widget", 20000);
         try {
             for (final int id : ids) update(context, manager, id, manager.getAppWidgetOptions(id));

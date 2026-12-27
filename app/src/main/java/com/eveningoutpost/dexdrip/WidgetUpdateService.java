@@ -20,7 +20,14 @@ public class WidgetUpdateService extends Service {
 
     private static final Class<?>[] WIDGETS = {xDripWidget.class, xDripWidgetExtended.class, GlucoseWidget.class};
 
+    private static volatile boolean running = false;
+
     private boolean isRegistered = false;
+
+    /** Starts the minute by minute refresh if it has stopped, so a widget can't keep showing an old age. */
+    public static void keepRunning() {
+        if (!running) staticRefreshWidgets();
+    }
 
     public static void staticRefreshWidgets()
     {
@@ -62,6 +69,7 @@ public class WidgetUpdateService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        running = true;
         PowerManager pm = (PowerManager) getSystemService(Service.POWER_SERVICE);
         Log.d(TAG, "onCreate");
         if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && pm.isInteractive()) ||
@@ -103,6 +111,7 @@ public class WidgetUpdateService extends Service {
     @Override
     public void onDestroy() {
         super.onDestroy();
+        running = false;
         if (broadcastReceiver != null) {
             unregisterReceiver(broadcastReceiver);
             isRegistered = false;

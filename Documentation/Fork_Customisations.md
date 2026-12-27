@@ -264,6 +264,7 @@ These are fixes to existing xDrip behaviour, as opposed to new features.
 | 25 Dec 2026 | Reminder doses | An automatic dose could be logged long after it was due. | More than an hour late, the reminder asks instead of logging. |
 | 25 Dec 2026 | Insulin on board | A dose with an unknown insulin name broke the calculation. | It counts as bolus insulin. |
 | 27 Dec 2026 | Lock screen chart | The line used the number's colours, not the main chart's. | It uses the main chart's high, in range and low line colours. |
+| 27 Dec 2026 | Home screen widgets | After the app restarted, the minute by minute refresh only began with the next reading. If none came, an old reading kept its first age, such as "1 min ago". | The refresh is checked at each app start and by the regular missed reading check (`WidgetUpdateService.keepRunning`). |
 
 ---
 
