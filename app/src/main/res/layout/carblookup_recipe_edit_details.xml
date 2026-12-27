@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Template name + edit/delete icons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="8dp">
+
+        <EditText
+            android:id="@+id/recipeNameEditText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="textCapSentences"
+            android:hint="@string/carblookup_recipe_name_hint"
+            android:textSize="16sp" />
+
+        <ImageButton
+            android:id="@+id/editTitleButton"
+            android:layout_width="@dimen/look_touch"
+            android:layout_height="@dimen/look_touch"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/carblookup_context_edit"
+            android:src="@drawable/look_ic_edit"
+            android:visibility="gone" />
+
+        <ImageButton
+            android:id="@+id/deleteTemplateButton"
+            android:layout_width="@dimen/look_touch"
+            android:layout_height="@dimen/look_touch"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/carblookup_context_delete"
+            android:scaleType="centerInside"
+            android:src="@drawable/look_ic_delete"
+            android:visibility="gone" />
+
+    </LinearLayout>
+
+    <!-- Carbs summary row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:layout_marginBottom="8dp">
+
+        <TextView
+            android:id="@+id/totalCarbsTextView"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/carblookup_total_per_portion_default"
+            android:textSize="15sp"
+            android:textColor="@color/look_carbs"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+    <!-- Portions + Meal time row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginBottom="4dp">
+
+        <EditText
+            android:id="@+id/portionCountEditText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:inputType="numberDecimal"
+            android:hint="@string/carblookup_portions_label"
+            android:layout_marginEnd="8dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/carblookup_meal_time_label"
+            android:textSize="14sp"
+            android:layout_marginEnd="8dp" />
+
+        <Spinner
+            android:id="@+id/mealTimeSpinner"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+    </LinearLayout>
+
+    <!-- Notes -->
+    <EditText
+        android:id="@+id/recipeNotesEditText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textMultiLine|textCapSentences"
+        android:maxLines="3"
+        android:hint="@string/carblookup_notes_hint"
+        android:layout_marginBottom="8dp" />
+
+</merge>

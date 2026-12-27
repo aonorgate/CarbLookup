@@ -34,10 +34,14 @@ import com.eveningoutpost.dexdrip.carblookup.model.RecipeItem;
 import com.eveningoutpost.dexdrip.carblookup.standard.StandardCarbItem;
 import com.eveningoutpost.dexdrip.carblookup.utils.GiLookupTable;
 import com.eveningoutpost.dexdrip.models.JoH;
+import com.eveningoutpost.dexdrip.models.UserError;
+import com.google.gson.Gson;
+import com.google.gson.JsonParseException;
 import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
@@ -52,6 +56,8 @@ public class RecipeEditActivity extends AppCompatActivity {
     static final String EXTRA_SEED_ITEM_WEIGHT_GRAMS = "SEED_ITEM_WEIGHT_GRAMS";
     static final String EXTRA_SEED_ITEM_CARBS_GRAMS = "SEED_ITEM_CARBS_GRAMS";
     static final String EXTRA_SEED_GI_ESTIMATES = "SEED_GI_ESTIMATES";
+    private static final String STATE_ITEMS = "carblookup_recipe_items";
+    private static final String STATE_EDITING_INDEX = "carblookup_recipe_editing_index";
     private static final int REQUEST_CAMERA_PERMISSION = 1001;
     private static final int REQUEST_PRODUCT_DETAIL = 1002;
     static final int REQUEST_ITEM_SEARCH = 1003;
@@ -147,6 +153,33 @@ public class RecipeEditActivity extends AppCompatActivity {
             loadSeedItemsFromIntent();
             updateTotalCarbs();
         }
+        restoreItems(savedInstanceState);
+    }
+
+    /** Keeps the ingredients through rotation, and when Android closes the app behind the scanner. */
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_ITEMS, new Gson().toJson(items.toArray(new RecipeItem[0])));
+        outState.putInt(STATE_EDITING_INDEX, editingItemIndex);
+    }
+
+    private void restoreItems(Bundle state) {
+        String json = state != null ? state.getString(STATE_ITEMS) : null;
+        if (json == null) {
+            return;
+        }
+        try {
+            List<RecipeItem> saved = Arrays.asList(new Gson().fromJson(json, RecipeItem[].class));
+            items.clear();
+            items.addAll(saved);
+            int index = state.getInt(STATE_EDITING_INDEX, -1);
+            editingItemIndex = index < items.size() ? index : -1;
+        } catch (JsonParseException e) {
+            UserError.Log.e("RecipeEditActivity", "Could not restore the ingredients: " + e);
+        }
+        itemAdapter.notifyDataSetChanged();
+        updateTotalCarbs();
     }
 
     static Intent newRecipeWithItems(Context context, List<RecipeItem> seedItems) {

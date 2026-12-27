@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Save button pinned above ingredient actions -->
+    <Button
+        android:id="@+id/saveRecipeButton"
+        style="@style/LookFixedButton"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/look_touch"
+        android:layout_marginTop="10dp"
+        android:text="@string/carblookup_save_recipe" />
+
+    <!-- Add ingredient buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/addItemButton"
+            style="@style/LookFixedButton"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/look_touch"
+            android:layout_weight="1"
+            android:text="@string/carblookup_scan_barcode" />
+
+        <Button
+            android:id="@+id/addManualItemButton"
+            style="@style/LookFixedButton"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/look_touch"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="@string/carblookup_manual_entry" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/itemSearchButton"
+            style="@style/LookFixedButton"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/look_touch"
+            android:layout_weight="1"
+            android:text="@string/carblookup_item_search" />
+
+        <Button
+            android:id="@+id/commonFoodsButton"
+            style="@style/LookFixedButton"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/look_touch"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:text="@string/carblookup_common_foods" />
+
+    </LinearLayout>
+
+</merge>
