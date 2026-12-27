@@ -6,15 +6,13 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
-import android.content.Intent;
+import android.app.AlertDialog;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.EditText;
-import android.widget.RadioGroup;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
 import com.activeandroid.query.Select;
-import com.eveningoutpost.dexdrip.PhoneKeypadInputActivity;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
 import com.eveningoutpost.dexdrip.models.JoH;
@@ -26,7 +24,8 @@ import org.junit.Before;
 import org.junit.Test;
 import org.robolectric.Robolectric;
 import org.robolectric.android.controller.ActivityController;
-import org.robolectric.shadows.ShadowActivity;
+import org.robolectric.shadows.ShadowAlertDialog;
+import org.robolectric.shadows.ShadowLooper;
 
 import java.util.List;
 
@@ -37,6 +36,7 @@ public class DoseLogActivityTest extends RobolectricTestWithConfig {
     @Before
     public void clear() {
         MealHistoryFixture.reset();
+        ShadowAlertDialog.reset();
     }
 
     @After
@@ -53,34 +53,47 @@ public class DoseLogActivityTest extends RobolectricTestWithConfig {
                 DoseLogActivity.intent(xdrip.getAppContext(), mealTime)).setup().get();
     }
 
-    private static ShadowActivity.IntentForResult enter(final DoseLogActivity activity, final double units) {
-        final ShadowActivity.IntentForResult popup = shadowOf(activity).getNextStartedActivityForResult();
-        shadowOf(activity).clearNextStartedActivities();
-        shadowOf(activity).receiveResult(popup.intent, Activity.RESULT_OK, new Intent()
-                .putExtra(PhoneKeypadInputActivity.EXTRA_DOSE_INSULINS, new String[]{RAPID})
-                .putExtra(PhoneKeypadInputActivity.EXTRA_DOSE_UNITS, new double[]{units}));
-        return popup;
+    private static void enter(final DoseLogActivity activity, final String units) {
+        final ViewGroup rows = activity.findViewById(R.id.entryAmounts);
+        for (int i = 0; i < rows.getChildCount(); i++) {
+            final ViewGroup row = (ViewGroup) rows.getChildAt(i);
+            for (int j = 0; j < row.getChildCount(); j++) {
+                if (((TextView) row.getChildAt(j)).getText().toString().equals(units)) row.getChildAt(j).performClick();
+            }
+        }
+    }
+
+    private static void log(final DoseLogActivity activity) {
+        activity.findViewById(R.id.entryLogButton).performClick();
+        final AlertDialog question = ShadowAlertDialog.getLatestAlertDialog(); // yesterday, just after midnight
+        if (question != null && question.isShowing()) question.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        ShadowLooper.idleMainLooper();
+    }
+
+    private static String text(final Activity activity, final int view) {
+        return ((TextView) activity.findViewById(view)).getText().toString();
     }
 
     @Test
-    public void popupStartsEmptyAndNothingIsSavedBeforeLog() {
+    public void opensEmptyAndNothingIsSavedBeforeLog() {
         final DoseLogActivity activity = open(0);
-        final ShadowActivity.IntentForResult popup = enter(activity, 6);
-        assertThat(popup.intent.getBooleanExtra(PhoneKeypadInputActivity.EXTRA_DOSE_ONLY, false)).isTrue();
-        assertThat(popup.intent.hasExtra(PhoneKeypadInputActivity.EXTRA_DOSE_UNITS)).isFalse();
-        assertThat(((TextView) activity.findViewById(R.id.doseTextView)).getText().toString()).isEqualTo("6 U " + RAPID);
+        assertThat(activity.findViewById(R.id.entryTabs).getVisibility()).isEqualTo(View.GONE);
+        assertThat(activity.findViewById(R.id.timeStepper).getVisibility()).isEqualTo(View.VISIBLE);
+        assertThat(activity.findViewById(R.id.entryLogButton).isEnabled()).isFalse();
+        enter(activity, "6");
+        assertThat(text(activity, R.id.entryLogButton)).startsWith("Log 6 U ");
         assertThat(treatments()).isEmpty();
-        activity.findViewById(R.id.doseCancelButton).performClick();
+        activity.onBackPressed();
         assertThat(activity.isFinishing()).isTrue();
         assertThat(treatments()).isEmpty();
     }
 
     @Test
-    public void doubleTapLogsOnce() {
+    public void oneTapLogsOnce() {
         final DoseLogActivity activity = open(0);
-        enter(activity, 6);
-        activity.findViewById(R.id.doseLogButton).performClick();
-        activity.findViewById(R.id.doseLogButton).performClick();
+        enter(activity, "6");
+        activity.findViewById(R.id.entryLogButton).performClick();
+        activity.findViewById(R.id.entryLogButton).performClick();
         assertThat(treatments()).hasSize(1);
         assertThat(treatments().get(0).insulin).isEqualTo(6.0);
         assertThat(Math.abs(treatments().get(0).timestamp - now)).isLessThan(MINUTE);
@@ -89,27 +102,14 @@ public class DoseLogActivityTest extends RobolectricTestWithConfig {
     }
 
     @Test
-    public void closingThePopupClosesTheBox() {
-        final DoseLogActivity activity = open(0);
-        shadowOf(activity).receiveResult(shadowOf(activity).getNextStartedActivityForResult().intent,
-                Activity.RESULT_CANCELED, null);
-        assertThat(activity.isFinishing()).isTrue();
-    }
-
-    @Test
     public void startsAtTheMealTimeAndCanBeChanged() {
         final long mealTime = now - 25 * MINUTE;
         final DoseLogActivity activity = open(mealTime);
-        enter(activity, 6);
-        final EditText time = activity.findViewById(R.id.logTimeEditText);
-        final RadioGroup choices = activity.findViewById(R.id.logTimeChoices);
-        assertThat(time.getText().toString()).isEqualTo(ClockTime.format(mealTime));
-        assertThat(choices.getCheckedRadioButtonId()).isEqualTo(View.NO_ID);
-
-        choices.check(R.id.logTime15);
-        assertThat(time.getText().toString()).isEmpty();
-        assertThat(choices.getCheckedRadioButtonId()).isEqualTo(R.id.logTime15);
-        activity.findViewById(R.id.doseLogButton).performClick();
+        assertThat(text(activity, R.id.timeStepperValue)).startsWith(ClockTime.format(mealTime));
+        enter(activity, "6");
+        activity.findViewById(R.id.timeStepperForward).performClick();
+        activity.findViewById(R.id.timeStepperForward).performClick();
+        log(activity);
         assertThat(Math.abs(treatments().get(0).timestamp - (now - 15 * MINUTE))).isLessThan(MINUTE);
     }
 
@@ -117,19 +117,9 @@ public class DoseLogActivityTest extends RobolectricTestWithConfig {
     public void keepsTheMealTimeWhenUnchanged() {
         final long mealTime = now - 25 * MINUTE;
         final DoseLogActivity activity = open(mealTime);
-        enter(activity, 6);
-        activity.findViewById(R.id.doseLogButton).performClick();
+        enter(activity, "6");
+        log(activity);
         assertThat(treatments().get(0).timestamp).isEqualTo(mealTime + MealLogService.DOSE_OFFSET_MS);
-    }
-
-    @Test
-    public void refusesABadTime() {
-        final DoseLogActivity activity = open(0);
-        enter(activity, 6);
-        ((EditText) activity.findViewById(R.id.logTimeEditText)).setText("25:00");
-        activity.findViewById(R.id.doseLogButton).performClick();
-        assertThat(treatments()).isEmpty();
-        assertThat(activity.isFinishing()).isFalse();
     }
 
     @Test
@@ -138,38 +128,31 @@ public class DoseLogActivityTest extends RobolectricTestWithConfig {
         MealHistoryFixture.dose(logged, 5, RAPID);
         MealHistoryFixture.dose(now - 45 * MINUTE, 3, RAPID);
         final DoseLogActivity activity = open(0);
-        enter(activity, 6);
-        final TextView line = activity.findViewById(R.id.alreadyLoggedTextView);
-        assertThat(line.getVisibility()).isEqualTo(View.VISIBLE);
-        assertThat(line.getText().toString()).isEqualTo("Already logged: 5 U at " + ClockTime.format(logged));
+        assertThat(activity.findViewById(R.id.alreadyLoggedTextView).getVisibility()).isEqualTo(View.VISIBLE);
+        assertThat(text(activity, R.id.alreadyLoggedTextView)).isEqualTo("Already logged: 5 U at " + ClockTime.format(logged));
 
         // for a meal, any dose that would count for it
-        final DoseLogActivity forMeal = open(now - 20 * MINUTE);
-        enter(forMeal, 6);
-        assertThat(((TextView) forMeal.findViewById(R.id.alreadyLoggedTextView)).getText().toString())
-                .startsWith("Already logged: 3 U at ");
+        assertThat(text(open(now - 20 * MINUTE), R.id.alreadyLoggedTextView)).startsWith("Already logged: 3 U at ");
     }
 
     @Test
     public void noRecentDose_saysNothing() {
         MealHistoryFixture.dose(now - 31 * MINUTE, 5, RAPID);
-        final DoseLogActivity activity = open(0);
-        enter(activity, 6);
-        assertThat(activity.findViewById(R.id.alreadyLoggedTextView).getVisibility()).isEqualTo(View.GONE);
+        assertThat(open(0).findViewById(R.id.alreadyLoggedTextView).getVisibility()).isEqualTo(View.GONE);
     }
 
     @Test
-    public void doseSurvivesRotation() {
+    public void doseAndTimeSurviveRotation() {
+        final long mealTime = now - 25 * MINUTE;
         final ActivityController<DoseLogActivity> first = Robolectric.buildActivity(DoseLogActivity.class,
-                DoseLogActivity.intent(xdrip.getAppContext(), 0)).setup();
-        enter(first.get(), 6);
-        ((RadioGroup) first.get().findViewById(R.id.logTimeChoices)).check(R.id.logTime30);
+                DoseLogActivity.intent(xdrip.getAppContext(), mealTime)).setup();
+        enter(first.get(), "6");
+        first.get().findViewById(R.id.timeStepperBack).performClick();
         final Bundle state = new Bundle();
         first.saveInstanceState(state);
         final DoseLogActivity activity = Robolectric.buildActivity(DoseLogActivity.class,
-                DoseLogActivity.intent(xdrip.getAppContext(), 0)).setup(state).get();
-        assertThat(shadowOf(activity).getNextStartedActivityForResult()).isNull();
-        activity.findViewById(R.id.doseLogButton).performClick();
+                DoseLogActivity.intent(xdrip.getAppContext(), mealTime)).setup(state).get();
+        log(activity);
         assertThat(Math.abs(treatments().get(0).timestamp - (now - 30 * MINUTE))).isLessThan(MINUTE);
     }
 }

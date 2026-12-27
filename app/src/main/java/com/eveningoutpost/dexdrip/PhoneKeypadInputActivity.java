@@ -4,641 +4,502 @@ import static com.eveningoutpost.dexdrip.Home.startHomeWithExtra;
 
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.graphics.Color;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.util.DisplayMetrics;
-import android.util.Log;
+import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.Button;
-import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.eveningoutpost.dexdrip.models.JoH;
-import com.eveningoutpost.dexdrip.utilitymodels.PersistentStore;
-import com.eveningoutpost.dexdrip.utilitymodels.Pref;
+import androidx.annotation.ColorRes;
+import androidx.core.content.ContextCompat;
+
+import com.eveningoutpost.dexdrip.carblookup.EntryLimits;
+import com.eveningoutpost.dexdrip.carblookup.Look;
+import com.eveningoutpost.dexdrip.carblookup.TimeStepper;
 import com.eveningoutpost.dexdrip.insulin.Insulin;
 import com.eveningoutpost.dexdrip.insulin.InsulinManager;
 import com.eveningoutpost.dexdrip.insulin.MultipleInsulins;
+import com.eveningoutpost.dexdrip.models.InsulinInjection;
+import com.eveningoutpost.dexdrip.models.JoH;
+import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.wearintegration.WatchUpdaterService;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-
 
 /**
- * Adapted from WearDialer which is:
- * <p/>
- * Confirmed as in the public domain by Kartik Arora who also maintains the
- * Potato Library: http://kartikarora.me/Potato-Library
+ * The window for entering insulin, carbs and a blood test. Usual amounts take one tap, and a keypad
+ * is there for the rest. It always opens empty, on rapid insulin, at now. The amounts offered are
+ * the same every time: none is ever suggested.
  */
-
-// jamorham xdrip plus
-
 public class PhoneKeypadInputActivity extends BaseActivity {
 
-    private TextView mDialTextView;
-    private Button zeroButton, oneButton, twoButton, threeButton, fourButton, fiveButton,
-            sixButton, sevenButton, eightButton, nineButton, starButton, backSpaceButton, multiButton1, multiButton2, multiButton3;
-    private ImageButton callImageButton, backspaceImageButton, insulintabbutton, carbstabbutton,
-            bloodtesttabbutton, timetabbutton, speakbutton;
-
-    private static String currenttab = "insulin-1";
-    private static final String LAST_TAB_STORE = "phone-keypad-treatment-last-tab";
-    private static final String TAG = "KeypadInput";
-    private static Map<String, String> values = new HashMap<String, String>();
-
-    // Dose-only mode (fork): opened from the meal page, hands the dose back as the activity
-    // result and never logs it. It has its own values so it can't mix with a half-typed treatment.
+    /** Opened from the meal page: only insulin, handed back as the activity result and never logged. */
     public static final String EXTRA_DOSE_ONLY = "dose_only";
     public static final String EXTRA_DOSE_INSULINS = "dose_insulins"; // String[]
     public static final String EXTRA_DOSE_UNITS = "dose_units"; // double[], same order
-    private static Map<String, String> doseValues = new HashMap<String, String>();
-    private boolean doseOnly = false;
-    private String bgUnits;
-    private Insulin insulinProfile1 = null;
-    private Insulin insulinProfile2 = null;
-    private Insulin insulinProfile3 = null;
-    private LinearLayout insulinTypesSection = null;
 
-    private final boolean multipleInsulins = MultipleInsulins.isEnabled();
+    private static final String STATE_AMOUNTS = "entry_amounts";
+    private static final String STATE_SHOWN = "entry_shown";
+    private static final String STATE_KEYPAD = "entry_keypad";
+
+    private static final String INSULIN = "insulin-"; // followed by 1, 2 or 3
+    private static final String CARBS = "carbs";
+    private static final String BLOOD = "bloodtest";
+    private static final int MAX_INSULINS = 3;
+    private static final int MAX_LENGTH = 5;
+
+    private static final int[] RAPID_AMOUNTS = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12};
+    private static final int[] CARB_AMOUNTS = {5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 100};
+    private static final int AMOUNTS_PER_ROW = 4;
+
+    private static final int[] INSULIN_BUTTONS = {R.id.multi_button1, R.id.multi_button2, R.id.multi_button3};
+    private static final int[] DIGITS = {R.id.zero_button, R.id.one_button, R.id.two_button, R.id.three_button,
+            R.id.four_button, R.id.five_button, R.id.six_button, R.id.seven_button, R.id.eight_button, R.id.nine_button};
+
+    private HashMap<String, String> amounts = new HashMap<>(); // as typed, with a dot for decimals
+    private String shown;
+    private boolean keypad; // in place of the usual amounts
+    private boolean submitted;
+
+    private final Insulin[] insulins = new Insulin[MAX_INSULINS];
+    private final Button[] amountButtons = new Button[RAPID_AMOUNTS.length];
+    private Button otherAmount;
+    private Button logButton;
+    protected TimeStepper time;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.keypad_activity_phone);
-        DisplayMetrics dm = new DisplayMetrics();
-        getWindowManager().getDefaultDisplay().getMetrics(dm);
+    @SuppressWarnings("unchecked")
+    protected void onCreate(final Bundle state) {
+        super.onCreate(state);
+        setContentView(R.layout.entry_window);
+        placeWindow();
 
-        int width = dm.widthPixels;
-        int height = dm.heightPixels;
-        final int refdpi = 320;
-        Log.d(TAG, "Width height: " + width + " " + height + " DPI:" + dm.densityDpi);
-        // a little wider than upstream's 520 so the header and insulin names fit (fork)
-        getWindow().setLayout((int) Math.min(((620 * dm.densityDpi) / refdpi), width * 0.92), (int) Math.min((650 * dm.densityDpi) / refdpi, height));
-        getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-        WindowManager.LayoutParams lp = getWindow().getAttributes();
-        lp.dimAmount = 0.5f;
-
-        insulinProfile1 = InsulinManager.getProfile(0);
-        insulinProfile2 = InsulinManager.getProfile(1);
-        insulinProfile3 = InsulinManager.getProfile(2);
-
-        doseOnly = getIntent().getBooleanExtra(EXTRA_DOSE_ONLY, false);
-        if (doseOnly) {
-            currenttab = "insulin-1";
-            if (savedInstanceState == null) loadDoseValues();
+        final int count = MultipleInsulins.isEnabled() ? MAX_INSULINS : 1;
+        for (int i = 0; i < count; i++) insulins[i] = InsulinManager.getProfile(i);
+        shown = firstRapid();
+        if (state != null) {
+            amounts = (HashMap<String, String>) state.getSerializable(STATE_AMOUNTS);
+            shown = state.getString(STATE_SHOWN);
+            keypad = state.getBoolean(STATE_KEYPAD);
+        } else if (insulinOnly()) {
+            loadDose();
         }
 
+        logButton = findViewById(R.id.entryLogButton);
+        logButton.setOnClickListener(v -> onLog());
+        findViewById(R.id.insulintabbutton).setOnClickListener(v -> show(firstRapid()));
+        findViewById(R.id.carbstabbutton).setOnClickListener(v -> show(CARBS));
+        findViewById(R.id.bloodtesttabbutton).setOnClickListener(v -> show(BLOOD));
+        for (int i = 0; i < MAX_INSULINS; i++) {
+            final String field = INSULIN + (i + 1);
+            findViewById(INSULIN_BUTTONS[i]).setOnClickListener(v -> show(field));
+        }
+        buildAmounts();
+        for (int i = 0; i < DIGITS.length; i++) {
+            final String digit = String.valueOf(i);
+            findViewById(DIGITS[i]).setOnClickListener(v -> type(digit));
+        }
+        findViewById(R.id.star_button).setOnClickListener(v -> type("."));
+        findViewById(R.id.backspace_button).setOnClickListener(v -> {
+            final String amount = amount(shown);
+            if (!amount.isEmpty()) setAmount(amount.substring(0, amount.length() - 1));
+        });
+        findViewById(R.id.backspace_button).setOnLongClickListener(v -> {
+            setAmount("");
+            return true;
+        });
+
+        final View speak = findViewById(R.id.btnKeypadSpeak);
+        speak.setOnClickListener(v -> openHome(Home.START_SPEECH_RECOGNITION));
+        speak.setOnLongClickListener(v -> {
+            openHome(Home.START_TEXT_RECOGNITION);
+            return true;
+        });
+        if (insulinOnly()) {
+            speak.setVisibility(View.GONE);
+            findViewById(R.id.entryTabs).setVisibility(View.GONE);
+            findViewById(R.id.entryHeading).setVisibility(View.VISIBLE);
+            ((TextView) findViewById(R.id.entryTitle)).setText(heading());
+        }
+        time = new TimeStepper(this, state, this::update);
+        if (!hasTime()) findViewById(R.id.timeStepper).setVisibility(View.GONE);
+        update();
+    }
+
+    /** At the bottom of the screen, as large as it needs to be and no larger. */
+    private void placeWindow() {
+        final DisplayMetrics screen = getResources().getDisplayMetrics();
+        final boolean wide = screen.widthPixels > screen.heightPixels;
+        final int width = Math.round(Math.min((wide ? 760 : 420) * screen.density, screen.widthPixels * 0.96f));
+        final int height = Math.round(Math.min((wide ? 420 : hasTime() ? 660 : 540) * screen.density,
+                screen.heightPixels * 0.97f));
+        getWindow().setLayout(width, height);
+        getWindow().setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        final WindowManager.LayoutParams window = getWindow().getAttributes();
+        window.y = Math.round(6 * screen.density);
+        window.dimAmount = 0.5f;
+        getWindow().setAttributes(window);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+    }
 
-        mDialTextView = (TextView) findViewById(R.id.dialed_no_textview);
-        zeroButton = (Button) findViewById(R.id.zero_button);
-        oneButton = (Button) findViewById(R.id.one_button);
-        twoButton = (Button) findViewById(R.id.two_button);
-        threeButton = (Button) findViewById(R.id.three_button);
-        fourButton = (Button) findViewById(R.id.four_button);
-        fiveButton = (Button) findViewById(R.id.five_button);
-        sixButton = (Button) findViewById(R.id.six_button);
-        sevenButton = (Button) findViewById(R.id.seven_button);
-        eightButton = (Button) findViewById(R.id.eight_button);
-        nineButton = (Button) findViewById(R.id.nine_button);
-        starButton = (Button) findViewById(R.id.star_button);
-        backSpaceButton = (Button) findViewById(R.id.backspace_button);
-        insulinTypesSection = (LinearLayout) findViewById(R.id.insulinTypesSection);
-        multiButton1 = (Button) findViewById(R.id.multi_button1);
-        multiButton2 = (Button) findViewById(R.id.multi_button2);
-        multiButton3 = (Button) findViewById(R.id.multi_button3);
-        // callImageButton = (ImageButton) stub.findViewById(R.id.call_image_button);
-        // backspaceImageButton = (ImageButton) stub.findViewById(R.id.backspace_image_button);
+    // what differs between the window's uses
 
-        insulintabbutton = (ImageButton) findViewById(R.id.insulintabbutton);
-        bloodtesttabbutton = (ImageButton) findViewById(R.id.bloodtesttabbutton);
-        timetabbutton = (ImageButton) findViewById(R.id.timetabbutton);
-        carbstabbutton = (ImageButton) findViewById(R.id.carbstabbutton);
-        speakbutton = (ImageButton) findViewById(R.id.btnKeypadSpeak);
+    /** Only insulin, with a heading in place of the three buttons. */
+    protected boolean insulinOnly() {
+        return getIntent().getBooleanExtra(EXTRA_DOSE_ONLY, false);
+    }
 
-        mDialTextView.setText("");
+    protected boolean hasTime() {
+        return !insulinOnly();
+    }
 
-        mDialTextView.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                submitAll();
-            }
-        });
+    protected String heading() {
+        return getString(R.string.carblookup_insulin_with_meal);
+    }
 
-        zeroButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                appCurrent("0");
-            }
-        });
+    /** What the button at the bottom will do with these amounts. */
+    protected String logLabel(final String amounts) {
+        if (insulinOnly()) return getString(R.string.carblookup_add_to_meal_format, amounts);
+        return getString(logsAtOnce() ? R.string.carblookup_log_format : R.string.carblookup_check_format, amounts);
+    }
 
-        //zeroButton.setOnLongClickListener(new View.OnLongClickListener() {
-        //    @Override
-        //    public boolean onLongClick(View v) {
-        //        mDialTextView.setText(mDialTextView.getText() + "+");
-        //        return true;
-        //    }
-        //});
+    /** False when the chart screen shows the amounts to be approved first. */
+    private boolean logsAtOnce() {
+        return false;
+    }
 
-        oneButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                appCurrent("1");
-            }
-        });
-
-        twoButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                appCurrent("2");
-            }
-        });
-
-        threeButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                appCurrent("3");
-            }
-        });
-
-        fourButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                appCurrent("4");
-            }
-        });
-
-        fiveButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                appCurrent("5");
-            }
-        });
-
-        sixButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                appCurrent("6");
-            }
-        });
-
-        sevenButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                appCurrent("7");
-            }
-        });
-
-        eightButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                appCurrent("8");
-            }
-        });
-
-        nineButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                appCurrent("9");
-            }
-        });
-
-        multiButton1.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                currenttab = currenttab.split("-")[0] + "-1";
-                updateTab();
-            }
-        });
-
-        multiButton2.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                currenttab = currenttab.split("-")[0] + "-2";
-                updateTab();
-            }
-        });
-
-        multiButton3.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                currenttab = currenttab.split("-")[0] + "-3";
-                updateTab();
-            }
-        });
-
-        starButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (!getValue(currenttab).contains(".")) appCurrent(".");
-            }
-        });
-
-        speakbutton.setOnClickListener(
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        startHomeWithExtra(getApplicationContext(), Home.START_SPEECH_RECOGNITION, "ok");
-                        finish();
-                    }
-                });
-        speakbutton.setOnLongClickListener(
-                new View.OnLongClickListener() {
-                    @Override
-                    public boolean onLongClick(View v) {
-                        startHomeWithExtra(getApplicationContext(), Home.START_TEXT_RECOGNITION, "ok");
-                        finish();
-                        return true;
-                    }
-                });
-
-        //hashButton.setOnClickListener(new View.OnClickListener() {
-        //    @Override
-        //    public void onClick(View v) {
-        //        mDialTextView.setText(mDialTextView.getText() + "#");
-        //    }
-        //});
-
-        backSpaceButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                appBackSpace();
-            }
-        });
-        backSpaceButton.setOnLongClickListener(new View.OnLongClickListener() {
-            @Override
-            public boolean onLongClick(View v) {
-                currentValues().put(currenttab, "");
-                updateTab();
-                return true;
-            }
-        });
-
-        bloodtesttabbutton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                currenttab = "bloodtest";
-                updateTab();
-            }
-        });
-        insulintabbutton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                currenttab = "insulin-1";
-                updateTab();
-            }
-        });
-        carbstabbutton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                currenttab = "carbs";
-                updateTab();
-            }
-        });
-        timetabbutton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                currenttab = "time";
-                updateTab();
-            }
-        });
-
-        if (Pref.getString("units", "mgdl").equals("mgdl")) {
-            bgUnits = "mg/dl";
+    /** Called once, with at least one amount entered. */
+    protected void submit() {
+        if (insulinOnly()) {
+            setResult(RESULT_OK, doseResult());
+            finish();
         } else {
-            bgUnits = "mmol/l";
+            sendToHome();
         }
-        if (doseOnly) {
-            // the meal page already has the carbs and time, and voice input would log straight away
-            bloodtesttabbutton.setVisibility(View.GONE);
-            carbstabbutton.setVisibility(View.GONE);
-            timetabbutton.setVisibility(View.GONE);
-            speakbutton.setVisibility(View.INVISIBLE);
-        }
-        updateTab();
     }
 
-    private Insulin[] insulinProfiles() {
-        return new Insulin[]{insulinProfile1, insulinProfile2, insulinProfile3};
+    /** To try again, after the amounts could not be logged. */
+    protected final void allowResubmit() {
+        submitted = false;
     }
 
-    // start from the dose already on the meal, if there is one
-    private void loadDoseValues() {
-        doseValues = new HashMap<String, String>();
-        final String[] insulins = getIntent().getStringArrayExtra(EXTRA_DOSE_INSULINS);
+    @Override
+    protected void onSaveInstanceState(final Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putSerializable(STATE_AMOUNTS, amounts);
+        state.putString(STATE_SHOWN, shown);
+        state.putBoolean(STATE_KEYPAD, keypad);
+        time.save(state);
+    }
+
+    // amounts
+
+    private String amount(final String field) {
+        final String amount = amounts.get(field);
+        return amount != null ? amount : "";
+    }
+
+    private double value(final String field) {
+        final String amount = amount(field);
+        try {
+            return amount.isEmpty() ? 0 : Double.parseDouble(amount);
+        } catch (NumberFormatException e) {
+            return 0; // only a dot so far
+        }
+    }
+
+    private void setAmount(final String amount) {
+        amounts.put(shown, amount);
+        update();
+    }
+
+    private void type(final String key) {
+        String amount = amount(shown);
+        if (key.equals(".")) {
+            if (amount.contains(".")) return;
+            if (amount.isEmpty()) amount = "0";
+        } else if (amount.equals("0")) {
+            amount = "";
+        }
+        if (amount.length() < MAX_LENGTH) setAmount(amount + key);
+    }
+
+    private void show(final String field) {
+        shown = field;
+        keypad = false;
+        update();
+    }
+
+    private String firstRapid() {
+        for (int i = 0; i < MAX_INSULINS; i++) {
+            if (insulins[i] != null && !isLongActing(i)) return INSULIN + (i + 1);
+        }
+        return INSULIN + 1;
+    }
+
+    private boolean isLongActing(final int insulin) {
+        return MultipleInsulins.isEnabled() && insulins[insulin] != null
+                && new InsulinInjection(insulins[insulin], 0).isBasal();
+    }
+
+    /** The amounts offered for what is shown, or none when it goes straight to the keypad. */
+    private int[] offered() {
+        if (shown.equals(CARBS)) return CARB_AMOUNTS;
+        if (shown.equals(BLOOD) || isLongActing(shownInsulin())) return new int[0];
+        return RAPID_AMOUNTS;
+    }
+
+    private boolean isInsulin() {
+        return shown.startsWith(INSULIN);
+    }
+
+    private int shownInsulin() {
+        return Integer.parseInt(shown.substring(INSULIN.length())) - 1;
+    }
+
+    /** All the insulins that have an amount, by position. */
+    private List<Integer> entered() {
+        final List<Integer> entered = new ArrayList<>();
+        for (int i = 0; i < MAX_INSULINS; i++) {
+            if (insulins[i] != null && value(INSULIN + (i + 1)) > 0) entered.add(i);
+        }
+        return entered;
+    }
+
+    private double units(final int insulin) {
+        return value(INSULIN + (insulin + 1));
+    }
+
+    private static String number(final double value) {
+        return new DecimalFormat("0.##").format(value);
+    }
+
+    /** e.g. "5 U Novorapid + 40 g carbs", or empty. */
+    private String describe() {
+        final List<String> parts = new ArrayList<>();
+        for (final int i : entered()) {
+            parts.add(getString(R.string.carblookup_units_format, number(units(i)))
+                    + (MultipleInsulins.isEnabled() ? " " + insulins[i].getName() : ""));
+        }
+        if (value(CARBS) > 0) parts.add(getString(R.string.carblookup_quick_log_carbs_format, number(value(CARBS))));
+        if (value(BLOOD) > 0) parts.add(getString(R.string.carblookup_blood_amount_format, number(value(BLOOD))));
+        return TextUtils.join(" + ", parts);
+    }
+
+    // the dose handed to and from the meal page
+
+    private void loadDose() {
+        final String[] names = getIntent().getStringArrayExtra(EXTRA_DOSE_INSULINS);
         final double[] units = getIntent().getDoubleArrayExtra(EXTRA_DOSE_UNITS);
-        if (insulins == null || units == null) return;
-        final DecimalFormat df = new DecimalFormat("0.###", new DecimalFormatSymbols(Locale.ENGLISH));
-        final Insulin[] profiles = insulinProfiles();
-        for (int i = 0; i < Math.min(insulins.length, units.length); i++) {
-            for (int p = 0; p < profiles.length; p++) {
-                if (profiles[p] != null && profiles[p].getName().equals(insulins[i])) {
-                    doseValues.put("insulin-" + (p + 1), df.format(units[i]));
+        if (names == null || units == null) return;
+        final DecimalFormat plain = new DecimalFormat("0.##", new DecimalFormatSymbols(Locale.ENGLISH));
+        for (int i = 0; i < Math.min(names.length, units.length); i++) {
+            for (int p = 0; p < MAX_INSULINS; p++) {
+                if (insulins[p] != null && insulins[p].getName().equals(names[i])) {
+                    amounts.put(INSULIN + (p + 1), plain.format(units[i]));
                 }
             }
         }
     }
 
-    private void returnDose() {
-        final Insulin[] profiles = insulinProfiles();
-        final List<String> insulins = new ArrayList<>();
-        final List<Double> amounts = new ArrayList<>();
-        for (int p = 0; p < (multipleInsulins ? profiles.length : 1); p++) {
-            final String tab = "insulin-" + (p + 1);
-            if (profiles[p] != null && isNonzeroValueInTab(tab)) {
-                insulins.add(profiles[p].getName());
-                amounts.add(Double.parseDouble(getValue(tab)));
-            }
+    protected final Intent doseResult() {
+        final List<Integer> entered = entered();
+        final String[] names = new String[entered.size()];
+        final double[] units = new double[entered.size()];
+        for (int i = 0; i < names.length; i++) {
+            names[i] = insulins[entered.get(i)].getName();
+            units[i] = units(entered.get(i));
         }
-        if (insulins.isEmpty()) return; // the tick can be tapped while hidden
-        final double[] units = new double[amounts.size()];
-        for (int i = 0; i < units.length; i++) units[i] = amounts.get(i);
-        setResult(RESULT_OK, new Intent()
-                .putExtra(EXTRA_DOSE_INSULINS, insulins.toArray(new String[0]))
-                .putExtra(EXTRA_DOSE_UNITS, units));
+        return new Intent().putExtra(EXTRA_DOSE_INSULINS, names).putExtra(EXTRA_DOSE_UNITS, units);
+    }
+
+    // logging
+
+    private void onLog() {
+        final String entered = describe();
+        if (submitted || entered.isEmpty()) return;
+        if (value(CARBS) > EntryLimits.MAX_CARBS) {
+            JoH.static_toast_long(getString(R.string.carblookup_meal_too_large, EntryLimits.MAX_CARBS));
+            return;
+        }
+        double rapid = 0;
+        for (final int i : entered()) {
+            if (!isLongActing(i)) rapid += units(i);
+        }
+        final List<String> questions = new ArrayList<>();
+        if (rapid > EntryLimits.largeDose()) {
+            questions.add(getString(R.string.carblookup_large_dose_question, number(rapid),
+                    number(EntryLimits.largeDose())));
+        }
+        if (value(CARBS) > EntryLimits.LARGE_CARBS) {
+            questions.add(getString(R.string.carblookup_confirm_large_meal, EntryLimits.LARGE_CARBS));
+        }
+        if (hasTime() && time.isYesterday()) {
+            questions.add(getString(R.string.carblookup_confirm_log_yesterday, format("HH:mm", time.timestamp())));
+        }
+        if (questions.isEmpty()) {
+            submitOnce();
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(logLabel(entered) + "?")
+                .setMessage(TextUtils.join("\n\n", questions))
+                .setPositiveButton(R.string.yes, (dialog, which) -> submitOnce())
+                .setNegativeButton(R.string.carblookup_cancel, null)
+                .show();
+    }
+
+    private void submitOnce() {
+        if (submitted) return;
+        submitted = true;
+        submit();
+    }
+
+    private static String format(final String pattern, final long timestamp) {
+        return new SimpleDateFormat(pattern, Locale.ENGLISH).format(timestamp);
+    }
+
+    /** The chart screen reads the same words it would hear by voice. */
+    private void sendToHome() {
+        final DecimalFormat df = new DecimalFormat("0.0#", new DecimalFormatSymbols(Locale.ENGLISH));
+        final StringBuilder words = new StringBuilder();
+        if (!time.isNow()) {
+            words.append(format("HH.mm", time.timestamp())).append(" time ");
+        }
+        if (value(BLOOD) > 0) words.append(value(BLOOD)).append(" blood ");
+        if (value(CARBS) > 0) words.append(JoH.roundDouble(value(CARBS), 2)).append(" g carbs ");
+        double units = 0;
+        for (final int i : entered()) {
+            if (MultipleInsulins.isEnabled()) {
+                words.append(df.format(units(i))).append(" ").append(insulins[i].getName()).append(" ");
+            }
+            units += units(i);
+        }
+        if (units > 0) words.append(df.format(units)).append(" units ");
+        startHomeWithExtra(this, WatchUpdaterService.WEARABLE_VOICE_PAYLOAD, words.toString());
         finish();
     }
 
-    private Map<String, String> currentValues() {
-        return doseOnly ? doseValues : values;
+    private void openHome(final String request) {
+        startHomeWithExtra(getApplicationContext(), request, "ok");
+        finish();
     }
 
-    public static void resetValues() {
-        values = new HashMap<String, String>();
+    // drawing
+
+    private void buildAmounts() {
+        final LinearLayout rows = findViewById(R.id.entryAmounts);
+        final int gap = getResources().getDimensionPixelSize(R.dimen.look_gap);
+        LinearLayout row = null;
+        for (int i = 0; i < amountButtons.length; i++) {
+            if (i % AMOUNTS_PER_ROW == 0) row = addRow(rows, i > 0 ? gap : 0);
+            final int position = i;
+            amountButtons[i] = addKey(row, i % AMOUNTS_PER_ROW > 0 ? gap : 0);
+            amountButtons[i].setOnClickListener(v -> {
+                final String amount = String.valueOf(offered()[position]);
+                setAmount(amount.equals(amount(shown)) ? "" : amount);
+            });
+        }
+        otherAmount = addKey(addRow(rows, gap), 0);
+        otherAmount.setAutoSizeTextTypeUniformWithConfiguration(10, 16, 1, TypedValue.COMPLEX_UNIT_SP);
+        otherAmount.setOnClickListener(v -> {
+            keypad = true;
+            setAmount("");
+        });
     }
 
-    private String getValue(String tab) {
-        final Map<String, String> values = currentValues();
-        if (values.containsKey(tab)) {
-            return values.get(tab);
-        } else {
-            values.put(tab, "");
-            return values.get(tab);
-        }
+    private LinearLayout addRow(final LinearLayout rows, final int gap) {
+        final LinearLayout row = new LinearLayout(this);
+        final LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1);
+        params.topMargin = gap;
+        rows.addView(row, params);
+        return row;
     }
 
-    private String appendValue(String tab, String append) {
-        final Map<String, String> values = currentValues();
-        values.put(tab, getValue(tab) + append);
-        return values.get(tab);
+    private Button addKey(final LinearLayout row, final int gap) {
+        final Button key = new Button(this, null, 0, R.style.LookKey);
+        final LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1);
+        params.setMarginStart(gap);
+        row.addView(key, params);
+        return key;
     }
 
-    private String appendCurrent(String append) {
-        String cval = getValue(currenttab);
-        if (cval.length() < 6) {
-            if ((cval.length() == 0) && (append.equals("."))) append = "0.";
-            return appendValue(currenttab, append);
-        } else {
-            return cval;
-        }
+    @ColorRes
+    private int colour() {
+        return isInsulin() ? R.color.look_insulin : shown.equals(CARBS) ? R.color.look_carbs : R.color.look_blood;
     }
 
-    private void appCurrent(String append) {
-        appendCurrent(append);
-        updateTab();
+    private String withUnit(final String amount) {
+        if (isInsulin()) return getString(R.string.carblookup_units_format, amount);
+        if (shown.equals(CARBS)) return getString(R.string.carblookup_grams_format_spaced, amount);
+        return amount + " " + (Pref.getString("units", "mgdl").equals("mgdl") ? "mg/dl" : "mmol/l");
     }
 
-    private void appBackSpace() {
-        String cval = getValue(currenttab);
-        if (cval.length() > 0) {
-            currentValues().put(currenttab, cval.substring(0, cval.length() - 1));
+    private void update() {
+        if (logButton == null || time == null) return;
+        Look.outline(findViewById(R.id.insulintabbutton), isInsulin(), R.color.look_insulin);
+        Look.outline(findViewById(R.id.carbstabbutton), shown.equals(CARBS), R.color.look_carbs);
+        Look.outline(findViewById(R.id.bloodtesttabbutton), shown.equals(BLOOD), R.color.look_blood);
+        final List<String> doses = new ArrayList<>();
+        for (final int i : entered()) doses.add(number(units(i)));
+        setText(R.id.insulintabbuttonValue, doses.isEmpty() ? "–"
+                : getString(R.string.carblookup_units_format, TextUtils.join(" + ", doses)));
+        setText(R.id.carbstabbuttonValue, value(CARBS) > 0
+                ? getString(R.string.carblookup_grams_format_spaced, number(value(CARBS))) : "–");
+        setText(R.id.bloodtesttabbuttonValue, value(BLOOD) > 0 ? number(value(BLOOD)) : "–");
+
+        final boolean chooseInsulin = isInsulin() && MultipleInsulins.isEnabled();
+        for (int i = 0; i < MAX_INSULINS; i++) {
+            final Button button = findViewById(INSULIN_BUTTONS[i]);
+            final String field = INSULIN + (i + 1);
+            button.setVisibility(chooseInsulin && insulins[i] != null ? View.VISIBLE : View.GONE);
+            if (insulins[i] == null) continue;
+            final String amount = amount(field);
+            button.setText(insulins[i].getName() + (amount.isEmpty() ? ""
+                    : "\n" + getString(R.string.carblookup_units_format, amount)));
+            Look.outline(button, field.equals(shown), R.color.look_insulin);
         }
-        updateTab();
+        final TextView amountView = findViewById(R.id.entryAmount);
+        final String amount = amount(shown);
+        amountView.setVisibility(chooseInsulin ? View.GONE : View.VISIBLE);
+        amountView.setText(withUnit(amount.isEmpty() ? "0" : amount));
+        amountView.setTextColor(ContextCompat.getColor(this, colour()));
+
+        final int[] offered = offered();
+        final boolean showKeypad = keypad || offered.length == 0;
+        findViewById(R.id.entryKeypad).setVisibility(showKeypad ? View.VISIBLE : View.GONE);
+        findViewById(R.id.entryAmounts).setVisibility(showKeypad ? View.GONE : View.VISIBLE);
+        for (int i = 0; i < offered.length; i++) {
+            amountButtons[i].setText(String.valueOf(offered[i]));
+            Look.fill(amountButtons[i], String.valueOf(offered[i]).equals(amount), colour());
+        }
+        final boolean another = value(shown) > 0
+                && Arrays.stream(offered).noneMatch(o -> String.valueOf(o).equals(amount));
+        otherAmount.setText(another ? getString(R.string.carblookup_change_amount_format, withUnit(amount))
+                : getString(R.string.carblookup_other_amount));
+        Look.fill(otherAmount, another, colour());
+
+        final String entered = describe();
+        logButton.setEnabled(!entered.isEmpty());
+        logButton.setText(entered.isEmpty() ? getString(R.string.carblookup_enter_amount) : logLabel(entered));
+        setFinishOnTouchOutside(entered.isEmpty()); // a stray tap must not lose what was entered
     }
 
-    private boolean isNonzeroValueInTab(String tab)
-    {
-        try
-        {
-            return (0 != Double.parseDouble(getValue(tab)));
-        }
-        catch(NumberFormatException e) { return false; }
-    }
-
-    private boolean isInvalidTime() {
-        String timeValue = getValue("time");
-        if (timeValue.length() == 0) return false; // No time value has been entered.  Then, there is nothing to reject.
-
-        // Normalize HHmm to HH.mm for validation
-        if (!timeValue.contains(".") && timeValue.length() >= 3) {
-            timeValue = timeValue.substring(0, timeValue.length() - 2) + "." + timeValue.substring(timeValue.length() - 2);
-        }
-
-        // Ensure time follows the [H]H.mm format strictly.
-        String[] parts = timeValue.split("\\.");
-        if (parts.length != 2 || parts[0].isEmpty() || parts[1].length() != 2) return true;
-
-        try {
-            int hours = Integer.parseInt(parts[0]);
-            int minutes = Integer.parseInt(parts[1]);
-            // Validate ranges: 0-23 hours and 0-59 minutes
-            return (hours < 0 || hours > 23 || minutes < 0 || minutes > 59);
-        } catch (NumberFormatException e) {
-            return true;
-        }
-    }
-
-    private void submitAll() {
-        if (doseOnly) {
-            returnDose();
-            return;
-        }
-
-        boolean nonzeroBloodValue = isNonzeroValueInTab("bloodtest");
-        boolean nonzeroCarbsValue = isNonzeroValueInTab("carbs");
-        boolean nonzeroInsulin1Value = isNonzeroValueInTab("insulin-1");
-        boolean nonzeroInsulin2Value = isNonzeroValueInTab("insulin-2");
-        boolean nonzeroInsulin3Value = isNonzeroValueInTab("insulin-3");
-
-        // The green tick is clickable even when it's hidden, so we might get here
-        // without valid data.  Ignore the click if input is incomplete
-        if (!nonzeroBloodValue && !nonzeroCarbsValue && !nonzeroInsulin1Value && !nonzeroInsulin2Value && !nonzeroInsulin3Value) {
-            Log.d(TAG, "All zero values in tabs - not processing button click");
-            return;
-        }
-
-        if (isInvalidTime()) {
-            new AlertDialog.Builder(this)
-                    .setTitle("Invalid time")
-                    .setMessage("Please enter a valid time or clear the time tab.")
-                    .setPositiveButton(android.R.string.ok, null)
-                    .show();
-            return;
-        }
-
-
-        // Add the dot to the time if it is missing
-        String timeValue = getValue("time");
-        if (timeValue.length() > 2 && !timeValue.contains(".")) {
-            timeValue = timeValue.substring(0, timeValue.length() - 2) + "." + timeValue.substring(timeValue.length() - 2);
-        }
-
-        String mystring = "";
-        double units = 0;
-        final DecimalFormat df = new DecimalFormat("0.0#", new DecimalFormatSymbols(Locale.ENGLISH));
-        if (timeValue.length() > 0) mystring += timeValue + " time ";
-        if (nonzeroBloodValue) mystring += getValue("bloodtest") + " blood ";
-        if (nonzeroCarbsValue) {
-            String carbValue = String.valueOf(JoH.roundDouble(JoH.tolerantParseDouble(getValue("carbs")), 2)); // Let's round the entered carb value to 2 decimal points
-            mystring += carbValue + " g carbs ";
-        }
-        if (nonzeroInsulin1Value && (insulinProfile1 != null))
-        {
-            double d = Double.parseDouble(getValue("insulin-1"));
-            if (multipleInsulins) {
-                mystring += df.format(d) + " " + insulinProfile1.getName() + " ";
-            }
-            units += d;
-        }
-        if (multipleInsulins) {
-            if (nonzeroInsulin2Value && (insulinProfile2 != null)) {
-                double d = Double.parseDouble(getValue("insulin-2"));
-                mystring += df.format(d) + " " + insulinProfile2.getName() + " ";
-                units += d;
-            }
-            if (nonzeroInsulin3Value && (insulinProfile3 != null)) {
-                double d = Double.parseDouble(getValue("insulin-3"));
-                mystring += df.format(d) + " " + insulinProfile3.getName() + " ";
-                units += d;
-            }
-        }
-        if (units > 0)
-            mystring += df.format(units) + " units ";
-
-        if (mystring.length() > 1) {
-            //SendData(this, WEARABLE_VOICE_PAYLOAD, mystring.getBytes(StandardCharsets.UTF_8));
-            resetValues();
-            //WatchUpdaterService.receivedText(this, mystring); // reuse watch handling function to send data to home
-            startHomeWithExtra(this, WatchUpdaterService.WEARABLE_VOICE_PAYLOAD, mystring); // send data to home directly
-            finish();
-        }
-    }
-
-    private void updateTab() {
-
-        final int offColor = Color.DKGRAY;
-        final int onColor = Color.RED;
-
-        insulintabbutton.setBackgroundColor(offColor);
-        carbstabbutton.setBackgroundColor(offColor);
-        timetabbutton.setBackgroundColor(offColor);
-        bloodtesttabbutton.setBackgroundColor(offColor);
-        insulinTypesSection.setVisibility(multipleInsulins ? View.VISIBLE : View.GONE);
-        multiButton1.setBackgroundColor(offColor);
-        multiButton2.setBackgroundColor(offColor);
-        multiButton3.setBackgroundColor(offColor);
-        multiButton1.setVisibility(View.INVISIBLE);
-        multiButton2.setVisibility(View.INVISIBLE);
-        multiButton3.setVisibility(View.INVISIBLE);
-        multiButton1.setEnabled(false);
-        multiButton2.setEnabled(false);
-        multiButton3.setEnabled(false);
-
-        String append = "";
-        switch (currenttab.split("-")[0]) {
-            case "insulin":
-                insulintabbutton.setBackgroundColor(onColor);
-                String insulinprofile = "";
-                if (insulinProfile1 != null) {
-                    multiButton1.setText(insulinProfile1.getName());
-                    multiButton1.setEnabled(true);
-                    multiButton1.setVisibility(View.VISIBLE);
-                } else
-                    multiButton1.setText("");
-                if (insulinProfile2 != null)
-                {
-                    multiButton2.setText(insulinProfile2.getName());
-                    multiButton2.setEnabled(true);
-                    multiButton2.setVisibility(View.VISIBLE);
-                } else
-                    multiButton2.setText("");
-                if (insulinProfile3 != null)
-                {
-                    multiButton3.setText(insulinProfile3.getName());
-                    multiButton3.setEnabled(true);
-                    multiButton3.setVisibility(View.VISIBLE);
-                } else
-                    multiButton3.setText("");
-                String multibutton = "";
-                if (currenttab.contains("-"))
-                    multibutton = currenttab.split("-")[1];
-                switch (multibutton) {
-                    case "1":
-                        multiButton1.setBackgroundColor(onColor);
-                        insulinprofile = insulinProfile1.getName();
-                        break;
-                    case "2":
-                        multiButton2.setBackgroundColor(onColor);
-                        if (insulinProfile2 == null)
-                        {
-                            currenttab = "insulin-1";
-                            updateTab();
-                        } else
-                            insulinprofile = insulinProfile2.getName();
-                        break;
-                    case "3":
-                        multiButton3.setBackgroundColor(onColor);
-                        if (insulinProfile3 == null)
-                        {
-                            currenttab = "insulin-2";
-                            updateTab();
-                        } else
-                            insulinprofile = insulinProfile3.getName();
-                        break;
-                }
-                append = " " +  getString(R.string.units) + (multipleInsulins ? (" " + insulinprofile) : "");
-                break;
-            case "carbs":
-                carbstabbutton.setBackgroundColor(onColor);
-                append = " g " + getString(R.string.carbs);
-                break;
-            case "bloodtest":
-                bloodtesttabbutton.setBackgroundColor(onColor);
-                append = " " + bgUnits;
-                break;
-            case "time":
-                timetabbutton.setBackgroundColor(onColor);
-                append = " " + getString(R.string.when);
-                break;
-        }
-        String value = getValue(currenttab);
-        mDialTextView.setText(value + append);
-        // show green tick if any treatment tab has data
-        boolean showSubmitButton = isNonzeroValueInTab("bloodtest")
-                || isNonzeroValueInTab("carbs")
-                || isNonzeroValueInTab("insulin-1")
-                || isNonzeroValueInTab("insulin-2")
-                || isNonzeroValueInTab("insulin-3");
-
-        mDialTextView.getBackground().setAlpha(showSubmitButton ? 255 : 0);
-    }
-
-
-    @Override
-    protected void onResume() {
-        final String savedtab = doseOnly ? "" : PersistentStore.getString(LAST_TAB_STORE);
-        if (savedtab.length() > 0) currenttab = savedtab;
-        if (!multipleInsulins) {
-            // snap back to insulin-1 tab if we have saved position on multiple insulins tabs
-            if (currenttab.equals("insulin-2") || currenttab.equals("insulin-3")) {
-                currenttab = "insulin-1";
-            }
-        }
-        updateTab();
-        super.onResume();
-    }
-
-    @Override
-    protected void onPause() {
-        if (!doseOnly) PersistentStore.setString(LAST_TAB_STORE, currenttab);
-        super.onPause();
+    private void setText(final int view, final String text) {
+        ((TextView) findViewById(view)).setText(text);
     }
 }

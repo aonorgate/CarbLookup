@@ -220,8 +220,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=":quicklog"
-            android:theme="@style/CarbLookupQuickBox"
-            android:windowSoftInputMode="stateHidden|adjustResize" />
+            android:theme="@style/EntryWindow" />
 
         <activity
             android:name=".carblookup.SnackLogActivity"
@@ -412,7 +411,7 @@
         <activity
             android:name=".PhoneKeypadInputActivity"
             android:label="Keypad Input"
-            android:theme="@style/PopUpKeypad" />
+            android:theme="@style/EntryWindow" />
         <activity
             android:name=".NoteSearch"
             android:configChanges="orientation|screenSize"

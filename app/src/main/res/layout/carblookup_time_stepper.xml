@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/timeStepper"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/look_card"
+    android:orientation="vertical"
+    android:padding="6dp">
+
+    <LinearLayout
+        android:id="@+id/timeStepperPick"
+        android:layout_width="match_parent"
+        android:layout_height="44dp"
+        android:background="@drawable/look_card_button"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:text="@string/carblookup_time"
+            android:textColor="@color/look_muted"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/timeStepperValue"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:autoSizeMaxTextSize="18sp"
+            android:autoSizeMinTextSize="11sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center_vertical|end"
+            android:maxLines="1"
+            android:textColor="@android:color/white"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/look_touch"
+        android:layout_marginTop="4dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/timeStepperBackHour"
+            style="@style/LookKey"
+            android:autoSizeMaxTextSize="16sp"
+            android:contentDescription="@string/carblookup_time_back_hour"
+            android:text="@string/carblookup_time_step_back_hour" />
+
+        <Button
+            android:id="@+id/timeStepperBack"
+            style="@style/LookKey"
+            android:layout_marginStart="6dp"
+            android:autoSizeMaxTextSize="16sp"
+            android:contentDescription="@string/carblookup_time_back_5"
+            android:text="@string/carblookup_time_step_back_5" />
+
+        <Button
+            android:id="@+id/timeStepperForward"
+            style="@style/LookKey"
+            android:layout_marginStart="6dp"
+            android:autoSizeMaxTextSize="16sp"
+            android:contentDescription="@string/carblookup_time_forward_5"
+            android:text="@string/carblookup_time_step_forward_5" />
+
+        <Button
+            android:id="@+id/timeStepperNow"
+            style="@style/LookKey"
+            android:layout_marginStart="6dp"
+            android:autoSizeMaxTextSize="16sp"
+            android:text="@string/carblookup_time_now" />
+    </LinearLayout>
+</LinearLayout>

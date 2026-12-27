@@ -44,6 +44,25 @@ final class ClockTime {
         return today;
     }
 
+    /**
+     * That time of day today, unless it is more than an hour ahead, when it was yesterday's, or
+     * over 23 hours ago, when it is tomorrow's: the way the chart reads a time.
+     */
+    static long nearest(final int hour, final int minute, final long now) {
+        final Calendar calendar = Calendar.getInstance();
+        calendar.setTimeInMillis(now);
+        calendar.set(Calendar.HOUR_OF_DAY, hour);
+        calendar.set(Calendar.MINUTE, minute);
+        calendar.set(Calendar.SECOND, 0);
+        calendar.set(Calendar.MILLISECOND, 0);
+        if (calendar.getTimeInMillis() - now > MAX_FUTURE_MS) {
+            calendar.add(Calendar.DAY_OF_YEAR, -1);
+        } else if (now - calendar.getTimeInMillis() > 23 * MAX_FUTURE_MS) {
+            calendar.add(Calendar.DAY_OF_YEAR, 1);
+        }
+        return calendar.getTimeInMillis();
+    }
+
     static boolean isSameDay(final long a, final long b) {
         final Calendar first = Calendar.getInstance();
         first.setTimeInMillis(a);
