@@ -371,3 +371,4 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 27 Dec 2026 | see git log | New chart screen, lock screen chart in the main chart's colours, glucose widget, quiet notification, matching pop-ups, drawer and Reminders |
 | 27 Dec 2026 | see git log | Longer NovoRapid curve, as a setting |
 | 27 Dec 2026 | see git log | Insulin and carb plots can reach the top of the chart |
+| 27 Dec 2026 | see git log | Meal page: food buttons stacked each side with icons, no usual foods list |
