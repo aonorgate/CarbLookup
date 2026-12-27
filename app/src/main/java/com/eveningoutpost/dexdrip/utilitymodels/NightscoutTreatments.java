@@ -156,7 +156,14 @@ public class NightscoutTreatments {
         if ((notes != null) && ((notes.trim().isEmpty() || notes.startsWith("AndroidAPS started") || notes.equals("null") || (notes.equals("Bolus Std")))))
             notes = null;
 
+        if (!Treatments.isPossible(carbs, insulin)) {
+            UserError.Log.e(TAG, "Ignoring treatment with impossible amounts: " + nightscout_id + " Carbs: " + carbs + " Insulin: " + insulin);
+            return new_data;
+        }
+
         if ((carbs > 0) || (insulin > 0) || (notes != null)) {
+            NightscoutDeletions.seenThere(nightscout_id);
+            NightscoutDeletions.seenThere(uuid);
             final long timestamp = DateUtil.tolerantFromISODateString(tr.getString("created_at")).getTime();
             if (timestamp > 0) {
                 if (d)

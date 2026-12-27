@@ -153,7 +153,13 @@ public class NightscoutUploader {
         Call<ResponseBody> downloadTreatments(@Header("api-secret") String secret, @Header("BROKEN-If-Modified-Since") String ifmodified);
 
         @GET("treatments.json")
-        Call<ResponseBody> findTreatmentByUUID(@Header("api-secret") String secret, @Query("find[uuid]") String uuid);
+        Call<ResponseBody> findTreatmentByUUID(@Header("api-secret") String secret, @Query("find[uuid]") String uuid, @Query("find[created_at][$gte]") String since);
+
+        @GET("treatments.json")
+        Call<ResponseBody> findTreatmentById(@Header("api-secret") String secret, @Query("find[_id]") String id, @Query("find[created_at][$gte]") String since);
+
+        @GET("treatments.json")
+        Call<ResponseBody> listTreatmentsSince(@Header("api-secret") String secret, @Query("find[created_at][$gte]") String since, @Query("count") int count);
 
         @DELETE("treatments/{id}")
         Call<ResponseBody> deleteTreatment(@Header("api-secret") String secret, @Path("id") String id);
@@ -415,6 +421,7 @@ public class NightscoutUploader {
                     final Response<ResponseBody> r;
                     if (hashedSecret != null) {
                         doStatusUpdate(nightscoutService, retrofit.baseUrl().url().toString(), hashedSecret); // update status if needed
+                        if (baseURIs.size() == 1) new_data |= checkDeletions(nightscoutService, hashedSecret);
                         final String LAST_MODIFIED_KEY = LAST_SUCCESS_TREATMENT_DOWNLOAD + CipherUtils.getMD5(uri.toString()); // per uri marker
                         String last_modified_string = PersistentStore.getString(LAST_MODIFIED_KEY);
                         if (last_modified_string.equals(""))
@@ -442,7 +449,7 @@ public class NightscoutUploader {
                             final String response = r.body().string();
                             if (d) Log.d(TAG, "Response: " + response);
 
-                            new_data = NightscoutTreatments.processTreatmentResponse(response);
+                            new_data |= NightscoutTreatments.processTreatmentResponse(response);
                             PersistentStore.setString(LAST_MODIFIED_KEY, last_modified_string);
                             checkGzipSupport(r);
                         } else {
@@ -462,6 +469,34 @@ public class NightscoutUploader {
         }
         Log.d(TAG, "doRESTtreatmentDownload() finishing run");
         return new_data;
+    }
+
+    /** A problem here must not stop the download that follows. */
+    private static boolean checkDeletions(final NightscoutService service, final String secret) {
+        if (!JoH.ratelimit("nightscout-deletions-check", 240)) return false;
+        try {
+            return NightscoutDeletions.check(new NightscoutDeletions.Site() {
+                @Override
+                public String listSince(final String created, final int limit) throws IOException {
+                    return read(service.listTreatmentsSince(secret, created, limit));
+                }
+
+                @Override
+                public String find(final String id) throws IOException {
+                    return read(id.length() == 24 ? service.findTreatmentById(secret, id, NightscoutDeletions.ANY_DATE)
+                            : service.findTreatmentByUUID(secret, id, NightscoutDeletions.ANY_DATE));
+                }
+
+                private String read(final Call<ResponseBody> call) throws IOException {
+                    final Response<ResponseBody> r = call.execute();
+                    if (!r.isSuccessful() || r.body() == null) throw new IOException("Nightscout replied " + r.code());
+                    return r.body().string();
+                }
+            });
+        } catch (Exception e) {
+            Log.e(TAG, "Could not check for treatments deleted in Nightscout: " + e);
+            return false;
+        }
     }
 
     private boolean doRESTUpload(SharedPreferences prefs, List<BgReading> glucoseDataSets, List<BloodTest> meterRecords, List<Calibration> calRecords) {
@@ -825,7 +860,7 @@ public class NightscoutUploader {
                                 Response<ResponseBody> lookup = null;
                                 if (this_id == null) {
                                     // look up the _id to delete as we can't use find with delete action nor can we specify our own _id on submission circa nightscout 0.9.2
-                                    lookup = nightscoutService.findTreatmentByUUID(apiSecret, up.reference_uuid).execute();
+                                    lookup = nightscoutService.findTreatmentByUUID(apiSecret, up.reference_uuid, NightscoutDeletions.ANY_DATE).execute();
                                 }
                                 // throw an exception if we failed lookup
                                 if ((this_id == null) && (lookup != null) && !lookup.isSuccessful()) {

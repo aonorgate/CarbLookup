@@ -706,6 +706,18 @@ public class Treatments extends Model {
         return true;
     }
 
+    private static final double MAX_POSSIBLE_INSULIN = 100;
+    private static final double MAX_POSSIBLE_CARBS = 1000;
+
+    /**
+     * For treatments that come from outside. Negative insulin would lower insulin on board.
+     * Negative carbs are let through, as AndroidAPS uses them to correct an earlier entry.
+     */
+    public static boolean isPossible(final double carbs, final double insulin) {
+        return insulin >= 0 && insulin <= MAX_POSSIBLE_INSULIN
+                && carbs >= -MAX_POSSIBLE_CARBS && carbs <= MAX_POSSIBLE_CARBS; // false for NaN too
+    }
+
     public static synchronized boolean pushTreatmentFromJson(String json) {
         return pushTreatmentFromJson(json, false);
     }
@@ -722,6 +734,10 @@ public class Treatments extends Model {
             if ((mytreatment.eventType != null) && (mytreatment.eventType.equals("Temp Basal"))) {
                 // we don't yet parse or process these
                 Log.d(TAG, "Skipping Temp Basal msg");
+                return false;
+            }
+            if (!isPossible(mytreatment.carbs, mytreatment.insulin)) {
+                UserError.Log.e(TAG, "Ignoring received treatment with impossible amounts: Carbs: " + mytreatment.carbs + " Insulin: " + mytreatment.insulin);
                 return false;
             }
             if (mytreatment.timestamp < 1) {

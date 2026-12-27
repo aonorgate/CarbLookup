@@ -207,13 +207,13 @@ public class NightscoutServiceIntegrationTest extends RobolectricTestWithConfig 
         final String uuid = "abc-123-def";
 
         // :: Act
-        final Response<ResponseBody> response = service.findTreatmentByUUID(API_SECRET, uuid).execute();
+        final Response<ResponseBody> response = service.findTreatmentByUUID(API_SECRET, uuid, NightscoutDeletions.ANY_DATE).execute();
         final RecordedRequest request = server.takeRequest();
 
         // :: Verify
         assertThat(response.isSuccessful()).isTrue();
         assertThat(request.getMethod()).isEqualTo("GET");
-        assertThat(request.getPath()).isEqualTo("/api/v1/treatments.json?find%5Buuid%5D=abc-123-def");
+        assertThat(request.getPath()).isEqualTo("/api/v1/treatments.json?find%5Buuid%5D=abc-123-def&find%5Bcreated_at%5D%5B%24gte%5D=2000-01-01T00%3A00%3A00.000Z");
         assertThat(request.getHeader("api-secret")).isEqualTo(API_SECRET);
     }
 
