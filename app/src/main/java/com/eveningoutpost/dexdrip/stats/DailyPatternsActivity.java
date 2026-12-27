@@ -1,8 +1,11 @@
 package com.eveningoutpost.dexdrip.stats;
 
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
+
+import androidx.core.content.ContextCompat;
 
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.models.JoH;
@@ -11,6 +14,7 @@ import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.utils.ActivityWithMenu;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.TimeZone;
 
 /** How glucose usually runs through the day, over the last 7, 14, 30 or 90 days. */
@@ -54,7 +58,9 @@ public class DailyPatternsActivity extends ActivityWithMenu {
         days = wanted;
         for (int i = 0; i < DAYS.length; i++) {
             final Button button = findViewById(BUTTONS[i]);
-            button.setSelected(DAYS[i] == wanted);
+            button.setSelected(DAYS[i] == wanted); // said aloud by a screen reader
+            button.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this,
+                    DAYS[i] == wanted ? R.color.look_chosen : R.color.look_button)));
         }
         show(null);
         final long now = JoH.tsl();
@@ -85,7 +91,7 @@ public class DailyPatternsActivity extends ActivityWithMenu {
     }
 
     private static String glucose(final double mgdl) {
-        return DailyPatternView.isMgdl() ? JoH.qs(mgdl, 0) : JoH.qs(mgdl * Constants.MGDL_TO_MMOLL, 1);
+        return DailyPatternView.isMgdl() ? JoH.qs(mgdl, 0) : String.format(Locale.getDefault(), "%.1f", mgdl * Constants.MGDL_TO_MMOLL);
     }
 
     /** A few lows must not be rounded away to none. */

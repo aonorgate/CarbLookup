@@ -166,7 +166,7 @@ public class FirstPageFragment extends Fragment {
             updateText(localView, rangesabsolute, inRange + "/" + aboveRange + "/" + belowRange);
 
             List<BgReadingStats> bgList = DBSearchUtil.getReadings(true);
-            if (bgList.size() > 0) {
+            if (bgList != null && bgList.size() > 0) {
                 double median = bgList.get(bgList.size() / 2).calculated_value;
                 TextView medianView = (TextView) localView.findViewById(R.id.textView_median);
 
@@ -219,6 +219,7 @@ public class FirstPageFragment extends Fragment {
                 // https://github.com/nightscout/cgm-remote-monitor/blob/master/lib/report_plugins/glucosedistribution.js#L150
                 List<BgReadingStats> bgListByTime = DBSearchUtil.getFilteredReadingsWithFallback(false);
 
+                if (bgListByTime == null) return;
                 bgListByTime = pass1DataCleaning(bgListByTime);
                 bgListByTime = pass2DataCleaning(bgListByTime);
 

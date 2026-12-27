@@ -101,7 +101,7 @@ public class DBSearchUtil {
                     reading = new BgReadingStats();
                     reading.timestamp = (Long.parseLong(cur.getString(0)));
 
-                    reading.calculated_value = (Double.parseDouble(cur.getString(2)));
+                    reading.calculated_value = cur.getDouble(2); // 0 if it has none
                     if(reading.calculated_value == 0)
                         reading.calculated_value = (Double.parseDouble(cur.getString(1)));
 

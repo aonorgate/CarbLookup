@@ -48,11 +48,23 @@ public class DailyPatternChart {
         paint.setColor(range);
         canvas.drawRect(left, y(high), right, y(low), paint);
 
-        band(canvas, paint, outer, pattern.q10, pattern.q90);
-        band(canvas, paint, inner, pattern.q25, pattern.q75);
+        band(canvas, paint, outer, smooth(pattern.q10), smooth(pattern.q90));
+        band(canvas, paint, inner, smooth(pattern.q25), smooth(pattern.q75));
         grid(canvas, paint);
-        line(canvas, paint, pattern.q50);
+        line(canvas, paint, smooth(pattern.q50));
         legend(canvas, paint);
+    }
+
+    /** Each point shares a little with its neighbours, as single half hours are uneven with few days. */
+    static double[] smooth(final double[] values) {
+        final int n = values.length;
+        final double[] result = new double[n];
+        for (int i = 0; i < n; i++) {
+            final double value = values[i];
+            final double before = values[(i + n - 1) % n], after = values[(i + 1) % n];
+            result[i] = value / 2 + (Double.isNaN(before) ? value : before) / 4 + (Double.isNaN(after) ? value : after) / 4;
+        }
+        return result;
     }
 
     private void band(final Canvas canvas, final Paint paint, final int color, final double[] lower, final double[] upper) {

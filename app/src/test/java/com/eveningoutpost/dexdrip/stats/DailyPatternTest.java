@@ -116,4 +116,14 @@ public class DailyPatternTest {
         assertThat(DailyPatternsActivity.percent(0)).isEqualTo("0%");
         assertThat(DailyPatternsActivity.percent(4.6)).isEqualTo("5%");
     }
+
+    @Test
+    public void smoothing_keepsGaps_andGoesRoundMidnight() {
+        final double[] smooth = DailyPatternChart.smooth(new double[]{4, 8, Double.NaN, 8});
+
+        assertThat(smooth[0]).isEqualTo(6.0);
+        assertThat(smooth[1]).isEqualTo(7.0);
+        assertThat(smooth[2]).isNaN();
+        assertThat(smooth[3]).isEqualTo(7.0);
+    }
 }

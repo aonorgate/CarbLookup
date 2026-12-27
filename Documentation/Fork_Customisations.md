@@ -271,7 +271,7 @@ Upstream xDrip could only delete the most recent treatment, by voice ("delete la
 The side menu → **Daily patterns** shows how glucose usually runs through the day, like the page in the Libre app. Choose the last 7, 14, 30 or 90 days.
 
 - **White line:** the median.
-- **Darker and lighter bands:** the middle 50% and the middle 80% of readings at that time of day.
+- **Brighter and darker bands:** the middle 50% and the middle 80% of readings at that time of day. The line and bands are lightly smoothed; the table is not.
 - **Table:** median, time in range and time low for night, morning, afternoon and evening, using the high and low values from the settings.
 
 It needs at least 5 days with readings for half of the day or more. A time of day with readings from fewer than 3 days is left as a gap. The third page of Statistics uses the same chart for the period chosen there, in place of xDrip's percentile chart, which drew missing times as zero and was an hour out for days before the clocks changed.
@@ -284,6 +284,7 @@ It needs at least 5 days with readings for half of the day or more. A time of da
 
 - **Dates:** choose the first and last day, as well as today, yesterday, 7, 30 or 90 days.
 - **Logged per day:** average insulin a day with each type kept apart, such as Novorapid and Semglee, and average carbs. It uses whole days that have something logged, so today is left out, unless you choose Today.
+- **Fixed:** the Statistics pages could close the app when a reading had no filtered value.
 
 **Code:** `stats/DailyTotals.java`, `StatsActivity.java`, `FirstPageFragment.java`
 

@@ -1931,6 +1931,8 @@
     <string name="daily_patterns_morning">Morning 06–12</string>
     <string name="daily_patterns_afternoon">Afternoon 12–18</string>
     <string name="daily_patterns_evening">Evening 18–24</string>
+    <string name="stats_yesterday_short">Yest</string>
+    <string name="stats_leave_full_screen">Leave full screen</string>
     <string name="stats_choose_dates">Dates</string>
     <string name="stats_first_day">First day</string>
     <string name="stats_last_day">Last day</string>

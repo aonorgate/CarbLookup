@@ -33,7 +33,7 @@ adb install -r app/build/outputs/apk/fast/debug/app-fast-debug.apk
 
 ## Set up a new phone
 
-If you have a backup, restore it first (three-dot menu → **Cloud Backup** → **Restore From Backup**), then check the settings below.
+If you have a backup, restore it first (three-dot menu → **Import / Export features** → **Cloud Backup** → **Restore From Backup**), then check the settings below.
 
 1. **Hardware Data Source:** choose **Nightscout Follower** and enter the **Nightscout Follow URL**.
 2. **Uploads:** turn on **Nightscout Sync (REST-API)** in the Cloud Upload settings, so carbs and doses go to Nightscout. The token in the address must be allowed to create, update and delete treatments, not only read them.
@@ -52,7 +52,7 @@ Never write the Nightscout address with its token, or any other secret, in this 
 
 ## Back up
 
-**In the app:** three-dot menu → **Cloud Backup** → **Select Backup Location**, then **Do Backup Now**. The backup holds xDrip's settings, readings, treatments, reminders and Carb Lookup's meals, favourites and recipes.
+**In the app:** three-dot menu → **Import / Export features** → **Cloud Backup** → **Select Backup Location**, then **Do Backup Now**. The backup holds xDrip's settings, readings, treatments, reminders and Carb Lookup's meals, favourites and recipes.
 
 **Automatic daily backup** runs for a folder, or for xDrip's own managed Google Drive file. If you choose one particular file yourself, use **Do Backup Now** each time. The managed Google Drive option hasn't been tested with this build.
 

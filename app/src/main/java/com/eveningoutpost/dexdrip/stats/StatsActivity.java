@@ -234,7 +234,7 @@ public class StatsActivity extends ActivityWithMenu {
                 break;
         }
 
-        ColorStateList csl = new ColorStateList(new int[][]{new int[0]}, new int[]{0xFF606060});
+        ColorStateList csl = new ColorStateList(new int[][]{new int[0]}, new int[]{ContextCompat.getColor(this, R.color.look_button)});
         buttonTD.setBackgroundTintList(csl);
         buttonYTD.setBackgroundTintList(csl);
         button7d.setBackgroundTintList(csl);
@@ -242,7 +242,7 @@ public class StatsActivity extends ActivityWithMenu {
         button90d.setBackgroundTintList(csl);
         buttonDates.setBackgroundTintList(csl);
         TextView statsTimePeriodLabelText = findViewById(R.id.stats_time_period_label);
-        csl = new ColorStateList(new int[][]{new int[0]}, new int[]{0xFFAA0000});
+        csl = new ColorStateList(new int[][]{new int[0]}, new int[]{ContextCompat.getColor(this, R.color.look_chosen)});
         switch (state) {
             case TODAY:
                 buttonTD.setBackgroundTintList(csl);
@@ -486,7 +486,13 @@ public class StatsActivity extends ActivityWithMenu {
                 calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DATE));
         if (earliest > 0) dialog.getDatePicker().setMinDate(earliest);
         dialog.getDatePicker().setMaxDate(JoH.tsl());
-        dialog.setTitle(title);
+        // the plain title isn't shown above a calendar
+        final TextView heading = new TextView(this);
+        final int gap = (int) (16 * getResources().getDisplayMetrics().density);
+        heading.setPadding(gap, gap, gap, gap);
+        heading.setTextSize(18);
+        heading.setText(title);
+        dialog.setCustomTitle(heading);
         dialog.show();
     }
 

@@ -160,6 +160,17 @@ public class DBSearchUtilTest extends RobolectricTestWithConfig {
      * Seeds three readings inside the 7-day window: one clearly low, one mid-range, one high. All
      * are above the CUTOFF of 38 and unsynced, which the counting queries require.
      */
+    /** This used to give no list at all, which closed the app. */
+    @Test
+    public void readingWithoutFilteredValue_usesTheCalculatedOne() {
+        com.activeandroid.Cache.openDatabase().execSQL("update BgReadings set filtered_calculated_value = null");
+
+        final java.util.List<BgReadingStats> readings = DBSearchUtil.getFilteredReadingsWithFallback(true);
+
+        assertThat(readings).hasSize(3);
+        assertThat(readings.get(0).calculated_value).isEqualTo(300.0);
+    }
+
     private void seedReadings() {
         insertReading(50.0);
         insertReading(120.0);
