@@ -61,6 +61,10 @@
           "onset": "10",
           "peak": "75",
           "duration": "180"
+        },
+        "longCurve": {
+          "peak": "75",
+          "duration": "360"
         }
       }
     },

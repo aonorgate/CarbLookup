@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="novorapid_long_curve_title">Longer NovoRapid curve</string>
+    <string name="novorapid_long_curve_off">Off: insulin on board counts NovoRapid for 3 hours. Turning this on counts it for 6, so insulin on board stays higher for longer and predictions change</string>
+    <string name="novorapid_long_curve_on">On: insulin on board counts NovoRapid for 6 hours, with a fading tail. Past doses are recalculated too</string>
+</resources>

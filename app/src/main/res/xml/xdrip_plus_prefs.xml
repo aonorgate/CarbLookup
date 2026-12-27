@@ -837,6 +837,13 @@
                     android:key="multiple_insulin_use_basal_activity"
                     android:summary="@string/summary_multiple_insulin_use_basal_activity"
                     android:title="@string/title_multiple_insulin_use_basal_activity"/>
+                <CheckBoxPreference
+                    android:defaultValue="false"
+                    android:dependency="multiple_insulin_types"
+                    android:key="novorapid_long_curve"
+                    android:summaryOff="@string/novorapid_long_curve_off"
+                    android:summaryOn="@string/novorapid_long_curve_on"
+                    android:title="@string/novorapid_long_curve_title" />
             </PreferenceScreen>
 
             <Preference

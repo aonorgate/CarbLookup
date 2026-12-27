@@ -16,6 +16,7 @@ These are for personal use. None of them have been offered to the xDrip project.
 - [Chart screen layout](#chart-screen-layout)
 - [Glucose widget](#glucose-widget)
 - [Quiet notification](#quiet-notification)
+- [Longer NovoRapid curve](#longer-novorapid-curve)
 - [Delete a treatment from the chart](#delete-a-treatment-from-the-chart)
 - [No official update prompts](#no-official-update-prompts)
 - [General bug fixes](#general-bug-fixes)
@@ -222,6 +223,29 @@ Settings → Predictive simulations → **Show glucose in the notification shade
 
 ---
 
+## Longer NovoRapid curve
+
+Settings → Predictive simulations → Multiple Insulin Types → **Longer NovoRapid curve** (off by default, and only available with Multiple Insulin Types on).
+
+xDrip stops counting NovoRapid after 3 hours. The [UK product information](https://www.medicines.org.uk/emc/product/7920/smpc) gives a duration of 3 to 5 hours, with blood levels back to normal after about 4 to 6. With this setting on, xDrip uses the exponential curve that OpenAPS and AndroidAPS use, with the peak at 75 minutes and a tail that ends at 6 hours. For a 5 unit dose, insulin on board is:
+
+| Time since the dose | Off | On |
+|---|---|---|
+| 1 hour | 3.9 | 3.9 |
+| 2 hours | 1.0 | 2.3 |
+| 3 hours | 0 | 1.0 |
+| 4 hours | 0 | 0.4 |
+
+- It changes insulin on board, the insulin activity line and the predictions, including for doses already logged. The logged doses themselves don't change.
+- Turned off, every figure comes from xDrip's own curve, exactly as before. Other insulins are never affected.
+- It is a model, not a measurement. Real action varies with the dose, injection site, temperature and activity. Talk to your diabetes team before using it for dose decisions.
+
+A similar change is being discussed for xDrip+ itself ([pull request 4566](https://github.com/NightscoutFoundation/xDrip/pull/4566)). This is separate code. If theirs is merged, choose one of the two when merging it.
+
+**Code:** `insulin/LongTailInsulin.java`, `longCurve` in `res/raw/insulin_profiles.json`, loaded by `InsulinManager.java`
+
+---
+
 ## Delete a treatment from the chart
 
 Tap a dose or carb entry on the home chart. The bar at the bottom shows what it is and offers **Options**, with:
@@ -281,6 +305,8 @@ Keys added by the changes on this page. Carb Lookup's own settings are in its gu
 | `chart_fit_height` | checkbox | off | Graph Settings → Fit whole chart height |
 | `header_90day_stats` | checkbox | on | Graph Settings → 90 day stats in header |
 | `header_a1c_unit` | list | % | Graph Settings → Estimated A1c units |
+| `notification_glucose_view` | checkbox | on | Predictive simulations → Show glucose in the notification shade |
+| `novorapid_long_curve` | checkbox | off | Multiple Insulin Types → Longer NovoRapid curve |
 | `chart_show_shading` | boolean | on | Header bar → layers icon |
 | `chart_show_treatments` | boolean | on | Header bar → layers icon |
 | `chart_show_iob` | boolean | on | Header bar → layers icon |
@@ -341,3 +367,4 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 25 Dec 2026 | see git log | Carb Lookup: last similar meal, missed insulin reminder, usual foods, and Dose, Snack and Meal buttons on the notification |
 | 25 Dec 2026 | see git log | No official update prompts |
 | 27 Dec 2026 | see git log | New chart screen, lock screen chart in the main chart's colours, glucose widget, quiet notification, matching pop-ups, drawer and Reminders |
+| 27 Dec 2026 | see git log | Longer NovoRapid curve, as a setting |

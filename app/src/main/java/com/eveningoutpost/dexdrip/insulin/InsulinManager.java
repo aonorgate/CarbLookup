@@ -39,7 +39,9 @@ public class InsulinManager {
                 Insulin insulin;
                 switch (d.Curve.type.toLowerCase()) {
                     case "linear trapezoid":
-                        insulin = new LinearTrapezoidInsulin(d.name, d.displayName, d.PPN, d.concentration, d.Curve.data);
+                        insulin = d.Curve.longCurve == null
+                                ? new LinearTrapezoidInsulin(d.name, d.displayName, d.PPN, d.concentration, d.Curve.data)
+                                : new LongTailInsulin(d.name, d.displayName, d.PPN, d.concentration, d.Curve.data, d.Curve.longCurve);
                         Log.d(TAG, "initialized linear trapezoid insulin " + d.displayName);
                         break;
                     default:
@@ -71,6 +73,8 @@ public class InsulinManager {
         public String type;
         @Expose
         public JsonObject data;
+        @Expose
+        public JsonObject longCurve; // optional, see LongTailInsulin
     }
 
     @Keep
