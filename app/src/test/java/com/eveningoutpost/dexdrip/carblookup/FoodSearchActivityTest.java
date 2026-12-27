@@ -65,7 +65,7 @@ public class FoodSearchActivityTest extends RobolectricTestWithConfig {
         search.setText("  rice   pudding  ");
         shadowOf(Looper.getMainLooper()).idle();
 
-        assertEquals("1 result(s)", status.getText().toString());
+        assertEquals("1 result", status.getText().toString());
         assertEquals(1, results.getAdapter().getCount());
         View row = results.getAdapter().getView(0, null, results);
         assertNotNull(((android.view.ViewGroup) row).getChildAt(0).getBackground()); // the card

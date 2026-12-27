@@ -173,7 +173,7 @@ public class ProductDetailActivityTest extends RobolectricTestWithConfig {
                 TestProductDetailActivity.class, buildIntent("555")).create().start().resume().get();
 
         assertEquals("Diet Cola", ((TextView) activity.findViewById(R.id.productNameTextView)).getText().toString());
-        assertEquals("Serving size: 330 ml | Portions: 3.0",
+        assertEquals("Serving size: 330 ml · Portions: 3.0",
                 ((TextView) activity.findViewById(R.id.servingSizeTextView)).getText().toString());
     }
 
@@ -471,7 +471,7 @@ public class ProductDetailActivityTest extends RobolectricTestWithConfig {
         TextView source = activity.findViewById(R.id.lookupSourceTextView);
 
         assertEquals("45", portion.getText().toString());
-        assertEquals("Serving size: 45g | Portions: 10.0", servingSize.getText().toString());
+        assertEquals("Serving size: 45g · Portions: 10.0", servingSize.getText().toString());
         assertEquals("Carbs: 9.0g", carbsResult.getText().toString());
         assertEquals("Source: Open Food Facts", source.getText().toString());
     }
@@ -681,6 +681,18 @@ public class ProductDetailActivityTest extends RobolectricTestWithConfig {
         protected FavoriteItemRepository createFavoriteItemRepository() {
             return favoriteItemRepositoryOverride != null
                     ? favoriteItemRepositoryOverride : super.createFavoriteItemRepository();
+        }
+    }
+
+    /** Lined up by their text, one that wraps would slide down and be cut off. */
+    @Test
+    public void portionButtons_stayInLineAndOnOneLine() {
+        final android.view.View page = android.view.LayoutInflater.from(new android.view.ContextThemeWrapper(
+                org.robolectric.RuntimeEnvironment.getApplication(), R.style.LookPage)).inflate(R.layout.activity_product_detail, null);
+        final android.widget.LinearLayout row = page.findViewById(R.id.portionSuggestionLayout);
+        assertEquals(false, row.isBaselineAligned());
+        for (int i = 0; i < row.getChildCount(); i++) {
+            assertEquals(1, ((android.widget.Button) row.getChildAt(i)).getMaxLines());
         }
     }
 }

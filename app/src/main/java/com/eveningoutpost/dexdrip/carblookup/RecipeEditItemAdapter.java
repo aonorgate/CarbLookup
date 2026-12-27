@@ -45,7 +45,7 @@ class RecipeEditItemAdapter extends ArrayAdapter<RecipeItem> {
 
         nameView.setText(item.productName);
         detailView.setText(String.format(Locale.getDefault(),
-                "%.0fg  |  %.1fg carbs", item.itemWeightGrams, item.itemCarbsGrams));
+                "%.0fg · %.1fg carbs", item.itemWeightGrams, item.itemCarbsGrams));
 
         editBtn.setOnClickListener(v -> editListener.onEdit(item, position));
         removeBtn.setOnClickListener(v -> removeListener.onRemove(item, position));

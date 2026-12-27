@@ -149,33 +149,25 @@
             <LinearLayout
                 android:id="@+id/portionSuggestionLayout"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="@dimen/look_touch"
                 android:layout_marginTop="8dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal"
                 android:visibility="gone">
 
                 <Button
                     android:id="@+id/smallPortionButton"
-                    style="@style/LookFixedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="@dimen/look_touch"
-                    android:layout_weight="1" />
+                    style="@style/LookRowButton" />
 
                 <Button
                     android:id="@+id/mediumPortionButton"
-                    style="@style/LookFixedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="@dimen/look_touch"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1" />
+                    style="@style/LookRowButton"
+                    android:layout_marginStart="6dp" />
 
                 <Button
                     android:id="@+id/largePortionButton"
-                    style="@style/LookFixedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="@dimen/look_touch"
-                    android:layout_marginStart="6dp"
-                    android:layout_weight="1" />
+                    style="@style/LookRowButton"
+                    android:layout_marginStart="6dp" />
 
             </LinearLayout>
 

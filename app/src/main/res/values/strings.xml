@@ -2214,7 +2214,7 @@
     <string name="carblookup_barcode_not_found">Barcode not found</string>
     <string name="carblookup_carbs_per_100g_format">Carbs per 100g: %.1fg</string>
     <string name="carblookup_serving_size_format">Serving size: %s</string>
-    <string name="carblookup_serving_size_portions_format">Serving size: %1$s | Portions: %2$.1f</string>
+    <string name="carblookup_serving_size_portions_format">Serving size: %1$s · Portions: %2$.1f</string>
     <string name="carblookup_portions_available_format">Portions: %.1f</string>
     <string name="carblookup_carbs_zero_decimal">Carbs: 0.0g</string>
     <string name="carblookup_please_enter_portion">Please enter a portion size</string>
@@ -2264,7 +2264,18 @@
     <string name="carblookup_item_search_min_chars">Type at least 2 characters</string>
     <string name="carblookup_item_search_searching">Searching...</string>
     <string name="carblookup_item_search_no_results">No products found</string>
-    <string name="carblookup_item_search_results_format">%d result(s)</string>
+    <plurals name="carblookup_results">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <plurals name="carblookup_items">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="carblookup_portions">
+        <item quantity="one">%s portion</item>
+        <item quantity="other">%s portions</item>
+    </plurals>
     <string name="carblookup_food_search_carbs_format">%.1fg carbs per 100g</string>
     <string name="carblookup_food_search_carbs_unknown">Carbs per 100g unavailable</string>
     <string name="carblookup_food_db_source_title">Carb lookup food database</string>
@@ -2283,7 +2294,7 @@
     <string name="carblookup_history_retention_90_days">90 days</string>
     <string name="carblookup_history_retention_180_days">180 days</string>
     <string name="carblookup_total_carbs_format">Total carbs: %.1fg</string>
-    <string name="carblookup_meal_detail_carbs_items_format">%.1fg carbs | %2$d item(s)</string>
+    <string name="carblookup_meal_detail_carbs_items_format">%1$.1fg carbs · %2$s</string>
     <string name="carblookup_no_item_details">No item details were saved for this meal.</string>
     <string name="carblookup_meal_details">Meal Details</string>
     <string name="carblookup_delete_meal_title">Delete meal?</string>
@@ -2330,8 +2341,8 @@
     <string name="carblookup_meal_time_label">Meal time</string>
     <string name="carblookup_meal_clock_time_hint">HH:mm</string>
     <string name="carblookup_invalid_meal_clock_time">Enter meal time as HH:mm</string>
-    <string name="carblookup_total_per_portion_format">Total: %1$.1fg  |  Per portion: %2$.1fg</string>
-    <string name="carblookup_total_per_portion_default">Total: 0g  |  Per portion: 0g</string>
+    <string name="carblookup_total_per_portion_format">Total: %1$.1fg · Per portion: %2$.1fg</string>
+    <string name="carblookup_total_per_portion_default">Total: 0g · Per portion: 0g</string>
     <string name="carblookup_ingredients">Ingredients</string>
     <string name="carblookup_add_manually">+ Manual</string>
     <string name="carblookup_manual">Manual</string>
@@ -2376,15 +2387,15 @@
     <string name="carblookup_remove_item_desc">Remove item</string>
 
     <!-- Shared -->
-    <string name="carblookup_detail_separator"> | </string>
+    <string name="carblookup_detail_separator">" · "</string>
     <string name="carblookup_grams_format">%.0fg</string>
     <string name="carblookup_grams_spaced_format">%s g</string>
-    <string name="carblookup_detail_gl_format"> | GL %.1f</string>
-    <string name="carblookup_detail_gi_format"> | GI %d</string>
-    <string name="carblookup_recipe_summary_format">%1$d item(s) | %2$.1f portion(s) | %3$s</string>
+    <string name="carblookup_detail_gl_format">" · GL %.1f"</string>
+    <string name="carblookup_detail_gi_format">" · GI %d"</string>
+    <string name="carblookup_recipe_summary_format">%1$s · %2$s · %3$s</string>
     <string name="carblookup_per_portion_format">%.1fg / portion</string>
-    <string name="carblookup_gl_unknown">GL:?</string>
-    <string name="carblookup_gl_item_format">GL:%.1f</string>
+    <string name="carblookup_gl_unknown">\?</string>
+    <string name="carblookup_gl_item_format">%.1f</string>
 
     <!-- Favorite items -->
     <string name="carblookup_favorites">Favourites</string>

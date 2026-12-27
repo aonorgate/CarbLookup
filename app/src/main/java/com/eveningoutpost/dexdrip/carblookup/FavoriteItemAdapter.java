@@ -53,15 +53,15 @@ public class FavoriteItemAdapter extends ArrayAdapter<FavoriteItem> {
 
         StringBuilder detail = new StringBuilder();
         if (item.brand != null && !item.brand.isEmpty()) {
-            detail.append(item.brand).append(" | ");
+            detail.append(item.brand).append(getContext().getString(R.string.carblookup_detail_separator));
         }
         detail.append(String.format(Locale.getDefault(),
                 getContext().getString(R.string.carblookup_carbs_per_100g_format), item.carbsPer100g));
         if (item.defaultPortionGrams > 0) {
-            detail.append(String.format(Locale.getDefault(), " | %s",
-                    String.format(Locale.getDefault(),
+            detail.append(getContext().getString(R.string.carblookup_detail_separator))
+                    .append(String.format(Locale.getDefault(),
                             getContext().getString(R.string.carblookup_favorite_portion_format),
-                            item.defaultPortionGrams)));
+                            item.defaultPortionGrams));
         }
         detailTextView.setText(detail);
 

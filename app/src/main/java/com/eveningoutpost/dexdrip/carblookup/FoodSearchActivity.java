@@ -102,8 +102,8 @@ public class FoodSearchActivity extends AppCompatActivity {
                         if (products == null || products.isEmpty()) {
                             statusTextView.setText(R.string.carblookup_item_search_no_results);
                         } else {
-                            statusTextView.setText(getString(R.string.carblookup_item_search_results_format,
-                                    products.size()));
+                            statusTextView.setText(getResources().getQuantityString(
+                                    R.plurals.carblookup_results, products.size(), products.size()));
                         }
                     }
 
