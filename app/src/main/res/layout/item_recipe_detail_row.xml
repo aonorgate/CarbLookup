@@ -1,41 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal"
-    android:padding="10dp"
-    android:gravity="center_vertical">
+    android:paddingBottom="@dimen/look_gap">
 
-    <TextView
-        android:id="@+id/detailItemNameTextView"
-        android:layout_width="0dp"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:textSize="14sp" />
+        android:orientation="horizontal"
+        android:padding="10dp"
+        android:gravity="center_vertical"
+        android:background="@drawable/look_card"
+        android:minHeight="56dp">
 
-    <TextView
-        android:id="@+id/detailItemWeightTextView"
-        android:layout_width="60dp"
-        android:layout_height="wrap_content"
-        android:textSize="14sp"
-        android:textColor="@android:color/darker_gray"
-        android:gravity="end" />
+        <TextView
+            android:id="@+id/detailItemNameTextView"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textSize="14sp" />
 
-    <TextView
-        android:id="@+id/detailItemCarbsTextView"
-        android:layout_width="60dp"
-        android:layout_height="wrap_content"
-        android:textSize="14sp"
-        android:textColor="@color/carbsHighlight"
-        android:textStyle="bold"
-        android:gravity="end" />
+        <TextView
+            android:id="@+id/detailItemWeightTextView"
+            android:layout_width="60dp"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textColor="@color/look_muted"
+            android:gravity="end" />
 
-    <TextView
-        android:id="@+id/detailItemGlTextView"
-        android:layout_width="52dp"
-        android:layout_height="wrap_content"
-        android:textSize="12sp"
-        android:textStyle="bold"
-        android:gravity="end" />
+        <TextView
+            android:id="@+id/detailItemCarbsTextView"
+            android:layout_width="60dp"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textColor="@color/look_carbs"
+            android:textStyle="bold"
+            android:gravity="end" />
 
-</LinearLayout>
+        <TextView
+            android:id="@+id/detailItemGlTextView"
+            android:layout_width="52dp"
+            android:layout_height="wrap_content"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:gravity="end" />
+
+    </LinearLayout>
+
+</FrameLayout>

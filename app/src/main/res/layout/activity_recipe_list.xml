@@ -12,12 +12,7 @@
         android:hint="@string/carblookup_search_recipes_hint"
         android:inputType="text"
         android:padding="12dp"
-        android:drawableStart="@android:drawable/ic_menu_search" />
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@android:color/darker_gray" />
+        android:drawableStart="@drawable/ic_search" />
 
     <!-- Filter row -->
     <LinearLayout
@@ -40,22 +35,19 @@
             android:layout_weight="1" />
     </LinearLayout>
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@android:color/darker_gray" />
-
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
 
         <ListView
             android:id="@+id/recipeListView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:divider="@android:color/darker_gray"
-            android:dividerHeight="0.5dp" />
+        android:divider="@null"
+            android:dividerHeight="0dp" />
 
         <TextView
             android:id="@+id/emptyTextView"
@@ -66,20 +58,16 @@
             android:padding="32dp"
             android:text="@string/carblookup_no_recipes"
             android:textSize="16sp"
-            android:textColor="@android:color/darker_gray" />
+            android:textColor="@color/look_muted" />
 
     </FrameLayout>
 
     <Button
         android:id="@+id/fabNewRecipe"
+        style="@style/LookFixedButton"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="@dimen/look_touch"
         android:layout_margin="12dp"
-        android:backgroundTint="@color/colorPrimary"
-        android:insetLeft="0dp"
-        android:insetRight="0dp"
-        android:minHeight="44dp"
-        android:text="@string/carblookup_add_template"
-        android:textSize="12sp" />
+        android:text="@string/carblookup_add_template" />
 
 </LinearLayout>

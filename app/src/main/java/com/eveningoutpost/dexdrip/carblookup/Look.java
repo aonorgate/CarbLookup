@@ -1,11 +1,19 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
+import android.app.Activity;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.RelativeSizeSpan;
+import android.util.DisplayMetrics;
+import android.view.Gravity;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
 import android.widget.TextView;
 
 import androidx.annotation.ColorRes;
@@ -30,6 +38,31 @@ public final class Look {
         view.setBackground(box(view, chosen ? accent : R.color.look_button, 0));
         view.setTextColor(chosen ? Color.BLACK : Color.WHITE);
         view.setSelected(chosen);
+    }
+
+    /** e.g. "60 g carbs", with the number standing out. */
+    public static CharSequence amount(final String text) {
+        final SpannableString amount = new SpannableString(text);
+        final int unit = text.indexOf(' ');
+        if (unit > 0) {
+            amount.setSpan(new RelativeSizeSpan(0.45f), unit, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        return amount;
+    }
+
+    /** At the bottom of the screen, always the same size there, so that nothing moves while it is used. */
+    public static void placeWindow(final Activity activity, final int heightDp) {
+        final DisplayMetrics screen = activity.getResources().getDisplayMetrics();
+        final boolean wide = screen.widthPixels > screen.heightPixels;
+        final Window window = activity.getWindow();
+        window.setLayout(Math.round(Math.min((wide ? 760 : 420) * screen.density, screen.widthPixels * 0.96f)),
+                Math.round(Math.min((wide ? 420 : heightDp) * screen.density, screen.heightPixels * 0.97f)));
+        window.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        final WindowManager.LayoutParams params = window.getAttributes();
+        params.y = Math.round(6 * screen.density);
+        params.dimAmount = 0.5f;
+        window.setAttributes(params);
+        window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
     }
 
     private static Drawable box(final View view, @ColorRes final int fill, @ColorRes final int outline) {

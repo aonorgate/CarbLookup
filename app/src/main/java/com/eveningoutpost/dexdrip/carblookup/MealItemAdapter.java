@@ -45,7 +45,7 @@ class MealItemAdapter extends ArrayAdapter<MealItem> {
         TextView nameView = convertView.findViewById(R.id.mealComponentNameTextView);
         TextView detailView = convertView.findViewById(R.id.mealComponentDetailTextView);
         TextView carbsView = convertView.findViewById(R.id.mealComponentCarbsTextView);
-        ImageButton editButton = convertView.findViewById(R.id.editMealComponentButton);
+        View card = convertView.findViewById(R.id.mealComponentCard);
         ImageButton removeButton = convertView.findViewById(R.id.removeMealComponentButton);
 
         nameView.setText(item.productName);
@@ -61,12 +61,12 @@ class MealItemAdapter extends ArrayAdapter<MealItem> {
             detail.append(String.format(Locale.getDefault(), getContext().getString(R.string.carblookup_detail_gi_format), item.giEstimate));
         }
         detailView.setText(detail.toString());
-        carbsView.setText(String.format(Locale.getDefault(), getContext().getString(R.string.carblookup_grams_one_decimal_format), item.carbsForPortion));
+        carbsView.setText(getContext().getString(R.string.carblookup_grams_spaced_format, FavoriteQuickLog.number(item.carbsForPortion)));
 
-        editButton.setVisibility(editListener == null ? View.GONE : View.VISIBLE);
         removeButton.setVisibility(removeListener == null ? View.GONE : View.VISIBLE);
         if (editListener != null) {
-            editButton.setOnClickListener(v -> editListener.onEdit(item, position));
+            card.setBackgroundResource(R.drawable.look_card_button);
+            card.setOnClickListener(v -> editListener.onEdit(item, position));
         }
         if (removeListener != null) {
             removeButton.setOnClickListener(v -> removeListener.onRemove(item, position));

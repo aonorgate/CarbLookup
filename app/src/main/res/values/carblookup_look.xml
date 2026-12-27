@@ -17,6 +17,7 @@
     <dimen name="look_corner">12dp</dimen>
     <dimen name="look_gap">8dp</dimen>
     <dimen name="look_touch">48dp</dimen>
+    <dimen name="home_button_height">64dp</dimen>
     <dimen name="look_log_height">60dp</dimen>
 
     <style name="LookButton">
@@ -43,6 +44,38 @@
         <item name="android:maxLines">2</item>
     </style>
 
+    <!-- one of several of the same width in a row of fixed height -->
+    <style name="LookRowButton" parent="LookFixedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+    </style>
+
+    <!-- along the bottom of the chart screen: icon with its name -->
+    <style name="HomeButton" parent="LookButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">@dimen/home_button_height</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="LookHeading">
+        <item name="android:textColor">@color/look_muted</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:paddingTop">6dp</item>
+        <item name="android:paddingBottom">6dp</item>
+    </style>
+
     <style name="LookKey" parent="LookFixedButton">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">match_parent</item>
@@ -58,6 +91,28 @@
         <item name="android:minHeight">@dimen/look_log_height</item>
         <item name="android:textStyle">bold</item>
         <item name="android:autoSizeMaxTextSize">19sp</item>
+    </style>
+
+    <!-- the Carb Lookup screens -->
+    <style name="LookPage" parent="Theme.AppCompat">
+        <item name="colorPrimary">@color/look_background</item>
+        <item name="colorPrimaryDark">@color/look_background</item>
+        <item name="colorAccent">@color/look_carbs</item>
+        <item name="android:windowBackground">@color/look_background</item>
+        <item name="android:navigationBarColor">@color/look_background</item>
+        <item name="android:textColorSecondary">@color/look_muted</item>
+        <item name="android:listDivider">@android:color/transparent</item>
+        <item name="actionBarStyle">@style/LookActionBar</item>
+        <item name="buttonStyle">@style/LookButton</item>
+    </style>
+
+    <style name="LookActionBar" parent="Widget.AppCompat.ActionBar.Solid">
+        <item name="elevation">0dp</item>
+    </style>
+
+    <style name="LookPageNoBar" parent="LookPage">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
     </style>
 
     <!-- over whatever is open, within reach of a thumb -->

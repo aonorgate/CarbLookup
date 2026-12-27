@@ -32,9 +32,13 @@ public final class TimeStepper {
     private long chosen; // 0 for now, whenever that is
 
     public TimeStepper(final Activity activity, final Bundle state, final Runnable onChange) {
+        this(activity, activity.findViewById(R.id.timeStepper), state, onChange);
+    }
+
+    TimeStepper(final Activity activity, final View view, final Bundle state, final Runnable onChange) {
         this.activity = activity;
         this.onChange = onChange;
-        view = activity.findViewById(R.id.timeStepper);
+        this.view = view;
         value = view.findViewById(R.id.timeStepperValue);
         now = view.findViewById(R.id.timeStepperNow);
         view.findViewById(R.id.timeStepperBackHour).setOnClickListener(v -> step(-Constants.HOUR_IN_MS));

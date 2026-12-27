@@ -476,10 +476,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         this.btnUndo = (ImageButton) findViewById(R.id.btnUndo);
         this.btnRedo = (ImageButton) findViewById(R.id.btnRedo);
         this.btnVehicleMode = (ImageButton) findViewById(R.id.vehicleModeButton);
-        ImageButton carbLookupButton = (ImageButton) findViewById(R.id.carbLookupButton);
-        carbLookupButton.setOnClickListener(v -> openCarbLookup());
-        findViewById(R.id.favouritesButton).setOnClickListener(v -> startActivity(new Intent(this,
-                com.eveningoutpost.dexdrip.carblookup.FavoriteItemsActivity.class)));
+        com.eveningoutpost.dexdrip.carblookup.HomeButtons.attach(this);
 
         hideAllTreatmentButtons();
 

@@ -2160,7 +2160,6 @@
 
     <!-- CarbLookup module strings -->
     <string name="carblookup_title">Carb Lookup</string>
-    <string name="carblookup_open_carb_lookup">Open Carb Lookup</string>
     <string name="carblookup_title_product_details">Carb Lookup - Product Details</string>
     <string name="carblookup_title_meal_history">Carb Lookup - Meal History</string>
     <string name="carblookup_title_meal_details">Carb Lookup - Meal Details</string>
@@ -2379,8 +2378,7 @@
     <!-- Shared -->
     <string name="carblookup_detail_separator"> | </string>
     <string name="carblookup_grams_format">%.0fg</string>
-    <string name="carblookup_grams_one_decimal_format">%.1fg</string>
-    <string name="carblookup_grams_one_decimal_spaced_format">%.1f g</string>
+    <string name="carblookup_grams_spaced_format">%s g</string>
     <string name="carblookup_detail_gl_format"> | GL %.1f</string>
     <string name="carblookup_detail_gi_format"> | GI %d</string>
     <string name="carblookup_recipe_summary_format">%1$d item(s) | %2$.1f portion(s) | %3$s</string>
@@ -2602,6 +2600,24 @@
     <string name="carblookup_already_undone">Already removed</string>
     <string name="carblookup_and_dose_format">%1$s + %2$s</string>
     <string name="carblookup_log_question_format">Log %s?</string>
+    <string name="carblookup_today">Today</string>
+    <string name="carblookup_yesterday">Yesterday</string>
+    <string name="carblookup_new_meal">New meal</string>
+    <string name="carblookup_no_food_yet">No food yet. Tap a usual food or add one.</string>
+    <string name="carblookup_usual_at_format">Usual at %s</string>
+    <string name="carblookup_usual_any">Usual foods</string>
+    <string name="carblookup_usual_snacks">Usual snacks</string>
+    <string name="carblookup_add_note">Add a note</string>
+    <string name="carblookup_search">Search</string>
+    <string name="carblookup_scan">Scan</string>
+    <string name="carblookup_more">More</string>
+    <string name="carblookup_type_it_in">Type it in</string>
+    <string name="carblookup_clear_meal">Clear this meal</string>
+    <string name="carblookup_add_some_food">Add some food</string>
+    <string name="carblookup_choose_a_snack">Choose a snack</string>
+    <string name="carblookup_log_at_format">Log %1$s at %2$s</string>
+    <string name="carblookup_meal_and_time">Meal and time</string>
+    <string name="carblookup_done">Done</string>
     <string name="carblookup_time_now">Now</string>
     <string name="carblookup_time">Time</string>
     <string name="carblookup_time_step_back_hour">\u2212\u20091\u00a0h</string>

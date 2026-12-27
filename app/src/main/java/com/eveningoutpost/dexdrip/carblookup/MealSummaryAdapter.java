@@ -9,10 +9,12 @@ import android.widget.TextView;
 import com.eveningoutpost.dexdrip.R;
 
 import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.List;
 import java.util.Locale;
 
 public class MealSummaryAdapter extends ArrayAdapter<MealSummary> {
+    private static final long DAY_MS = 24 * 60 * 60 * 1000L;
     private final DateFormat dateFormat;
 
     public MealSummaryAdapter(Context context, List<MealSummary> meals) {
@@ -32,31 +34,32 @@ public class MealSummaryAdapter extends ArrayAdapter<MealSummary> {
         TextView detailTextView = convertView.findViewById(R.id.mealDetailTextView);
         TextView carbsTextView = convertView.findViewById(R.id.mealCarbsTextView);
 
+        TextView dayTextView = convertView.findViewById(R.id.mealDayTextView);
+        boolean newDay = position == 0 || !ClockTime.isSameDay(getItem(position - 1).savedAt, meal.savedAt);
+        dayTextView.setVisibility(newDay ? View.VISIBLE : View.GONE);
+        dayTextView.setText(newDay ? day(meal.savedAt) : "");
+
         nameTextView.setText(MealTitle.of(getContext(), meal));
-        String metaText = String.format(Locale.getDefault(),
-                getContext().getString(R.string.carblookup_meal_meta_format),
-                dateFormat.format(meal.savedAt) + " " + ClockTime.format(meal.savedAt),
-            meal.itemCount);
-        String mealContext = mealContextText(meal);
-        detailTextView.setText(mealContext.isEmpty() ? metaText
-            : getContext().getString(R.string.carblookup_meal_meta_context_format, metaText, mealContext));
-        carbsTextView.setText(String.format(Locale.getDefault(),
-                getContext().getString(R.string.carblookup_grams_one_decimal_spaced_format),
-                meal.totalCarbs));
+        StringBuilder detail = new StringBuilder(mealTimeLabel(meal.mealTime));
+        if (detail.length() > 0) detail.append(' ');
+        detail.append(ClockTime.format(meal.savedAt));
+        if (meal.notes != null && !meal.notes.trim().isEmpty()) {
+            detail.append(" · ").append(meal.notes.trim());
+        }
+        detailTextView.setText(detail);
+        carbsTextView.setText(getContext().getString(R.string.carblookup_grams_spaced_format, FavoriteQuickLog.number(meal.totalCarbs)));
 
         return convertView;
     }
 
-    private String mealContextText(MealSummary meal) {
-        String notes = meal.notes != null ? meal.notes.trim() : "";
-        String mealTime = mealTimeLabel(meal.mealTime);
-        if (!notes.isEmpty() && !mealTime.isEmpty()) {
-            return getContext().getString(R.string.carblookup_meal_notes_meal_time_format, notes, mealTime);
-        }
-        if (!notes.isEmpty()) {
-            return notes;
-        }
-        return mealTime;
+    /** "Today", "Yesterday", "Thursday" for the last week, then the date. */
+    private String day(long time) {
+        long now = System.currentTimeMillis();
+        if (ClockTime.isSameDay(time, now)) return getContext().getString(R.string.carblookup_today);
+        if (ClockTime.isSameDay(time + DAY_MS, now)) return getContext().getString(R.string.carblookup_yesterday);
+        String day = new SimpleDateFormat("EEEE", Locale.getDefault()).format(time);
+        return now - time < 6 * DAY_MS ? day
+                : new SimpleDateFormat("EEE", Locale.getDefault()).format(time) + " " + dateFormat.format(time);
     }
 
     private String mealTimeLabel(String mealTime) {

@@ -15,7 +15,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.RadioGroup;
 import android.widget.TextView;
 
 import com.activeandroid.query.Select;
@@ -70,8 +69,12 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
         return controller().setup().get();
     }
 
+    private static View choice(final Activity activity) {
+        return ((ViewGroup) ((ViewGroup) activity.findViewById(R.id.snackChoices)).getChildAt(0)).getChildAt(0);
+    }
+
     private static void pickBiscuit(final Activity activity) {
-        ((ViewGroup) activity.findViewById(R.id.snackChoices)).getChildAt(0).performClick();
+        choice(activity).performClick();
     }
 
     private static Button log(final Activity activity) {
@@ -92,8 +95,9 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
     public void usualSnackLogsInTwoTapsAndOnlyOnce() {
         final TestSnackLogActivity activity = open();
         assertThat(log(activity).isEnabled()).isFalse();
+        assertThat(log(activity).getText().toString()).isEqualTo("Choose a snack");
         pickBiscuit(activity);
-        assertThat(log(activity).getText().toString()).isEqualTo("Log 10 g");
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 10 g carbs");
         assertThat(treatments()).isEmpty();
 
         log(activity).performClick();
@@ -117,7 +121,7 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
         amount.setText("");
         assertThat(log(activity).isEnabled()).isFalse();
         amount.setText("30");
-        assertThat(log(activity).getText().toString()).isEqualTo("Log 15 g");
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 15 g carbs");
         log(activity).performClick();
         assertThat(lastSnack().items.get(0).portionGrams).isEqualTo(30.0);
         assertThat(lastSnack().totalCarbs).isEqualTo(15.0);
@@ -136,8 +140,11 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
     public void carbsAloneNeedNoFood() {
         final TestSnackLogActivity activity = open();
         ((EditText) activity.findViewById(R.id.snackCarbsEditText)).setText("12.5");
-        ((RadioGroup) activity.findViewById(R.id.logTimeChoices)).check(R.id.logTime60);
+        activity.findViewById(R.id.timeStepperBackHour).performClick();
         log(activity).performClick();
+        final AlertDialog question = ShadowAlertDialog.getLatestAlertDialog(); // yesterday, just after midnight
+        if (question != null) question.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
         assertThat(lastSnack().totalCarbs).isEqualTo(12.5);
         assertThat(lastSnack().items).isEmpty();
         assertThat(Math.abs(treatments().get(0).timestamp - (now - 60 * MINUTE))).isLessThan(MINUTE);
@@ -148,7 +155,7 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
         final TestSnackLogActivity activity = open();
         pickBiscuit(activity);
         ((EditText) activity.findViewById(R.id.snackCarbsEditText)).setText("5");
-        assertThat(log(activity).getText().toString()).isEqualTo("Log 15 g");
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 15 g carbs");
         log(activity).performClick();
         double itemCarbs = 0;
         for (final MealItem item : lastSnack().items) itemCarbs += item.carbsForPortion;
@@ -201,8 +208,8 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
         first.saveInstanceState(state);
         final TestSnackLogActivity activity = controller().setup(state).get();
         assertThat(((EditText) activity.findViewById(R.id.snackItemAmount)).getText().toString()).isEqualTo("40");
-        assertThat(log(activity).getText().toString()).isEqualTo("Log 20 g");
-        assertThat(((ViewGroup) activity.findViewById(R.id.snackChoices)).getChildAt(0).isActivated()).isTrue();
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 20 g carbs");
+        assertThat(choice(activity).isSelected()).isTrue();
     }
 
     public static class TestSnackLogActivity extends SnackLogActivity {

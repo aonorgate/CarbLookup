@@ -212,7 +212,9 @@
         <activity
             android:name=".carblookup.CarbLookupActivity"
             android:label="@string/carblookup_title"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/LookPageNoBar"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
 
         <!-- opens over whatever app is in use, and returns to it -->
         <activity
@@ -229,7 +231,7 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:taskAffinity=":quicklog"
-            android:theme="@style/CarbLookupQuickBox"
+            android:theme="@style/EntryWindow"
             android:windowSoftInputMode="stateHidden|adjustResize" />
 
         <receiver
@@ -243,45 +245,53 @@
             android:name=".carblookup.ProductDetailActivity"
             android:label="@string/carblookup_product_details"
             android:exported="false"
+            android:theme="@style/LookPage"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".carblookup.FoodSearchActivity"
             android:label="@string/carblookup_title_item_search"
             android:exported="false"
+            android:theme="@style/LookPage"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".carblookup.MealHistoryActivity"
             android:label="@string/carblookup_saved_meals"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/LookPage" />
 
         <activity
             android:name=".carblookup.MealDetailActivity"
             android:label="@string/carblookup_meal_details"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/LookPage" />
 
         <activity
             android:name=".carblookup.RecipeListActivity"
             android:label="@string/carblookup_my_recipes"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/LookPage" />
 
         <activity
             android:name=".carblookup.RecipeEditActivity"
             android:label="@string/carblookup_edit_recipe"
             android:exported="false"
+            android:theme="@style/LookPage"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".carblookup.RecipeDetailActivity"
             android:label="@string/carblookup_recipe"
             android:exported="false"
+            android:theme="@style/LookPage"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".carblookup.FavoriteItemsActivity"
             android:label="@string/carblookup_favorites"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/LookPage" />
 
         <activity
             android:name=".carblookup.CarbLookupCaptureActivity"
