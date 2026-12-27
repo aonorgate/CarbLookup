@@ -169,6 +169,18 @@
     </LinearLayout>
 
     <EditText
+        android:id="@+id/mealTitleEditText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/carblookup_title_hint"
+        android:hint="@string/carblookup_title_hint"
+        android:imeOptions="actionDone"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences"
+        android:maxLength="60"
+        android:singleLine="true" />
+
+    <EditText
         android:id="@+id/mealNotesEditText"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

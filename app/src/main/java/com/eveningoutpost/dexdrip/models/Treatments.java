@@ -697,6 +697,15 @@ public class Treatments extends Model {
         }
     }
 
+    /** Puts back a treatment that was undone, exactly as it was. */
+    public static synchronized boolean restore(final String json) {
+        final Treatments treatment = fromJSON(json);
+        if (treatment == null || treatment.uuid == null || byuuid(treatment.uuid) != null) return false;
+        treatment.save();
+        pushTreatmentSync(treatment);
+        return true;
+    }
+
     public static synchronized boolean pushTreatmentFromJson(String json) {
         return pushTreatmentFromJson(json, false);
     }

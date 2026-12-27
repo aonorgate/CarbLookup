@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The look shared by the entry window and the Carb Lookup screens -->
+<resources>
+    <color name="look_background">#212121</color>
+    <color name="look_card">#303030</color>
+    <color name="look_button">#3a3a3a</color>
+    <color name="look_selected">#3b3b3b</color>
+    <color name="look_muted">#c9c9c9</color>
+    <color name="look_insulin">#5b8cff</color>
+    <color name="look_carbs">#ffb02e</color>
+    <color name="look_blood">#ff6b62</color>
+    <color name="look_log">#2e9e44</color>
+    <color name="look_disabled">#333333</color>
+    <color name="look_disabled_text">#a5a5a5</color>
+    <color name="look_time_selected">#dfe4e8</color>
+
+    <dimen name="look_corner">12dp</dimen>
+    <dimen name="look_gap">8dp</dimen>
+    <dimen name="look_touch">48dp</dimen>
+    <dimen name="look_log_height">60dp</dimen>
+
+    <style name="LookButton">
+        <item name="android:background">@drawable/look_button</item>
+        <item name="android:minHeight">@dimen/look_touch</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/look_button_text</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <!-- text shrinks to fit rather than moving anything -->
+    <style name="LookFixedButton" parent="LookButton">
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">10sp</item>
+        <item name="android:autoSizeMaxTextSize">15sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+        <item name="android:maxLines">2</item>
+    </style>
+
+    <style name="LookKey" parent="LookFixedButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:autoSizeMaxTextSize">24sp</item>
+    </style>
+
+    <style name="LookLogButton" parent="LookFixedButton">
+        <item name="android:background">@drawable/look_log_button</item>
+        <item name="android:minHeight">@dimen/look_log_height</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:autoSizeMaxTextSize">19sp</item>
+    </style>
+
+    <!-- over whatever is open, within reach of a thumb -->
+    <style name="EntryWindow" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="colorAccent">@color/look_insulin</item>
+    </style>
+</resources>

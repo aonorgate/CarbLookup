@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/one_button"
+            style="@style/LookKey"
+            android:text="1" />
+
+        <Button
+            android:id="@+id/two_button"
+            style="@style/LookKey"
+            android:layout_marginStart="@dimen/look_gap"
+            android:text="2" />
+
+        <Button
+            android:id="@+id/three_button"
+            style="@style/LookKey"
+            android:layout_marginStart="@dimen/look_gap"
+            android:text="3" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/look_gap"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/four_button"
+            style="@style/LookKey"
+            android:text="4" />
+
+        <Button
+            android:id="@+id/five_button"
+            style="@style/LookKey"
+            android:layout_marginStart="@dimen/look_gap"
+            android:text="5" />
+
+        <Button
+            android:id="@+id/six_button"
+            style="@style/LookKey"
+            android:layout_marginStart="@dimen/look_gap"
+            android:text="6" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/look_gap"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/seven_button"
+            style="@style/LookKey"
+            android:text="7" />
+
+        <Button
+            android:id="@+id/eight_button"
+            style="@style/LookKey"
+            android:layout_marginStart="@dimen/look_gap"
+            android:text="8" />
+
+        <Button
+            android:id="@+id/nine_button"
+            style="@style/LookKey"
+            android:layout_marginStart="@dimen/look_gap"
+            android:text="9" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/look_gap"
+        android:layout_weight="1"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/star_button"
+            style="@style/LookKey"
+            android:text="." />
+
+        <Button
+            android:id="@+id/zero_button"
+            style="@style/LookKey"
+            android:layout_marginStart="@dimen/look_gap"
+            android:text="0" />
+
+        <ImageButton
+            android:id="@+id/backspace_button"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/look_gap"
+            android:layout_weight="1"
+            android:background="@drawable/look_button"
+            android:contentDescription="@string/carblookup_backspace"
+            android:src="@drawable/look_ic_backspace" />
+    </LinearLayout>
+</merge>

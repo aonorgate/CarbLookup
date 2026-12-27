@@ -116,6 +116,12 @@ The home page keeps saved-content actions at the top: Add Recipe, Saved Recipes,
 
 Saved recipes can be deleted from the list context menu, the edit screen, or the recipe detail page. The recipe detail page exposes delete as a top-right bin icon, uses the same confirmation strings as the other deletion flows, and returns without adding anything to the current meal when deletion is confirmed.
 
+## Meal titles
+
+`MealTitle` works out what a meal is called on screen. `saved_meals.name` holds a clock name such as `Dinner 17:15` unless the user typed a title or logged a recipe, and any name in that form counts as automatic. The food title is made when it is shown and never stored, so older meals get one and there is no database change. It uses up to three names, most carbs first, without the brand or pack size, in at most 60 characters. Quick-entry items (`Manual item`) are skipped, and a meal with no usable names keeps its clock name.
+
+Renaming a meal only changes `saved_meals.name`. The treatment and its note are left as logged.
+
 ## Meal History
 
 Saved meals store notes and a structured meal-time key (`any`, `breakfast`, `lunch`, `dinner`, or `snack`) in `saved_meals`. The meal history row shows notes followed by the meal-time label when both exist, for example `Cornflakes with milk - Breakfast`.
@@ -126,7 +132,7 @@ The home page also has an editable `HH:mm` clock-time field beside the meal-time
 
 Logging a meal from the home page, or a recipe from its detail page, closes Carb Lookup and returns to the xDrip home chart (`CarbLookupNavigation.returnToChart`, which starts `Home` with `FLAG_ACTIVITY_CLEAR_TOP`).
 
-Logged meals create their carb treatment with `Treatments.createWithNote`, so the treatment's `notes` field holds a one-line description built by `MealNote`: `Meal: <name> | <item> <g>g <carbs>C; ... | GL <n> | <user notes>`. Items are listed largest carbs first, and the note is capped at 250 characters with `+N more`. It is set before the treatment is saved and queued for upload, so Nightscout gets it with the carbs.
+Logged meals create their carb treatment with `Treatments.createWithNote`, so the treatment's `notes` field holds a one-line description built by `MealNote`: `Meal: <type and time> <typed title> | <item> <g>g <carbs>C; ... | GL <n> | <user notes>`. Items are listed largest carbs first, and the note is capped at 250 characters with `+N more`. It is set before the treatment is saved and queued for upload, so Nightscout gets it with the carbs.
 
 Meal History is filtered by a persisted retention-window setting, `carblookup_history_retention_days`. The supported windows are 30, 90, and 180 days, with 90 days as the default. This setting controls which saved meals are listed; it does not delete older saved meal records.
 

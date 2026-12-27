@@ -882,6 +882,12 @@
                 android:key="carblookup_missed_dose_check"
                 android:summary="@string/carblookup_missed_dose_setting_summary"
                 android:title="@string/carblookup_missed_dose_setting_title" />
+            <EditTextPreference
+                android:defaultValue="20"
+                android:inputType="number"
+                android:key="carblookup_large_dose_units"
+                android:summary="@string/carblookup_large_dose_setting_summary"
+                android:title="@string/carblookup_large_dose_setting_title" />
             <CheckBoxPreference
                 android:defaultValue="true"
                 android:key="carblookup_notification_buttons"

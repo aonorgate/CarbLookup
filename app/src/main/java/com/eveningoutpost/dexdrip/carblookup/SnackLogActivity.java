@@ -296,18 +296,21 @@ public class SnackLogActivity extends AppCompatActivity {
         }
         logged = true; // a second tap must not log it twice
         final MealLogService service = new MealLogService(mealRepository);
-        final String name = getString(R.string.carblookup_meal_name_format,
-                getString(R.string.carblookup_filter_snack), ClockTime.format(timestamp));
-        if (service.logMeal(name, total, items(), null, SNACK, timestamp) == null) {
+        final MealSummary meal = service.logMeal(MealTitle.clockName(this, SNACK, timestamp), total, items(), null,
+                SNACK, timestamp);
+        if (meal == null) {
             logged = false;
             Toast.makeText(this, R.string.carblookup_meal_not_logged, Toast.LENGTH_LONG).show();
             return;
         }
-        String done = getString(R.string.carblookup_quick_log_done_format, name, FavoriteQuickLog.number(total));
+        String done = getString(R.string.carblookup_quick_log_done_format, MealTitle.of(this, meal), FavoriteQuickLog.number(total));
+        String doseUuid = null;
         if (dose != null) {
-            done = service.logDose(dose, timestamp) ? done + " + " + dose.describe()
+            doseUuid = service.logDose(dose, timestamp);
+            done = doseUuid != null ? done + " + " + dose.describe()
                     : getString(R.string.carblookup_dose_log_failed, dose.describe());
         }
+        UndoLogged.offer(meal, doseUuid, MealLogService.describe(this, total, doseUuid != null ? dose : null), timestamp);
         Toast.makeText(getApplicationContext(), done, Toast.LENGTH_LONG).show();
         finishAndRemoveTask(); // back to the app that was open
     }

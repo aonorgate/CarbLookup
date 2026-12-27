@@ -80,6 +80,7 @@ public class Constants {
     public static final int NOTIFICATION_DOSE_ID = 2012;
     public static final int NOTIFICATION_SNACK_ID = 2013;
     public static final int NOTIFICATION_MEAL_ID = 2014;
+    public static final int UNDO_LOGGED_ID = 2015;
 
     // increments from this start number
     public static final int INCOMPATIBLE_BASE_ID = 5000;

@@ -51,7 +51,7 @@ On the meal page, tap a food to change it. Touch and hold it to remove it. The c
 
 1. Choose the **meal time**: breakfast, lunch, dinner, snack or any time. It starts on the likeliest one for the time of day.
 2. Check the **clock time**. It starts at the current time. Change it if you ate earlier.
-3. Add **notes** if you want them.
+3. Give the meal a **title** or **notes** if you want them. Left empty, the title is made from the foods, for example *Pasta, garlic bread and salad*.
 4. Tap **Log Meal** and confirm.
 
 Carb Lookup then closes and returns to the chart.
@@ -60,7 +60,7 @@ Carb Lookup then closes and returns to the chart.
 - **Future times:** a time more than an hour ahead is refused.
 - **Large meals:** over 150 g of carbs, you're asked to check the portions. Over 400 g, the meal can't be logged.
 
-**Clear** empties the meal, including its notes and any insulin dose.
+**Clear** empties the meal, including its title, notes and any insulin dose.
 
 ## Adding an insulin dose
 
@@ -131,6 +131,8 @@ A recipe is a saved list of ingredients with a number of portions.
 
 **Meal History** lists the meals you've logged over the last 30, 90 or 180 days. Changing this only changes what is listed; older meals are kept.
 
+Each meal is listed by its title: the one you typed, or one made from up to three of its foods, most carbs first. Meals logged before titles were added get one too. To change a title, open the meal and tap it. Empty it to go back to the automatic one. This only changes Meal History, not the note already in Nightscout.
+
 Open a meal to see its foods, copy it into the current meal, or delete it. Deleting a meal also deletes the carb treatment it created.
 
 ## What appears in xDrip and Nightscout
@@ -140,6 +142,8 @@ Each meal is logged as a carb treatment with a note, for example:
 ```
 Meal: Breakfast 09:15 | Weetabix 38g 25.7C; Semi-skimmed milk 150g 7.2C | GL 12 | with banana
 ```
+
+If you typed a title, it comes after the time, as in `Meal: Dinner 17:15 Date night | ...`. An automatic title isn't added, as the foods are already there.
 
 The foods are listed with their portion and carbs, most carbs first, then the estimated glycaemic load if known, then your own notes. The note is kept to 250 characters, and longer meals end with `+N more`.
 

@@ -23,12 +23,9 @@ import com.eveningoutpost.dexdrip.carblookup.model.FavoriteItem;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
 import com.eveningoutpost.dexdrip.models.JoH;
 
-import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Collections;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 
 public class FavoriteItemsActivity extends AppCompatActivity {
 
@@ -176,19 +173,20 @@ public class FavoriteItemsActivity extends AppCompatActivity {
         final Calendar calendar = Calendar.getInstance();
         calendar.setTimeInMillis(now);
         final int meal = FavoriteQuickLog.mealTimeIndexForHour(calendar.get(Calendar.HOUR_OF_DAY));
-        final String mealName = getString(R.string.carblookup_meal_name_format, getString(FavoriteQuickLog.MEAL_NAMES[meal]),
-                new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(now)));
+        final String mealName = MealTitle.clockName(this, FavoriteQuickLog.MEAL_KEYS[meal], now);
         final MealItem mealItem = FavoriteQuickLog.toMealItem(item, portionGrams);
         if (MealLogService.isTooLarge(mealItem.carbsForPortion)) {
             Toast.makeText(this, getString(R.string.carblookup_meal_too_large, MealLogService.MAX_MEAL_CARBS_G),
                     Toast.LENGTH_LONG).show();
             return;
         }
-        if (createMealLogService().logMeal(mealName, mealItem.carbsForPortion, Collections.singletonList(mealItem),
-                null, FavoriteQuickLog.MEAL_KEYS[meal], now) == null) {
+        final MealSummary logged = createMealLogService().logMeal(mealName, mealItem.carbsForPortion,
+                Collections.singletonList(mealItem), null, FavoriteQuickLog.MEAL_KEYS[meal], now);
+        if (logged == null) {
             Toast.makeText(this, R.string.carblookup_meal_not_logged, Toast.LENGTH_LONG).show();
             return;
         }
+        UndoLogged.offer(logged, null, MealLogService.describe(this, mealItem.carbsForPortion, null), now);
         repository.incrementUseCount(item.id);
         Toast.makeText(this, getString(R.string.carblookup_quick_log_done_format, item.productName,
                 FavoriteQuickLog.number(mealItem.carbsForPortion)), Toast.LENGTH_SHORT).show();

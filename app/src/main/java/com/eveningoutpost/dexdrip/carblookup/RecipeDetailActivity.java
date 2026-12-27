@@ -38,6 +38,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
 
     private RecipeRepository repo;
     private MealLogService mealLogService;
+    private boolean logged;
     private MealItemFactory mealItemFactory;
     private long recipeId;
 
@@ -195,27 +196,30 @@ public class RecipeDetailActivity extends AppCompatActivity {
                     Toast.LENGTH_LONG).show();
             return;
         }
-        String message = getString(R.string.carblookup_confirm_log_meal_message, carbs);
-        if (MealLogService.isLarge(carbs)) {
-            message += "\n\n" + getString(R.string.carblookup_confirm_large_meal, MealLogService.LARGE_MEAL_CARBS_G);
+        if (!MealLogService.isLarge(carbs)) {
+            logMeal();
+            return;
         }
         new AlertDialog.Builder(this)
-                .setTitle(R.string.carblookup_confirm_log_title)
-                .setMessage(message)
+                .setTitle(getString(R.string.carblookup_log_question_format, MealLogService.describe(this, carbs, null)))
+                .setMessage(getString(R.string.carblookup_confirm_large_meal, MealLogService.LARGE_MEAL_CARBS_G))
                 .setPositiveButton(R.string.carblookup_log, (d, w) -> logMeal())
                 .setNegativeButton(R.string.carblookup_cancel, null)
                 .show();
     }
 
     private void logMeal() {
-        if (currentResult == null || !currentResult.isRecipeFound()) return;
+        if (logged || currentResult == null || !currentResult.isRecipeFound()) return;
 
         double carbs = currentResult.getTotalCarbsGrams();
-
-        if (mealLogService.logMeal(buildLoggedMealName(), carbs, buildMealItems()) == null) {
+        logged = true; // a second tap must not log it twice
+        MealSummary meal = mealLogService.logMeal(buildLoggedMealName(), carbs, buildMealItems());
+        if (meal == null) {
+            logged = false;
             Toast.makeText(this, R.string.carblookup_meal_not_logged, Toast.LENGTH_LONG).show();
             return;
         }
+        UndoLogged.offer(meal, null, MealLogService.describe(this, carbs, null), meal.savedAt);
         repo.incrementUseCount(recipeId);
 
         Toast.makeText(this,

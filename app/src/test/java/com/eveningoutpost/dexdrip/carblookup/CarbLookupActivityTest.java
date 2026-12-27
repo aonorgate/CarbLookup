@@ -99,6 +99,21 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
     }
 
     @Test
+    public void logMeal_asksAboutALargeMeal() {
+        CapturingMealLogService service = new CapturingMealLogService(mock(MealRepository.class));
+        TestCarbLookupActivity activity = activityWithMealAt(service, timestampAt(2026, Calendar.MAY, 31, 12, 0));
+        Intent large = new Intent();
+        ProductDetailContract.putProductResult(large, "Pasta", "", "", 70.0, 200, 140);
+        activity.onActivityResult(1002, Activity.RESULT_OK, large);
+
+        activity.findViewById(R.id.logMealButton).performClick();
+        assertEquals(0, service.logCalls);
+        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(1, service.logCalls);
+    }
+
+    @Test
     public void logMeal_refusesTimeLaterToday() {
         CapturingMealLogService service = new CapturingMealLogService(mock(MealRepository.class));
         TestCarbLookupActivity activity = activityWithMealAt(service, timestampAt(2026, Calendar.MAY, 31, 14, 0));
@@ -116,7 +131,7 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         TestCarbLookupActivity activity = activityWithMealAt(service, timestampAt(2026, Calendar.MAY, 31, 12, 0));
         ((EditText) activity.findViewById(R.id.currentMealClockTimeEditText)).setText("12:30");
 
-        logMealAndConfirm(activity);
+        logMeal(activity);
 
         assertEquals(timestampAt(2026, Calendar.MAY, 31, 12, 30), service.loggedTimestamp);
     }
@@ -127,17 +142,17 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         service.refuse = true;
         TestCarbLookupActivity activity = activityWithMealAt(service, timestampAt(2026, Calendar.MAY, 31, 12, 0));
 
-        logMealAndConfirm(activity);
+        logMeal(activity);
 
         assertEquals(1, service.logCalls);
         assertEquals(1, ((ListView) activity.findViewById(R.id.currentMealListView)).getAdapter().getCount());
     }
 
-    private void logMealAndConfirm(TestCarbLookupActivity activity) {
+    /** One tap is enough unless something looks wrong. */
+    private void logMeal(TestCarbLookupActivity activity) {
+        ShadowAlertDialog.reset();
         activity.findViewById(R.id.logMealButton).performClick();
-        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
-        assertNotNull(dialog);
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        assertNull(ShadowAlertDialog.getLatestAlertDialog());
         shadowOf(Looper.getMainLooper()).idle();
     }
 
@@ -443,11 +458,8 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         ((Spinner) activity.findViewById(R.id.currentMealTimeSpinner)).setSelection(1);
         ((EditText) activity.findViewById(R.id.currentMealClockTimeEditText)).setText("9:15");
 
-        activity.findViewById(R.id.logMealButton).performClick();
-        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
-        assertNotNull(dialog);
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
-        shadowOf(Looper.getMainLooper()).idle();
+        logMeal(activity);
+        activity.findViewById(R.id.logMealButton).performClick(); // a second tap
 
         assertEquals(1, mealLogService.logCalls);
         assertEquals(timestampAt(2026, Calendar.MAY, 31, 9, 15), mealLogService.loggedTimestamp);
@@ -460,6 +472,44 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         assertNotNull(next);
         assertEquals(com.eveningoutpost.dexdrip.Home.class.getName(), next.getComponent().getClassName());
         assertTrue((next.getFlags() & Intent.FLAG_ACTIVITY_CLEAR_TOP) != 0);
+    }
+
+    @Test
+    public void mealTitle_hintIsTheAutomaticOneAndOnlyATypedOneIsLogged() {
+        CapturingMealLogService service = new CapturingMealLogService(mock(MealRepository.class));
+        TestCarbLookupActivity activity = activityWithMealAt(service, timestampAt(2026, Calendar.MAY, 31, 12, 0));
+        EditText title = activity.findViewById(R.id.mealTitleEditText);
+        assertEquals("Toast", title.getHint().toString());
+        assertEquals("", title.getText().toString());
+        logMeal(activity);
+        assertEquals("", service.loggedTitle);
+
+        activity = activityWithMealAt(service, timestampAt(2026, Calendar.MAY, 31, 12, 0));
+        ((EditText) activity.findViewById(R.id.mealTitleEditText)).setText(" Late lunch ");
+        logMeal(activity);
+        assertEquals("Late lunch", service.loggedTitle);
+        assertTrue(service.loggedMealName.endsWith("12:00"));
+    }
+
+    @Test
+    public void typedMealTitle_isKeptWhenFoodIsAddedAndOnRotationAndGoesWhenCleared() {
+        TestCarbLookupActivity.mealRepositoryOverride = mock(MealRepository.class);
+        TestCarbLookupActivity.recipeRepositoryOverride = mock(RecipeRepository.class);
+        ActivityController<TestCarbLookupActivity> first = Robolectric.buildActivity(TestCarbLookupActivity.class).setup();
+        ((EditText) first.get().findViewById(R.id.mealTitleEditText)).setText("Late lunch");
+        first.get().onActivityResult(1002, Activity.RESULT_OK, toastResult());
+        Bundle state = new Bundle();
+        first.saveInstanceState(state);
+
+        TestCarbLookupActivity activity = Robolectric.buildActivity(TestCarbLookupActivity.class).setup(state).get();
+        EditText title = activity.findViewById(R.id.mealTitleEditText);
+        assertEquals("Late lunch", title.getText().toString());
+        assertEquals("Toast", title.getHint().toString());
+
+        activity.findViewById(R.id.clearMealButton).performClick();
+        ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("", title.getText().toString());
     }
 
     private static Intent doseResult(double units) {
@@ -500,19 +550,14 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
     }
 
     @Test
-    public void insulinDose_isLoggedOnlyWhenMealIsConfirmed() {
+    public void insulinDose_isLoggedOnlyWithTheMeal() {
         CapturingMealLogService service = new CapturingMealLogService(mock(MealRepository.class));
         TestCarbLookupActivity activity = openWithMeal(service);
         activity.onActivityResult(CarbLookupActivity.REQUEST_INSULIN_DOSE, Activity.RESULT_OK, doseResult(6));
         assertTrue(doseButtonText(activity).startsWith("6 U "));
         assertEquals(0, service.doseCalls);
 
-        activity.findViewById(R.id.logMealButton).performClick();
-        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
-        assertTrue(shadowOf(dialog).getMessage().toString().contains("6 U "));
-        assertEquals(0, service.doseCalls);
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
-        shadowOf(Looper.getMainLooper()).idle();
+        logMeal(activity);
 
         assertEquals(1, service.logCalls);
         assertEquals(1, service.doseCalls);
@@ -681,17 +726,18 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         int logCalls;
         long loggedTimestamp;
         String loggedMealName;
+        String loggedTitle;
         String loggedMealTime;
         int doseCalls;
         double doseUnits;
         long doseMealTimestamp;
 
         @Override
-        boolean logDose(MealDose dose, long mealTimestamp) {
+        String logDose(MealDose dose, long mealTimestamp) {
             doseCalls++;
             doseUnits = dose.totalUnits();
             doseMealTimestamp = mealTimestamp;
-            return true;
+            return "dose-uuid";
         }
 
         CapturingMealLogService(MealRepository mealRepository) {
@@ -699,9 +745,10 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         }
 
         @Override
-        MealSummary logMeal(String mealName, double totalCarbs, List<MealItem> items, String notes,
+        MealSummary logMeal(String mealName, String title, double totalCarbs, List<MealItem> items, String notes,
                 String mealTime, long timestamp) {
             logCalls++;
+            loggedTitle = title;
             loggedTimestamp = timestamp;
             loggedMealName = mealName;
             loggedMealTime = mealTime;

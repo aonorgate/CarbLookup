@@ -46,7 +46,7 @@ public class MealHistoryActivityTest extends RobolectricTestWithConfig {
     @Test
     public void mealRowsShowNotesFollowedByMealTime() {
         MealRepository repository = mock(MealRepository.class);
-        when(repository.getMealsSince(anyLong())).thenReturn(Collections.singletonList(buildMeal()));
+        when(repository.getMealsWithItemsSince(anyLong())).thenReturn(Collections.singletonList(buildMeal()));
         TestMealHistoryActivity.mealRepositoryOverride = repository;
 
         TestMealHistoryActivity activity = Robolectric.buildActivity(TestMealHistoryActivity.class)
@@ -65,7 +65,7 @@ public class MealHistoryActivityTest extends RobolectricTestWithConfig {
     @Test
     public void historyRetentionDefaultsToNinetyDays() {
         MealRepository repository = mock(MealRepository.class);
-        when(repository.getMealsSince(anyLong())).thenReturn(Collections.emptyList());
+        when(repository.getMealsWithItemsSince(anyLong())).thenReturn(Collections.emptyList());
         TestMealHistoryActivity.mealRepositoryOverride = repository;
 
         TestMealHistoryActivity activity = Robolectric.buildActivity(TestMealHistoryActivity.class)
@@ -82,7 +82,7 @@ public class MealHistoryActivityTest extends RobolectricTestWithConfig {
     @Test
     public void selectingRetentionWindowPersistsAndReloadsHistory() {
         MealRepository repository = mock(MealRepository.class);
-        when(repository.getMealsSince(anyLong())).thenReturn(Collections.emptyList());
+        when(repository.getMealsWithItemsSince(anyLong())).thenReturn(Collections.emptyList());
         TestMealHistoryActivity.mealRepositoryOverride = repository;
 
         TestMealHistoryActivity activity = Robolectric.buildActivity(TestMealHistoryActivity.class)
@@ -102,7 +102,7 @@ public class MealHistoryActivityTest extends RobolectricTestWithConfig {
 
     private ArgumentCaptor<Long> capturedCutoffs(MealRepository repository) {
         ArgumentCaptor<Long> cutoffCaptor = ArgumentCaptor.forClass(Long.class);
-        verify(repository, atLeastOnce()).getMealsSince(cutoffCaptor.capture());
+        verify(repository, atLeastOnce()).getMealsWithItemsSince(cutoffCaptor.capture());
         return cutoffCaptor;
     }
 

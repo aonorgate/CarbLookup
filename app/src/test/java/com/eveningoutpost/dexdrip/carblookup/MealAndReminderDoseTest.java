@@ -111,7 +111,7 @@ public class MealAndReminderDoseTest extends RobolectricTestWithConfig {
         final MealSummary meal = service.logMeal("Dinner", 45, new ArrayList<>(), null, "dinner", now);
         assertThat(allTreatments()).hasSize(1); // nothing logged for the dose yet
 
-        assertThat(service.logDose(entered, now)).isTrue();
+        assertThat(service.logDose(entered, now)).isEqualTo(Treatments.last().uuid);
         assertThat(allTreatments()).hasSize(2);
         Treatments.delete_by_uuid(meal.treatmentUuid, true);
 
