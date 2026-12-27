@@ -486,13 +486,17 @@ public class StatsActivity extends ActivityWithMenu {
                 calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DATE));
         if (earliest > 0) dialog.getDatePicker().setMinDate(earliest);
         dialog.getDatePicker().setMaxDate(JoH.tsl());
-        // the plain title isn't shown above a calendar
+        // Android leaves a dialog's own title out above a calendar
         final TextView heading = new TextView(this);
         final int gap = (int) (16 * getResources().getDisplayMetrics().density);
         heading.setPadding(gap, gap, gap, gap);
         heading.setTextSize(18);
         heading.setText(title);
-        dialog.setCustomTitle(heading);
+        final LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.addView(heading);
+        content.addView(dialog.getDatePicker());
+        dialog.setView(content);
         dialog.show();
     }
 
