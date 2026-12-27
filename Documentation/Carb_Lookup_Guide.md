@@ -22,8 +22,7 @@ Carb Lookup works out the carbs in a meal and logs them in xDrip. For how it is 
 
 On the xDrip home screen:
 
-- The **knife and fork** opens the meal page.
-- The **star** below it opens your favourites.
+- **Dose**, **Meal**, **Snack** and **Favourites** are along the bottom, under the chart.
 - **Carb Lookup** in the three-dot menu also opens the meal page.
 
 Without opening xDrip, use the [quick log buttons](#quick-log-buttons) on its glucose notification.
@@ -49,14 +48,15 @@ On the meal page, tap a food to change it. Touch and hold it to remove it. The c
 
 ## Logging the meal
 
-1. Choose the **meal time**: breakfast, lunch, dinner, snack or any time. It starts on the likeliest one for the time of day.
-2. Check the **clock time**. It starts at the current time. Change it if you ate earlier.
-3. Give the meal a **title** or **notes** if you want them. Left empty, the title is made from the foods, for example *Pasta, garlic bread and salad*.
-4. Tap **Log Meal** and confirm.
+1. Check the **meal type and time**. They start on the likeliest meal for now. Tap them to choose another type, or a time if you ate earlier.
+2. Give the meal a **title** or **notes** if you want them. Left empty, the title is made from the foods, for example *Pasta, garlic bread and salad*.
+3. Tap the green **Log** button. It says what will be logged.
 
-Carb Lookup then closes and returns to the chart.
+One tap logs it, and Carb Lookup returns to the chart. A quiet notification says what was logged and offers **Undo** for ten minutes. Undo removes exactly that meal, with its dose if it had one. The undo arrow on the chart screen does the same.
 
-- **After midnight:** a time such as 23:50 entered at 00:10 is taken as yesterday, and the confirm box says so.
+You're only asked to confirm when something looks unusual:
+
+- **After midnight:** a time such as 23:50 entered at 00:10 is taken as yesterday, and you're asked to confirm.
 - **Future times:** a time more than an hour ahead is refused.
 - **Large meals:** over 150 g of carbs, you're asked to check the portions. Over 400 g, the meal can't be logged.
 
@@ -64,9 +64,9 @@ Carb Lookup then closes and returns to the chart.
 
 ## Adding an insulin dose
 
-**Add insulin**, next to **Log Meal**, opens xDrip's insulin keypad. Enter the dose and tap the tick. The button then shows the dose, for example "6 U NovoRapid", but **nothing is logged yet**.
+**Add insulin** opens the insulin window. Choose the dose and tap the button at the bottom. The meal page then shows the dose, for example "6 U NovoRapid", but **nothing is logged yet**.
 
-- **Log Meal** shows the carbs, insulin and time together, and logs both when you confirm.
+- The **Log** button shows the carbs and insulin together, and logs both.
 - To change or remove the dose before logging, tap the button again.
 - If you leave the page without logging, the dose is discarded.
 
@@ -93,7 +93,7 @@ These are facts about one earlier meal, not advice on what to take now.
 
 If you log a breakfast, lunch or dinner and there's no rapid insulin 15 minutes later, one notification says so, for example "No insulin logged for lunch (45 g)".
 
-- **Add dose** opens the insulin keypad, then a box to check the dose and its time. The time starts as the meal's.
+- **Add dose** opens the insulin window. The time starts as the meal's.
 - **Not needed** closes it. It doesn't come back.
 
 A dose up to an hour before the meal counts. Long-acting insulin doesn't. Snacks are never checked, and neither are meals logged more than two hours late.
@@ -102,11 +102,13 @@ A dose up to an hour before the meal counts. Long-acting insulin doesn't. Snacks
 
 Expand xDrip's ongoing glucose notification to see three buttons:
 
-- **Dose:** the insulin keypad, then a box to check the dose and its time.
+- **Dose:** the insulin window. Tap an amount, or **Other** for the keypad, check the time, then tap the button at the bottom.
 - **Snack:** a small box with your usual snacks, or just type the grams of carbs. Insulin is optional. It's saved as a snack in Meal History.
 - **Meal:** the full meal page. If you're part way through a meal, it takes you back to it.
 
-Dose and Snack can be logged for **now**, **15 min**, **30 min** or **1 h ago**, or for a time you type. They tell you if rapid insulin was logged in the last 30 minutes. Nothing is saved until you tap **Log**, and then you're back in the app you were using.
+The insulin window always opens empty, on rapid insulin and at the current time. It never suggests an amount. Change the time with the minus and plus buttons, or tap the time to choose one. It tells you if rapid insulin was logged in the last 30 minutes.
+
+Nothing is saved until you tap **Log**. Then you're back in the app you were using, with **Undo** offered for ten minutes. You're asked first if the dose is over your large dose limit, the carbs are over 150 g, or the time was yesterday.
 
 On the lock screen, you have to unlock the phone first.
 
@@ -114,7 +116,7 @@ On the lock screen, you have to unlock the phone first.
 
 To add one, tap **Save to Favourites** when viewing a product.
 
-- **From the star on the home screen:** tap a favourite to log it straight away. You can change the grams first, then tap **Log now**.
+- **From Favourites on the home screen:** tap a favourite to log it straight away. You can change the grams first, then tap **Log now**.
 - **From the meal page:** tap a favourite to add it to the meal you're building. The **plus** on its row logs it as a meal of its own instead, and leaves your current meal as it was.
 
 Each row also has edit and delete buttons.
@@ -175,6 +177,7 @@ Portions are in grams. A food with the same category and name as a built-in one 
 | **Carb lookup food database** | xDrip settings → **Predictive simulations** | World / Europe (default), United States, United Kingdom, France, Germany |
 | **Missed insulin reminder** | xDrip settings → **Predictive simulations** | On (default) or off |
 | **Quick log buttons** | xDrip settings → **Predictive simulations** | On (default) or off |
+| **Ask about large doses** | xDrip settings → **Predictive simulations** | Asks first above this many units of rapid insulin, 20 by default |
 | **History window** | Meal History | 30, 90 (default) or 180 days |
 
 The food database setting also decides which Common Foods names and portions you see: US, UK or European.
