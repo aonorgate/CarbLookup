@@ -2,6 +2,10 @@ package com.eveningoutpost.dexdrip.utilitymodels;
 
 import static com.google.common.truth.Truth.assertThat;
 
+import android.content.SharedPreferences;
+
+import androidx.preference.PreferenceManager;
+
 import com.activeandroid.query.Delete;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
 import com.eveningoutpost.dexdrip.models.BgReading;
@@ -34,13 +38,13 @@ public class PlotHeightTest extends RobolectricTestWithConfig {
         super.setUp();
         xdrip.setContextAlways(xdrip.getAppContext());
         clear();
-        Pref.setString("units", "mmol");
-        Pref.setString("highValue", "9.4");
-        Pref.setString("lowValue", "3.9");
-        Pref.setBoolean("predict_lows", true);
-        Pref.setBoolean("simulations_enabled", true);
-        Pref.setBoolean("auto_y_pan", true);
-        Pref.setBoolean(ChartLayers.PREF_FIT_HEIGHT, true);
+        set("units", "mmol");
+        set("highValue", "9.4");
+        set("lowValue", "3.9");
+        set("predict_lows", true);
+        set("simulations_enabled", true);
+        set("auto_y_pan", true);
+        set(ChartLayers.PREF_FIT_HEIGHT, true);
         Sensor.create(now - Constants.DAY_IN_MS);
     }
 
@@ -48,8 +52,13 @@ public class PlotHeightTest extends RobolectricTestWithConfig {
     public void clear() {
         new Delete().from(BgReading.class).execute();
         new Delete().from(Treatments.class).execute();
-        Pref.removeItem(ChartLayers.PREF_FIT_HEIGHT);
-        Pref.removeItem("units");
+        set(ChartLayers.PREF_FIT_HEIGHT, null);
+        set("units", null);
+        set("highValue", null);
+        set("lowValue", null);
+        set("predict_lows", null);
+        set("simulations_enabled", null);
+        set("auto_y_pan", null);
     }
 
     @Test
@@ -81,11 +90,23 @@ public class PlotHeightTest extends RobolectricTestWithConfig {
 
     @Test
     public void pannedChart_stopsAtTheTopOfWhatIsShown() {
-        Pref.setBoolean(ChartLayers.PREF_FIT_HEIGHT, false);
+        set(ChartLayers.PREF_FIT_HEIGHT, false);
         readings(19);
         Treatments.create(120, 0, now - 40 * Constants.MINUTE_IN_MS);
 
         assertThat(highest(plot(CARBS))).isWithin(0.05f).of(19f);
+    }
+
+    // The chart reads some settings through Pref, which keeps the store of whichever test came first, and some directly
+    private static void set(final String key, final Object value) {
+        final SharedPreferences current = PreferenceManager.getDefaultSharedPreferences(xdrip.getAppContext());
+        for (final SharedPreferences store : new SharedPreferences[]{current, Pref.getInstance()}) {
+            final SharedPreferences.Editor editor = store.edit();
+            if (value == null) editor.remove(key);
+            else if (value instanceof Boolean) editor.putBoolean(key, (Boolean) value);
+            else editor.putString(key, (String) value);
+            editor.commit();
+        }
     }
 
     private void readings(final double mmol) {
