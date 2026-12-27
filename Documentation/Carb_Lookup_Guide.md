@@ -29,18 +29,18 @@ Without opening xDrip, use the [quick log buttons](#quick-log-buttons) on its gl
 
 ## Adding foods
 
-While the meal is empty, a row at the top offers your **usual foods**: up to four foods or meals you've logged most often at this meal in the last 60 days. Tap one to add it with last time's portions, which you can still change. A food appears once you've logged it at least twice.
-
-There are four other ways to add a food from the meal page:
+The buttons for adding food are stacked down each side, above the green **Log** button:
 
 | Button | Use it for |
 |---|---|
-| **Scan Barcode** | Packaged food. Looks the product up in Open Food Facts. |
-| **Item Search** | Finding a product by name in Open Food Facts. Type at least two characters. |
-| **Common Foods** | Everyday foods with no barcode. Pick a group, then a food. |
-| **Manual Entry** | Anything else. Enter the name and the carbs per 100 g from the label. |
+| **Favourites** | Foods you've saved, with their usual portion. |
+| **Scan** | Packaged food. Looks the product up in Open Food Facts. |
+| **Search** | Finding a product by name in Open Food Facts. Type at least two characters. |
+| **Common** | Everyday foods with no barcode. Pick a group, then a food. |
+| **Saved** | Your saved recipes. Pick one, then how many portions. |
+| **More**, then **Type it in** | Anything else. Enter the name and the carbs per 100 g from the label. |
 
-Each one opens **Product Details**, where you enter the portion. Common Foods offers small, medium and large portions. Drinks and sauces are measured in ml.
+Scan, Search, Common and Type it in open **Product Details**, where you enter the portion. Common offers small, medium and large portions. Drinks and sauces are measured in ml.
 
 If the database has no carbs value for a product, you're asked to enter it from the label. You also get a warning when the value is 0 g or looks unusually high.
 

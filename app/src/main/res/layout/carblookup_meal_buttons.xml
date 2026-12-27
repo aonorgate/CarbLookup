@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Three ways to add food up each side, within reach of either thumb -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <Button
+            android:id="@+id/commonFoodsButton"
+            style="@style/MealButton"
+            android:layout_width="match_parent"
+            android:contentDescription="@string/carblookup_common_foods"
+            android:drawableTop="@drawable/look_ic_common"
+            android:text="@string/carblookup_common" />
+
+        <Button
+            android:id="@+id/savedRecipesButton"
+            style="@style/MealButton"
+            android:layout_width="match_parent"
+            android:layout_marginTop="@dimen/look_gap"
+            android:contentDescription="@string/carblookup_my_recipes"
+            android:drawableTop="@drawable/look_ic_saved"
+            android:text="@string/carblookup_saved" />
+
+        <Button
+            android:id="@+id/moreButton"
+            style="@style/MealButton"
+            android:layout_width="match_parent"
+            android:layout_marginTop="@dimen/look_gap"
+            android:drawableTop="@drawable/look_ic_more"
+            android:text="@string/carblookup_more" />
+
+    </LinearLayout>
+
+    <!-- keeps each button a quarter of the width, less the gaps -->
+    <Space
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginStart="@dimen/look_gap"
+        android:layout_marginEnd="16dp"
+        android:layout_weight="2" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <Button
+            android:id="@+id/favoritesButton"
+            style="@style/MealButton"
+            android:layout_width="match_parent"
+            android:drawableTop="@drawable/look_ic_favourites"
+            android:text="@string/carblookup_favorites" />
+
+        <Button
+            android:id="@+id/scanButton"
+            style="@style/MealButton"
+            android:layout_width="match_parent"
+            android:layout_marginTop="@dimen/look_gap"
+            android:drawableTop="@drawable/look_ic_scan"
+            android:text="@string/carblookup_scan" />
+
+        <Button
+            android:id="@+id/itemSearchButton"
+            style="@style/MealButton"
+            android:layout_width="match_parent"
+            android:layout_marginTop="@dimen/look_gap"
+            android:drawableTop="@drawable/look_ic_search"
+            android:text="@string/carblookup_search" />
+
+    </LinearLayout>
+
+</LinearLayout>

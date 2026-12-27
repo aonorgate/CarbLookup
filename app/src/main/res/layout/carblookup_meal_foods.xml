@@ -30,27 +30,6 @@
                 android:textColor="@color/look_muted"
                 android:textSize="15sp" />
 
-            <LinearLayout
-                android:id="@+id/usualFoodsView"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/usualFoodsHeading"
-                    style="@style/LookHeading"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
-
-                <LinearLayout
-                    android:id="@+id/usualFoodsGrid"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical" />
-
-            </LinearLayout>
-
             <Button
                 android:id="@+id/addNoteButton"
                 style="@style/LookButton"

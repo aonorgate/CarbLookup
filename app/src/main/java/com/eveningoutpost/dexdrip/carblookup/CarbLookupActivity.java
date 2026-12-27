@@ -35,9 +35,7 @@ import com.google.zxing.integration.android.IntentResult;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
-import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 public class CarbLookupActivity extends AppCompatActivity {
 
@@ -76,8 +74,6 @@ public class CarbLookupActivity extends AppCompatActivity {
     private MealItemAdapter mealItemAdapter;
     private Button insulinDoseButton;
     private TextView similarMealTextView;
-    private View usualFoodsView;
-    private List<UsualFood> usualFoods = Collections.emptyList();
     private int hintsRequest; // so a slow search never replaces the answer to a newer one
     private MealDose pendingDose; // entered but not logged; only logged together with the meal
 
@@ -104,7 +100,6 @@ public class CarbLookupActivity extends AppCompatActivity {
                 (item, position) -> editMealItem(position),
                 (item, position) -> removeMealItem(position));
         similarMealTextView = findViewById(R.id.similarMealTextView);
-        usualFoodsView = findViewById(R.id.usualFoodsView);
         mealTimeIndex = defaultMealTimeIndex();
         resetMealTimeToNow();
 
@@ -112,6 +107,8 @@ public class CarbLookupActivity extends AppCompatActivity {
         findViewById(R.id.scanButton).setOnClickListener(v -> scanBarcode());
         findViewById(R.id.itemSearchButton).setOnClickListener(v -> launchItemSearch());
         findViewById(R.id.favoritesButton).setOnClickListener(v -> pickFavorite());
+        findViewById(R.id.commonFoodsButton).setOnClickListener(v -> showCommonFoods());
+        findViewById(R.id.savedRecipesButton).setOnClickListener(v -> pickSavedRecipe());
         findViewById(R.id.moreButton).setOnClickListener(v -> showMore());
         findViewById(R.id.addNoteButton).setOnClickListener(v -> {
             showNotes();
@@ -130,12 +127,10 @@ public class CarbLookupActivity extends AppCompatActivity {
 
     /** The less used ways to add food, and the rest. */
     private void showMore() {
-        final int[] labels = {R.string.carblookup_common_foods, R.string.carblookup_type_it_in,
-                R.string.carblookup_my_recipes, R.string.carblookup_add_template,
+        final int[] labels = {R.string.carblookup_type_it_in, R.string.carblookup_add_template,
                 R.string.carblookup_view_saved_meals, R.string.carblookup_clear_meal};
-        final Runnable[] actions = {this::showCommonFoods, this::launchManualEntry,
-                () -> startActivityForResult(new Intent(this, RecipeListActivity.class), REQUEST_TEMPLATE_PICK),
-                this::launchRecipeEditor, this::viewMealHistory, this::confirmClearMeal};
+        final Runnable[] actions = {this::launchManualEntry, this::launchRecipeEditor,
+                this::viewMealHistory, this::confirmClearMeal};
         final String[] names = new String[labels.length];
         for (int i = 0; i < labels.length; i++) names[i] = getString(labels[i]);
         new AlertDialog.Builder(this)
@@ -331,6 +326,10 @@ public class CarbLookupActivity extends AppCompatActivity {
     private void launchItemSearch() {
         currentMeal.beginNewItem();
         startActivityForResult(new Intent(this, FoodSearchActivity.class), REQUEST_ITEM_SEARCH);
+    }
+
+    private void pickSavedRecipe() {
+        startActivityForResult(new Intent(this, RecipeListActivity.class), REQUEST_TEMPLATE_PICK);
     }
 
     private void showCommonFoods() {
@@ -558,49 +557,26 @@ public class CarbLookupActivity extends AppCompatActivity {
         refreshHints();
     }
 
-    /** The usual foods for this meal, and what happened after the last meal like this one. */
+    /** What happened after the last meal like this one. */
     private void refreshHints() {
         final int request = ++hintsRequest;
         final List<MealItem> items = new ArrayList<>(currentMeal.getItems());
         final double carbs = totalCarbs;
         final String mealTime = selectedMealTimeKey();
         final long now = getCurrentTimeMillis();
-        showUsualFoods(); // as they were, until the search has finished
         if (items.isEmpty()) {
             showSimilarMeal(null);
+            return;
         }
         Background.run(() -> {
-            final List<UsualFood> usual = UsualFood.find(mealRepository, mealTime, now);
-            final SimilarMeal similar = items.isEmpty() ? null
-                    : SimilarMeal.find(mealRepository, items, carbs, mealTime, now);
+            final SimilarMeal similar = SimilarMeal.find(mealRepository, items, carbs, mealTime, now);
             final String text = similar != null ? similar.describe(this, now) : null;
             runOnUiThread(() -> {
                 if (request == hintsRequest) {
-                    usualFoods = usual;
-                    showUsualFoods();
                     showSimilarMeal(text);
                 }
             });
         });
-    }
-
-    private void showUsualFoods() {
-        ((TextView) findViewById(R.id.usualFoodsHeading)).setText(mealTimeIndex == 0
-                ? getString(R.string.carblookup_usual_any) : mealTimeIndex == MEAL_KEYS.length - 1
-                ? getString(R.string.carblookup_usual_snacks)
-                : getString(R.string.carblookup_usual_at_format, mealTimeName().toLowerCase(Locale.getDefault())));
-        UsualFoodGrid.show(this, findViewById(R.id.usualFoodsGrid), usualFoods,
-                food -> currentMeal.contains(food.lastMeal.items), this::toggleUsualFood);
-        usualFoodsView.setVisibility(usualFoods.isEmpty() ? View.GONE : View.VISIBLE);
-    }
-
-    private void toggleUsualFood(UsualFood food) {
-        if (currentMeal.contains(food.lastMeal.items)) {
-            currentMeal.removeAll(food.lastMeal.items);
-            updateMealDisplay();
-        } else {
-            reuseMealItems(food.lastMeal.id);
-        }
     }
 
     private void showSimilarMeal(String text) {

@@ -112,7 +112,7 @@ The code and some string names call recipes "templates". On screen they are alwa
 
 The Carb Lookup home page can create recipes from the current meal. The **Add Recipe** button opens `RecipeEditActivity` and passes a copied snapshot of the current meal items as new recipe ingredients. The current meal stays unchanged, and the recipe editor owns its copy until the user saves or discards the recipe.
 
-The home page keeps saved-content actions at the top: Add Recipe, Saved Recipes, Favourites, and Meal History. Tapping a Favourite row adds it to the current meal immediately when it has a default portion; the row log, edit and delete icons are separate actions. New-item actions stay below the meal logging area: Scan Barcode, Manual Entry, Item Search, and Common Foods. The recipe editor keeps its ingredient-adding actions at the bottom near Save Recipe.
+The meal page stacks its buttons in `carblookup_meal_buttons.xml`, above the Log button: Common, Saved and More on the left, Favourites, Scan and Search on the right. The landscape version uses two rows, because stacks don't fit the height. More holds the rest: Type it in, saving the meal as a recipe, saved meals and clearing the meal. Tapping a Favourite row adds it to the current meal immediately when it has a default portion; the row log, edit and delete icons are separate actions. The recipe editor keeps its ingredient-adding actions at the bottom near Save Recipe.
 
 Saved recipes can be deleted from the list context menu, the edit screen, or the recipe detail page. The recipe detail page exposes delete as a top-right bin icon, uses the same confirmation strings as the other deletion flows, and returns without adding anything to the current meal when deletion is confirmed.
 
@@ -148,7 +148,7 @@ Meal History is filtered by a persisted retention-window setting, `carblookup_hi
 
 `SimilarMeal` finds the last similar meal for the line above **Add insulin**. It needs a rapid dose from 30 minutes before to 60 minutes after the meal, and readings within 15 minutes of both the start and four hours later. Meals whose dose was read from an insulin pen (`enteredBy` starts with "xDrip NFC scan") are skipped, because those reads can be wrong. It reports facts only: don't add a ratio or a suggested dose.
 
-`UsualFood` ranks the sets of foods logged at one meal type over 60 days. Meals saved as `any`, such as recipes, go by their time of day.
+`UsualFood` picks the usual snacks offered in the Snack box. It ranks the sets of foods logged at one meal type over 60 days. Meals saved as `any`, such as recipes, go by their time of day.
 
 ## Missed Insulin Reminder
 

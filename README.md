@@ -20,7 +20,7 @@ It is a personal project, not an official xDrip release, and it isn't supported 
 
 Tap the **knife and fork** on the xDrip home screen to build a meal, or the **star** below it for your favourites. Carb Lookup is also in the three-dot menu.
 
-1. Add foods with **Scan Barcode**, **Item Search**, **Common Foods** or **Manual Entry**, and enter a portion for each.
+1. Add foods with **Scan**, **Search**, **Common**, **Favourites** or **Saved** recipes, and enter a portion where asked. To type a food in yourself, use **More**.
 2. Check the meal time, and add notes or an insulin dose if you want.
 3. Tap **Log Meal** and confirm.
 
