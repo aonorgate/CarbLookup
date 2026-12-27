@@ -38,7 +38,7 @@
                     android:layout_marginStart="12dp"
                     android:textSize="18sp"
                     android:textStyle="bold"
-                    android:textColor="@color/carbsHighlight"
+                    android:textColor="@color/look_carbs"
                     android:text="@string/carblookup_carbs_zero_decimal"/>
 
                 <TextView
@@ -47,14 +47,14 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:textColor="@android:color/white"
-                    android:textSize="13sp"
+                    android:textSize="14sp"
                     android:textStyle="bold"
                     android:visibility="gone" />
 
                 <ImageButton
                     android:id="@+id/resetFavoriteUseCountButton"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="@dimen/look_touch"
+                    android:layout_height="@dimen/look_touch"
                     android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/carblookup_reset_used_count"
                     android:src="@drawable/ic_close_white"
@@ -88,8 +88,8 @@
                 android:id="@+id/lookupSourceTextView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="12sp"
-                android:textColor="@android:color/darker_gray"
+                android:textSize="14sp"
+                android:textColor="@color/look_muted"
                 android:visibility="gone"
                 android:paddingBottom="6dp" />
 
@@ -97,7 +97,7 @@
                 android:id="@+id/nutritionWarningTextView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="13sp"
+                android:textSize="14sp"
                 android:textColor="@android:color/holo_orange_dark"
                 android:visibility="gone"
                 android:paddingBottom="8dp" />
@@ -156,38 +156,26 @@
 
                 <Button
                     android:id="@+id/smallPortionButton"
+                    style="@style/LookFixedButton"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:backgroundTint="@color/colorPrimary"
-                    android:insetLeft="0dp"
-                    android:insetRight="0dp"
-                    android:minHeight="40dp"
-                    android:textSize="12sp" />
+                    android:layout_height="@dimen/look_touch"
+                    android:layout_weight="1" />
 
                 <Button
                     android:id="@+id/mediumPortionButton"
+                    style="@style/LookFixedButton"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="@dimen/look_touch"
                     android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:backgroundTint="@color/colorPrimary"
-                    android:insetLeft="0dp"
-                    android:insetRight="0dp"
-                    android:minHeight="40dp"
-                    android:textSize="12sp" />
+                    android:layout_weight="1" />
 
                 <Button
                     android:id="@+id/largePortionButton"
+                    style="@style/LookFixedButton"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="@dimen/look_touch"
                     android:layout_marginStart="6dp"
-                    android:layout_weight="1"
-                    android:backgroundTint="@color/colorPrimary"
-                    android:insetLeft="0dp"
-                    android:insetRight="0dp"
-                    android:minHeight="40dp"
-                    android:textSize="12sp" />
+                    android:layout_weight="1" />
 
             </LinearLayout>
 
@@ -204,20 +192,16 @@
 
         <Button
             android:id="@+id/addToMealButton"
+            style="@style/LookFixedButton"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:backgroundTint="@color/colorPrimary"
-            android:insetLeft="0dp"
-            android:insetRight="0dp"
+            android:layout_height="@dimen/look_touch"
             android:text="@string/carblookup_add_to_meal" />
 
         <Button
             android:id="@+id/saveToFavoritesButton"
+            style="@style/LookFixedButton"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:backgroundTint="@color/colorPrimary"
-            android:insetLeft="0dp"
-            android:insetRight="0dp"
+            android:layout_height="@dimen/look_touch"
             android:text="@string/carblookup_save_to_favorites"
             android:layout_marginTop="4dp" />
 

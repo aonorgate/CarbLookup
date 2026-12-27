@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- facts about the last meal like this one; never a suggested dose -->
+    <TextView
+        android:id="@+id/similarMealTextView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:textColor="@color/look_muted"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/look_touch"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/itemSearchButton"
+            style="@style/LookRowButton"
+            android:text="@string/carblookup_search" />
+
+        <Button
+            android:id="@+id/scanButton"
+            style="@style/LookRowButton"
+            android:layout_marginStart="@dimen/look_gap"
+            android:text="@string/carblookup_scan" />
+
+        <Button
+            android:id="@+id/favoritesButton"
+            style="@style/LookRowButton"
+            android:layout_marginStart="@dimen/look_gap"
+            android:text="@string/carblookup_favorites" />
+
+        <Button
+            android:id="@+id/moreButton"
+            style="@style/LookRowButton"
+            android:layout_marginStart="@dimen/look_gap"
+            android:text="@string/carblookup_more" />
+
+    </LinearLayout>
+
+    <Button
+        android:id="@+id/logMealButton"
+        style="@style/LookLogButton"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/look_log_height"
+        android:layout_marginTop="8dp" />
+
+</merge>

@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/carblookup_option_row_background"
+    android:background="@drawable/look_card"
     android:foreground="?android:attr/selectableItemBackground"
     android:minHeight="78dp"
     android:orientation="vertical"
@@ -23,8 +23,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="2dp"
-        android:textColor="@android:color/darker_gray"
-        android:textSize="13sp" />
+        android:textColor="@color/look_muted"
+        android:textSize="14sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -38,11 +38,11 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:background="@color/colorPrimary"
+            android:background="@drawable/look_button"
             android:gravity="center"
             android:padding="5dp"
             android:textColor="@android:color/white"
-            android:textSize="12sp" />
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/standardFoodMediumTextView"
@@ -50,11 +50,11 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:background="@color/colorPrimary"
+            android:background="@drawable/look_button"
             android:gravity="center"
             android:padding="5dp"
             android:textColor="@android:color/white"
-            android:textSize="12sp" />
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/standardFoodLargeTextView"
@@ -62,11 +62,11 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:background="@color/colorPrimary"
+            android:background="@drawable/look_button"
             android:gravity="center"
             android:padding="5dp"
             android:textColor="@android:color/white"
-            android:textSize="12sp" />
+            android:textSize="14sp" />
 
     </LinearLayout>
 

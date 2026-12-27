@@ -24,23 +24,23 @@
 
         <ImageButton
             android:id="@+id/editTitleButton"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="@dimen/look_touch"
+            android:layout_height="@dimen/look_touch"
             android:layout_marginStart="4dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/carblookup_context_edit"
-            android:src="@android:drawable/ic_menu_edit"
+            android:src="@drawable/look_ic_edit"
             android:visibility="gone" />
 
         <ImageButton
             android:id="@+id/deleteTemplateButton"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="@dimen/look_touch"
+            android:layout_height="@dimen/look_touch"
             android:layout_marginStart="4dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/carblookup_context_delete"
             android:scaleType="centerInside"
-            android:src="@drawable/ic_delete"
+            android:src="@drawable/look_ic_delete"
             android:visibility="gone" />
 
     </LinearLayout>
@@ -60,7 +60,7 @@
             android:layout_weight="1"
             android:text="@string/carblookup_total_per_portion_default"
             android:textSize="15sp"
-            android:textColor="@color/carbsHighlight"
+            android:textColor="@color/look_carbs"
             android:textStyle="bold" />
 
     </LinearLayout>
@@ -118,8 +118,8 @@
             android:id="@+id/recipeItemsListView"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:divider="@android:color/darker_gray"
-            android:dividerHeight="0.5dp" />
+        android:divider="@null"
+            android:dividerHeight="0dp" />
 
         <TextView
             android:id="@+id/emptyItemsTextView"
@@ -129,25 +129,18 @@
             android:gravity="center"
             android:padding="24dp"
             android:text="@string/carblookup_empty_current_meal"
-            android:textColor="@android:color/darker_gray" />
+            android:textColor="@color/look_muted" />
 
     </FrameLayout>
 
     <!-- Save button pinned above ingredient actions -->
-    <com.eveningoutpost.dexdrip.carblookup.CenteredIconButton
+    <Button
         android:id="@+id/saveRecipeButton"
+        style="@style/LookFixedButton"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="@dimen/look_touch"
         android:layout_marginTop="10dp"
-        android:backgroundTint="@color/colorPrimary"
-        android:drawableStart="@drawable/ic_save_white_24dp"
-        android:drawablePadding="8dp"
-        android:gravity="start|center_vertical"
-        android:insetLeft="0dp"
-        android:insetRight="0dp"
-        android:minHeight="48dp"
-        android:text="@string/carblookup_save_recipe"
-        android:textStyle="bold" />
+        android:text="@string/carblookup_save_recipe" />
 
     <!-- Add ingredient buttons -->
     <LinearLayout
@@ -158,32 +151,20 @@
 
         <Button
             android:id="@+id/addItemButton"
+            style="@style/LookFixedButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/look_touch"
             android:layout_weight="1"
-            android:backgroundTint="@color/colorPrimary"
-            android:drawableStart="@drawable/ic_barcode"
-            android:drawablePadding="4dp"
-            android:insetLeft="0dp"
-            android:insetRight="0dp"
-            android:minHeight="44dp"
-            android:text="@string/carblookup_scan_barcode"
-            android:textSize="12sp" />
+            android:text="@string/carblookup_scan_barcode" />
 
         <Button
             android:id="@+id/addManualItemButton"
+            style="@style/LookFixedButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/look_touch"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:backgroundTint="@color/colorPrimary"
-            android:drawableStart="@drawable/ic_add"
-            android:drawablePadding="4dp"
-            android:insetLeft="0dp"
-            android:insetRight="0dp"
-            android:minHeight="44dp"
-            android:text="@string/carblookup_manual_entry"
-            android:textSize="12sp" />
+            android:text="@string/carblookup_manual_entry" />
 
     </LinearLayout>
 
@@ -195,32 +176,20 @@
 
         <Button
             android:id="@+id/itemSearchButton"
+            style="@style/LookFixedButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/look_touch"
             android:layout_weight="1"
-            android:backgroundTint="@color/colorPrimary"
-            android:drawableStart="@drawable/ic_search"
-            android:drawablePadding="4dp"
-            android:insetLeft="0dp"
-            android:insetRight="0dp"
-            android:minHeight="44dp"
-            android:text="@string/carblookup_item_search"
-            android:textSize="12sp" />
+            android:text="@string/carblookup_item_search" />
 
         <Button
             android:id="@+id/commonFoodsButton"
+            style="@style/LookFixedButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/look_touch"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:backgroundTint="@color/colorPrimary"
-            android:drawableStart="@drawable/ic_add"
-            android:drawablePadding="4dp"
-            android:insetLeft="0dp"
-            android:insetRight="0dp"
-            android:minHeight="44dp"
-            android:text="@string/carblookup_common_foods"
-            android:textSize="12sp" />
+            android:text="@string/carblookup_common_foods" />
 
     </LinearLayout>
 

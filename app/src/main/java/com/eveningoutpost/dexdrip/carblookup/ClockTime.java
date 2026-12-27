@@ -63,6 +63,10 @@ final class ClockTime {
         return calendar.getTimeInMillis();
     }
 
+    static long toMinute(final long timestamp) {
+        return timestamp - Math.floorMod(timestamp, 60_000L);
+    }
+
     static boolean isSameDay(final long a, final long b) {
         final Calendar first = Calendar.getInstance();
         first.setTimeInMillis(a);

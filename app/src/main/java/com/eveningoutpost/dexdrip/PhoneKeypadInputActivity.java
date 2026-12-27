@@ -6,11 +6,8 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.DisplayMetrics;
 import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.View;
-import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -84,7 +81,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
     protected void onCreate(final Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.entry_window);
-        placeWindow();
+        Look.placeWindow(this, hasTime() ? 660 : 540);
 
         final int count = MultipleInsulins.isEnabled() ? MAX_INSULINS : 1;
         for (int i = 0; i < count; i++) insulins[i] = InsulinManager.getProfile(i);
@@ -136,22 +133,6 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         time = new TimeStepper(this, state, this::update);
         if (!hasTime()) findViewById(R.id.timeStepper).setVisibility(View.GONE);
         update();
-    }
-
-    /** At the bottom of the screen, as large as it needs to be and no larger. */
-    private void placeWindow() {
-        final DisplayMetrics screen = getResources().getDisplayMetrics();
-        final boolean wide = screen.widthPixels > screen.heightPixels;
-        final int width = Math.round(Math.min((wide ? 760 : 420) * screen.density, screen.widthPixels * 0.96f));
-        final int height = Math.round(Math.min((wide ? 420 : hasTime() ? 660 : 540) * screen.density,
-                screen.heightPixels * 0.97f));
-        getWindow().setLayout(width, height);
-        getWindow().setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        final WindowManager.LayoutParams window = getWindow().getAttributes();
-        window.y = Math.round(6 * screen.density);
-        window.dimAmount = 0.5f;
-        getWindow().setAttributes(window);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
     }
 
     // what differs between the window's uses

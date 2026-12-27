@@ -35,19 +35,19 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="12dp"
-                android:textColor="@color/carbsHighlight"
+                android:textColor="@color/look_carbs"
                 android:textSize="17sp"
                 android:textStyle="bold" />
 
             <ImageButton
                 android:id="@+id/deleteRecipeButton"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="@dimen/look_touch"
+                android:layout_height="@dimen/look_touch"
                 android:layout_marginStart="8dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/carblookup_context_delete"
                 android:scaleType="centerInside"
-                android:src="@drawable/ic_delete" />
+                android:src="@drawable/look_ic_delete" />
 
         </LinearLayout>
 
@@ -56,8 +56,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="@android:color/darker_gray"
-            android:textSize="13sp"
+            android:textColor="@color/look_muted"
+            android:textSize="14sp"
             android:textStyle="italic"
             android:visibility="gone" />
 
@@ -98,11 +98,6 @@
 
     </LinearLayout>
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@android:color/darker_gray" />
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -117,7 +112,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="@string/carblookup_header_ingredient"
-            android:textColor="@android:color/darker_gray"
+            android:textColor="@color/look_muted"
             android:textStyle="bold" />
 
         <TextView
@@ -125,7 +120,7 @@
             android:layout_height="wrap_content"
             android:gravity="end"
             android:text="@string/carblookup_header_weight"
-            android:textColor="@android:color/darker_gray"
+            android:textColor="@color/look_muted"
             android:textStyle="bold" />
 
         <TextView
@@ -133,7 +128,7 @@
             android:layout_height="wrap_content"
             android:gravity="end"
             android:text="@string/carblookup_header_carbs"
-            android:textColor="@android:color/darker_gray"
+            android:textColor="@color/look_muted"
             android:textStyle="bold" />
 
         <TextView
@@ -141,7 +136,7 @@
             android:layout_height="wrap_content"
             android:gravity="end"
             android:text="@string/carblookup_header_gl"
-            android:textColor="@android:color/darker_gray"
+            android:textColor="@color/look_muted"
             android:textStyle="bold" />
 
     </LinearLayout>
@@ -150,9 +145,11 @@
         android:id="@+id/detailItemListView"
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
         android:layout_weight="1"
-        android:divider="@android:color/darker_gray"
-        android:dividerHeight="0.5dp" />
+        android:divider="@null"
+        android:dividerHeight="0dp" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -165,26 +162,20 @@
 
         <Button
             android:id="@+id/logMealButton"
+            style="@style/LookLogButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/look_log_height"
             android:layout_weight="1"
-            android:backgroundTint="@color/colorPrimary"
-            android:insetLeft="0dp"
-            android:insetRight="0dp"
-            android:text="@string/carblookup_log_this_meal"
-            android:textSize="12sp" />
+            android:text="@string/carblookup_log_this_meal" />
 
         <Button
             android:id="@+id/addToCurrentMealButton"
+            style="@style/LookFixedButton"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="@dimen/look_touch"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:backgroundTint="@color/colorPrimary"
-            android:insetLeft="0dp"
-            android:insetRight="0dp"
-            android:text="@string/carblookup_add_to_current"
-            android:textSize="12sp" />
+            android:text="@string/carblookup_add_to_current" />
 
     </LinearLayout>
 

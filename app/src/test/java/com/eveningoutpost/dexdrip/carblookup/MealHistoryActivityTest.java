@@ -44,7 +44,7 @@ public class MealHistoryActivityTest extends RobolectricTestWithConfig {
     }
 
     @Test
-    public void mealRowsShowNotesFollowedByMealTime() {
+    public void mealRowsShowTheMealTimeThenNotes() {
         MealRepository repository = mock(MealRepository.class);
         when(repository.getMealsWithItemsSince(anyLong())).thenReturn(Collections.singletonList(buildMeal()));
         TestMealHistoryActivity.mealRepositoryOverride = repository;
@@ -59,7 +59,9 @@ public class MealHistoryActivityTest extends RobolectricTestWithConfig {
         View row = listView.getAdapter().getView(0, null, listView);
         TextView detail = row.findViewById(R.id.mealDetailTextView);
 
-        assertTrue(detail.getText().toString().contains("Cornflakes with milk - Breakfast"));
+        assertTrue(detail.getText().toString().startsWith("Breakfast "));
+        assertTrue(detail.getText().toString().endsWith("Cornflakes with milk"));
+        assertEquals(View.VISIBLE, row.findViewById(R.id.mealDayTextView).getVisibility());
     }
 
     @Test

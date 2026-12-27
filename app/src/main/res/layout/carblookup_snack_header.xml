@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/look_touch"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/carblookup_filter_snack"
+            android:textColor="@android:color/white"
+            android:textSize="19sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/snackCancelButton"
+            android:layout_width="@dimen/look_touch"
+            android:layout_height="@dimen/look_touch"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/carblookup_cancel"
+            android:src="@drawable/look_ic_close" />
+
+    </LinearLayout>
+
+</merge>

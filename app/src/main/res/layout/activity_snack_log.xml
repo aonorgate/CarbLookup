@@ -1,78 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="match_parent"
+    android:background="@drawable/look_window"
+    android:descendantFocusability="beforeDescendants"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:orientation="vertical"
+    android:padding="12dp">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:focusable="true"
-        android:focusableInTouchMode="true"
-        android:orientation="vertical"
-        android:padding="16dp">
+    <include layout="@layout/carblookup_snack_header" />
 
-        <LinearLayout
-            android:id="@+id/snackChoices"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
+    <include layout="@layout/carblookup_snack_foods" />
 
-        <LinearLayout
-            android:id="@+id/snackItems"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
+    <include layout="@layout/carblookup_snack_actions" />
 
-        <EditText
-            android:id="@+id/snackCarbsEditText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/carblookup_snack_carbs_hint"
-            android:imeOptions="actionDone"
-            android:importantForAutofill="no"
-            android:inputType="numberDecimal"
-            android:maxLength="6"
-            android:singleLine="true"
-            android:textSize="16sp" />
-
-        <include layout="@layout/carblookup_log_time" />
-
-        <TextView
-            android:id="@+id/alreadyLoggedTextView"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:textColor="@color/carbsHighlight"
-            android:textSize="15sp"
-            android:visibility="gone" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
-
-            <Button
-                android:id="@+id/snackCancelButton"
-                style="@style/CarbLookupBoxButton"
-                android:layout_marginStart="0dp"
-                android:text="@string/carblookup_cancel" />
-
-            <Button
-                android:id="@+id/snackInsulinButton"
-                style="@style/CarbLookupBoxButton"
-                android:maxLines="2"
-                android:text="@string/carblookup_add_insulin" />
-
-            <Button
-                android:id="@+id/snackLogButton"
-                style="@style/CarbLookupBoxButton"
-                android:text="@string/carblookup_log"
-                android:textStyle="bold" />
-
-        </LinearLayout>
-
-    </LinearLayout>
-
-</ScrollView>
+</LinearLayout>

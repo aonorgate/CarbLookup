@@ -48,5 +48,5 @@
         android:gravity="center"
         android:padding="24dp"
         android:text="@string/carblookup_no_meals_saved"
-        android:textColor="@android:color/darker_gray" />
+        android:textColor="@color/look_muted" />
 </FrameLayout>
