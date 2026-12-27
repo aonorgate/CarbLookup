@@ -20,6 +20,10 @@ These are for personal use. None of them have been offered to the xDrip project.
 - [Quiet notification](#quiet-notification)
 - [Longer NovoRapid curve](#longer-novorapid-curve)
 - [Delete a treatment from the chart](#delete-a-treatment-from-the-chart)
+- [Daily patterns](#daily-patterns)
+- [Statistics](#statistics)
+- [Deletions made in Nightscout](#deletions-made-in-nightscout)
+- [Backup to a folder](#backup-to-a-folder)
 - [No official update prompts](#no-official-update-prompts)
 - [General bug fixes](#general-bug-fixes)
 - [Settings reference](#settings-reference)
@@ -254,11 +258,54 @@ A similar change is being discussed for xDrip+ itself ([pull request 4566](https
 
 Tap a dose or carb entry on the home chart. The bar at the bottom shows what it is and offers **Options**, with:
 - **Delete:** asks to confirm, showing what will be deleted and when, for example "Novorapid 66.0U". Then it removes the entry, the same way xDrip's own undo does. If xDrip uploads treatments to Nightscout, the delete goes there too.
-- **Add note:** adds a note at that time, as tapping the chart did before.
+- **Add note:** adds a note at that time, as tapping the chart did before. If the entry already has a note, this is **Edit note**, which changes the text. Clearing it removes the note from a dose or meal. The change goes to Nightscout too.
 
 Upstream xDrip could only delete the most recent treatment, by voice ("delete last treatment"), or undo within 30 minutes. If entries overlap on the chart, such as a meal and its insulin, **Options** first asks which one you mean. Pen-synced doses keep xDrip's own Adjust Dose box. Tapping a glucose reading or a note works as before.
 
 **Code:** `ui/dialog/TreatmentDeleteDialog.java`, `BgGraphBuilder` (each treatment point carries its ID)
+
+---
+
+## Daily patterns
+
+The side menu → **Daily patterns** shows how glucose usually runs through the day, like the page in the Libre app. Choose the last 7, 14, 30 or 90 days.
+
+- **White line:** the median.
+- **Darker and lighter bands:** the middle 50% and the middle 80% of readings at that time of day.
+- **Table:** median, time in range and time low for night, morning, afternoon and evening, using the high and low values from the settings.
+
+It needs at least 5 days with readings for half of the day or more. A time of day with readings from fewer than 3 days is left as a gap. The third page of Statistics uses the same chart for the period chosen there, in place of xDrip's percentile chart, which drew missing times as zero and was an hour out for days before the clocks changed.
+
+**Code:** `stats/DailyPattern.java` (the figures), `DailyPatternChart.java`, `DailyPatternView.java`, `DailyPatternsActivity.java`
+
+---
+
+## Statistics
+
+- **Dates:** choose the first and last day, as well as today, yesterday, 7, 30 or 90 days.
+- **Logged per day:** average insulin a day with each type kept apart, such as Novorapid and Semglee, and average carbs. It uses whole days that have something logged, so today is left out, unless you choose Today.
+
+**Code:** `stats/DailyTotals.java`, `StatsActivity.java`, `FirstPageFragment.java`
+
+---
+
+## Deletions made in Nightscout
+
+A dose, carb entry or note deleted in Nightscout in the last three days is removed from xDrip within a few minutes. This needs treatment download turned on and one Nightscout address.
+
+xDrip compares its recent entries with Nightscout's list, then asks for each missing one by its ID. It only removes an entry that Nightscout had before and now says it doesn't have. Nothing is removed if the entry is still waiting to be sent, if Nightscout has none of the recent entries, or if more than 10 are missing at once.
+
+Deleting an entry more than four days old in xDrip now reaches Nightscout as well. Entries from Nightscout or other apps with impossible amounts (negative insulin, over 100 units, or over 1000 g of carbs) are ignored and noted in the event log.
+
+**Code:** `utilitymodels/NightscoutDeletions.java`, `NightscoutUploader.java`, `NightscoutTreatments.java`, `Treatments.isPossible`
+
+---
+
+## Backup to a folder
+
+**Cloud Backup** can save a new dated copy each day in a folder you choose, including one on a NAS. See [the setup guide](Personal_Setup_and_Maintenance.md#back-up).
+
+**Code:** `cloud/backup/FolderBackup.java`, `Backup.java`, `BackupActivity.java`
 
 ---
 
@@ -376,3 +423,4 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 27 Dec 2026 | see git log | Meal page: food buttons stacked each side with icons, no usual foods list |
 | 27 Dec 2026 | see git log | Chart header figures shrink to fit instead of being cut off |
 | 27 Dec 2026 | see git log | New guide: setting up and looking after the personal build |
+| 27 Dec 2026 | see git log | Daily patterns, dates and daily insulin in Statistics, edit a note, deletions made in Nightscout, daily backup to a folder |

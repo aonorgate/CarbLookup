@@ -99,6 +99,18 @@
                         android:paddingBottom="1dp"
                         android:minHeight="1dp"
                         android:minWidth="1dp" />
+
+                    <Button
+                        android:id="@+id/button_stats_dates"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="0dp"
+                        android:layout_marginBottom="0dp"
+                        android:minWidth="1dp"
+                        android:minHeight="1dp"
+                        android:paddingTop="1dp"
+                        android:paddingBottom="1dp"
+                        android:text="@string/stats_choose_dates" />
                 </LinearLayout>
 
             </LinearLayout>

@@ -527,6 +527,11 @@
             tools:node="remove" />
 
         <activity
+            android:name=".stats.DailyPatternsActivity"
+            android:configChanges="orientation|screenSize"
+            android:label="@string/daily_patterns"
+            android:theme="@style/AppTheme" />
+        <activity
             android:name=".stats.StatsActivity"
             android:configChanges="orientation|screenSize"
             android:label="@string/statistics"

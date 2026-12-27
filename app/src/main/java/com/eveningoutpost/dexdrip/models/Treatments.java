@@ -28,6 +28,7 @@ import com.eveningoutpost.dexdrip.utilitymodels.NightscoutTreatments;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.utilitymodels.PumpStatus;
 import com.eveningoutpost.dexdrip.utilitymodels.UndoRedo;
+import com.eveningoutpost.dexdrip.utilitymodels.NightscoutUploader;
 import com.eveningoutpost.dexdrip.utilitymodels.UploaderQueue;
 import com.eveningoutpost.dexdrip.insulin.Insulin;
 import com.eveningoutpost.dexdrip.insulin.InsulinManager;
@@ -375,6 +376,22 @@ public class Treatments extends Model {
         if (is_new) UndoRedo.addUndoTreatment(treatment.uuid);
 
         return treatment;
+    }
+
+    /** Replaces the note of an entry, where create_note() would add to it. */
+    public static synchronized boolean change_note(final String uuid, final String note) {
+        final Treatments treatment = byuuid(uuid);
+        if (treatment == null) return false;
+        final String text = note == null ? "" : note.trim();
+        if (text.equals(treatment.notes == null ? "" : treatment.notes)) return false;
+        if (text.isEmpty() && treatment.insulin == 0 && treatment.carbs == 0) return false; // nothing would be left of it
+        treatment.notes = text;
+        // as in create_note(), or a change to an entry from Nightscout would not be sent back there
+        if (treatment.enteredBy == null || !treatment.enteredBy.startsWith(XDRIP_TAG)
+                || treatment.enteredBy.contains(NightscoutUploader.VIA_NIGHTSCOUT_TAG)) treatment.enteredBy = XDRIP_TAG;
+        treatment.save();
+        pushTreatmentSync(treatment, false, null);
+        return true;
     }
 
     static void createForTest(long timestamp, double insulin) {

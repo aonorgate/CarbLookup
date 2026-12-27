@@ -51,13 +51,22 @@ public class DBSearchUtil {
 
 
     public static List<BgReadingStats> getReadings(boolean ordered) {
-        try {
-            Bounds bounds = new Bounds().invoke();
+        Bounds bounds = new Bounds().invoke();
+        return getReadings(ordered, bounds.start, bounds.stop);
+    }
 
+    /** Insulin and carbs for an average day of the chosen period. */
+    static DailyTotals getDailyTotals(final String unnamed) {
+        final Bounds bounds = new Bounds().invoke();
+        return DailyTotals.between(bounds.start, bounds.stop, unnamed);
+    }
+
+    static List<BgReadingStats> getReadings(final boolean ordered, final long start, final long stop) {
+        try {
             String orderBy = ordered ? "calculated_value desc" : null;
 
             SQLiteDatabase db = Cache.openDatabase();
-            Cursor cur = db.query("bgreadings", new String[]{"timestamp", "calculated_value"}, "timestamp >= ? AND timestamp <=  ? AND calculated_value > ? AND snyced == 0", new String[]{"" + bounds.start, "" + bounds.stop, CUTOFF}, null, null, orderBy);
+            Cursor cur = db.query("bgreadings", new String[]{"timestamp", "calculated_value"}, "timestamp >= ? AND timestamp <=  ? AND calculated_value > ? AND snyced == 0", new String[]{"" + start, "" + stop, CUTOFF}, null, null, orderBy);
             List<BgReadingStats> readings = new Vector<BgReadingStats>();
             BgReadingStats reading;
             if (cur.moveToFirst()) {
@@ -68,6 +77,7 @@ public class DBSearchUtil {
                     readings.add(reading);
                 } while (cur.moveToNext());
             }
+            cur.close();
             return readings;
 
         } catch (Exception e) {
@@ -216,6 +226,10 @@ public class DBSearchUtil {
                     break;
                 case StatsActivity.D90:
                     start = getXDaysTimestamp(90);
+                    break;
+                case StatsActivity.CHOSEN:
+                    start = StatsActivity.chosenStart;
+                    stop = Math.min(stop, StatsActivity.chosenStop);
                     break;
             }
             return this;

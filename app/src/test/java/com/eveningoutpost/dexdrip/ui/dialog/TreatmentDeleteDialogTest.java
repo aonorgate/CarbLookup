@@ -91,4 +91,27 @@ public class TreatmentDeleteDialogTest extends RobolectricTestWithConfig {
         shadowOf(Looper.getMainLooper()).idle();
         assertThat(Treatments.byuuid("del-test-confirm")).isNull();
     }
+
+    @Test
+    public void changedNote_replacesTheOldOne_andKeepsTheAmounts() {
+        final long when = JoH.tsl() - 60_000;
+        Treatments.create(45, 0, when, "del-test-note");
+        Treatments.create_note("Tost", when, -1, "del-test-note");
+
+        assertThat(Treatments.change_note("del-test-note", "Toast")).isTrue();
+        assertThat(Treatments.change_note("del-test-note", "Toast ")).isFalse(); // no change to send
+
+        assertThat(Treatments.byuuid("del-test-note").notes).isEqualTo("Toast");
+        assertThat(Treatments.byuuid("del-test-note").carbs).isEqualTo(45.0);
+        assertThat(Treatments.change_note("del-test-note", "")).isTrue();
+    }
+
+    @Test
+    public void onlyNote_cannotBeEmptied() {
+        final String uuid = Treatments.create_note("Walk", JoH.tsl() - 60_000).uuid;
+
+        assertThat(Treatments.change_note(uuid, " ")).isFalse();
+        assertThat(Treatments.byuuid(uuid).notes).isEqualTo("Walk");
+        assertThat(TreatmentDeleteDialog.overlapping(Treatments.byuuid(uuid))).hasSize(1);
+    }
 }

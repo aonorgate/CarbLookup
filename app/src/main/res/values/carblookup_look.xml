@@ -83,6 +83,23 @@
         <item name="android:paddingBottom">6dp</item>
     </style>
 
+    <!-- the figures under the daily patterns chart -->
+    <style name="PatternsLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="PatternsFigure" parent="PatternsLabel">
+        <item name="android:gravity">end</item>
+    </style>
+
+    <style name="PatternsHead" parent="PatternsFigure">
+        <item name="android:textColor">@color/look_muted</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
     <style name="LookKey" parent="LookFixedButton">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">match_parent</item>

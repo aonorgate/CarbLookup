@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.drawerlayout.widget.DrawerLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/drawer_layout"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/look_background"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/look_touch"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/patterns_7"
+                    style="@style/LookRowButton"
+                    android:layout_marginStart="0dp"
+                    android:text="@string/daily_patterns_7" />
+
+                <Button
+                    android:id="@+id/patterns_14"
+                    style="@style/LookRowButton"
+                    android:layout_marginStart="@dimen/look_gap"
+                    android:text="@string/daily_patterns_14" />
+
+                <Button
+                    android:id="@+id/patterns_30"
+                    style="@style/LookRowButton"
+                    android:layout_marginStart="@dimen/look_gap"
+                    android:text="@string/daily_patterns_30" />
+
+                <Button
+                    android:id="@+id/patterns_90"
+                    style="@style/LookRowButton"
+                    android:layout_marginStart="@dimen/look_gap"
+                    android:text="@string/daily_patterns_90" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/patterns_days"
+                style="@style/LookHeading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <com.eveningoutpost.dexdrip.stats.DailyPatternView
+                android:id="@+id/patterns_chart"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:minHeight="260dp" />
+
+            <TableLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:stretchColumns="*">
+
+                <TableRow android:paddingBottom="4dp">
+
+                    <TextView style="@style/PatternsLabel" android:text="" />
+
+                    <TextView style="@style/PatternsHead" android:text="@string/daily_patterns_median" />
+
+                    <TextView style="@style/PatternsHead" android:text="@string/daily_patterns_in_range" />
+
+                    <TextView style="@style/PatternsHead" android:text="@string/daily_patterns_low" />
+                </TableRow>
+
+                <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
+
+                    <TextView style="@style/PatternsLabel" android:text="@string/daily_patterns_night" />
+
+                    <TextView android:id="@+id/patterns_night_median" style="@style/PatternsFigure" />
+
+                    <TextView android:id="@+id/patterns_night_range" style="@style/PatternsFigure" />
+
+                    <TextView android:id="@+id/patterns_night_low" style="@style/PatternsFigure" />
+                </TableRow>
+
+                <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
+
+                    <TextView style="@style/PatternsLabel" android:text="@string/daily_patterns_morning" />
+
+                    <TextView android:id="@+id/patterns_morning_median" style="@style/PatternsFigure" />
+
+                    <TextView android:id="@+id/patterns_morning_range" style="@style/PatternsFigure" />
+
+                    <TextView android:id="@+id/patterns_morning_low" style="@style/PatternsFigure" />
+                </TableRow>
+
+                <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
+
+                    <TextView style="@style/PatternsLabel" android:text="@string/daily_patterns_afternoon" />
+
+                    <TextView android:id="@+id/patterns_afternoon_median" style="@style/PatternsFigure" />
+
+                    <TextView android:id="@+id/patterns_afternoon_range" style="@style/PatternsFigure" />
+
+                    <TextView android:id="@+id/patterns_afternoon_low" style="@style/PatternsFigure" />
+                </TableRow>
+
+                <TableRow android:paddingTop="6dp" android:paddingBottom="6dp">
+
+                    <TextView style="@style/PatternsLabel" android:text="@string/daily_patterns_evening" />
+
+                    <TextView android:id="@+id/patterns_evening_median" style="@style/PatternsFigure" />
+
+                    <TextView android:id="@+id/patterns_evening_range" style="@style/PatternsFigure" />
+
+                    <TextView android:id="@+id/patterns_evening_low" style="@style/PatternsFigure" />
+                </TableRow>
+            </TableLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <fragment
+        android:id="@+id/navigation_drawer"
+        android:name="com.eveningoutpost.dexdrip.NavigationDrawerFragment"
+        android:layout_width="@dimen/navigation_drawer_width"
+        android:layout_height="match_parent"
+        android:layout_gravity="start"
+        tools:layout="@layout/fragment_navigation_drawer" />
+
+</androidx.drawerlayout.widget.DrawerLayout>

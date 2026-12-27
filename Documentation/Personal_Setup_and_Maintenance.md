@@ -54,7 +54,16 @@ Never write the Nightscout address with its token, or any other secret, in this 
 
 **In the app:** three-dot menu → **Cloud Backup** → **Select Backup Location**, then **Do Backup Now**. The backup holds xDrip's settings, readings, treatments, reminders and Carb Lookup's meals, favourites and recipes.
 
-**Automatic daily backup** only runs when the location is xDrip's own managed Google Drive folder. If you choose a file yourself, use **Do Backup Now** each time. The managed Google Drive option hasn't been tested with this build.
+**Automatic daily backup** runs for a folder, or for xDrip's own managed Google Drive file. If you choose one particular file yourself, use **Do Backup Now** each time. The managed Google Drive option hasn't been tested with this build.
+
+**Daily copies in a folder:**
+
+1. In **Select Backup Location**, choose **Folder**, then pick or make one. xDrip makes the first backup straight away and turns on the daily backup.
+2. For a folder on a NAS, first install an app that shows network drives in Android's file picker, such as [CIFS Documents Provider](https://github.com/wa2c/cifs-documents-provider), and add the NAS there. The NAS password stays in that app. Its folder then appears in the picker's side menu. Using it with xDrip hasn't been tested yet.
+
+xDrip tries every hour until that day's copy is saved, so it catches up when you're back in reach of the NAS. It reads each copy back to check it, keeps the latest 14, and shows a notice after 3 days without one. **Restore From Backup** uses the newest copy in the folder. To use an older one, choose **Use Alternate File** and pick it, then choose the folder again afterwards.
+
+Treat backup files as private: they hold health data and the Nightscout address with its token, and anyone who has the file could open it.
 
 **From a computer:** this is a debug build, so `adb` can copy its data directly. Stop the app first, so the databases aren't being written to:
 
@@ -116,7 +125,8 @@ Most features are in their own files, listed under **Code** for each one. These 
 | `NightscoutFollow.java`, `EntryProcessor.java` | First-day download, late and future readings |
 | `BgGraphBuilder.java`, `BgSparklineBuilder.java` | Line, shading, plot heights, treatment details |
 | `Reminders.java`, `Reminder.java`, `ReminderReceiver.java` | Reminder doses |
-| `Backup.java`, `BackupActivity.java` | Carb Lookup data in backups, safer restores |
+| `Backup.java`, `BackupActivity.java` | Carb Lookup data in backups, safer restores, daily copies in a folder |
+| `StatsActivity.java`, `FirstPageFragment.java`, `PercentileFragment.java`, `DBSearchUtil.java` | Chosen dates, daily insulin, daily pattern chart |
 | `Notifications.java`, `WidgetUpdateService.java`, `MissedReadingService.java` | Quiet notification, widget refresh, missed reading alert |
 | `strings.xml`, `xdrip_plus_prefs.xml`, `AndroidManifest.xml` | Text, settings and new screens |
 
@@ -134,7 +144,7 @@ git diff --stat upstream/master...personal
 |---|---|
 | No new readings | Tap **x min ago** to fetch now. If it can't connect, the chart says so; **System Status** → Nightscout has the detail |
 | A dose or meal isn't in Nightscout | It is retried until Nightscout accepts it, for up to 7 days. Check the token can create, update and delete |
-| An entry deleted in Nightscout is still in xDrip | Expected: xDrip doesn't follow deletions made in Nightscout. Tap the entry on the chart and choose **Options** → **Delete** |
+| An entry deleted in Nightscout is still in xDrip | Entries from the last 3 days go within a few minutes, if treatment download is on. For an older one, tap the entry on the chart and choose **Options** → **Delete** |
 | Semglee isn't in insulin on board | Expected while **Use Basal Activity** is off: it is left out on purpose |
 | The header shows fewer than 90 days | It only counts readings stored on this phone |
 | TIR and eA1c are missing from the header | There isn't room, for example with large text. They come back when there is |

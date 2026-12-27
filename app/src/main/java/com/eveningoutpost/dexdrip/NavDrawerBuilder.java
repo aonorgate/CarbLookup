@@ -16,6 +16,7 @@ import com.eveningoutpost.dexdrip.tables.BgReadingTable;
 import com.eveningoutpost.dexdrip.tables.CalibrationDataTable;
 import com.eveningoutpost.dexdrip.utilitymodels.CollectionServiceStarter;
 import com.eveningoutpost.dexdrip.utilitymodels.Experience;
+import com.eveningoutpost.dexdrip.stats.DailyPatternsActivity;
 import com.eveningoutpost.dexdrip.stats.StatsActivity;
 import com.eveningoutpost.dexdrip.utils.DexCollectionType;
 import com.eveningoutpost.dexdrip.utils.Preferences;
@@ -143,6 +144,9 @@ public class NavDrawerBuilder {
         if (Experience.gotData()) {
             this.nav_drawer_options.add(context.getString(R.string.statistics));
             this.nav_drawer_intents.add(new Intent(context, StatsActivity.class));
+
+            this.nav_drawer_options.add(context.getString(R.string.daily_patterns));
+            this.nav_drawer_intents.add(new Intent(context, DailyPatternsActivity.class));
 
             this.nav_drawer_options.add(context.getString(R.string.history));
             this.nav_drawer_intents.add(new Intent(context, BGHistory.class));

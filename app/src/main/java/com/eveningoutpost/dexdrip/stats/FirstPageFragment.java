@@ -128,6 +128,12 @@ public class FirstPageFragment extends Fragment {
                 return;
             }
 
+            final DailyTotals totals = DBSearchUtil.getDailyTotals(context.getString(R.string.stats_insulin_unnamed));
+            updateText(localView, localView.findViewById(R.id.textView_daily_totals), totals.days == 0
+                    ? context.getString(R.string.stats_nothing_logged)
+                    : (StatsActivity.state == StatsActivity.TODAY ? context.getString(R.string.stats_logged_today)
+                    : context.getString(R.string.stats_daily_average, totals.days)) + "\n" + totals.lines(context.getString(R.string.stats_carbs)));
+
             // Ranges
             long aboveRange = DBSearchUtil.noReadingsAboveRange(context);
             long belowRange = DBSearchUtil.noReadingsBelowRange(context);

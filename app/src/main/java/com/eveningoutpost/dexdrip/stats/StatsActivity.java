@@ -3,12 +3,14 @@ package com.eveningoutpost.dexdrip.stats;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.DatePickerDialog;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.text.format.DateUtils;
 import androidx.annotation.NonNull;
 import androidx.core.app.ActivityCompat;
 import androidx.fragment.app.Fragment;
@@ -38,6 +40,8 @@ import com.github.amlcurran.showcaseview.ShowcaseView;
 import com.github.amlcurran.showcaseview.targets.ViewTarget;
 
 import java.io.File;
+import java.util.Calendar;
+import java.util.GregorianCalendar;
 
 import static com.eveningoutpost.dexdrip.models.JoH.goFullScreen;
 import static com.eveningoutpost.dexdrip.R.id.pager;
@@ -50,6 +54,8 @@ public class StatsActivity extends ActivityWithMenu {
     public static final int D7 = 2;
     public static final int D30 = 3;
     public static final int D90 = 4;
+    public static final int CHOSEN = 5; // dates picked by the user
+    static long chosenStart, chosenStop; // the last millisecond of the last day
     public static int state = D7;
     private static boolean swipeInfoNotNeeded = false; // don't show info if already swiped after startup.
     StatisticsPageAdapter mStatisticsPageAdapter;
@@ -60,6 +66,7 @@ public class StatsActivity extends ActivityWithMenu {
     private Button button7d;
     private Button button30d;
     private Button button90d;
+    private Button buttonDates;
     MenuItem menuItem;
     MenuItem menuItem2;
     MenuItem menuItem3;
@@ -156,6 +163,8 @@ public class StatsActivity extends ActivityWithMenu {
         button7d = (Button) findViewById(R.id.button_stats_7d);
         button30d = (Button) findViewById(R.id.button_stats_30d);
         button90d = (Button) findViewById(R.id.button_stats_90d);
+        buttonDates = findViewById(R.id.button_stats_dates);
+        buttonDates.setOnClickListener(v -> chooseFirstDay());
     }
 
     private void initPagerAndIndicator() {
@@ -220,6 +229,9 @@ public class StatsActivity extends ActivityWithMenu {
             case D90:
                 stateString = "90 days";
                 break;
+            case CHOSEN:
+                stateString = chosenDates();
+                break;
         }
 
         ColorStateList csl = new ColorStateList(new int[][]{new int[0]}, new int[]{0xFF606060});
@@ -228,6 +240,7 @@ public class StatsActivity extends ActivityWithMenu {
         button7d.setBackgroundTintList(csl);
         button30d.setBackgroundTintList(csl);
         button90d.setBackgroundTintList(csl);
+        buttonDates.setBackgroundTintList(csl);
         TextView statsTimePeriodLabelText = findViewById(R.id.stats_time_period_label);
         csl = new ColorStateList(new int[][]{new int[0]}, new int[]{0xFFAA0000});
         switch (state) {
@@ -250,6 +263,10 @@ public class StatsActivity extends ActivityWithMenu {
             case D90:
                 button90d.setBackgroundTintList(csl);
                 statsTimePeriodLabelText.setText(R.string.last_90_days);
+                break;
+            case CHOSEN:
+                buttonDates.setBackgroundTintList(csl);
+                statsTimePeriodLabelText.setText(chosenDates());
                 break;
         }
     }
@@ -432,6 +449,46 @@ public class StatsActivity extends ActivityWithMenu {
     }
 
 
+
+    private String chosenDates() {
+        return DateUtils.formatDateRange(this, chosenStart, chosenStop + 1, DateUtils.FORMAT_SHOW_DATE | DateUtils.FORMAT_ABBREV_MONTH);
+    }
+
+    private void chooseFirstDay() {
+        pickDay(R.string.stats_first_day, state == CHOSEN ? chosenStart : DBSearchUtil.getXDaysTimestamp(14), 0,
+                first -> pickDay(R.string.stats_last_day, state == CHOSEN && chosenStop > first ? chosenStop : JoH.tsl(), first, last -> {
+                    chosenStart = first;
+                    chosenStop = lastMoment(last);
+                    state = CHOSEN;
+                    mStatisticsPageAdapter.notifyDataSetChanged();
+                    mViewPager.invalidate();
+                    setButtonColors();
+                }));
+    }
+
+    /** Hours added would be wrong on the days the clocks change. */
+    static long lastMoment(final long startOfDay) {
+        final Calendar calendar = Calendar.getInstance();
+        calendar.setTimeInMillis(startOfDay);
+        calendar.add(Calendar.DATE, 1);
+        return calendar.getTimeInMillis() - 1;
+    }
+
+    private interface DayPicked {
+        void picked(long startOfDay);
+    }
+
+    private void pickDay(final int title, final long shown, final long earliest, final DayPicked then) {
+        final Calendar calendar = Calendar.getInstance();
+        calendar.setTimeInMillis(shown);
+        final DatePickerDialog dialog = new DatePickerDialog(this, (view, year, month, day) ->
+                then.picked(new GregorianCalendar(year, month, day).getTimeInMillis()),
+                calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DATE));
+        if (earliest > 0) dialog.getDatePicker().setMinDate(earliest);
+        dialog.getDatePicker().setMaxDate(JoH.tsl());
+        dialog.setTitle(title);
+        dialog.show();
+    }
 
     private void registerButtonListeners() {
 
