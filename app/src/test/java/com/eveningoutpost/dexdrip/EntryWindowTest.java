@@ -34,7 +34,7 @@ public class EntryWindowTest extends RobolectricTestWithConfig {
 
     private static final String RAPID = "Novorapid";
     private static final String LONG_ACTING = "Lantus";
-    private static final String BUTTON = "Check "; // the chart screen asks for approval
+    private static final String BUTTON = "Log "; // no approval needed (fork)
     private final List<Insulin> disabled = new ArrayList<>();
 
     @Before
