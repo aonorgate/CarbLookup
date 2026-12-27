@@ -14,6 +14,7 @@ import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
+import com.eveningoutpost.dexdrip.utilitymodels.NotificationChannels;
 import com.eveningoutpost.dexdrip.utilitymodels.UndoRedo;
 import com.eveningoutpost.dexdrip.xdrip;
 
@@ -27,7 +28,7 @@ import java.util.Map;
  */
 public final class UndoLogged {
 
-    private static final String CHANNEL = "carblookupUndoChannel";
+    private static final String CHANNEL = NotificationChannels.UNDO_LOGGED_CHANNEL;
     private static final long OFFERED_FOR_MS = 10 * Constants.MINUTE_IN_MS;
     static final String EXTRA_MEAL_ID = "meal_id";
     static final String EXTRA_TREATMENTS = "treatments";

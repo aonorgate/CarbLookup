@@ -12,6 +12,7 @@ import android.content.Intent;
 
 import com.activeandroid.query.Delete;
 import com.activeandroid.query.Select;
+import com.eveningoutpost.dexdrip.utilitymodels.NotificationChannels;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
 import com.eveningoutpost.dexdrip.carblookup.db.CarbLookupDatabase;
@@ -184,6 +185,13 @@ public class UndoLoggedTest extends RobolectricTestWithConfig {
 
         tapUndo(notification);
         assertThat(treatments()).isEmpty();
+    }
+
+    @Test
+    public void theChannelSurvivesTheCleanUpWhenXdripStarts() {
+        // xDrip deletes channels it doesn't know, and Android takes their notifications with them
+        assertThat(NotificationChannels.getString(NotificationChannels.UNDO_LOGGED_CHANNEL))
+                .isNotEqualTo(NotificationChannels.UNDO_LOGGED_CHANNEL);
     }
 
     @Test

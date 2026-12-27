@@ -138,7 +138,7 @@ Meal History is filtered by a persisted retention-window setting, `carblookup_hi
 
 ## Insulin Dose with a Meal
 
-`MealDose` holds a dose entered on the meal page. It is kept in memory, and through rotation, until the meal is logged. **Add insulin** opens `PhoneKeypadInputActivity` with `EXTRA_DOSE_ONLY`. In that mode the keypad shows only the insulin choices, keeps its own values, and returns the dose as the activity result instead of logging it.
+`MealDose` holds a dose entered on the meal page. It is kept in memory, and through rotation, until the meal is logged. **Add insulin** opens `PhoneKeypadInputActivity` with `EXTRA_DOSE_ONLY`. In that mode the window shows only the insulin choices, keeps its own values, and returns the dose as the activity result instead of logging it.
 
 `MealLogService.logDose` creates the dose as its own treatment, one second after the meal (`DOSE_OFFSET_MS`), so deleting the meal never removes it.
 
@@ -160,11 +160,21 @@ The meals waiting are kept in `PersistentStore`, and `MissedDoseReceiver` is wok
 
 `NotificationButtons.addTo` adds Dose, Snack and Meal to the notification built in `Notifications.createOngoingNotification`. Android shows at most three buttons. The setting key is `carblookup_notification_buttons`.
 
-`DoseLogActivity` (also used by the reminder's **Add dose**) and `SnackLogActivity` are dialog-style screens in a task of their own (`taskAffinity=":quicklog"`), so finishing them returns to whatever app was open. Both use `LogTimePicker` and `AlreadyLogged`. Meal opens `CarbLookupActivity` with `FLAG_ACTIVITY_CLEAR_TOP` and `FLAG_ACTIVITY_SINGLE_TOP`, which keeps a meal being built.
+`DoseLogActivity` (also used by the reminder's **Add dose**) and `SnackLogActivity` are dialog-style screens in a task of their own (`taskAffinity=":quicklog"`), so finishing them returns to whatever app was open. `DoseLogActivity` extends `PhoneKeypadInputActivity`, so there is one entry window (`entry_window.xml`). Both use `TimeStepper` and `AlreadyLogged`. Meal opens `CarbLookupActivity` with `FLAG_ACTIVITY_CLEAR_TOP` and `FLAG_ACTIVITY_SINGLE_TOP`, which keeps a meal being built.
+
+`HomeButtons.attach` sets up Dose, Meal, Snack and Favourites along the bottom of the chart screen.
+
+## Undo
+
+`UndoLogged.offer` runs after every meal or dose logged here. Its notification carries the ids of what was saved, so Undo works after a restart. `UndoRedo.groupTreatments` ties a meal to its dose for the arrows on the chart screen. Its channel is listed in `NotificationChannels`, which deletes any channel it doesn't know each time xDrip starts.
+
+## Shared Style
+
+`carblookup_look.xml` holds the colours, sizes and styles for every Carb Lookup screen, the entry window and their pop-ups.
 
 ## Favourites and Quick Log
 
-`FavoriteItemsActivity` opens from the star on the home screen, or from the meal page with `EXTRA_PICK_MODE`. The log button on each row (`confirmQuickLog`, `FavoriteQuickLog`) logs that food as a meal of its own.
+`FavoriteItemsActivity` opens from **Favourites** on the home screen, or from the meal page with `EXTRA_PICK_MODE`. The log button on each row (`confirmQuickLog`, `FavoriteQuickLog`) logs that food as a meal of its own.
 
 ## Limits and Checks
 
@@ -183,13 +193,15 @@ Everything outside the `carblookup` package is kept small, so that merging upstr
 
 | File | Change |
 |---|---|
-| `Home.java`, `activity_home.xml`, `menu_home.xml` | Knife and fork, star, and menu entry |
+| `Home.java`, `activity_home.xml`, `menu_home.xml` | The buttons under the chart, and the menu entry |
 | `AndroidManifest.xml` | Carb Lookup's screens, and the reminder's receiver |
 | `Notifications.java` | One line, to add the quick log buttons |
 | `xdrip.java` | One line, to resume the missed insulin reminder |
-| `Constants.java` | Ids for the reminder and the buttons |
+| `Constants.java` | Ids for the reminder, the buttons and Undo |
+| `NotificationChannels.java` | The Undo channel |
+| `UndoRedo.java` | A meal and its dose undone together |
 | `Treatments.java` | `createWithNote`, so the carbs and note are saved and uploaded together |
-| `PhoneKeypadInputActivity.java`, `keypad_activity_phone.xml` | Dose-only mode, and a wider window so the insulin names fit |
+| `PhoneKeypadInputActivity.java`, `entry_window.xml` | Rebuilt around one-tap amounts, with a dose-only mode |
 | `Backup.java`, `BackupActivity.java`, `BackupMetaData.java` | Carb Lookup's database in backups, and safer restores |
 | `xdrip_plus_prefs.xml`, `Preferences.java`, `arrays.xml` | The food database, reminder and button settings |
 | `strings.xml`, `colors.xml`, `styles.xml` | Text, one colour, and the small boxes' styles |
