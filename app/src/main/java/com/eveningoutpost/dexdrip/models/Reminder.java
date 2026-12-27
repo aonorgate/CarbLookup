@@ -383,6 +383,23 @@ public class Reminder extends Model {
         }
     }
 
+    /** When this will next alert: when it is due, or when its snooze ends if that is later. */
+    public long nextAlertTime() {
+        return Math.max(next_due, snoozed_till);
+    }
+
+    /** The enabled reminder that will alert soonest, or is alerting now. Null if there is none. */
+    public static Reminder getNextUpcoming() {
+        fixUpTable(schema);
+        final boolean onHomeWifi = !HomeWifi.isSet() || HomeWifi.isConnected();
+        return new Select()
+                .from(Reminder.class)
+                .where("enabled = ?", true)
+                .where(onHomeWifi ? "homeonly > -1 " : "homeonly = 0")
+                .orderBy("max(next_due, snoozed_till) asc, priority desc")
+                .executeSingle();
+    }
+
     public static Reminder getNextActiveReminder() {
         fixUpTable(schema);
         final boolean onHomeWifi = !HomeWifi.isSet() || HomeWifi.isConnected();

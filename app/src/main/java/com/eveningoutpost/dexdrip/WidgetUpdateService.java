@@ -11,11 +11,14 @@ import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
 
+import com.eveningoutpost.dexdrip.carblookup.GlucoseWidget;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError.Log;
 
 public class WidgetUpdateService extends Service {
     private static final String TAG = "WidgetUpdateService";
+
+    private static final Class<?>[] WIDGETS = {xDripWidget.class, xDripWidgetExtended.class, GlucoseWidget.class};
 
     private boolean isRegistered = false;
 
@@ -23,9 +26,11 @@ public class WidgetUpdateService extends Service {
     {
         try {
             Context context = xdrip.getAppContext();
-            if (AppWidgetManager.getInstance(context).getAppWidgetIds(new ComponentName(context, xDripWidget.class)).length > 0
-                    || AppWidgetManager.getInstance(context).getAppWidgetIds(new ComponentName(context, xDripWidgetExtended.class)).length > 0) {
-                context.startService(new Intent(context, WidgetUpdateService.class));
+            for (final Class<?> widget : WIDGETS) {
+                if (idsOf(context, widget).length > 0) {
+                    context.startService(new Intent(context, WidgetUpdateService.class));
+                    return;
+                }
             }
         } catch (Exception e)
         {
@@ -107,20 +112,17 @@ public class WidgetUpdateService extends Service {
     public void updateCurrentBgInfo() {
         Log.d(TAG, "Sending update flag to widget");
 
-        // Update standard widget
-        int ids[] = AppWidgetManager.getInstance(getApplication()).getAppWidgetIds(new ComponentName(getApplication(), xDripWidget.class));
-        Log.d(TAG, "Updating " + ids.length + " standard widgets");
-        Intent intent = new Intent(this,xDripWidget.class);
-        intent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
-        intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS,ids);
-        sendBroadcast(intent);
+        for (final Class<?> widget : WIDGETS) {
+            final int[] ids = idsOf(getApplication(), widget);
+            if (ids.length == 0) continue;
+            final Intent intent = new Intent(this, widget);
+            intent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+            intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
+            sendBroadcast(intent);
+        }
+    }
 
-        // Update extended widget
-        int idsExtended[] = AppWidgetManager.getInstance(getApplication()).getAppWidgetIds(new ComponentName(getApplication(), xDripWidgetExtended.class));
-        Log.d(TAG, "Updating " + idsExtended.length + " extended widgets");
-        Intent intentExtended = new Intent(this,xDripWidgetExtended.class);
-        intentExtended.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
-        intentExtended.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS,idsExtended);
-        sendBroadcast(intentExtended);
+    private static int[] idsOf(final Context context, final Class<?> widget) {
+        return AppWidgetManager.getInstance(context).getAppWidgetIds(new ComponentName(context, widget));
     }
 }

@@ -883,9 +883,20 @@
                 android:title="@string/carblookup_large_dose_setting_title" />
             <CheckBoxPreference
                 android:defaultValue="true"
+                android:dependency="notification_glucose_view"
                 android:key="carblookup_notification_buttons"
                 android:summary="@string/carblookup_buttons_setting_summary"
                 android:title="@string/carblookup_buttons_setting_title" />
+            <CheckBoxPreference
+                android:defaultValue="true"
+                android:key="notification_glucose_view"
+                android:summaryOff="@string/notification_glucose_view_off"
+                android:summaryOn="@string/notification_glucose_view_on"
+                android:title="@string/notification_glucose_view_title" />
+            <Preference
+                android:key="glucose_widget_add"
+                android:summary="@string/glucose_widget_add_summary"
+                android:title="@string/glucose_widget_add" />
             <CheckBoxPreference
                 android:defaultValue="true"
                 android:key="predict_use_momentum"

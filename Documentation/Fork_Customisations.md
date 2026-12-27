@@ -9,11 +9,13 @@ These are for personal use. None of them have been offered to the xDrip project.
 - [Semglee insulin profile](#semglee-insulin-profile)
 - [Lock screen number wall](#lock-screen-number-wall)
 - [Glucose drawn as a line](#glucose-drawn-as-a-line)
-- [Home chart fit and overview height](#home-chart-fit-and-overview-height)
+- [Home chart fit](#home-chart-fit)
 - [Chart element toggles](#chart-element-toggles)
 - [90 day stats in the header](#90-day-stats-in-the-header)
 - [Nightscout refresh](#nightscout-refresh)
 - [Chart screen layout](#chart-screen-layout)
+- [Glucose widget](#glucose-widget)
+- [Quiet notification](#quiet-notification)
 - [Delete a treatment from the chart](#delete-a-treatment-from-the-chart)
 - [No official update prompts](#no-official-update-prompts)
 - [General bug fixes](#general-bug-fixes)
@@ -116,9 +118,9 @@ To smooth noisy readings themselves, rather than just the shape of the line, use
 
 ---
 
-## Home chart fit and overview height
+## Home chart fit
 
-Both settings are in Settings → Display settings → **Graph Settings**.
+This setting is in Settings → Display settings → **Graph Settings**.
 
 **Fit whole chart height** (off by default):
 - Normally the home chart shows a window as tall as your Y-axis range, and that window is a little shorter than the full chart. The rest of the chart is reachable by dragging up and down.
@@ -138,7 +140,8 @@ The **layers** icon in the header bar, next to the three-dot menu, opens a check
 
 | Element | Setting key | Default |
 |---|---|---|
-| Shade BG area (listed only while glucose is drawn as a line) | `chart_show_shading` | On |
+| Shade BG area (listed only while glucose is drawn as a line) | `notification_glucose_view` | checkbox | on | Predictive simulations → Show glucose in the notification shade |
+| `chart_show_shading` | On |
 | Treatments and notes | `chart_show_treatments` | On |
 | Insulin on board (and insulin activity) | `chart_show_iob` | On |
 | Predictions and carbs (projected BG, carbs on board, momentum) | `chart_show_predictions` | On |
@@ -194,6 +197,31 @@ If Nightscout can't be reached, the chart screen says so in plain words, and the
 
 ---
 
+## Glucose widget
+
+A home screen widget called **xDrip glucose and quick add**. To add it, use Settings → Predictive simulations → **Add home screen widget**, or hold a blank part of the home screen and choose Widgets. It can be resized.
+
+- Glucose, trend arrow, change and age. An old reading is struck through in grey, and its age turns amber after 15 minutes.
+- A 24 hour clock with the date. It keeps time by itself.
+- The next reminder, how long there is to go and its clock time. Snoozed reminders count from the end of the snooze.
+- The last three hours, always drawn as a line in the main chart's colours.
+- 7 and 30 day averages, when the widget is tall enough. They show `--` until there are readings from at least half of the days.
+- **Dose**, **Snack** and **Meal** open the same windows as elsewhere. The widget itself never logs anything.
+
+At the smallest size only the reading, clock and buttons are left. It replaces xDrip's extended widget, which is hidden: a copy already on the home screen disappears.
+
+**Code:** `carblookup/GlucoseWidget.java`, `GlucoseWidgetSize.java`, `NextReminder.java`, `utilitymodels/GlucoseAverages.java`, `res/layout/glucose_widget.xml`. `xDripWidgetExtended` is turned off in `AndroidManifest.xml`, not deleted, so upstream merges stay simple.
+
+---
+
+## Quiet notification
+
+Settings → Predictive simulations → **Show glucose in the notification shade** (on by default). Turned off, only a small "xDrip is running" line stays. Android needs it, or it may stop xDrip and readings would be missed. The line is silent and isn't shown on the lock screen. Glucose alerts, reminders and the Undo message are not affected.
+
+**Code:** `utilitymodels/QuietNotification.java`, two lines in `Notifications.java`, and its channel in `NotificationChannels.java`
+
+---
+
 ## Delete a treatment from the chart
 
 Tap a dose or carb entry on the home chart. The bar at the bottom shows what it is and offers **Options**, with:
@@ -235,6 +263,7 @@ These are fixes to existing xDrip behaviour, as opposed to new features.
 | 25 Dec 2026 | Alerts | The missed reading alert gave up after 6 hours without readings, and the persistent high alert didn't notice a changed High Value. | The missed reading alert continues for 24 hours, and persistent high uses the current High Value. |
 | 25 Dec 2026 | Reminder doses | An automatic dose could be logged long after it was due. | More than an hour late, the reminder asks instead of logging. |
 | 25 Dec 2026 | Insulin on board | A dose with an unknown insulin name broke the calculation. | It counts as bolus insulin. |
+| 27 Dec 2026 | Lock screen chart | The line used the number's colours, not the main chart's. | It uses the main chart's high, in range and low line colours. |
 
 ---
 
@@ -310,3 +339,4 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 23 Dec 2026 | see git log | Insulin dose with a meal; choose between overlapping entries on the chart |
 | 25 Dec 2026 | see git log | Carb Lookup: last similar meal, missed insulin reminder, usual foods, and Dose, Snack and Meal buttons on the notification |
 | 25 Dec 2026 | see git log | No official update prompts |
+| 27 Dec 2026 | see git log | New chart screen, lock screen chart in the main chart's colours, glucose widget, quiet notification, matching pop-ups, drawer and Reminders |

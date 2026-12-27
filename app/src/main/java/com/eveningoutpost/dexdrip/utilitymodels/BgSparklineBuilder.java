@@ -47,6 +47,9 @@ public class BgSparklineBuilder {
     
     protected boolean noLowLineFill = false;
 
+    protected boolean alwaysGlucoseLine = false;
+    protected int axisTextSize = 6;
+
     protected Integer useSpecificDotSize = null;
     protected int backgroundColor = Color.TRANSPARENT;
     protected final static int SCALE_TRIGGER = 84;
@@ -127,6 +130,17 @@ public class BgSparklineBuilder {
         return this;
     }
 
+    /** Glucose as a line at its full width, whatever the chart settings say. */
+    public BgSparklineBuilder alwaysGlucoseLine() {
+        this.alwaysGlucoseLine = true;
+        return this;
+    }
+
+    public BgSparklineBuilder setAxisTextSize(int size) {
+        this.axisTextSize = size;
+        return this;
+    }
+
     public BgSparklineBuilder setSmallDots() {
         return this.setSmallDots(true);
     }
@@ -198,9 +212,9 @@ public class BgSparklineBuilder {
     public Bitmap build() {
         List<Line> lines = new ArrayList<>();
         bgGraphBuilder.defaultLines(true); // simple mode
-        final boolean glucoseAsLine = GlucoseLine.isEnabled();
+        final boolean glucoseAsLine = alwaysGlucoseLine || GlucoseLine.isEnabled();
         if (glucoseAsLine) {
-            lines.addAll(bgGraphBuilder.glucoseLines(Math.max(1, GlucoseLine.width() * 2 / 3)));
+            lines.addAll(bgGraphBuilder.glucoseLines(alwaysGlucoseLine ? GlucoseLine.width() : Math.max(1, GlucoseLine.width() * 2 / 3)));
         } else {
             lines.add(bgGraphBuilder.inRangeValuesLine());
             lines.add(bgGraphBuilder.lowValuesLine());
@@ -250,10 +264,10 @@ public class BgSparklineBuilder {
                 xaxis.setTextSize(4);
             } else {
                 Axis yaxis = bgGraphBuilder.yAxis();
-                yaxis.setTextSize(6);
+                yaxis.setTextSize(axisTextSize);
                 lineData.setAxisYLeft(yaxis);
                 Axis xaxis = bgGraphBuilder.chartXAxis();
-                xaxis.setTextSize(6);
+                xaxis.setTextSize(axisTextSize);
                 lineData.setAxisXBottom(xaxis);
             }
         }
@@ -263,6 +277,7 @@ public class BgSparklineBuilder {
         Viewport viewport = chart.getMaximumViewport();
         viewport.left = start;
         viewport.right = end;
+        if (alwaysGlucoseLine) viewport.top += viewport.height() * 0.08f; // room for a thick line at the top
         if (height<=SCALE_TRIGGER)
         {
             // for pebble classic we always want the lowest mark to be in the same place on the image

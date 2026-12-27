@@ -107,6 +107,8 @@ import com.eveningoutpost.dexdrip.tidepool.TidepoolUploader;
 import com.eveningoutpost.dexdrip.tidepool.UploadChunk;
 import com.eveningoutpost.dexdrip.ui.LockScreenWallPaper;
 import com.eveningoutpost.dexdrip.ui.dialog.GenericConfirmDialog;
+import com.eveningoutpost.dexdrip.carblookup.GlucoseWidget;
+import com.eveningoutpost.dexdrip.utilitymodels.QuietNotification;
 import com.eveningoutpost.dexdrip.utilitymodels.BgGraphBuilder;
 import com.eveningoutpost.dexdrip.utilitymodels.CollectionServiceStarter;
 import com.eveningoutpost.dexdrip.utilitymodels.ColorPicker;
@@ -1242,6 +1244,7 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
             profile_insulin_sensitivity_default = findPreference("profile_insulin_sensitivity_default");
             profile_carb_ratio_default = findPreference("profile_carb_ratio_default");
             bindPreferenceSummaryToValue(findPreference("carblookup_food_db_source"));
+            setUpNotificationAndWidget();
             refreshProfileRatios();
 
             nfc_expiry_days = findPreference("nfc_expiry_days");
@@ -3184,6 +3187,28 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
             }
             dialog.setTargetFragment(this, 0);
             dialog.show(requireFragmentManager(), DIALOG_TAG);
+        }
+
+        /** The glucose notification takes effect at once; the widget is added by the launcher. */
+        private void setUpNotificationAndWidget() {
+            final Preference glucoseView = findPreference(QuietNotification.PREF_GLUCOSE_VIEW);
+            if (glucoseView != null) {
+                glucoseView.setOnPreferenceChangeListener((preference, value) -> {
+                    // after the new value has been saved
+                    JoH.runOnUiThreadDelayed(() -> Inevitable.task("notification-glucose-view", 100,
+                            () -> QuietNotification.settingChanged(xdrip.getAppContext())), 200);
+                    return true;
+                });
+            }
+            final Preference addWidget = findPreference("glucose_widget_add");
+            if (addWidget != null) {
+                addWidget.setOnPreferenceClickListener(preference -> {
+                    if (!GlucoseWidget.requestAdd(requireContext())) {
+                        JoH.static_toast_long(getString(R.string.glucose_widget_add_by_hand));
+                    }
+                    return true;
+                });
+            }
         }
 
         /** A sound setting opens the system sound picker. */

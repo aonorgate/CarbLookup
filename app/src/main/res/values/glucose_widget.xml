@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home screen widget and the quiet notification -->
+<resources>
+    <style name="GlucoseWidgetButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/look_button</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">15dp</item>
+    </style>
+
+    <string name="glucose_widget_name">xDrip glucose and quick add</string>
+    <string name="glucose_widget_chart">Glucose chart</string>
+    <string name="glucose_widget_no_reading">No reading</string>
+    <string name="glucose_widget_averages">7 day average %1$s   ·   30 day average %2$s</string>
+    <string name="glucose_widget_reminder">%1$s in %2$s (%3$s)</string>
+    <string name="glucose_widget_reminder_due">%s due now</string>
+    <string name="glucose_widget_minutes">%d min</string>
+    <string name="glucose_widget_hours">%1$d h %2$d min</string>
+    <string name="glucose_widget_days">%1$d d %2$d h</string>
+    <string name="glucose_widget_add">Add home screen widget</string>
+    <string name="glucose_widget_add_summary">Glucose, clock, next reminder, chart and quick log buttons</string>
+    <string name="glucose_widget_add_by_hand">Hold a blank part of the home screen, then choose Widgets, xDrip+.</string>
+
+    <string name="quiet_notification_text">xDrip is running</string>
+    <string name="quiet_notification_channel">xDrip is running (quiet)</string>
+    <string name="notification_glucose_view_title">Show glucose in the notification shade</string>
+    <string name="notification_glucose_view_on">Glucose, chart and quick log buttons</string>
+    <string name="notification_glucose_view_off">Only a small \"xDrip is running\" line stays, which Android needs to keep readings coming.</string>
+</resources>

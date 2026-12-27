@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Heights are added up in GlucoseWidgetSize -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/glucoseWidget"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/glucose_widget_background"
+    android:orientation="vertical"
+    android:padding="8dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp">
+
+        <TextView
+            android:id="@+id/glucoseWidgetValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="--"
+            android:textColor="@android:color/white"
+            android:textSize="34dp" />
+
+        <TextView
+            android:id="@+id/glucoseWidgetArrow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textSize="26dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/glucoseWidgetAge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/look_muted"
+                android:textSize="12dp" />
+
+            <TextView
+                android:id="@+id/glucoseWidgetChange"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:textColor="@color/look_muted"
+                android:textSize="12dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <!-- these keep time by themselves; always 24 hour, whatever the phone's setting -->
+            <TextClock
+                android:id="@+id/glucoseWidgetClock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format12Hour="HH:mm"
+                android:format24Hour="HH:mm"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@android:color/white"
+                android:textSize="30dp" />
+
+            <TextClock
+                android:id="@+id/glucoseWidgetDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:format12Hour="EEE d MMM"
+                android:format24Hour="EEE d MMM"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/look_muted"
+                android:textSize="12dp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/glucoseWidgetReminder"
+        android:layout_width="match_parent"
+        android:layout_height="20dp"
+        android:drawableStart="@drawable/glucose_widget_bell"
+        android:drawablePadding="6dp"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:maxLines="1"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:textColor="@color/look_muted"
+        android:textSize="13dp"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/glucoseWidgetChart"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:contentDescription="@string/glucose_widget_chart"
+        android:scaleType="fitXY" />
+
+    <TextView
+        android:id="@+id/glucoseWidgetAverages"
+        android:layout_width="match_parent"
+        android:layout_height="22dp"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/look_muted"
+        android:textSize="13dp"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
+        android:paddingTop="6dp">
+
+        <TextView
+            android:id="@+id/glucoseWidgetDose"
+            style="@style/GlucoseWidgetButton"
+            android:text="@string/carblookup_button_dose" />
+
+        <TextView
+            android:id="@+id/glucoseWidgetSnack"
+            style="@style/GlucoseWidgetButton"
+            android:layout_marginStart="8dp"
+            android:text="@string/carblookup_button_snack" />
+
+        <TextView
+            android:id="@+id/glucoseWidgetMeal"
+            style="@style/GlucoseWidgetButton"
+            android:layout_marginStart="8dp"
+            android:text="@string/carblookup_button_meal" />
+    </LinearLayout>
+</LinearLayout>

@@ -659,7 +659,22 @@
                 android:resource="@xml/x_drip_widget_info" />
         </receiver>
 
-        <receiver android:name=".xDripWidgetExtended">
+        <receiver
+            android:name=".carblookup.GlucoseWidget"
+            android:label="@string/glucose_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/glucose_widget_info" />
+        </receiver>
+
+        <!-- replaced by the widget above; kept so updates from xDrip+ merge cleanly -->
+        <receiver
+            android:name=".xDripWidgetExtended"
+            android:enabled="false">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
