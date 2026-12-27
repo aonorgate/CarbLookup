@@ -233,7 +233,9 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         } else if (amount.equals("0")) {
             amount = "";
         }
-        if (amount.length() < MAX_LENGTH) setAmount(amount + key);
+        final int dot = amount.indexOf('.');
+        final boolean twoDecimals = dot >= 0 && amount.length() - dot > 2;
+        if (amount.length() < MAX_LENGTH && !twoDecimals) setAmount(amount + key);
     }
 
     private void show(final String field) {
