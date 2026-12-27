@@ -200,7 +200,10 @@ Everything outside the `carblookup` package is kept small, so that merging upstr
 | `Constants.java` | Ids for the reminder, the buttons and Undo |
 | `NotificationChannels.java` | The Undo channel |
 | `UndoRedo.java` | A meal and its dose undone together |
-| `Treatments.java` | `createWithNote`, so the carbs and note are saved and uploaded together |
+| `Treatments.java` | `createWithNote`, so the carbs and note are saved and uploaded together. Deletes are remembered, and a dose with an unknown insulin name can be used |
+| `InsulinInjection.java` | An insulin name xDrip doesn't know counts as bolus insulin, instead of breaking insulin on board |
+| `NightscoutUploader.java`, `UploaderTask.java`, `UploaderQueue.java` | A treatment upload or delete that fails stays queued and is tried again, and one refused treatment doesn't hold up the others |
+| `NightscoutTreatments.java`, `RememberedIds.java`, `NightscoutFollow.java` | Downloads handle each record on its own, don't bring back treatments deleted here, and don't overwrite an edit that is still waiting to be sent. The chart is redrawn when a treatment changes |
 | `PhoneKeypadInputActivity.java`, `entry_window.xml` | Rebuilt around one-tap amounts, with a dose-only mode |
 | `Backup.java`, `BackupActivity.java`, `BackupMetaData.java` | Carb Lookup's database in backups, and safer restores |
 | `xdrip_plus_prefs.xml`, `Preferences.java`, `arrays.xml` | The food database, reminder and button settings |
@@ -220,6 +223,8 @@ Focused coverage includes:
 - Recipe creation from current meal items, recipe-editor ingredient prefill, edit-screen deletion, and recipe detail deletion
 - Editable meal clock-time defaults, historic meal logging timestamps, saved meal-time persistence, Meal History notes-plus-meal-time display, retention-window filtering, Meal Details reuse, and Meal Details deletion
 - Rapid doses among mixed, long-acting and unknown insulins, similar-meal matching, missing readings, and both glucose units
+- Nightscout treatments: failed uploads and deletes retried, local deletes and unsent edits kept, bad records skipped
+- Doses with an unknown insulin name in insulin on board
 - The missed insulin reminder for each way to log a meal, after a restart, and when turned off
 - The quick log buttons in each notification style, the dose and snack boxes, and double taps
 - Product Detail portion entry, standard-food portion suggestions, liquid ml-to-grams conversion, favorite row selection, favorites, manual entry, and nutrition warnings

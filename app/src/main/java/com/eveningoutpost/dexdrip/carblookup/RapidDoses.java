@@ -68,7 +68,7 @@ final class RapidDoses {
         return units;
     }
 
-    // isBasal() throws for an insulin xDrip has no profile for; those count as rapid
+    // an insulin xDrip has no profile for counts as rapid
     private static boolean isBasal(final InsulinInjection injection) {
         final String name = injection.getInsulin();
         return name != null && InsulinManager.getProfile(name) != null && injection.isBasal();
