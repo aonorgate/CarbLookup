@@ -41,13 +41,13 @@
 
     </LinearLayout>
 
-    <!-- Carbs summary row -->
+    <!-- Carbs and portions -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:layout_marginBottom="8dp">
+        android:layout_marginBottom="2dp">
 
         <TextView
             android:id="@+id/totalCarbsTextView"
@@ -59,39 +59,36 @@
             android:textColor="@color/look_carbs"
             android:textStyle="bold" />
 
-    </LinearLayout>
-
-    <!-- Portions + Meal time row -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:layout_marginBottom="4dp">
-
-        <EditText
-            android:id="@+id/portionCountEditText"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:inputType="numberDecimal"
-            android:hint="@string/carblookup_portions_label"
-            android:layout_marginEnd="8dp" />
-
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/carblookup_meal_time_label"
-            android:textSize="14sp"
-            android:layout_marginEnd="8dp" />
+            android:layout_marginStart="8dp"
+            android:text="@string/carblookup_portions_label"
+            android:textSize="15sp" />
 
-        <Spinner
-            android:id="@+id/mealTimeSpinner"
-            android:layout_width="0dp"
+        <EditText
+            android:id="@+id/portionCountEditText"
+            android:layout_width="64dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1" />
+            android:contentDescription="@string/carblookup_portions_label"
+            android:inputType="numberDecimal"
+            android:minHeight="@dimen/look_touch"
+            android:textAlignment="center"
+            android:textSize="16sp" />
 
     </LinearLayout>
+
+    <TextView
+        style="@style/LookHeading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/carblookup_meal_type" />
+
+    <include
+        layout="@layout/carblookup_meal_types"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/look_touch"
+        android:layout_marginBottom="4dp" />
 
     <!-- Notes -->
     <EditText

@@ -24,6 +24,7 @@ import java.util.List;
 
 public class FoodSearchActivity extends AppCompatActivity {
     public static final String EXTRA_BARCODE = "BARCODE";
+    static final String EXTRA_QUERY = "QUERY"; // to search for at once
 
     private static final int MIN_QUERY_LENGTH = 2;
     private static final long SEARCH_DELAY_MS = 2000L;
@@ -67,6 +68,11 @@ public class FoodSearchActivity extends AppCompatActivity {
                 scheduleSearch(s.toString());
             }
         });
+        String query = getIntent().getStringExtra(EXTRA_QUERY);
+        if (savedInstanceState == null && query != null) {
+            searchEditText.setText(query);
+            searchEditText.setSelection(searchEditText.length());
+        }
     }
 
     private void scheduleSearch(String rawQuery) {

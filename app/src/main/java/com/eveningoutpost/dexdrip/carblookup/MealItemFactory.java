@@ -69,6 +69,7 @@ class MealItemFactory {
         copy.barcode = source.barcode;
         copy.carbsPer100g = source.carbsPer100g;
         copy.portionGrams = source.portionGrams;
+        copy.portionSizeGrams = source.portionSizeGrams;
         copy.carbsForPortion = source.carbsForPortion;
         copy.giEstimate = source.giEstimate;
         copy.glEstimate = source.glEstimate;

@@ -2248,8 +2248,8 @@
     <string name="carblookup_barcode_not_found">Barcode not found</string>
     <string name="carblookup_carbs_per_100g_format">Carbs per 100g: %.1fg</string>
     <string name="carblookup_serving_size_format">Serving size: %s</string>
-    <string name="carblookup_serving_size_portions_format">Serving size: %1$s · Portions: %2$.1f</string>
-    <string name="carblookup_portions_available_format">Portions: %.1f</string>
+    <string name="carblookup_serving_size_portions_format">Serving size: %1$s · %2$s portions in the pack</string>
+    <string name="carblookup_portions_available_format">%s portions in the pack</string>
     <string name="carblookup_carbs_zero_decimal">Carbs: 0.0g</string>
     <string name="carblookup_please_enter_portion">Please enter a portion size</string>
     <string name="carblookup_please_enter_carbs">Please enter carbs per 100g</string>
@@ -2288,9 +2288,7 @@
     <string name="carblookup_portion_small_unit_format">Small %1$s%2$s</string>
     <string name="carblookup_portion_medium_unit_format">Medium %1$s%2$s</string>
     <string name="carblookup_portion_large_unit_format">Large %1$s%2$s</string>
-    <string name="carblookup_common_foods_title">Common foods - %s</string>
     <string name="carblookup_group_count_format">%d items</string>
-    <string name="carblookup_back">Back</string>
     <string name="carblookup_standard_food_carbs_format">%.1fg carbs per 100g</string>
     <string name="carblookup_standard_food_carbs_unit_format">%1$.1fg carbs per 100%2$s</string>
     <string name="carblookup_item_search_hint">Search online food database</string>
@@ -2689,4 +2687,23 @@
     <string name="carblookup_time_15">15 min</string>
     <string name="carblookup_time_30">30 min</string>
     <string name="carblookup_time_60">1 h ago</string>
+    <string name="carblookup_how_many">How many</string>
+    <string name="carblookup_minus" translatable="false">−</string>
+    <string name="carblookup_plus" translatable="false">+</string>
+    <string name="carblookup_fewer">Fewer</string>
+    <string name="carblookup_more_portions">More</string>
+    <string name="carblookup_times_portion_format">× %1$s %2$s</string>
+    <string name="carblookup_portions_of_format">%1$s × %2$s g</string>
+    <string name="carblookup_equals" translatable="false">=</string>
+    <string name="carblookup_add_to_snack">Add to snack</string>
+    <string name="carblookup_meal_type">Meal type</string>
+    <string name="carblookup_remove_food_format">Remove %s</string>
+    <string name="carblookup_edit_type_format">Meal type: %s</string>
+    <string name="carblookup_no_recipes_of_type_format">No %s recipes yet</string>
+    <string name="carblookup_no_matching_recipes_of_type_format">No matching %s recipes</string>
+    <string name="carblookup_common_foods_search_hint">Search all common foods</string>
+    <string name="carblookup_clear_search">Clear search</string>
+    <string name="carblookup_common_foods_none_format">No common food matches “%s”</string>
+    <string name="carblookup_search_online_format">Search online for “%s”</string>
+    <string name="carblookup_portion_sizes_format">%1$s · %2$s · %3$s</string>
 </resources>

@@ -52,6 +52,8 @@ public class RecipeDetailActivity extends AppCompatActivity {
     private PortionResult currentResult;
     private Recipe recipeData;
     private boolean pickMode;
+    private Button mealTypeButton;
+    private boolean opened;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -81,6 +83,10 @@ public class RecipeDetailActivity extends AppCompatActivity {
         Button logMealButton    = findViewById(R.id.logMealButton);
         Button addToCurrentMealButton = findViewById(R.id.addToCurrentMealButton);
         ImageButton deleteRecipeButton = findViewById(R.id.deleteRecipeButton);
+        mealTypeButton = findViewById(R.id.recipeMealTypeButton);
+        mealTypeButton.setOnClickListener(v -> changeMealType());
+        findViewById(R.id.editRecipeButton).setOnClickListener(v -> startActivity(
+                new Intent(this, RecipeEditActivity.class).putExtra(RecipeEditActivity.EXTRA_RECIPE_ID, recipeId)));
         findViewById(R.id.recipeDetailRoot).requestFocus();
 
         displayedItems = new ArrayList<>();
@@ -118,7 +124,36 @@ public class RecipeDetailActivity extends AppCompatActivity {
         return new MealLogService(mealRepository);
     }
 
+    /** Back from the editor: show what was changed, and keep the portions typed here. */
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (opened && !isFinishing()) {
+            showRecipe();
+            if (recipeData == null) { // deleted there
+                finish();
+                return;
+            }
+            refreshBreakdown();
+        }
+        opened = true;
+    }
+
+    private void changeMealType() {
+        if (recipeData == null) return;
+        MealType.choose(this, recipeData.mealTime, mealType -> {
+            repo.setMealTime(recipeId, mealType);
+            showRecipe();
+        });
+    }
+
     private void loadInitialData() {
+        showRecipe();
+        portionsEditText.setText(getString(R.string.carblookup_integer_one_hint));
+        refreshBreakdown();
+    }
+
+    private void showRecipe() {
         recipeData = repo.getRecipeById(recipeId);
         if (recipeData != null && recipeData.notes != null && !recipeData.notes.isEmpty()) {
             notesTextView.setText(recipeData.notes);
@@ -126,8 +161,10 @@ public class RecipeDetailActivity extends AppCompatActivity {
         } else {
             notesTextView.setVisibility(android.view.View.GONE);
         }
-        portionsEditText.setText(getString(R.string.carblookup_integer_one_hint));
-        refreshBreakdown();
+        if (recipeData != null) {
+            mealTypeButton.setText(getString(R.string.carblookup_edit_type_format,
+                    MealType.name(this, recipeData.mealTime)));
+        }
     }
 
     private void refreshBreakdown() {

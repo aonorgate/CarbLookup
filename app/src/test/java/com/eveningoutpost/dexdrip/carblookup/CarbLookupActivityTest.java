@@ -14,12 +14,9 @@ import android.widget.TextView;
 import com.eveningoutpost.dexdrip.PhoneKeypadInputActivity;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
-import com.eveningoutpost.dexdrip.carblookup.api.FoodDbSource;
 import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
 import com.eveningoutpost.dexdrip.carblookup.db.RecipeRepository;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
-import com.eveningoutpost.dexdrip.carblookup.standard.StandardCarbCategory;
-import com.eveningoutpost.dexdrip.carblookup.standard.StandardCarbItem;
 import com.eveningoutpost.dexdrip.insulin.InsulinManager;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 
@@ -51,7 +48,6 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         TestCarbLookupActivity.mealRepositoryOverride = null;
         TestCarbLookupActivity.recipeRepositoryOverride = null;
         TestCarbLookupActivity.mealLogServiceOverride = null;
-        TestCarbLookupActivity.sourceOverride = FoodDbSource.WORLD;
         TestCarbLookupActivity.hourOverride = 12;
         TestCarbLookupActivity.currentTimeOverride = null;
     }
@@ -290,95 +286,19 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
     }
 
     @Test
-    public void commonFoodsPicker_hasGroupedRowsBackButtonAndStartsProductDetail() {
-        TestCarbLookupActivity.sourceOverride = FoodDbSource.US;
+    public void commonFoods_openAndWhatIsChosenJoinsTheMeal() {
         TestCarbLookupActivity.mealRepositoryOverride = mock(MealRepository.class);
         TestCarbLookupActivity.recipeRepositoryOverride = mock(RecipeRepository.class);
-        TestCarbLookupActivity activity = Robolectric.buildActivity(TestCarbLookupActivity.class)
-                .create()
-                .start()
-                .resume()
-                .get();
+        TestCarbLookupActivity activity = Robolectric.buildActivity(TestCarbLookupActivity.class).setup().get();
 
         activity.findViewById(R.id.commonFoodsButton).performClick();
-        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
-        assertNotNull(dialog);
-        assertEquals("Common foods - Open Food Facts US", shadowOf(dialog).getTitle().toString());
-        View categoryRow = dialog.getListView().getAdapter().getView(0, null, dialog.getListView());
-        assertNotNull(categoryRow.getBackground());
-        assertEquals("Starches, grains & breads",
-                ((TextView) categoryRow.findViewById(R.id.standardFoodCategoryNameTextView)).getText().toString());
-        assertEquals("20 items",
-                ((TextView) categoryRow.findViewById(R.id.standardFoodCategoryCountTextView)).getText().toString());
-
-        dialog.getListView().performItemClick(categoryRow, 0, 0L);
-        dialog = ShadowAlertDialog.getLatestAlertDialog();
-        assertNotNull(dialog);
-        assertEquals("Starches, grains & breads", shadowOf(dialog).getTitle().toString());
-        View foodRow = dialog.getListView().getAdapter().getView(0, null, dialog.getListView());
-        assertNotNull(foodRow.getBackground());
-        assertEquals("Rice, white, cooked",
-                ((TextView) foodRow.findViewById(R.id.standardFoodNameTextView)).getText().toString());
-        assertEquals("Back", dialog.getButton(AlertDialog.BUTTON_NEUTRAL).getText().toString());
-
-        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
-        dialog = ShadowAlertDialog.getLatestAlertDialog();
-        assertEquals("Common foods - Open Food Facts US", shadowOf(dialog).getTitle().toString());
-
-        dialog.getListView().performItemClick(categoryRow, 0, 0L);
-        dialog = ShadowAlertDialog.getLatestAlertDialog();
-        foodRow = dialog.getListView().getAdapter().getView(0, null, dialog.getListView());
-        dialog.getListView().performItemClick(foodRow, 0, 0L);
-
         IntentForResult started = shadowOf(activity).getNextStartedActivityForResult();
-        assertNotNull(started);
-        assertEquals(ProductDetailActivity.class.getName(), started.intent.getComponent().getClassName());
-        assertEquals("Rice, white, cooked", started.intent.getStringExtra(ProductDetailActivity.EXTRA_PRODUCT_NAME));
-        assertTrue(started.intent.getBooleanExtra(ProductDetailActivity.EXTRA_STANDARD_CARB_ITEM, false));
-    }
+        assertEquals(CommonFoodsActivity.class.getName(), started.intent.getComponent().getClassName());
 
-    @Test
-    public void commonFoodsPicker_displaysLiquidPortionsInMilliliters() {
-        TestCarbLookupActivity.sourceOverride = FoodDbSource.US;
-        TestCarbLookupActivity.mealRepositoryOverride = mock(MealRepository.class);
-        TestCarbLookupActivity.recipeRepositoryOverride = mock(RecipeRepository.class);
-        TestCarbLookupActivity activity = Robolectric.buildActivity(TestCarbLookupActivity.class)
-                .create()
-                .start()
-                .resume()
-                .get();
-
-        activity.findViewById(R.id.commonFoodsButton).performClick();
-        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
-        assertNotNull(dialog);
-        int dairyPosition = findCategoryPosition(dialog, StandardCarbCategory.DAIRY);
-        View dairyRow = dialog.getListView().getAdapter().getView(dairyPosition, null, dialog.getListView());
-        dialog.getListView().performItemClick(dairyRow, dairyPosition, dairyPosition);
-
-        dialog = ShadowAlertDialog.getLatestAlertDialog();
-        assertNotNull(dialog);
-        assertEquals("Dairy & alternatives", shadowOf(dialog).getTitle().toString());
-        int milkPosition = findFoodPosition(dialog, "2% milk");
-        View milkRow = dialog.getListView().getAdapter().getView(milkPosition, null, dialog.getListView());
-
-        assertEquals("2% milk",
-                ((TextView) milkRow.findViewById(R.id.standardFoodNameTextView)).getText().toString());
-        assertEquals("4.8g carbs per 100ml",
-                ((TextView) milkRow.findViewById(R.id.standardFoodCarbsTextView)).getText().toString());
-        assertEquals("Small 100ml",
-                ((TextView) milkRow.findViewById(R.id.standardFoodSmallTextView)).getText().toString());
-        assertEquals("Medium 200ml",
-                ((TextView) milkRow.findViewById(R.id.standardFoodMediumTextView)).getText().toString());
-        assertEquals("Large 300ml",
-                ((TextView) milkRow.findViewById(R.id.standardFoodLargeTextView)).getText().toString());
-
-        dialog.getListView().performItemClick(milkRow, milkPosition, milkPosition);
-
-        IntentForResult started = shadowOf(activity).getNextStartedActivityForResult();
-        assertNotNull(started);
-        assertEquals("2% milk", started.intent.getStringExtra(ProductDetailActivity.EXTRA_PRODUCT_NAME));
-        assertEquals("ml", started.intent.getStringExtra(ProductDetailActivity.EXTRA_PORTION_UNIT));
-        assertEquals(200.0, started.intent.getDoubleExtra(ProductDetailActivity.EXTRA_PORTION_GRAMS, 0.0), 0.01);
+        Intent food = new Intent();
+        ProductDetailContract.putProductResult(food, "Rice", null, null, 28.0, 100.0, 28.0);
+        activity.onActivityResult(started.requestCode, Activity.RESULT_OK, food);
+        assertEquals(1, items(activity).getChildCount());
     }
 
     @Test
@@ -455,6 +375,7 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
             RecipeEditActivity.seedItemsFromIntent(started);
         assertEquals(1, seedItems.size());
         assertEquals("Toast", seedItems.get(0).productName);
+        assertEquals("lunch", started.getStringExtra("SEED_MEAL_TYPE")); // the type chosen on the meal page
         assertEquals("Bakery", seedItems.get(0).brand);
         assertEquals("12345", seedItems.get(0).barcode);
         assertEquals(45.0, seedItems.get(0).carbsPer100g, 0.01);
@@ -740,25 +661,6 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         assertEquals(1, items(controller.get()).getChildCount());
     }
 
-    private int findCategoryPosition(AlertDialog dialog, StandardCarbCategory category) {
-        for (int i = 0; i < dialog.getListView().getAdapter().getCount(); i++) {
-            if (category == dialog.getListView().getAdapter().getItem(i)) {
-                return i;
-            }
-        }
-        throw new AssertionError("Missing category: " + category);
-    }
-
-    private int findFoodPosition(AlertDialog dialog, String foodName) {
-        for (int i = 0; i < dialog.getListView().getAdapter().getCount(); i++) {
-            Object item = dialog.getListView().getAdapter().getItem(i);
-            if (item instanceof StandardCarbItem && foodName.equals(((StandardCarbItem) item).name)) {
-                return i;
-            }
-        }
-        throw new AssertionError("Missing food: " + foodName);
-    }
-
     private long timestampAt(int year, int month, int day, int hour, int minute) {
         Calendar calendar = Calendar.getInstance();
         calendar.set(year, month, day, hour, minute, 0);
@@ -808,7 +710,6 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         static MealRepository mealRepositoryOverride;
         static RecipeRepository recipeRepositoryOverride;
         static MealLogService mealLogServiceOverride;
-        static FoodDbSource sourceOverride;
         static int hourOverride;
         static Long currentTimeOverride;
 
@@ -835,11 +736,6 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         @Override
         protected MealLogService createMealLogService(MealRepository mealRepository) {
             return mealLogServiceOverride != null ? mealLogServiceOverride : super.createMealLogService(mealRepository);
-        }
-
-        @Override
-        protected FoodDbSource createFoodDbSource() {
-            return sourceOverride != null ? sourceOverride : super.createFoodDbSource();
         }
 
         @Override

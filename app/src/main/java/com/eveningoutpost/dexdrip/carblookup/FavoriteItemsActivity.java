@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
@@ -119,9 +120,10 @@ public class FavoriteItemsActivity extends AppCompatActivity {
         grams.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
         grams.setHint(R.string.carblookup_quick_log_grams_hint);
         grams.setSelectAllOnFocus(true);
-        if (item.defaultPortionGrams > 0) {
-            grams.setText(FavoriteQuickLog.number(item.defaultPortionGrams));
-        }
+        final View count = getLayoutInflater().inflate(R.layout.carblookup_portion_count, box, false);
+        count.findViewById(R.id.portionCountLabel).setVisibility(View.GONE); // no room for it here
+        box.addView(count);
+        new PortionCount(count, grams).setSize(item.defaultPortionGrams);
         final TextView carbs = new TextView(this);
         carbs.setTextSize(18);
         box.addView(grams, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));

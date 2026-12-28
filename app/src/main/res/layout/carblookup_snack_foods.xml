@@ -18,6 +18,30 @@
                 android:orientation="vertical" />
 
             <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/look_gap"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/snackSearchButton"
+                    style="@style/MealButton"
+                    android:contentDescription="@string/carblookup_item_search"
+                    android:drawableTop="@drawable/look_ic_search"
+                    android:text="@string/carblookup_search" />
+
+                <Button
+                    android:id="@+id/snackScanButton"
+                    style="@style/MealButton"
+                    android:layout_marginStart="@dimen/look_gap"
+                    android:contentDescription="@string/carblookup_scan_barcode"
+                    android:drawableTop="@drawable/look_ic_scan"
+                    android:text="@string/carblookup_scan" />
+
+            </LinearLayout>
+
+            <LinearLayout
                 android:id="@+id/snackItems"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

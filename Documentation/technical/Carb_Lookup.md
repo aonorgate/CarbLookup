@@ -28,7 +28,9 @@ Item Search starts searching once the query has at least two characters. The UI 
 
 ## Common Foods
 
-The Carb Lookup home page and recipe editor include a Common Foods picker for non-barcode foods. The first dialog lists food groups, and the second dialog lists foods in the selected group. The second dialog has a Back button to return to the group list. Selecting an item opens `ProductDetailActivity` with the curated item, sets the medium portion as the default portion, and shows small, medium, and large portion buttons.
+The Carb Lookup home page and recipe editor open `CommonFoodsActivity` for non-barcode foods. It lists the food groups, then the foods in the group that is tapped; Back returns to the groups. Selecting an item opens `ProductDetailActivity` with the curated item, sets the medium portion as the default portion, and shows small, medium, and large portion buttons. The product page's result is passed on unchanged to the page that opened Common Foods.
+
+The search box replaces the groups with matches from every group, found by `StandardCarbSearch`. It ignores case and accents and takes words in any order. Names that start with the text come first, then other names, then foods matched by their group's name. With no match it opens `FoodSearchActivity` with the same words (`EXTRA_QUERY`).
 
 The curated data lives in `StandardCarbRepository` and is grouped by `StandardCarbCategory`. Current groups include everyday staples plus hot drinks, coffee shop items, and snacks/desserts such as ice cream, brownies, and cookies. `StandardCarbItem` entries should always include:
 
@@ -39,7 +41,7 @@ The curated data lives in `StandardCarbRepository` and is grouped by `StandardCa
 - Display portion unit and grams-per-display-unit conversion when the UI should not use grams
 - Source label
 
-Common Foods keeps storage and logging gram-backed. Curated items store carbs per 100g and small, medium, and large portions as grams. Items that users naturally measure by volume, such as milk, gravy, passata, honey, syrup, coffee, tea, and coffee-shop drinks, set their display unit to `ml` and provide a grams-per-ml conversion. The picker and `ProductDetailActivity` show those items in ml, while `ProductDetailActivity` converts the entered display amount back to grams before calculating carbs and returning `EXTRA_PORTION_GRAMS` for meal or recipe logging.
+Common Foods keeps storage and logging gram-backed. Curated items store carbs per 100g and small, medium, and large portions as grams. Items that users naturally measure by volume, such as milk, gravy, passata, honey, syrup, coffee, tea, and coffee-shop drinks, set their display unit to `ml` and provide a grams-per-ml conversion. The page and `ProductDetailActivity` show those items in ml, while `ProductDetailActivity` converts the entered display amount back to grams before calculating carbs and returning `EXTRA_PORTION_GRAMS` for meal or recipe logging.
 
 The Dairy group includes common milks, yogurts, and cheeses. Keep cheese entries gram-based, with practical portion sizes for snacks or ingredients.
 
@@ -51,7 +53,7 @@ Regional mapping is handled by `FoodDbSource.StandardFoodRegion`:
 - UK source uses UK names and portions.
 - World, France, Germany, and null fallback use European-style names and portions.
 
-When adding or editing items, keep names distinct within each region, portions ordered from small to large, and categories populated so the two-step picker remains useful.
+When adding or editing items, keep names distinct within each region, portions ordered from small to large, and categories populated so the groups remain useful.
 
 ### User-customisable Common Foods (JSON file)
 
@@ -105,6 +107,14 @@ Example:
 ```
 
 `StandardCarbFileLoader` handles reading, caching, and merging. Tests for this feature are in `StandardCarbFileLoaderTest`.
+
+## Portion counts
+
+`PortionCount` links a "how many" box to an amount box on the product page, in the Snack box and in a favourite's log box. The amount is always what carbs are worked out from; the count is rounded for display only. The size of one portion comes from the pack's serving size, a favourite's usual portion, or the common food size that was tapped. It is stored in `saved_meal_items.portion_size_grams` (0 when not known), so a repeated meal shows, for example, "2 × 37.5 g". The Nightscout note doesn't include it.
+
+## Database version 12
+
+Version 12 adds `portion_size_grams` and gives each recipe still saved as `any` a type from the local time it was created, once. Builds from before this can't open the upgraded database, so back up before installing if you might go back.
 
 ## Recipes
 
@@ -160,7 +170,7 @@ The meals waiting are kept in `PersistentStore`, and `MissedDoseReceiver` is wok
 
 `NotificationButtons.addTo` adds Dose, Snack and Meal to the notification built in `Notifications.createOngoingNotification`. Android shows at most three buttons. The setting key is `carblookup_notification_buttons`.
 
-`DoseLogActivity` (also used by the reminder's **Add dose**) and `SnackLogActivity` are dialog-style screens in a task of their own (`taskAffinity=":quicklog"`), so finishing them returns to whatever app was open. `DoseLogActivity` extends `PhoneKeypadInputActivity`, so there is one entry window (`entry_window.xml`). Both use `TimeStepper` and `AlreadyLogged`. Meal opens `CarbLookupActivity` with `FLAG_ACTIVITY_CLEAR_TOP` and `FLAG_ACTIVITY_SINGLE_TOP`, which keeps a meal being built.
+`DoseLogActivity` (also used by the reminder's **Add dose**) and `SnackLogActivity` are dialog-style screens in a task of their own (`taskAffinity=":quicklog"`), so finishing them returns to whatever app was open. `DoseLogActivity` extends `PhoneKeypadInputActivity`, so there is one entry window (`entry_window.xml`). Both use `TimeStepper` and `AlreadyLogged`. The Snack box's Search and Scan use the same search, scanner (`FoodScanner`) and product pages as the meal page, and an added food only joins the box's list until Log is tapped. Meal opens `CarbLookupActivity` with `FLAG_ACTIVITY_CLEAR_TOP` and `FLAG_ACTIVITY_SINGLE_TOP`, which keeps a meal being built.
 
 `HomeButtons.attach` sets up Dose, Meal, Snack and Favourites along the bottom of the chart screen.
 
@@ -218,7 +228,7 @@ Focused coverage includes:
 - Source-aware barcode lookup and cache scoping
 - Item Search launch, typed result display, error handling, stale-response handling, invalid-result protection, and barcode handoff to Product Detail
 - Open Food Facts search request shape, empty-query behavior, malformed search responses, and filtering unusable results
-- Common Foods group display, row styling, Back navigation, regional item launch, category filtering, cheese entries, liquid ml row display, and data invariants
+- Common Foods groups, search, Back navigation, regional item launch, category filtering, cheese entries, liquid ml row display, and data invariants
 - Common Foods JSON file loading, user overrides, additions, liquid items, invalid JSON fallback, unknown category skipping, seed file export, and cache invalidation
 - Recipe creation from current meal items, recipe-editor ingredient prefill, edit-screen deletion, and recipe detail deletion
 - Editable meal clock-time defaults, historic meal logging timestamps, saved meal-time persistence, Meal History notes-plus-meal-time display, retention-window filtering, Meal Details reuse, and Meal Details deletion
@@ -227,6 +237,8 @@ Focused coverage includes:
 - Doses with an unknown insulin name in insulin on board
 - The missed insulin reminder for each way to log a meal, after a restart, and when turned off
 - The quick log buttons in each notification style, the dose and snack boxes, and double taps
+- Portion counts on every page that has them, and the version 12 database upgrade
+- Recipe and meal types, and the recipe list's filter
 - Product Detail portion entry, standard-food portion suggestions, liquid ml-to-grams conversion, favorite row selection, favorites, manual entry, and nutrition warnings
 
 Run focused Carb Lookup tests after changes:

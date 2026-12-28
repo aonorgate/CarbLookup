@@ -12,6 +12,7 @@ import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.carblookup.api.OpenFoodFactsClient;
@@ -36,6 +37,8 @@ public class ProductDetailActivity extends AppCompatActivity {
     public static final String EXTRA_CARBS_PER_100G = "CARBS_PER_100G";
     public static final String EXTRA_CARBS_FOR_PORTION = "CARBS_FOR_PORTION";
     public static final String EXTRA_PORTION_GRAMS = "PORTION_GRAMS";
+    public static final String EXTRA_PORTION_SIZE_GRAMS = "PORTION_SIZE_GRAMS"; // one portion
+    static final String EXTRA_FOR_SNACK = "FOR_SNACK";
     public static final String EXTRA_FAVORITE_ID = "FAVORITE_ID";
     public static final String EXTRA_FAVORITE_USE_COUNT = "FAVORITE_USE_COUNT";
     public static final String EXTRA_LOOKUP_SOURCE = "LOOKUP_SOURCE";
@@ -60,6 +63,7 @@ public class ProductDetailActivity extends AppCompatActivity {
     private TextView nutritionWarningTextView;
     private TextView favoriteUseCountTextView;
     private EditText portionGramsEditText;
+    private PortionCount portionCount;
     private TextView carbsResultTextView;
     private LinearLayout portionSuggestionLayout;
     private Button smallPortionButton;
@@ -96,6 +100,7 @@ public class ProductDetailActivity extends AppCompatActivity {
         nutritionWarningTextView = findViewById(R.id.nutritionWarningTextView);
         favoriteUseCountTextView = findViewById(R.id.favoriteUseCountTextView);
         portionGramsEditText = findViewById(R.id.portionGramsEditText);
+        portionCount = new PortionCount(findViewById(R.id.portionCountRow), portionGramsEditText);
         carbsResultTextView = findViewById(R.id.carbsResultTextView);
         portionSuggestionLayout = findViewById(R.id.portionSuggestionLayout);
         smallPortionButton = findViewById(R.id.smallPortionButton);
@@ -116,6 +121,9 @@ public class ProductDetailActivity extends AppCompatActivity {
         favoriteUseCount = getIntent().getIntExtra(EXTRA_FAVORITE_USE_COUNT, 0);
         foodDbSource = createFoodDbSource();
         bindFavoriteUseCount();
+        if (getIntent().getBooleanExtra(EXTRA_FOR_SNACK, false)) {
+            addToMealButton.setText(R.string.carblookup_add_to_snack);
+        }
 
         if (hasExistingItemExtras()) {
             bindExistingItemDetails();
@@ -156,6 +164,18 @@ public class ProductDetailActivity extends AppCompatActivity {
         saveToFavoritesButton.setOnClickListener(v -> saveToFavorites());
         resetFavoriteUseCountButton.setOnClickListener(v -> resetFavoriteUseCount());
         updateCarbsResult();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        portionCount.save(outState);
+    }
+
+    @Override
+    protected void onRestoreInstanceState(@NonNull Bundle state) {
+        super.onRestoreInstanceState(state);
+        portionCount.restore(state);
     }
 
     private void bindFavoriteUseCount() {
@@ -268,8 +288,8 @@ public class ProductDetailActivity extends AppCompatActivity {
         manualProductNameEditText.setText(productName);
         manualBrandEditText.setText(brand);
         double servingGrams = parseGramAmount(product.servingSize);
-        if (servingGrams > 0 && portionGramsEditText.getText().toString().trim().isEmpty()) {
-            portionGramsEditText.setText(formatDecimal(servingGrams));
+        if (servingGrams > 0) {
+            portionCount.setSize(servingGrams);
         }
         updateCarbsResult();
     }
@@ -312,8 +332,9 @@ public class ProductDetailActivity extends AppCompatActivity {
             bindPortionSuggestionsFromIntent();
         }
         if (portionGrams > 0) {
-            portionGramsEditText.setText(formatDecimal(displayAmountForGrams(portionGrams)));
+            portionGramsEditText.setText(PortionCount.text(displayAmountForGrams(portionGrams)));
         }
+        portionCount.setSize(displayAmountForGrams(getIntent().getDoubleExtra(EXTRA_PORTION_SIZE_GRAMS, 0.0)));
     }
 
     private void bindProductDetails(String displayName, String displayBrand, double displayCarbsPer100g,
@@ -333,19 +354,19 @@ public class ProductDetailActivity extends AppCompatActivity {
         if (servingSize != null && !servingSize.isEmpty()) {
             if (portionInfo.portionCount > 0) {
                 servingSizeTextView.setText(getString(R.string.carblookup_serving_size_portions_format,
-                        servingSize, portionInfo.portionCount));
+                        servingSize, formatDecimal(portionInfo.portionCount)));
             } else {
                 servingSizeTextView.setText(getString(R.string.carblookup_serving_size_format, servingSize));
             }
             servingSizeTextView.setVisibility(View.VISIBLE);
         } else if (portionInfo.portionCount > 0) {
-            servingSizeTextView.setText(getString(R.string.carblookup_portions_available_format, portionInfo.portionCount));
+            servingSizeTextView.setText(getString(R.string.carblookup_portions_available_format, formatDecimal(portionInfo.portionCount)));
             servingSizeTextView.setVisibility(View.VISIBLE);
         } else {
             servingSizeTextView.setVisibility(View.GONE);
         }
-        if (portionInfo.defaultPortionGrams > 0 && portionGramsEditText.getText().toString().trim().isEmpty()) {
-            portionGramsEditText.setText(formatDecimal(displayAmountForGrams(portionInfo.defaultPortionGrams)));
+        if (portionInfo.servingGrams > 0) {
+            portionCount.setSize(displayAmountForGrams(portionInfo.servingGrams));
         }
         if (sourceLabel != null && !sourceLabel.trim().isEmpty()) {
             lookupSourceTextView.setText(sourceLabel);
@@ -379,7 +400,7 @@ public class ProductDetailActivity extends AppCompatActivity {
     private void bindPortionButton(Button button, int labelResId, double grams) {
         double displayAmount = displayAmountForGrams(grams);
         button.setText(getString(labelResId, formatDecimal(displayAmount), portionUnit));
-        button.setOnClickListener(v -> portionGramsEditText.setText(formatDecimal(displayAmount)));
+        button.setOnClickListener(v -> portionCount.changeSize(displayAmount));
     }
 
     private void showNutritionWarningIfNeeded(double displayCarbsPer100g) {
@@ -462,6 +483,7 @@ public class ProductDetailActivity extends AppCompatActivity {
             Intent result = new Intent();
             ProductDetailContract.putProductResult(result, productName, brand, barcode,
                     carbsPer100g, portionGrams, carbs);
+            ProductDetailContract.putPortionSize(result, gramsForDisplayAmount(portionCount.size()));
             if (favoriteId > 0) {
                 result.putExtra(EXTRA_FAVORITE_ID, favoriteId);
             }
@@ -497,14 +519,7 @@ public class ProductDetailActivity extends AppCompatActivity {
             favBrand = manualBrandEditText.getText().toString().trim();
         }
 
-        double portionGrams = 0.0;
-        String portionText = portionGramsEditText.getText().toString().trim();
-        if (!portionText.isEmpty()) {
-            try {
-                portionGrams = gramsForDisplayAmount(DecimalInput.parse(portionText));
-            } catch (NumberFormatException ignored) {
-            }
-        }
+        double portionGrams = gramsForDisplayAmount(portionCount.usualPortion());
 
         FavoriteItem fav = new FavoriteItem();
         fav.productName = favName;
@@ -523,12 +538,8 @@ public class ProductDetailActivity extends AppCompatActivity {
         double servingGrams = parseGramAmount(servingSize);
         if (quantityGrams > 0 && servingGrams > 0) {
             info.portionCount = Math.round((quantityGrams / servingGrams) * 10.0) / 10.0;
-            if (info.portionCount > 0) {
-                info.defaultPortionGrams = Math.round((quantityGrams / info.portionCount) * 10.0) / 10.0;
-            }
-        } else if (servingGrams > 0) {
-            info.defaultPortionGrams = servingGrams;
         }
+        info.servingGrams = servingGrams;
         return info;
     }
 
@@ -586,6 +597,8 @@ public class ProductDetailActivity extends AppCompatActivity {
     }
 
     private void bindPortionUnitHint() {
+        portionCount.setUnit(portionUnit);
+        ((TextView) findViewById(R.id.portionUnitTextView)).setText(portionUnit);
         portionGramsEditText.setHint(getString(R.string.carblookup_portion_size_unit_hint, portionUnit));
     }
 
@@ -610,6 +623,6 @@ public class ProductDetailActivity extends AppCompatActivity {
 
     private static class PortionInfo {
         double portionCount;
-        double defaultPortionGrams;
+        double servingGrams; // one portion as the pack states it
     }
 }

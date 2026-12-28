@@ -1,9 +1,7 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
-import android.Manifest;
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
@@ -15,23 +13,17 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 import com.eveningoutpost.dexdrip.R;
-import com.eveningoutpost.dexdrip.carblookup.api.FoodDbSource;
 import com.eveningoutpost.dexdrip.carblookup.db.CarbLookupDatabase;
 import com.eveningoutpost.dexdrip.carblookup.db.FavoriteItemRepository;
 import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
 import com.eveningoutpost.dexdrip.carblookup.db.RecipeRepository;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
 import com.eveningoutpost.dexdrip.carblookup.model.PortionResult;
-import com.eveningoutpost.dexdrip.carblookup.standard.StandardCarbItem;
 import com.eveningoutpost.dexdrip.carblookup.utils.CarbLookupCalculator;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
-import com.google.zxing.integration.android.IntentIntegrator;
-import com.google.zxing.integration.android.IntentResult;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -43,7 +35,6 @@ public class CarbLookupActivity extends AppCompatActivity {
     private static final String STATE_EDITING_INDEX = "carblookup_editing_index";
     private static final String STATE_DOSE_INSULINS = "carblookup_dose_insulins";
     private static final String STATE_DOSE_UNITS = "carblookup_dose_units";
-    private static final int REQUEST_CAMERA_PERMISSION = 1001;
     private static final int REQUEST_PRODUCT_DETAIL = 1002;
     private static final int REQUEST_TEMPLATE_PICK = 1003;
     private static final int REQUEST_FAVORITE_PICK = 1004;
@@ -70,6 +61,7 @@ public class CarbLookupActivity extends AppCompatActivity {
     private FavoriteItemRepository favoriteRepository;
     private MealLogService mealLogService;
     private MealItemFactory mealItemFactory;
+    private final FoodScanner scanner = new FoodScanner(this, R.string.carblookup_scan_food_prompt, true);
     private final CurrentMeal currentMeal = new CurrentMeal();
     private MealItemAdapter mealItemAdapter;
     private Button insulinDoseButton;
@@ -104,7 +96,7 @@ public class CarbLookupActivity extends AppCompatActivity {
         resetMealTimeToNow();
 
         mealTimeButton.setOnClickListener(v -> chooseMealTime());
-        findViewById(R.id.scanButton).setOnClickListener(v -> scanBarcode());
+        findViewById(R.id.scanButton).setOnClickListener(v -> scanner.scan());
         findViewById(R.id.itemSearchButton).setOnClickListener(v -> launchItemSearch());
         findViewById(R.id.favoritesButton).setOnClickListener(v -> pickFavorite());
         findViewById(R.id.commonFoodsButton).setOnClickListener(v -> showCommonFoods());
@@ -155,21 +147,8 @@ public class CarbLookupActivity extends AppCompatActivity {
         final View view = getLayoutInflater().inflate(R.layout.carblookup_meal_time, null);
         final TimeStepper stepper = new TimeStepper(this, view.findViewById(R.id.timeStepper), null, () -> { });
         stepper.set(mealTimestamp);
-        final int[] buttons = {R.id.mealAny, R.id.mealBreakfast, R.id.mealLunch, R.id.mealDinner, R.id.mealSnack};
         final int[] picked = {mealTimeIndex};
-        final Runnable show = () -> {
-            for (int i = 0; i < buttons.length; i++) {
-                Look.fill(view.findViewById(buttons[i]), i == picked[0], R.color.look_time_selected);
-            }
-        };
-        for (int i = 0; i < buttons.length; i++) {
-            final int index = i;
-            view.findViewById(buttons[i]).setOnClickListener(v -> {
-                picked[0] = index;
-                show.run();
-            });
-        }
-        show.run();
+        MealType.bindButtons(view, mealTimeIndex, index -> picked[0] = index);
         new AlertDialog.Builder(this)
                 .setTitle(R.string.carblookup_meal_and_time)
                 .setView(view)
@@ -187,9 +166,7 @@ public class CarbLookupActivity extends AppCompatActivity {
     }
 
     private String mealTimeName() {
-        return getString(new int[]{R.string.carblookup_meal_time_any, R.string.carblookup_filter_breakfast,
-                R.string.carblookup_filter_lunch, R.string.carblookup_filter_dinner,
-                R.string.carblookup_filter_snack}[mealTimeIndex]);
+        return getString(MealType.NAMES[mealTimeIndex]);
     }
 
     private void showMealTime() {
@@ -289,35 +266,6 @@ public class CarbLookupActivity extends AppCompatActivity {
         return new FavoriteItemRepository(this);
     }
 
-    protected FoodDbSource createFoodDbSource() {
-        return FoodDbSource.current();
-    }
-
-    private void scanBarcode() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
-                != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.CAMERA},
-                    REQUEST_CAMERA_PERMISSION);
-            return;
-        }
-        launchBarcodeScanner();
-    }
-
-    private void launchBarcodeScanner() {
-        try {
-            new IntentIntegrator(this)
-                    .setDesiredBarcodeFormats(IntentIntegrator.PRODUCT_CODE_TYPES)
-                    .setPrompt(getString(R.string.carblookup_scan_food_prompt))
-                    .setCaptureActivity(CarbLookupCaptureActivity.class)
-                    .setOrientationLocked(false)
-                    .setBeepEnabled(true)
-                    .initiateScan();
-        } catch (RuntimeException e) {
-            Toast.makeText(this, R.string.carblookup_scanner_unavailable, Toast.LENGTH_SHORT).show();
-        }
-    }
-
     private void launchManualEntry() {
         currentMeal.beginNewItem();
         startActivityForResult(ProductDetailContract.manualEntry(this), REQUEST_PRODUCT_DETAIL);
@@ -333,12 +281,8 @@ public class CarbLookupActivity extends AppCompatActivity {
     }
 
     private void showCommonFoods() {
-        new CommonFoodsPicker(this, createFoodDbSource(), this::launchStandardCarbItem).show();
-    }
-
-    private void launchStandardCarbItem(StandardCarbItem item) {
         currentMeal.beginNewItem();
-        startActivityForResult(ProductDetailContract.forStandardCarbItem(this, item), REQUEST_PRODUCT_DETAIL);
+        startActivityForResult(new Intent(this, CommonFoodsActivity.class), REQUEST_PRODUCT_DETAIL);
     }
 
     private void editMealItem(int position) {
@@ -505,7 +449,7 @@ public class CarbLookupActivity extends AppCompatActivity {
 
     private void launchRecipeEditor() {
         startActivity(RecipeEditActivity.newRecipeWithItems(this,
-                mealItemFactory.toRecipeItems(currentMeal.getItems())));
+                mealItemFactory.toRecipeItems(currentMeal.getItems()), selectedMealTimeKey()));
     }
 
     private void pickFavorite() {
@@ -586,15 +530,10 @@ public class CarbLookupActivity extends AppCompatActivity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        IntentResult scanResult = IntentIntegrator.parseActivityResult(requestCode, resultCode, data);
-        if (scanResult != null) {
-            if (scanResult.getContents() != null) {
-                currentMeal.beginNewItem();
-                startActivityForResult(ProductDetailContract.forBarcode(this, scanResult.getContents()),
-                        REQUEST_PRODUCT_DETAIL);
-            } else {
-                Toast.makeText(this, R.string.carblookup_scan_cancelled, Toast.LENGTH_SHORT).show();
-            }
+        if (scanner.onActivityResult(requestCode, resultCode, data, barcode -> {
+            currentMeal.beginNewItem();
+            startActivityForResult(ProductDetailContract.forBarcode(this, barcode), REQUEST_PRODUCT_DETAIL);
+        })) {
             return;
         }
 
@@ -680,6 +619,7 @@ public class CarbLookupActivity extends AppCompatActivity {
         item.barcode = barcode;
         item.carbsPer100g = carbsPer100g;
         item.portionGrams = portionGrams;
+        item.portionSizeGrams = portionGrams;
         item.carbsForPortion = CarbLookupCalculator.calculateCarbs(carbsPer100g, portionGrams);
         item.favoriteId = data.getLongExtra(FavoriteItemsActivity.EXTRA_FAVORITE_ID, 0L);
         currentMeal.add(item);
@@ -705,13 +645,6 @@ public class CarbLookupActivity extends AppCompatActivity {
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
             @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQUEST_CAMERA_PERMISSION) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                launchBarcodeScanner();
-            } else {
-                Toast.makeText(this, R.string.without_camera_permission_cannot_scan_barcode,
-                        Toast.LENGTH_SHORT).show();
-            }
-        }
+        scanner.onPermissionResult(requestCode, grantResults);
     }
 }

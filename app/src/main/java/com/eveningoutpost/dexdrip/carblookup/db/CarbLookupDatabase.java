@@ -9,11 +9,12 @@ import android.database.sqlite.SQLiteOpenHelper;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
+import com.eveningoutpost.dexdrip.carblookup.MealType;
 import com.eveningoutpost.dexdrip.models.UserError;
 
 public class CarbLookupDatabase extends SQLiteOpenHelper {
     public static final String DATABASE_NAME = "CarbLookupDatabase.db";
-    private static final int DATABASE_VERSION = 11;
+    private static final int DATABASE_VERSION = 12;
 
     // Singleton instance
     private static volatile CarbLookupDatabase instance;
@@ -91,6 +92,7 @@ public class CarbLookupDatabase extends SQLiteOpenHelper {
             "carbs_for_portion REAL NOT NULL, " +
             "gi_estimate INTEGER NOT NULL DEFAULT 0, " +
             "gl_estimate REAL NOT NULL DEFAULT 0, " +
+            "portion_size_grams REAL NOT NULL DEFAULT 0, " +
             "FOREIGN KEY (meal_id) REFERENCES saved_meals(id) ON DELETE CASCADE" +
             ")");
 
@@ -245,6 +247,21 @@ public class CarbLookupDatabase extends SQLiteOpenHelper {
             db.execSQL("ALTER TABLE scanned_products ADD COLUMN quantity TEXT");
             // older versions cached missing carbs as 0g: drop those once, so a cached 0g can now be trusted
             db.execSQL("DELETE FROM scanned_products WHERE carbs_per_100g <= 0");
+        }
+        if (oldVersion < 12 && newVersion >= 12) {
+            db.execSQL("ALTER TABLE saved_meal_items ADD COLUMN portion_size_grams REAL NOT NULL DEFAULT 0");
+            setRecipeTypesFromCreationTime(db);
+        }
+    }
+
+    /** Recipes used to be saved as "any" unless changed. Done once, so a later choice of "any" is kept. */
+    private static void setRecipeTypesFromCreationTime(SQLiteDatabase db) {
+        try (Cursor cursor = db.rawQuery(
+                "SELECT id, created_at FROM recipes WHERE meal_time = 'any' AND created_at > 0", null)) {
+            while (cursor.moveToNext()) {
+                db.execSQL("UPDATE recipes SET meal_time = ? WHERE id = ?", new Object[]{
+                        MealType.keyForTime(cursor.getLong(1)), cursor.getLong(0)});
+            }
         }
     }
 

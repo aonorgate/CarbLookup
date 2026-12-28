@@ -6,6 +6,7 @@ public class MealItem {
     public String barcode;
     public double carbsPer100g;
     public double portionGrams;
+    public double portionSizeGrams; // one portion; 0 when not known
     public double carbsForPortion;
     public int giEstimate;
     public double glEstimate;

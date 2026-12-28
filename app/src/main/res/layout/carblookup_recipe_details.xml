@@ -34,16 +34,34 @@
                 android:textStyle="bold" />
 
             <ImageButton
-                android:id="@+id/deleteRecipeButton"
+                android:id="@+id/editRecipeButton"
                 android:layout_width="@dimen/look_touch"
                 android:layout_height="@dimen/look_touch"
                 android:layout_marginStart="8dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/carblookup_context_edit"
+                android:scaleType="centerInside"
+                android:src="@drawable/look_ic_edit" />
+
+            <ImageButton
+                android:id="@+id/deleteRecipeButton"
+                android:layout_width="@dimen/look_touch"
+                android:layout_height="@dimen/look_touch"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="@string/carblookup_context_delete"
                 android:scaleType="centerInside"
                 android:src="@drawable/look_ic_delete" />
 
         </LinearLayout>
+
+        <Button
+            android:id="@+id/recipeMealTypeButton"
+            style="@style/LookButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp" />
 
         <TextView
             android:id="@+id/recipeNotesDetailTextView"

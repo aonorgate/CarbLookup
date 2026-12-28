@@ -269,6 +269,12 @@ public class RecipeRepository {
                 new Object[]{System.currentTimeMillis(), recipeId});
     }
 
+    public void setMealTime(long recipeId, String mealTime) {
+        ContentValues values = new ContentValues();
+        values.put("meal_time", mealTime);
+        dbHelper.getWritableDatabase().update("recipes", values, "id = ?", new String[]{String.valueOf(recipeId)});
+    }
+
     public long duplicateRecipe(long sourceId, String newName) {
         Recipe source = getRecipeById(sourceId);
         if (source == null) return -1;

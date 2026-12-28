@@ -2,8 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/look_card"
-    android:foreground="?android:attr/selectableItemBackground"
+    android:background="@drawable/look_card_outlined"
     android:gravity="center_vertical"
     android:minHeight="56dp"
     android:orientation="horizontal"
@@ -22,7 +21,8 @@
             android:id="@+id/standardFoodCategoryNameTextView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="16sp"
+            android:textColor="@android:color/white"
+            android:textSize="17sp"
             android:textStyle="bold" />
 
         <TextView
@@ -40,7 +40,7 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
         android:text="&gt;"
-        android:textColor="@color/look_muted"
+        android:textColor="@android:color/white"
         android:textSize="22sp"
         android:textStyle="bold" />
 

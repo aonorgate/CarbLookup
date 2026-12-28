@@ -24,6 +24,7 @@ import com.eveningoutpost.dexdrip.models.JoH;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class RecipeListActivity extends AppCompatActivity {
 
@@ -33,7 +34,7 @@ public class RecipeListActivity extends AppCompatActivity {
 
     private RecipeRepository repo;
     private RecipeSummaryAdapter adapter;
-    private List<RecipeSummary> displayedRecipes;
+    private List<Object> displayedRows; // recipes, and headings as text
     private TextView emptyTextView;
 
     private EditText searchEditText;
@@ -41,7 +42,6 @@ public class RecipeListActivity extends AppCompatActivity {
     private Spinner  mealTimeSpinner;
 
     private static final String[] SORT_KEYS = {"name", "most_used", "recent"};
-    private static final String[] MEAL_KEYS = {"any", "breakfast", "lunch", "dinner", "snack"};
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,9 +50,9 @@ public class RecipeListActivity extends AppCompatActivity {
         JoH.fixActionBar(this);
         setTitle(R.string.carblookup_title_saved_templates);
 
-        repo = new RecipeRepository(CarbLookupDatabase.getInstance(this));
-        displayedRecipes = new ArrayList<>();
-        adapter = new RecipeSummaryAdapter(this, displayedRecipes);
+        repo = createRecipeRepository();
+        displayedRows = new ArrayList<>();
+        adapter = new RecipeSummaryAdapter(this, displayedRows);
 
         ListView listView = findViewById(R.id.recipeListView);
         listView.setAdapter(adapter);
@@ -93,7 +93,7 @@ public class RecipeListActivity extends AppCompatActivity {
         boolean pickMode = getIntent().getBooleanExtra(EXTRA_PICK_MODE, false);
 
         listView.setOnItemClickListener((parent, view, position, id) -> {
-            RecipeSummary recipe = displayedRecipes.get(position);
+            RecipeSummary recipe = (RecipeSummary) displayedRows.get(position);
             Intent intent = new Intent(this, RecipeDetailActivity.class);
             intent.putExtra(RecipeDetailActivity.EXTRA_RECIPE_ID, recipe.id);
             intent.putExtra(RecipeDetailActivity.EXTRA_PICK_MODE, pickMode);
@@ -101,7 +101,8 @@ public class RecipeListActivity extends AppCompatActivity {
         });
 
         listView.setOnItemLongClickListener((parent, view, position, id) -> {
-            RecipeSummary recipe = displayedRecipes.get(position);
+            if (!adapter.isEnabled(position)) return true;
+            RecipeSummary recipe = (RecipeSummary) displayedRows.get(position);
             showContextMenu(recipe);
             return true;
         });
@@ -130,7 +131,7 @@ public class RecipeListActivity extends AppCompatActivity {
     private void loadRecipes() {
         String query = searchEditText.getText().toString().trim();
         String sortKey = SORT_KEYS[sortSpinner.getSelectedItemPosition()];
-        String mealKey = MEAL_KEYS[mealTimeSpinner.getSelectedItemPosition()];
+        String mealKey = FavoriteQuickLog.MEAL_KEYS[mealTimeSpinner.getSelectedItemPosition()];
 
         List<RecipeSummary> results;
         if (!query.isEmpty()) {
@@ -139,16 +140,45 @@ public class RecipeListActivity extends AppCompatActivity {
             results = repo.getAllRecipes(sortKey, mealKey);
         }
 
-        displayedRecipes.clear();
-        displayedRecipes.addAll(results);
+        displayedRows.clear();
+        displayedRows.addAll(mealKey.equals("any") ? results : grouped(results, mealKey, !query.isEmpty()));
         adapter.notifyDataSetChanged();
 
         if (results.isEmpty() && !query.isEmpty()) {
             int total = repo.getRecipeCount();
             emptyTextView.setText(getString(R.string.carblookup_no_matches_format, total));
         } else if (results.isEmpty()) {
-            emptyTextView.setText(R.string.carblookup_no_recipes);
+            emptyTextView.setText(repo.getRecipeCount() == 0 ? getString(R.string.carblookup_no_recipes)
+                    : noneOfType(mealKey, false));
         }
+    }
+
+    /** Recipes of the chosen type, then those for any time under their own heading. */
+    private List<Object> grouped(List<RecipeSummary> recipes, String mealKey, boolean searching) {
+        List<Object> ofType = new ArrayList<>();
+        List<Object> anyTime = new ArrayList<>();
+        for (RecipeSummary recipe : recipes) {
+            (mealKey.equals(recipe.mealTime) ? ofType : anyTime).add(recipe);
+        }
+        if (anyTime.isEmpty()) {
+            return ofType;
+        }
+        if (ofType.isEmpty()) {
+            ofType.add(noneOfType(mealKey, searching));
+        }
+        ofType.add(getString(R.string.carblookup_meal_time_any));
+        ofType.addAll(anyTime);
+        return ofType;
+    }
+
+    private String noneOfType(String mealKey, boolean searching) {
+        return getString(searching ? R.string.carblookup_no_matching_recipes_of_type_format
+                : R.string.carblookup_no_recipes_of_type_format,
+                MealType.name(this, mealKey).toLowerCase(Locale.getDefault()));
+    }
+
+    protected RecipeRepository createRecipeRepository() {
+        return new RecipeRepository(CarbLookupDatabase.getInstance(this));
     }
 
     private void showContextMenu(RecipeSummary recipe) {

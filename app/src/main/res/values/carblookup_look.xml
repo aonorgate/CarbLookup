@@ -3,6 +3,7 @@
 <resources>
     <color name="look_background">#212121</color>
     <color name="look_card">#303030</color>
+    <color name="look_edge">#7a7a7a</color>
     <color name="look_button">#3a3a3a</color>
     <color name="look_selected">#3b3b3b</color>
     <color name="look_muted">#c9c9c9</color>

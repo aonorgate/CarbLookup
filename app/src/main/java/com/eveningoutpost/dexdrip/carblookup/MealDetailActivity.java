@@ -31,6 +31,7 @@ public class MealDetailActivity extends AppCompatActivity {
     private MealRepository mealRepository;
     private MealSummary meal;
     private TextView nameView;
+    private TextView carbsView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,19 +56,15 @@ public class MealDetailActivity extends AppCompatActivity {
         }
 
         nameView = findViewById(R.id.mealDetailNameTextView);
-        TextView carbsView = findViewById(R.id.mealDetailCarbsTextView);
+        carbsView = findViewById(R.id.mealDetailCarbsTextView);
         TextView notesView = findViewById(R.id.mealDetailNotesTextView);
         ListView itemListView = findViewById(R.id.mealDetailListView);
         itemListView.setEmptyView(findViewById(R.id.emptyMealDetailTextView));
 
         showTitle();
         nameView.setOnClickListener(v -> editTitle());
-        String when = getString(FavoriteQuickLog.mealName(meal.mealTime)) + ", "
-                + DateFormat.getDateInstance(DateFormat.MEDIUM).format(meal.savedAt) + " " + ClockTime.format(meal.savedAt);
-        carbsView.setText(when + "\n" + String.format(Locale.getDefault(),
-                getString(R.string.carblookup_meal_detail_carbs_items_format),
-                meal.totalCarbs,
-                getResources().getQuantityString(R.plurals.carblookup_items, meal.itemCount, meal.itemCount)));
+        showDetails();
+        carbsView.setOnClickListener(v -> MealType.choose(this, meal.mealTime, this::changeMealType));
         if (meal.notes != null && !meal.notes.trim().isEmpty()) {
             notesView.setText(meal.notes);
             notesView.setVisibility(View.VISIBLE);
@@ -89,6 +86,26 @@ public class MealDetailActivity extends AppCompatActivity {
 
     private void showTitle() {
         nameView.setText(MealTitle.of(this, meal));
+    }
+
+    private void showDetails() {
+        String when = getString(FavoriteQuickLog.mealName(meal.mealTime)) + ", "
+                + DateFormat.getDateInstance(DateFormat.MEDIUM).format(meal.savedAt) + " " + ClockTime.format(meal.savedAt);
+        carbsView.setText(when + "\n" + String.format(Locale.getDefault(),
+                getString(R.string.carblookup_meal_detail_carbs_items_format),
+                meal.totalCarbs,
+                getResources().getQuantityString(R.plurals.carblookup_items, meal.itemCount, meal.itemCount)));
+    }
+
+    /** On this phone only, like the title: its time, carbs, treatment and Nightscout note stay as they are. */
+    private void changeMealType(String mealType) {
+        if (MealTitle.typed(this, meal) == null) { // the name was made from the old type
+            meal.name = MealTitle.clockName(this, mealType, meal.savedAt);
+        }
+        meal.mealTime = mealType;
+        mealRepository.changeMealTime(meal.id, mealType, meal.name);
+        showTitle();
+        showDetails();
     }
 
     /** Changes the title on this phone only; the note already sent to Nightscout stays as it is. */
