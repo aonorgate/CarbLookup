@@ -221,6 +221,69 @@ public class FoodSearchActivityTest extends RobolectricTestWithConfig {
         }
     }
 
+    private static TestFoodSearchActivity withCommonFoods(OpenFoodFactsClient client, String text) {
+        TestFoodSearchActivity.clientOverride = client;
+        TestFoodSearchActivity activity = Robolectric.buildActivity(TestFoodSearchActivity.class,
+                new Intent().putExtra(FoodSearchActivity.EXTRA_WITH_COMMON_FOODS, true)).setup().get();
+        ((EditText) activity.findViewById(R.id.itemSearchEditText)).setText(text);
+        shadowOf(Looper.getMainLooper()).idle();
+        return activity;
+    }
+
+    @Test
+    public void snackSearch_listsCommonFoodsAboveOnlineResults() {
+        TestFoodSearchActivity activity = withCommonFoods(new OpenFoodFactsClient() {
+            @Override
+            public void searchProducts(String query, int pageSize, SearchCallback callback) {
+                callback.onSuccess(Collections.singletonList(buildProduct()));
+            }
+        }, "rice");
+        ListView list = activity.findViewById(R.id.itemSearchResultsListView);
+        int last = list.getAdapter().getCount() - 1;
+        assertEquals("Common Foods", ((TextView) list.getAdapter().getView(0, null, list)).getText().toString());
+        assertEquals(false, list.getAdapter().isEnabled(0));
+        String name = ((TextView) list.getAdapter().getView(1, null, list)
+                .findViewById(R.id.foodSearchNameTextView)).getText().toString();
+        assertEquals(true, name.startsWith("Rice"));
+        assertEquals("Online", ((TextView) list.getAdapter().getView(last - 1, null, list)).getText().toString());
+        assertEquals("1 result", ((TextView) activity.findViewById(R.id.itemSearchStatusTextView)).getText().toString());
+
+        shadowOf(list).performItemClick(1);
+        Intent result = shadowOf(activity).getResultIntent();
+        assertEquals(name, result.getStringExtra(FoodSearchActivity.EXTRA_COMMON_FOOD));
+        assertEquals(null, result.getStringExtra(FoodSearchActivity.EXTRA_BARCODE));
+    }
+
+    @Test
+    public void snackSearch_keepsCommonFoodsWithoutAConnection() {
+        TestFoodSearchActivity activity = withCommonFoods(new OpenFoodFactsClient() {
+            @Override
+            public void searchProducts(String query, int pageSize, SearchCallback callback) {
+                callback.onError("Network unavailable");
+            }
+        }, "rice");
+        ListView list = activity.findViewById(R.id.itemSearchResultsListView);
+        assertEquals(true, list.getAdapter().getCount() > 1);
+        ((EditText) activity.findViewById(R.id.itemSearchEditText)).setText("r");
+        shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(0, list.getAdapter().getCount());
+    }
+
+    @Test
+    public void snackSearch_saysWhenOnlyTheOnlineSearchFoundNothing() {
+        OpenFoodFactsClient nothing = new OpenFoodFactsClient() {
+            @Override
+            public void searchProducts(String query, int pageSize, SearchCallback callback) {
+                callback.onSuccess(Collections.emptyList());
+            }
+        };
+        assertEquals("No online results", ((TextView) withCommonFoods(nothing, "rice")
+                .findViewById(R.id.itemSearchStatusTextView)).getText().toString());
+        TestFoodSearchActivity none = withCommonFoods(nothing, "zzzz");
+        assertEquals(none.getString(R.string.carblookup_item_search_no_results),
+                ((TextView) none.findViewById(R.id.itemSearchStatusTextView)).getText().toString());
+    }
+
     public static class TestFoodSearchActivity extends FoodSearchActivity {
         static OpenFoodFactsClient clientOverride;
         static FoodDbSource sourceOverride;

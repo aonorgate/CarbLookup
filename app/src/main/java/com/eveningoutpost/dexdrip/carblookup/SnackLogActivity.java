@@ -20,8 +20,11 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.eveningoutpost.dexdrip.R;
+import com.eveningoutpost.dexdrip.carblookup.api.FoodDbSource;
 import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
+import com.eveningoutpost.dexdrip.carblookup.standard.StandardCarbItem;
+import com.eveningoutpost.dexdrip.carblookup.standard.StandardCarbRepository;
 import com.eveningoutpost.dexdrip.carblookup.utils.CarbLookupCalculator;
 import com.eveningoutpost.dexdrip.carblookup.utils.DecimalInput;
 import com.google.gson.Gson;
@@ -87,7 +90,8 @@ public class SnackLogActivity extends AppCompatActivity {
         totalView = findViewById(R.id.snackTotal);
         makeRoomForKeyboard();
         findViewById(R.id.snackSearchButton).setOnClickListener(v ->
-                startActivityForResult(new Intent(this, FoodSearchActivity.class), REQUEST_SEARCH));
+                startActivityForResult(new Intent(this, FoodSearchActivity.class)
+                        .putExtra(FoodSearchActivity.EXTRA_WITH_COMMON_FOODS, true), REQUEST_SEARCH));
         findViewById(R.id.snackScanButton).setOnClickListener(v -> scanner.scan());
         findViewById(R.id.snackOtherButton).setOnClickListener(v -> {
             showOtherAmount();
@@ -321,6 +325,7 @@ public class SnackLogActivity extends AppCompatActivity {
         if (scanner.onActivityResult(requestCode, resultCode, data, this::openFood)) return;
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == REQUEST_SEARCH && resultCode == RESULT_OK && data != null) {
+            openCommonFood(data.getStringExtra(FoodSearchActivity.EXTRA_COMMON_FOOD));
             openFood(data.getStringExtra(FoodSearchActivity.EXTRA_BARCODE));
         } else if (requestCode == REQUEST_FOOD && resultCode == RESULT_OK && data != null) {
             addFood(new MealItemFactory().fromProductResult(data));
@@ -334,8 +339,21 @@ public class SnackLogActivity extends AppCompatActivity {
 
     private void openFood(final String barcode) {
         if (barcode == null || barcode.trim().isEmpty()) return;
-        startActivityForResult(ProductDetailContract.forBarcode(this, barcode)
-                .putExtra(ProductDetailActivity.EXTRA_FOR_SNACK, true), REQUEST_FOOD);
+        openProductPage(ProductDetailContract.forBarcode(this, barcode));
+    }
+
+    private void openCommonFood(final String name) {
+        if (name == null) return;
+        for (final StandardCarbItem food : StandardCarbRepository.forSource(FoodDbSource.current())) {
+            if (food.name.equals(name)) {
+                openProductPage(ProductDetailContract.forStandardCarbItem(this, food));
+                return;
+            }
+        }
+    }
+
+    private void openProductPage(final Intent page) {
+        startActivityForResult(page.putExtra(ProductDetailActivity.EXTRA_FOR_SNACK, true), REQUEST_FOOD);
     }
 
     /** Only joins the list: nothing is logged until Log is tapped. */
