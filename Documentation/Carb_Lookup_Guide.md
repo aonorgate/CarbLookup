@@ -123,7 +123,7 @@ To add one, tap **Save to Favourites** when viewing a product.
 - **From Favourites on the home screen:** tap a favourite to log it straight away. You can change the grams first, then tap **Log now**.
 - **From the meal page:** tap a favourite to add it to the meal you're building. The **plus** on its row logs it as a meal of its own instead, and leaves your current meal as it was.
 
-Each row also has edit and delete buttons.
+The carbs in your usual portion are shown in orange. Each row also has edit and delete buttons.
 
 ## Recipes
 

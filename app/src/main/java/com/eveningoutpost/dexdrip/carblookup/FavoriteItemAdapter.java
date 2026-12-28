@@ -44,6 +44,7 @@ public class FavoriteItemAdapter extends ArrayAdapter<FavoriteItem> {
 
         TextView nameTextView = convertView.findViewById(R.id.favoriteNameTextView);
         TextView detailTextView = convertView.findViewById(R.id.favoriteDetailTextView);
+        TextView carbsTextView = convertView.findViewById(R.id.favoriteCarbsTextView);
         TextView usedTextView = convertView.findViewById(R.id.favoriteUsedTextView);
         ImageButton editButton = convertView.findViewById(R.id.editFavoriteButton);
         ImageButton deleteButton = convertView.findViewById(R.id.deleteFavoriteButton);
@@ -51,19 +52,20 @@ public class FavoriteItemAdapter extends ArrayAdapter<FavoriteItem> {
 
         nameTextView.setText(item.productName);
 
-        StringBuilder detail = new StringBuilder();
-        if (item.brand != null && !item.brand.isEmpty()) {
-            detail.append(item.brand).append(getContext().getString(R.string.carblookup_detail_separator));
-        }
-        detail.append(String.format(Locale.getDefault(),
-                getContext().getString(R.string.carblookup_carbs_per_100g_format), item.carbsPer100g));
+        // in orange, what one tap would log; without a usual portion, the carbs per 100g
+        final boolean hasBrand = item.brand != null && !item.brand.isEmpty();
+        final String per100g = getContext().getString(R.string.carblookup_standard_food_carbs_format, item.carbsPer100g);
+        String detail = hasBrand ? item.brand : "";
         if (item.defaultPortionGrams > 0) {
-            detail.append(getContext().getString(R.string.carblookup_detail_separator))
-                    .append(String.format(Locale.getDefault(),
-                            getContext().getString(R.string.carblookup_favorite_portion_format),
-                            item.defaultPortionGrams));
+            carbsTextView.setText(getContext().getString(R.string.carblookup_favorite_portion_carbs_format,
+                    FavoriteQuickLog.number(FavoriteQuickLog.toMealItem(item, item.defaultPortionGrams).carbsForPortion),
+                    FavoriteQuickLog.number(item.defaultPortionGrams)));
+            detail += (hasBrand ? getContext().getString(R.string.carblookup_detail_separator) : "") + per100g;
+        } else {
+            carbsTextView.setText(per100g);
         }
         detailTextView.setText(detail);
+        detailTextView.setVisibility(detail.isEmpty() ? View.GONE : View.VISIBLE);
 
         if (item.useCount > 0) {
             usedTextView.setText(String.format(Locale.getDefault(),

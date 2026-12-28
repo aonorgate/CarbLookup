@@ -40,7 +40,7 @@ If you have a backup, restore it first (three-dot menu → **Import / Export fea
 3. **Units:** mmol/L, with your high and low values. The line colours, shading and time in range all use them.
 4. **Insulins:** turn on **Multiple Insulin Types** and choose the insulins you use. Reminder doses and the longer NovoRapid curve need it.
 5. **Chart:** in Graph Settings, turn on **Draw glucose as a line** and **Fit whole chart height**. Both are off by default.
-6. **Optional:** the lock screen chart, the longer NovoRapid curve, and the **xDrip glucose and quick add** widget.
+6. **Optional:** the lock screen chart, the longer NovoRapid curve, and the **xDrip glucose and quick add** widget. At four or more rows tall it shows a large clock at the top.
 7. **Carb Lookup:** choose your country under **Carb lookup food database**.
 8. **Reminders:** add any reminder doses again if you didn't restore a backup.
 9. **Android:** allow notifications, and let xDrip run without battery restrictions, or readings can arrive late.

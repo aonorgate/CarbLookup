@@ -166,7 +166,20 @@ public class GlucoseWidgetTest extends RobolectricTestWithConfig {
     public void tallest_hasEverything_andTheChartTakesTheSpareRoom() {
         final GlucoseWidgetSize size = new GlucoseWidgetSize(360, 400);
         assertThat(size.hasAverages()).isTrue();
-        assertThat(size.chartHeight(true)).isEqualTo(400 - 16 - 48 - 20 - 22 - 54);
+        assertThat(size.chartHeight(true)).isEqualTo(400 - 16 - 112 - 48 - 20 - 22 - 54);
+    }
+
+    @Test
+    public void largeClock_replacesTheSmallOne_fromFourRows() {
+        final View three = widget(new GlucoseWidgetSize(430, 353));
+        assertThat(three.findViewById(R.id.glucoseWidgetLargeClockArea).getVisibility()).isEqualTo(View.GONE);
+        assertThat(three.findViewById(R.id.glucoseWidgetClockArea).getVisibility()).isEqualTo(View.VISIBLE);
+        final View four = widget(new GlucoseWidgetSize(430, 440));
+        assertThat(four.findViewById(R.id.glucoseWidgetLargeClockArea).getVisibility()).isEqualTo(View.VISIBLE);
+        assertThat(four.findViewById(R.id.glucoseWidgetClockArea).getVisibility()).isEqualTo(View.GONE);
+        final TextClock clock = four.findViewById(R.id.glucoseWidgetLargeClock);
+        assertThat(clock.getFormat12Hour().toString()).isEqualTo("HH:mm");
+        assertThat(clock.getFormat24Hour().toString()).isEqualTo("HH:mm");
     }
 
     @Test

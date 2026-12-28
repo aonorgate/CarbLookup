@@ -177,6 +177,28 @@ public class FavoriteItemsActivityTest extends RobolectricTestWithConfig {
         assertFalse(activity.isFinishing());
     }
 
+    @Test
+    public void row_showsTheCarbsInTheUsualPortion() {
+        FavoriteItem plain = favorite();
+        plain.brand = null;
+        plain.defaultPortionGrams = 0;
+        FavoriteItemAdapter adapter = new FavoriteItemAdapter(
+                open(false, mock(FavoriteItemRepository.class), mock(MealLogService.class)),
+                java.util.Arrays.asList(favorite(), plain));
+
+        View row = adapter.getView(0, null, null);
+        assertEquals("18g carbs in 40g", text(row, R.id.favoriteCarbsTextView));
+        assertEquals("Bakery\u00a0· 45.0g carbs per 100g", text(row, R.id.favoriteDetailTextView));
+
+        adapter.getView(1, row, null); // a row being reused
+        assertEquals("45.0g carbs per 100g", text(row, R.id.favoriteCarbsTextView));
+        assertEquals(View.GONE, row.findViewById(R.id.favoriteDetailTextView).getVisibility());
+    }
+
+    private static String text(View row, int id) {
+        return ((android.widget.TextView) row.findViewById(id)).getText().toString();
+    }
+
     private MealLogService acceptingLog() {
         MealLogService log = mock(MealLogService.class);
         org.mockito.Mockito.when(log.logMeal(any(), anyDouble(), anyList(), any(), any(), anyLong()))

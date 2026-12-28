@@ -1,100 +1,97 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingBottom="@dimen/look_gap">
+    android:background="@drawable/look_card_outlined"
+    android:minHeight="56dp"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="4dp"
+    android:paddingBottom="2dp">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:baselineAligned="true"
         android:orientation="horizontal"
-        android:padding="12dp"
-        android:background="@drawable/look_card"
-        android:minHeight="56dp">
+        android:paddingEnd="12dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
+        <TextView
+            android:id="@+id/favoriteNameTextView"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_weight="1"
+            android:textColor="@android:color/white"
+            android:textSize="17sp"
+            android:textStyle="bold" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/favoriteNameTextView"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/favoriteUsedTextView"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:textColor="@android:color/white"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/favoriteDetailTextView"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textSize="14sp"
-                    android:textColor="@color/look_muted" />
-
-                <!-- log this favourite now, without going through the meal page -->
-                <ImageButton
-                    android:id="@+id/logFavoriteButton"
-                    android:layout_width="@dimen/look_touch"
-                    android:layout_height="@dimen/look_touch"
-                    android:layout_marginStart="4dp"
-                    android:background="?android:attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/carblookup_quick_log"
-                    android:focusable="false"
-                    android:focusableInTouchMode="false"
-                    android:src="@drawable/look_ic_add" />
-
-                <ImageButton
-                    android:id="@+id/editFavoriteButton"
-                    android:layout_width="@dimen/look_touch"
-                    android:layout_height="@dimen/look_touch"
-                    android:layout_marginStart="4dp"
-                    android:background="?android:attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/carblookup_context_edit"
-                    android:focusable="false"
-                    android:focusableInTouchMode="false"
-                    android:src="@drawable/look_ic_edit" />
-
-                <ImageButton
-                    android:id="@+id/deleteFavoriteButton"
-                    android:layout_width="@dimen/look_touch"
-                    android:layout_height="@dimen/look_touch"
-                    android:layout_marginStart="4dp"
-                    android:background="?android:attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/carblookup_context_delete"
-                    android:focusable="false"
-                    android:focusableInTouchMode="false"
-                    android:src="@drawable/look_ic_delete" />
-
-            </LinearLayout>
-
-        </LinearLayout>
+        <TextView
+            android:id="@+id/favoriteUsedTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textColor="@color/look_muted"
+            android:textSize="14sp" />
 
     </LinearLayout>
 
-</FrameLayout>
+    <TextView
+        android:id="@+id/favoriteDetailTextView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:paddingEnd="12dp"
+        android:textColor="@color/look_muted"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/favoriteCarbsTextView"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/look_carbs"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <!-- log this favourite now, without going through the meal page -->
+        <ImageButton
+            android:id="@+id/logFavoriteButton"
+            android:layout_width="@dimen/look_touch"
+            android:layout_height="@dimen/look_touch"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/carblookup_quick_log"
+            android:focusable="false"
+            android:focusableInTouchMode="false"
+            android:src="@drawable/look_ic_add"
+            android:tint="@color/look_carbs" />
+
+        <ImageButton
+            android:id="@+id/editFavoriteButton"
+            android:layout_width="@dimen/look_touch"
+            android:layout_height="@dimen/look_touch"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/carblookup_context_edit"
+            android:focusable="false"
+            android:focusableInTouchMode="false"
+            android:src="@drawable/look_ic_edit" />
+
+        <ImageButton
+            android:id="@+id/deleteFavoriteButton"
+            android:layout_width="@dimen/look_touch"
+            android:layout_height="@dimen/look_touch"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/carblookup_context_delete"
+            android:focusable="false"
+            android:focusableInTouchMode="false"
+            android:src="@drawable/look_ic_delete" />
+
+    </LinearLayout>
+
+</LinearLayout>

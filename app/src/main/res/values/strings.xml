@@ -2437,7 +2437,7 @@
     <string name="carblookup_favorite_deleted">Favourite deleted</string>
     <string name="carblookup_delete_favorite_title">Delete favourite?</string>
     <string name="carblookup_delete_favorite_message">Remove \"%s\" from favourites?</string>
-    <string name="carblookup_favorite_portion_format">Portion: %.0fg</string>
+    <string name="carblookup_favorite_portion_carbs_format">%1$sg carbs in %2$sg</string>
     <string name="carblookup_favorite_used_format">Used %d×</string>
     <string name="carblookup_edit_favorite_title">Edit favourite</string>
     <string name="carblookup_reset_used_count">Reset used count</string>

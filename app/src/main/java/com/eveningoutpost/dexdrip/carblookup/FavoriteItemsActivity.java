@@ -126,6 +126,8 @@ public class FavoriteItemsActivity extends AppCompatActivity {
         new PortionCount(count, grams).setSize(item.defaultPortionGrams);
         final TextView carbs = new TextView(this);
         carbs.setTextSize(18);
+        carbs.setTextColor(getColor(R.color.look_carbs));
+        carbs.setTypeface(carbs.getTypeface(), android.graphics.Typeface.BOLD);
         box.addView(grams, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         box.addView(carbs);
 

@@ -8,6 +8,37 @@
     android:orientation="vertical"
     android:padding="8dp">
 
+    <!-- in place of the small clock when the widget is four or more rows tall -->
+    <LinearLayout
+        android:id="@+id/glucoseWidgetLargeClockArea"
+        android:layout_width="match_parent"
+        android:layout_height="112dp"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextClock
+            android:id="@+id/glucoseWidgetLargeClock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="HH:mm"
+            android:format24Hour="HH:mm"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@android:color/white"
+            android:textSize="78dp" />
+
+        <TextClock
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format12Hour="EEE d MMM"
+            android:format24Hour="EEE d MMM"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textColor="@color/look_muted"
+            android:textSize="15dp" />
+    </LinearLayout>
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="48dp"
@@ -62,6 +93,7 @@
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/glucoseWidgetClockArea"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="end"

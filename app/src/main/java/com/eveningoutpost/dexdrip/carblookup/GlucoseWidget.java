@@ -86,6 +86,9 @@ public class GlucoseWidget extends AppWidgetProvider {
         views.setTextViewTextSize(R.id.glucoseWidgetValue, TypedValue.COMPLEX_UNIT_DIP, size.largeText() ? 34 : 26);
         views.setTextViewTextSize(R.id.glucoseWidgetArrow, TypedValue.COMPLEX_UNIT_DIP, size.largeText() ? 26 : 20);
         views.setTextViewTextSize(R.id.glucoseWidgetClock, TypedValue.COMPLEX_UNIT_DIP, size.largeText() ? 30 : 24);
+        views.setTextViewTextSize(R.id.glucoseWidgetLargeClock, TypedValue.COMPLEX_UNIT_DIP, size.largeText() ? 78 : 62);
+        views.setViewVisibility(R.id.glucoseWidgetLargeClockArea, size.hasLargeClock() ? View.VISIBLE : View.GONE);
+        views.setViewVisibility(R.id.glucoseWidgetClockArea, size.hasLargeClock() ? View.GONE : View.VISIBLE);
 
         final BgGraphBuilder graph = new BgGraphBuilder(context, now - CHART_SPAN, now + 5 * Constants.MINUTE_IN_MS);
         try {
