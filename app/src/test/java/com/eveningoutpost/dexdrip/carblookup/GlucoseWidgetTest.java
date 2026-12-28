@@ -21,6 +21,7 @@ import com.eveningoutpost.dexdrip.models.BgReading;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.Reminder;
 import com.eveningoutpost.dexdrip.models.Sensor;
+import com.eveningoutpost.dexdrip.utilitymodels.ColorCache;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.GlucoseAverages;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
@@ -87,6 +88,15 @@ public class GlucoseWidgetTest extends RobolectricTestWithConfig {
         assertThat(text(widget, R.id.glucoseWidgetValue)).isEqualTo("120");
         assertThat(text(widget, R.id.glucoseWidgetAge)).isEqualTo("2 min ago");
         assertThat(struckThrough(widget)).isFalse();
+    }
+
+    @Test
+    public void lowReading_isBoldAndInTheLowColour() {
+        reading(now - 7 * MINUTE, 70);
+        reading(now - 2 * MINUTE, 60);
+        final TextView value = widget(DEFAULT).findViewById(R.id.glucoseWidgetValue);
+        assertThat(value.getTypeface().getStyle()).isEqualTo(android.graphics.Typeface.BOLD);
+        assertThat(value.getCurrentTextColor()).isEqualTo(ColorCache.getCol(ColorCache.X.color_low_bg_values));
     }
 
     @Test

@@ -128,6 +128,39 @@ public class IdempotentMigrationsTest extends RobolectricTestWithConfig {
                 .that(Pref.getString("bridge_battery_alert_level", "")).isEqualTo("30");
     }
 
+    // ===== clearerGlucoseFigure ==================================================================
+
+    private static final String LOW = "color_low_bg_values", WALL = "color_number_wall", FORCED = "force_lock_screen_text_color";
+
+    @Test
+    public void savedOldDefaults_getTheLighterRed_andAColouredLockScreen() {
+        figure(IdempotentMigrations.OLD_LOW_FIGURE, 0xFFEEEEEE);
+        assertThat(Pref.getInt(LOW, 0)).isEqualTo(IdempotentMigrations.LOW_FIGURE);
+        assertThat(ColorCache.getCol(ColorCache.X.color_low_bg_values)).isEqualTo(IdempotentMigrations.LOW_FIGURE);
+        assertThat(Pref.getBoolean(FORCED, true)).isFalse();
+
+        Pref.setInt(LOW, IdempotentMigrations.OLD_LOW_FIGURE); // chosen again afterwards
+        Pref.setBoolean(FORCED, true);
+        IdempotentMigrations.clearerGlucoseFigure();
+        assertThat(Pref.getInt(LOW, 0)).isEqualTo(IdempotentMigrations.OLD_LOW_FIGURE);
+        assertThat(Pref.getBoolean(FORCED, false)).isTrue();
+    }
+
+    @Test
+    public void chosenColours_areKept() {
+        figure(0xFF00FFFF, 0xFF00FF00);
+        assertThat(Pref.getInt(LOW, 0)).isEqualTo(0xFF00FFFF);
+        assertThat(Pref.getBoolean(FORCED, false)).isTrue();
+    }
+
+    private static void figure(final int low, final int wall) {
+        Pref.removeItem(IdempotentMigrations.PREF_FIGURE_DONE);
+        Pref.setInt(LOW, low);
+        Pref.setInt(WALL, wall);
+        Pref.setBoolean(FORCED, true);
+        IdempotentMigrations.clearerGlucoseFigure();
+    }
+
     // ===== Legacy REST URI migration =============================================================
 
     /** A credential-prefixed legacy URL is folded into the URI authority and gains a trailing slash. */

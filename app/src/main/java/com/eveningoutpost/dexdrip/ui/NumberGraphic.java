@@ -135,7 +135,8 @@ public class NumberGraphic {
             paint.setColor(fillColor);
             paint.setAntiAlias(true);
             //paint.setTypeface(Typeface.MONOSPACE);
-            paint.setTypeface(Typeface.SANS_SERIF); // TODO BEST?
+            // the lock screen number is bold, as on the chart screen and widget; the small icons are not
+            paint.setTypeface(shadow ? Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD) : Typeface.SANS_SERIF);
             paint.setTextAlign(Paint.Align.LEFT);
             float paintTs = (arrow == null ? 17 : 17 - arrow.length());
             paint.setTextSize(paintTs);

@@ -1,5 +1,18 @@
 # xDrip+ with Carb Lookup
-> xDrip+ with a built-in carb calculator and meal logger
+
+## Why I made this
+
+Managing diabetes takes effort every day, and the app I use for it shouldn't add to that. I made these changes to improve the user experience, so that logging and tracking my diabetes management is easy and the interface is never an impediment or a frustration in day to day use.
+
+In practice that means:
+
+- **Logging in a few taps:** doses, meals and snacks from the chart, the home screen widget or the notification
+- **Less working out:** carbs are added up for you, and usual foods are saved
+- **Easy to read:** a clearer chart, and the current reading in bold on the chart screen, widget and lock screen
+- **Easy to put right:** fewer "are you sure?" questions, and an Undo instead
+- **Easy to look back on:** daily patterns, statistics and a report to take to the clinic
+
+## What it is
 
 This is a fork of [NightscoutFoundation/xDrip](https://github.com/NightscoutFoundation/xDrip) with **Carb Lookup** added: scan, search for or pick the foods in your meal, enter the portions, and the total carbs are logged as a normal xDrip treatment. This branch also changes other parts of xDrip+, [listed below](#what-this-branch-changes).
 
@@ -7,7 +20,7 @@ It is a personal project, not an official xDrip release, and it isn't supported 
 
 > **You are on the `personal` branch.** It has everything on `master`, which is xDrip+ with Carb Lookup only, plus the owner's own changes. [Personal customisations](Documentation/Fork_Customisations.md) describes each change in full, and [Setting up and looking after the personal build](Documentation/Personal_Setup_and_Maintenance.md) covers installing, backing up and updating.
 
-**On this page:** [Screenshots](#screenshots) · [What this branch changes](#what-this-branch-changes) · [Clinic report](#clinic-report) · [Carb Lookup](#what-carb-lookup-does) · [Installing](#installing) · [Original xDrip+ README](#original-xdrip-readme)
+**On this page:** [Why I made this](#why-i-made-this) · [Screenshots](#screenshots) · [What this branch changes](#what-this-branch-changes) · [Clinic report](#clinic-report) · [Carb Lookup](#what-carb-lookup-does) · [Using it](#using-it) · [Installing](#installing) · [Original xDrip+ README](#original-xdrip-readme)
 
 ## Screenshots
 
@@ -35,7 +48,8 @@ Everything below is on top of xDrip+ and Carb Lookup. Each name links to how it 
 | [Separate insulin and carb points](Documentation/Fork_Customisations.md#insulin-and-carb-points) | A dose is a dot on the insulin line, and carbs logged with it have their own label |
 | [Chart fit](Documentation/Fork_Customisations.md#home-chart-fit) | Uses the full height, and insulin and carb plots are no longer cut off |
 | [Layers menu](Documentation/Fork_Customisations.md#chart-element-toggles) | Shows or hides treatments, insulin, predictions and other parts of the chart |
-| [New layout](Documentation/Fork_Customisations.md#chart-screen-layout) | A slim header, small labels, and undo and redo only when needed |
+| [New layout](Documentation/Fork_Customisations.md#chart-screen-layout) | A slim header with the reading in bold, small labels, and undo and redo only when needed |
+| [Clearer reading](Documentation/Fork_Customisations.md#current-reading) | Bold, with a lighter red when low. The same on the chart screen, widget and lock screen |
 | [90 day figures](Documentation/Fork_Customisations.md#90-day-stats-in-the-header) | Time in range and estimated A1c in the header |
 | [Options for a logged entry](Documentation/Fork_Customisations.md#delete-a-treatment-from-the-chart) | Tap a dose, carbs or meal to delete it or change its note |
 
@@ -113,11 +127,19 @@ xDrip+ normally stops counting NovoRapid after 3 hours. With this setting on, it
 
 ## Using it
 
-Tap the **knife and fork** on the xDrip home screen to build a meal, or the **star** below it for your favourites. Carb Lookup is also in the three-dot menu.
+**Dose**, **Meal**, **Snack** and **Favourites** are along the bottom of the chart screen. Dose, Snack and Meal are also on the home screen widget and xDrip's glucose notification.
 
-1. Add foods with **Scan**, **Search**, **Common**, **Favourites** or **Saved** recipes, and enter a portion where asked. To type a food in yourself, use **More**.
-2. Check the meal time, and add notes or an insulin dose if you want.
-3. Tap **Log Meal** and confirm.
+**To log a meal:**
+
+1. Tap **Meal**.
+2. Add foods with **Common**, **Saved** (your recipes), **Favourites**, **Scan** or **Search**, and enter the portion where asked. To type a food in yourself, tap **More**, then **Type it in**.
+3. Check the meal type and time at the top right. Tap them to change either.
+4. Tap **Add insulin** if you want to log a dose with it.
+5. Tap the green button, which says what will be logged, such as **Log 45.5 g carbs at 21:17**.
+
+It's logged straight away, and a notification offers **Undo** for ten minutes. You're only asked to confirm something unusual, such as a very large meal or a time from yesterday.
+
+**For something quicker:** **Snack** logs usual snacks or just the grams of carbs, and **Favourites** logs a saved food with its usual portion.
 
 Choose your country's food database in xDrip's settings: **Predictive simulations** → **Carb lookup food database**.
 

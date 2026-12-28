@@ -149,7 +149,10 @@ public class NumberWallPreview extends AppCompatActivity {
         }
 
         public void paletteImageButtonClick() {
-            ColorPreferenceDialog.pick(NumberWallPreview.this, ColorCache.X.color_number_wall.getInternalName(), "Text Color", this::refreshBitmap);
+            ColorPreferenceDialog.pick(NumberWallPreview.this, ColorCache.X.color_number_wall.getInternalName(), "Text Color", () -> {
+                Pref.setBoolean(LockScreenWallPaper.PREF_FORCE_TEXT_COLOR, true); // a colour picked here is meant to be used
+                refreshBitmap();
+            });
         }
 
         public boolean paletteImageButtonLongClick(View v) {
@@ -163,7 +166,8 @@ public class NumberWallPreview extends AppCompatActivity {
             final BestGlucose.DisplayGlucose dg = new BestGlucose.DisplayGlucose();
             dg.delta_arrow = "\u21C5"; // ⇅
             dg.unitized = Unitized.usingMgDl() ? "123" : "12.3";
-            Bitmap bitmap = BitmapUtil.getTiled(NumberGraphic.getLockScreenBitmap(dg.unitized, dg.delta_arrow, false, getCol(ColorCache.X.color_number_wall)), getRealScreenWidth(), getRealScreenHeight(), isLockScreenBitmapTiled(), Pref.getString(ViewModel.PREF_numberwall_background, null));
+            Bitmap bitmap = BitmapUtil.getTiled(NumberGraphic.getLockScreenBitmap(dg.unitized, dg.delta_arrow, false,
+                    getCol(LockScreenWallPaper.isTextColorForced() ? ColorCache.X.color_number_wall : ColorCache.X.color_inrange_bg_values)), getRealScreenWidth(), getRealScreenHeight(), isLockScreenBitmapTiled(), Pref.getString(ViewModel.PREF_numberwall_background, null));
             bitmap = LockScreenChart.addToWallpaper(bitmap, isLockScreenBitmapTiled());
             bitmap = cropToVisible(bitmap);
             background.setBitmap(bitmap);

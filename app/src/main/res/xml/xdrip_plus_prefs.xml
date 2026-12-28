@@ -95,7 +95,7 @@
                         app:colorpicker_showHex="false" />
 
                     <com.eveningoutpost.dexdrip.utilitymodels.ColorPicker
-                        android:defaultValue="#C30909"
+                        android:defaultValue="#FF5A52"
                         android:key="color_low_bg_values"
                         android:title="@string/low_glucose_values"
                         app:colorpicker_noneSelectedSummaryText="@string/default_color_selected"
@@ -699,7 +699,7 @@
                     android:key="gap_before_force_text_color"
                     android:title=" " />
                 <CheckBoxPreference
-                    android:defaultValue="true"
+                    android:defaultValue="false"
                     android:key="force_lock_screen_text_color"
                     android:summary="@string/summary_force_lockscreen_text_color"
                     android:title="@string/title_force_lockscreen_text_color" />

@@ -15,6 +15,7 @@ Carb Lookup works out the carbs in a meal and logs them in xDrip. For how it is 
 - [What appears in xDrip and Nightscout](#what-appears-in-xdrip-and-nightscout)
 - [Your own common foods](#your-own-common-foods)
 - [Settings](#settings)
+- [Clinic report](#clinic-report)
 - [Backups](#backups)
 - [Accuracy and privacy](#accuracy-and-privacy)
 
@@ -22,10 +23,10 @@ Carb Lookup works out the carbs in a meal and logs them in xDrip. For how it is 
 
 On the xDrip home screen:
 
-- **Dose**, **Meal**, **Snack** and **Favourites** are along the bottom, under the chart.
+- **Meal**, **Snack** and **Favourites** are along the bottom, under the chart. **Dose**, beside them, opens the window for insulin, carbs and blood tests.
 - **Carb Lookup** in the three-dot menu also opens the meal page.
 
-Without opening xDrip, use the [quick log buttons](#quick-log-buttons) on its glucose notification.
+Without opening xDrip, use the [quick log buttons](#quick-log-buttons) on its home screen widget or glucose notification.
 
 ## Adding foods
 
@@ -33,11 +34,11 @@ The buttons for adding food are stacked down each side, above the green **Log** 
 
 | Button | Use it for |
 |---|---|
+| **Common** | Everyday foods with no barcode. Search them all at the top, or pick a group, then a food. |
+| **Saved** | Your saved recipes. Pick one, then how many portions. |
 | **Favourites** | Foods you've saved, with their usual portion. |
 | **Scan** | Packaged food. Looks the product up in Open Food Facts. |
 | **Search** | Finding a product by name in Open Food Facts. Type at least two characters. |
-| **Common** | Everyday foods with no barcode. Search them all at the top, or pick a group, then a food. |
-| **Saved** | Your saved recipes. Pick one, then how many portions. |
 | **More**, then **Type it in** | Anything else. Enter the name and the carbs per 100 g from the label. |
 
 Scan, Search, Common and Type it in open **Product Details**, where you enter the portion. Common offers small, medium and large portions. Drinks and sauces are measured in ml.
@@ -48,13 +49,15 @@ The search in Common finds any part of a food's name, or its group, in any word 
 
 If the database has no carbs value for a product, you're asked to enter it from the label. You also get a warning when the value is 0 g or looks unusually high.
 
-On the meal page, tap a food to change it. Touch and hold it to remove it. The current meal survives turning the phone.
+**More** also has **Add Recipe**, **Meal History** and **Clear this meal**.
+
+On the meal page, tap a food to change it, or its cross to remove it. The current meal survives turning the phone.
 
 ## Logging the meal
 
-1. Check the **meal type and time**. They start on the likeliest meal for now. Tap them to choose another type, or a time if you ate earlier.
-2. Give the meal a **title** or **notes** if you want them. Left empty, the title is made from the foods, for example *Pasta, garlic bread and salad*.
-3. Tap the green **Log** button. It says what will be logged.
+1. Check the **meal type and time** at the top right. They start on the likeliest meal for now. Tap them to choose another type, or a time if you ate earlier.
+2. Give the meal a **title** at the top left, or tap **Add a note**, if you want them. Left empty, the title is made from the foods, for example *Pasta, garlic bread and salad*.
+3. Tap the green **Log** button at the bottom. It says what will be logged, such as *Log 45.5 g carbs at 21:17*.
 
 One tap logs it, and Carb Lookup returns to the chart. A quiet notification says what was logged and offers **Undo** for ten minutes. Undo removes exactly that meal, with its dose if it had one. The undo arrow on the chart screen does the same.
 
@@ -64,14 +67,14 @@ You're only asked to confirm when something looks unusual:
 - **Future times:** a time more than an hour ahead is refused.
 - **Large meals:** over 150 g of carbs, you're asked to check the portions. Over 400 g, the meal can't be logged.
 
-**Clear** empties the meal, including its title, notes and any insulin dose.
+**More**, then **Clear this meal**, empties the meal, including its title, notes and any insulin dose.
 
 ## Adding an insulin dose
 
 **Add insulin** opens the insulin window. Choose the dose and tap the button at the bottom. The meal page then shows the dose, for example "6 U NovoRapid", but **nothing is logged yet**.
 
 - The **Log** button shows the carbs and insulin together, and logs both.
-- To change or remove the dose before logging, tap the button again.
+- To change or remove the dose before logging, tap the button again, then **Change** or **Remove**.
 - If you leave the page without logging, the dose is discarded.
 
 The dose is a separate treatment. Deleting the meal later doesn't delete the dose.
@@ -104,7 +107,7 @@ A dose up to an hour before the meal counts. Long-acting insulin doesn't. Snacks
 
 ## Quick log buttons
 
-Expand xDrip's ongoing glucose notification to see three buttons:
+The home screen widget has three buttons, and so does xDrip's ongoing glucose notification when you expand it. If you've turned glucose off in the notification shade, use the widget.
 
 - **Dose:** the insulin window. Tap an amount, or **Other** for the keypad, check the time, then tap the button at the bottom.
 - **Snack:** a small box with your usual snacks. **Search** finds common foods and packaged ones, **Scan** adds a packaged one, or just type the grams of carbs. Change how many or the grams in the list, and take an added food off with its cross. Insulin is optional. It's saved as a snack in Meal History.
@@ -120,7 +123,7 @@ On the lock screen, you have to unlock the phone first.
 
 To add one, tap **Save to Favourites** when viewing a product.
 
-- **From Favourites on the home screen:** tap a favourite to log it straight away. You can change the grams first, then tap **Log now**.
+- **From Favourites on the chart screen:** tap a favourite, change how many or the grams if you need to, then tap **Log now**.
 - **From the meal page:** tap a favourite to add it to the meal you're building. The **plus** on its row logs it as a meal of its own instead, and leaves your current meal as it was.
 
 The carbs in your usual portion are shown in orange. Each row also has edit and delete buttons.
@@ -129,14 +132,14 @@ The carbs in your usual portion are shown in orange. Each row also has edit and 
 
 A recipe is a saved list of ingredients with a number of portions.
 
-- **Add Recipe** on the meal page starts a new recipe from the foods in the current meal, with the meal's type. The meal itself isn't changed.
+- **More**, then **Add Recipe**, on the meal page starts a new recipe from the foods in the current meal, with the meal's type. The meal itself isn't changed.
 - Every recipe has a **meal type**. A new one starts on the likeliest type for the time of day. Tap another in the editor, or tap the type on the recipe's own page to change it straight away.
-- **Saved Recipes** lists them. You can search, sort, and filter by meal type. Recipes of the type you pick come first, then the ones for any time. Touch and hold one to edit, duplicate or delete it.
+- **Saved** on the meal page lists them. You can search, sort, and filter by meal type. Recipes of the type you pick come first, then the ones for any time. Touch and hold one to edit, duplicate or delete it.
 - Open a recipe, enter how many portions you're having, then log it straight away or add it to the current meal.
 
 ## Meal history
 
-**Meal History** lists the meals you've logged over the last 30, 90 or 180 days. Changing this only changes what is listed; older meals are kept.
+On the meal page, **More**, then **Meal History**, lists the meals you've logged over the last 30, 90 or 180 days. Changing this only changes what is listed; older meals are kept.
 
 Each meal is listed by its title: the one you typed, or one made from up to three of its foods, most carbs first. Meals logged before titles were added get one too. To change a title, open the meal and tap it. Empty it to go back to the automatic one. Tap the line with the meal type and time to change the type. This only changes Meal History, not the note already in Nightscout.
 

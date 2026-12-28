@@ -37,7 +37,7 @@ public class LockScreenWallPaper {
 
     private static final String TAG = "WallPaper";
     private static final String PREF_ENABLED = "number_wall_on_lockscreen";
-    private static final String PREF_FORCE_TEXT_COLOR = "force_lock_screen_text_color";
+    public static final String PREF_FORCE_TEXT_COLOR = "force_lock_screen_text_color";
     private static final String PREF_TEXT_COLOR = "color_number_wall";
     private static final String PREF_TEXT_SHADOW_COLOR = "color_number_wall_shadow";
 
@@ -67,7 +67,7 @@ public class LockScreenWallPaper {
         if (TimeRangeUtils.areWeInTimePeriod("number_wall")) {
             final BestGlucose.DisplayGlucose dg = BestGlucose.getDisplayGlucose();
             if (dg != null && !dg.isReallyStale()) {
-                if (Pref.getBoolean("force_lock_screen_text_color", true)) {
+                if (isTextColorForced()) {
                     // Always use user-chosen color
                     textColor = getCol(ColorCache.X.color_number_wall);
                 } else {
@@ -91,6 +91,11 @@ public class LockScreenWallPaper {
             setBitmap(null);
         }
 
+    }
+
+    /** Always the chosen text colour, rather than the low, in range and high colours used elsewhere. */
+    public static boolean isTextColorForced() {
+        return Pref.getBooleanDefaultFalse(PREF_FORCE_TEXT_COLOR);
     }
 
     public static int getTextColor() {
@@ -153,6 +158,9 @@ public class LockScreenWallPaper {
                 case LockScreenChart.PREF_POSITION:
                 case GlucoseLine.PREF_ENABLED:
                 case GlucoseLine.PREF_WIDTH:
+                case "color_low_bg_values":
+                case "color_inrange_bg_values":
+                case "color_high_bg_values":
                 case "color_low_values":
                 case "color_inrange_values":
                 case "color_high_values":

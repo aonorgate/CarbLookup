@@ -81,6 +81,7 @@ public class HomeLi3Test extends RobolectricTestWithConfig {
 
         // :: Verify
         assertThat(currentValue(home)).startsWith("123");
+        assertThat(((TextView) home.findViewById(R.id.currentBgValueRealTime)).getTypeface().getStyle()).isEqualTo(android.graphics.Typeface.BOLD);
     }
 
     /** GluPro still shows its current value the same way. */

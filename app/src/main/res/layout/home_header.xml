@@ -24,7 +24,8 @@
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
             android:maxLines="1"
-            android:textSize="34sp" />
+            android:textSize="34sp"
+            android:textStyle="bold" />
 
         <!-- the arrow styles set their own size and margins, so the holder shrinks them to fit -->
         <LinearLayout

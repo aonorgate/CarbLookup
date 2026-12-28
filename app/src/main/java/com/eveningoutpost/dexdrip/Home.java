@@ -3255,7 +3255,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
             if (!predictive) {
                 //estimate = lastBgReading.calculated_value; // normal
                 estimate = dg.mgdl;
-                currentBgValueText.setTypeface(null, Typeface.NORMAL);
+                currentBgValueText.setTypeface(null, Typeface.BOLD);
 
                 // if noise has settled down then switch off filtered mode
                 if ((bg_from_filtered) && (BgGraphBuilder.last_noise < BgGraphBuilder.NOISE_FORGIVE) && (Pref.getBoolean("bg_compensate_noise", false))) {
@@ -3268,7 +3268,7 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                     estimate = BgGraphBuilder.best_bg_estimate; // this maybe needs scaling based on noise intensity
                     estimated_delta = BgGraphBuilder.best_bg_estimate - BgGraphBuilder.last_bg_estimate;
                     slope_arrow = BgReading.slopeToArrowSymbol(estimated_delta / (BgGraphBuilder.DEXCOM_PERIOD / 60000)); // delta by minute
-                    currentBgValueText.setTypeface(null, Typeface.ITALIC);
+                    currentBgValueText.setTypeface(null, Typeface.BOLD_ITALIC);
                     extrastring = "\u26A0"; // warning symbol !
 
                     if ((BgGraphBuilder.last_noise > BgGraphBuilder.NOISE_HIGH) && (DexCollectionType.hasFiltered())) {

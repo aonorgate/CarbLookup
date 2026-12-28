@@ -25,6 +25,7 @@ import com.eveningoutpost.dexdrip.models.UserNotification;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.SnoozeActivity;
 import com.eveningoutpost.dexdrip.stats.FirstPageFragment;
+import com.eveningoutpost.dexdrip.ui.LockScreenWallPaper;
 import com.eveningoutpost.dexdrip.utils.Preferences;
 
 import java.util.ArrayList;
@@ -40,6 +41,11 @@ public class IdempotentMigrations {
     private final SharedPreferences prefs;
 
     private final static String TAG = IdempotentMigrations.class.getSimpleName();
+
+    static final String PREF_FIGURE_DONE = "clearer_glucose_figure_done";
+    static final int OLD_LOW_FIGURE = 0xFFC30909; // hard to read on the dark background
+    static final int LOW_FIGURE = 0xFFFF5A52; // the default in xdrip_plus_prefs.xml
+    private static final int WALL_FIGURE = 0xFFEEEEEE; // the default lock screen text colour
 
     public IdempotentMigrations(Context context) {
         this.mContext = context;
@@ -70,6 +76,7 @@ public class IdempotentMigrations {
         FirstPageFragment.defineDefaults(); // Define the statistics page visibility defaults.
         prefSettingRangeVerification();
         inheritPrefSettingsAfterUpdate();
+        clearerGlucoseFigure();
 
     }
 
@@ -225,6 +232,21 @@ public class IdempotentMigrations {
             Pref.setBoolean("has_been_explicitly_set_persistent_high_alert_override_silent", true); // Set this setting so that we never inherit again.
         }
         //
+    }
+
+    /**
+     * Once: phones that already saved the old defaults get the lighter red for a low reading, and a lock screen
+     * number coloured like the others. Colours the user chose are left alone.
+     */
+    static void clearerGlucoseFigure() {
+        if (Pref.getBooleanDefaultFalse(PREF_FIGURE_DONE)) return;
+        final String low = ColorCache.X.color_low_bg_values.getInternalName();
+        if (Pref.getInt(low, OLD_LOW_FIGURE) == OLD_LOW_FIGURE) Pref.setInt(low, LOW_FIGURE);
+        if (Pref.getInt(ColorCache.X.color_number_wall.getInternalName(), WALL_FIGURE) == WALL_FIGURE) {
+            Pref.setBoolean(LockScreenWallPaper.PREF_FORCE_TEXT_COLOR, false);
+        }
+        Pref.setBoolean(PREF_FIGURE_DONE, true);
+        ColorCache.invalidateCache();
     }
 
 }

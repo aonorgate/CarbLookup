@@ -17,6 +17,7 @@ These are for personal use. None of them have been offered to the xDrip project.
 - [90 day stats in the header](#90-day-stats-in-the-header)
 - [Nightscout refresh](#nightscout-refresh)
 - [Chart screen layout](#chart-screen-layout)
+- [Current reading](#current-reading)
 - [Glucose widget](#glucose-widget)
 - [Quiet notification](#quiet-notification)
 - [Longer NovoRapid curve](#longer-novorapid-curve)
@@ -218,6 +219,18 @@ If Nightscout can't be reached, the chart screen says so in plain words, and the
 - Long-press the header to choose what's shown.
 
 **Code:** `res/layout/activity_home.xml`, `home_header.xml`, `home_labels.xml`, `home_undo_buttons.xml`, `ui/HomeLabel.java`, `ui/ReadingAge.java`
+
+---
+
+## Current reading
+
+The current glucose reading is bold on the chart screen, the home screen widget and the lock screen, and all three use the same low, in range and high colours. Change them in xDrip's colour settings, under the glucose values rather than the chart dots.
+
+- **Low** is a lighter red (`#FF5A52`). xDrip's own dark red (`#C30909`) is hard to read on the dark background: its contrast is about 2.6 to 1, against 5.2 to 1 now. The chart's low dots and line keep the darker red.
+- **Lock screen:** **Force text color**, in the number wall settings, is now off by default, so the number follows those colours. Turn it on for one fixed colour.
+- A phone that already had xDrip's defaults is changed once, when this version first starts. Colours you chose yourself are kept.
+
+**Code:** `IdempotentMigrations.clearerGlucoseFigure`, `ui/LockScreenWallPaper.java`, `ui/NumberGraphic.java`, `Home.java`, `res/layout/home_header.xml`, `glucose_widget.xml`
 
 ---
 
@@ -450,3 +463,4 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 28 Dec 2026 | see git log | Separate insulin and carb points on the chart |
 | 28 Dec 2026 | see git log | Clinic report: progress icons, HbA1c in % first, date of birth |
 | 28 Dec 2026 | see git log | Tidy-up: shared logging code, simpler recipe database code, unused text, icons and methods removed. A recipe logged from its own page keeps its meal type |
+| 28 Dec 2026 | see git log | Current reading in bold with a lighter red when low, the same on the chart screen, widget and lock screen. README and Carb Lookup guide brought up to date |

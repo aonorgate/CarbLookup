@@ -71,7 +71,8 @@
                 android:maxLines="1"
                 android:text="--"
                 android:textColor="@android:color/white"
-                android:textSize="34dp" />
+                android:textSize="34dp"
+                android:textStyle="bold" />
 
             <TextView
                 style="@style/GlucoseWidgetText"
