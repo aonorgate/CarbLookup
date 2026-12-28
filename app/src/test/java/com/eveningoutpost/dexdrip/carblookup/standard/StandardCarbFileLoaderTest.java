@@ -15,7 +15,6 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
 
 public class StandardCarbFileLoaderTest extends RobolectricTestWithConfig {
 
@@ -128,23 +127,6 @@ public class StandardCarbFileLoaderTest extends RobolectricTestWithConfig {
         StandardCarbItem papaya = findByName(result, "Papaya");
         assertNotNull(papaya);
         assertEquals(StandardCarbCategory.FRUIT, papaya.category);
-    }
-
-    @Test
-    public void writeSeedFile_createsValidJson() {
-        if (testFile.exists()) testFile.delete();
-        List<StandardCarbItem> defaults = sampleDefaults();
-
-        StandardCarbFileLoader.writeSeedFile(defaults);
-
-        assertTrue(testFile.exists());
-        assertTrue(testFile.length() > 10);
-        // Loading it back should produce the same items
-        StandardCarbFileLoader.invalidateCache();
-        List<StandardCarbItem> result = StandardCarbFileLoader.mergeWithDefaults(new ArrayList<>());
-        assertEquals(defaults.size(), result.size());
-        assertEquals("Rice", findByName(result, "Rice").name);
-        assertEquals(28.0, findByName(result, "Rice").carbsPer100g, 0.01);
     }
 
     @Test

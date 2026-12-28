@@ -63,7 +63,7 @@ Common Foods can be customised by placing a JSON file at `/sdcard/xdrip/common_f
 - Items with a new name are appended to the list.
 - Items with an unrecognised category are silently skipped.
 
-To generate a seed file containing all built-in items as a starting template, call `StandardCarbRepository.exportDefaultsToFile(source)`. The file is re-read automatically when its timestamp changes. Call `StandardCarbRepository.reloadUserFoods()` to force an immediate cache refresh.
+The file is re-read automatically when its timestamp changes.
 
 Each JSON entry has the following fields:
 
@@ -189,6 +189,7 @@ The meals waiting are kept in `PersistentStore`, and `MissedDoseReceiver` is wok
 ## Limits and Checks
 
 - Carbs per 100 g over 100 are refused, and a portion must be above zero and no more than 5,000 g.
+- The meal, snack, recipe and favourites pages share their checks, questions, Undo and messages in `MealLogging`.
 - Meals over 150 g of carbs ask for a second look, and meals over 400 g are refused (`LARGE_MEAL_CARBS_G` and `MAX_MEAL_CARBS_G` in `MealLogService`).
 - If xDrip refuses the carb treatment, the meal is not saved and stays on screen.
 - Products with no carbs value in the database ask for one instead of assuming 0 g.

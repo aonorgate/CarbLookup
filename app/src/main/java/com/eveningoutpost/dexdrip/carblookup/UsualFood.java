@@ -49,8 +49,8 @@ final class UsualFood {
     }
 
     private static boolean isMealTime(final MealSummary meal, final String mealTime) {
-        return mealTime.equals(FavoriteQuickLog.MEAL_KEYS[0])
-                || mealTime.equals(FavoriteQuickLog.mealTimeKey(meal));
+        return mealTime.equals(MealType.ANY)
+                || mealTime.equals(MealType.of(meal));
     }
 
     /** The same for the same foods in any order and any portions; null without food names. */

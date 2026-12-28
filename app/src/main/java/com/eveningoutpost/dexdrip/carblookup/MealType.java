@@ -15,7 +15,12 @@ import java.util.function.IntConsumer;
 /** Breakfast, lunch, dinner, snack, or any time: how meals and recipes are sorted, and picking one. */
 public final class MealType {
 
+    static final String ANY = "any", SNACK = "snack";
+    static final String[] KEYS = {ANY, "breakfast", "lunch", "dinner", SNACK};
     static final int[] NAMES = {R.string.carblookup_meal_time_any, R.string.carblookup_filter_breakfast,
+            R.string.carblookup_filter_lunch, R.string.carblookup_filter_dinner, R.string.carblookup_filter_snack};
+    /** For naming a meal, where one of any type is just a meal. */
+    static final int[] MEAL_NAMES = {R.string.carblookup_meal_name_generic, R.string.carblookup_filter_breakfast,
             R.string.carblookup_filter_lunch, R.string.carblookup_filter_dinner, R.string.carblookup_filter_snack};
     private static final int[] BUTTONS = {R.id.mealAny, R.id.mealBreakfast, R.id.mealLunch, R.id.mealDinner,
             R.id.mealSnack};
@@ -23,27 +28,43 @@ public final class MealType {
     private MealType() {
     }
 
-    /** Index into {@link FavoriteQuickLog#MEAL_KEYS} for the time of day. */
+    /** Index into {@link #KEYS} for the time of day. */
     static int indexForTime(final long timestamp) {
         final Calendar calendar = Calendar.getInstance();
         calendar.setTimeInMillis(timestamp);
-        return FavoriteQuickLog.mealTimeIndexForHour(calendar.get(Calendar.HOUR_OF_DAY));
+        return indexForHour(calendar.get(Calendar.HOUR_OF_DAY));
+    }
+
+    static int indexForHour(final int hour) {
+        if (hour >= 5 && hour < 10) return 1;
+        if (hour >= 11 && hour < 14) return 2;
+        if (hour >= 17 && hour < 21) return 3;
+        return 4;
+    }
+
+    /** The meal's type; one saved as "any" goes by its time of day. */
+    static String of(final MealSummary meal) {
+        return meal.mealTime != null && !meal.mealTime.equals(ANY) ? meal.mealTime : keyForTime(meal.savedAt);
     }
 
     public static String keyForTime(final long timestamp) {
-        return FavoriteQuickLog.MEAL_KEYS[indexForTime(timestamp)];
+        return KEYS[indexForTime(timestamp)];
     }
 
     /** "any" for a key that isn't known. */
     static int index(final String key) {
-        for (int i = 0; i < FavoriteQuickLog.MEAL_KEYS.length; i++) {
-            if (FavoriteQuickLog.MEAL_KEYS[i].equals(key)) return i;
+        for (int i = 0; i < KEYS.length; i++) {
+            if (KEYS[i].equals(key)) return i;
         }
         return 0;
     }
 
     static String name(final Context context, final String key) {
         return context.getString(NAMES[index(key)]);
+    }
+
+    static int mealName(final String key) {
+        return MEAL_NAMES[index(key)];
     }
 
     /** The five buttons of carblookup_meal_types, with one of them picked. */
@@ -72,7 +93,7 @@ public final class MealType {
                 .setTitle(R.string.carblookup_meal_type)
                 .setSingleChoiceItems(names, index(current), (dialog, which) -> {
                     dialog.dismiss();
-                    if (which != index(current)) onPick.accept(FavoriteQuickLog.MEAL_KEYS[which]);
+                    if (which != index(current)) onPick.accept(KEYS[which]);
                 })
                 .setNegativeButton(R.string.carblookup_cancel, null)
                 .show();

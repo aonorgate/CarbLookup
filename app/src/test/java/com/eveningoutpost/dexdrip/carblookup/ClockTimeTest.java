@@ -16,18 +16,10 @@ public class ClockTimeTest {
     }
 
     @Test
-    public void resolvesTodayYesterdayAndTheNextHour() {
-        assertThat(ClockTime.resolve("9:05", at(2, 12, 0))).isEqualTo(at(2, 9, 5));
-        assertThat(ClockTime.resolve("12:45", at(2, 12, 0))).isEqualTo(at(2, 12, 45));
-        assertThat(ClockTime.resolve("23:50", at(2, 0, 10))).isEqualTo(at(1, 23, 50));
-        // too far ahead, and too long ago yesterday: left for the caller to refuse
-        assertThat(ClockTime.resolve("18:00", at(2, 12, 0))).isEqualTo(at(2, 18, 0));
-    }
-
-    @Test
-    public void refusesWhatIsNotATime() {
-        for (final String text : new String[]{"", "9", "24:00", "12:60", "12:5", "ab:cd", "-1:00"}) {
-            assertThat(ClockTime.resolve(text, at(2, 12, 0))).isNull();
-        }
+    public void findsTheNearestDayForATime() {
+        assertThat(ClockTime.nearest(9, 5, at(2, 12, 0))).isEqualTo(at(2, 9, 5));
+        assertThat(ClockTime.nearest(12, 45, at(2, 12, 0))).isEqualTo(at(2, 12, 45));
+        assertThat(ClockTime.nearest(23, 50, at(2, 0, 10))).isEqualTo(at(1, 23, 50));
+        assertThat(ClockTime.nearest(0, 10, at(2, 23, 55))).isEqualTo(at(3, 0, 10));
     }
 }

@@ -689,7 +689,8 @@ public class RecipeRepositoryExtendedTest {
         long id = repo.saveRecipe(buildRecipe("Doomed", 1, "any"));
         repo.deleteRecipe(id);
 
-        assertEquals(0, repo.getOrphanItemCount());
+        assertEquals(0, android.database.DatabaseUtils.longForQuery(db.getReadableDatabase(),
+                "SELECT COUNT(*) FROM recipe_items WHERE recipe_id NOT IN (SELECT id FROM recipes)", null));
     }
 
     // ═══════════════════════════════════════════════════════════════════════

@@ -2,8 +2,6 @@ package com.eveningoutpost.dexdrip.carblookup;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -67,20 +65,7 @@ public class CommonFoodsActivity extends AppCompatActivity {
             group = StandardCarbCategory.valueOf(savedInstanceState.getString(STATE_GROUP));
         }
         show();
-        searchBox.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(final CharSequence s, final int start, final int count, final int after) {
-            }
-
-            @Override
-            public void onTextChanged(final CharSequence s, final int start, final int before, final int count) {
-            }
-
-            @Override
-            public void afterTextChanged(final Editable s) {
-                show();
-            }
-        });
+        TextChange.listen(searchBox, this::show);
     }
 
     protected FoodDbSource createFoodDbSource() {

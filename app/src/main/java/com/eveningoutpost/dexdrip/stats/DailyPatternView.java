@@ -15,6 +15,7 @@ import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
+import com.eveningoutpost.dexdrip.utilitymodels.Unitized;
 
 /** Shows a daily pattern, or says how many more days it needs. */
 public class DailyPatternView extends View {
@@ -45,7 +46,7 @@ public class DailyPatternView extends View {
         super.onDraw(canvas);
         final float dp = getResources().getDisplayMetrics().density;
         if (pattern != null && pattern.hasEnough()) {
-            new DailyPatternChart(dp, isMgdl(), limit("lowValue", "70"), limit("highValue", "170"), onWhite)
+            new DailyPatternChart(dp, Unitized.usingMgDl(), limit("lowValue", "70"), limit("highValue", "170"), onWhite)
                     .draw(canvas, getWidth(), getHeight(), pattern);
             return;
         }
@@ -68,13 +69,9 @@ public class DailyPatternView extends View {
                 : getContext().getString(R.string.daily_patterns_need_days, DailyPattern.DAYS_NEEDED, pattern.days);
     }
 
-    static boolean isMgdl() {
-        return "mgdl".equals(Pref.getString("units", "mgdl"));
-    }
-
     /** One of the two limits from the settings, in mg/dL. */
     static double limit(final String key, final String usual) {
         final double value = JoH.tolerantParseDouble(Pref.getString(key, usual), Double.parseDouble(usual));
-        return isMgdl() ? value : value * Constants.MMOLL_TO_MGDL;
+        return Unitized.usingMgDl() ? value : value * Constants.MMOLL_TO_MGDL;
     }
 }

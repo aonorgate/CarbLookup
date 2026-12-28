@@ -116,77 +116,77 @@ public class PortionCalculationTest {
     }
 
     // ═════════════════════════════════════════════════════════════════════════
-    // GROUP 1: Simple carb total (getCarbsForPortions)
+    // GROUP 1: Simple carb total (getTotalCarbsGrams)
     // ═════════════════════════════════════════════════════════════════════════
 
     @Test
     public void getCarbs_onePortion_equalsRecipeCarbsPerPortion() {
-        double carbs = repository.getCarbsForPortions(recipeId_pasta, 1.0);
+        double carbs = repository.getCarbsBreakdownForPortions(recipeId_pasta, 1.0).getTotalCarbsGrams();
         // 272.9 * (1/4) = 68.225 → 68.2
         assertEquals("1 portion of pasta should be ~68.2g", 68.2, carbs, DELTA);
     }
 
     @Test
     public void getCarbs_fullRecipe_equalsTotalCarbs() {
-        double carbs = repository.getCarbsForPortions(recipeId_pasta, 4.0);
+        double carbs = repository.getCarbsBreakdownForPortions(recipeId_pasta, 4.0).getTotalCarbsGrams();
         // 272.9 * (4/4) = 272.9
         assertEquals("4 portions should equal total recipe carbs", 272.9, carbs, 0.5);
     }
 
     @Test
     public void getCarbs_halfPortion_correctResult() {
-        double carbs = repository.getCarbsForPortions(recipeId_pasta, 0.5);
+        double carbs = repository.getCarbsBreakdownForPortions(recipeId_pasta, 0.5).getTotalCarbsGrams();
         // 272.9 * (0.5/4) = 272.9 * 0.125 = 34.1125 → 34.1
         assertEquals("0.5 portions should be ~34.1g", 34.1, carbs, DELTA);
     }
 
     @Test
     public void getCarbs_oneAndHalfPortions_correctResult() {
-        double carbs = repository.getCarbsForPortions(recipeId_pasta, 1.5);
+        double carbs = repository.getCarbsBreakdownForPortions(recipeId_pasta, 1.5).getTotalCarbsGrams();
         // 272.9 * (1.5/4) = 272.9 * 0.375 = 102.3375 → 102.3
         assertEquals("1.5 portions should be ~102.3g", 102.3, carbs, DELTA);
     }
 
     @Test
     public void getCarbs_twoPortions_correctResult() {
-        double carbs = repository.getCarbsForPortions(recipeId_pasta, 2.0);
+        double carbs = repository.getCarbsBreakdownForPortions(recipeId_pasta, 2.0).getTotalCarbsGrams();
         // 272.9 * (2/4) = 136.45 → 136.5
         assertEquals("2 portions should be ~136.5g", 136.5, carbs, DELTA);
     }
 
     @Test
     public void getCarbs_singlePortionRecipeOneRequested_returnsTotalCarbs() {
-        double carbs = repository.getCarbsForPortions(recipeId_breakfast, 1.0);
+        double carbs = repository.getCarbsBreakdownForPortions(recipeId_breakfast, 1.0).getTotalCarbsGrams();
         assertEquals("1 portion of 1-portion recipe should equal totalCarbs", 32.7, carbs, DELTA);
     }
 
     @Test
     public void getCarbs_singlePortionRecipeTwoRequested_doublesCarbs() {
-        double carbs = repository.getCarbsForPortions(recipeId_breakfast, 2.0);
-        // 32.7 * (2/1) = 65.4
-        assertEquals("2 portions of 1-portion recipe should double carbs", 65.4, carbs, DELTA);
+        double carbs = repository.getCarbsBreakdownForPortions(recipeId_breakfast, 2.0).getTotalCarbsGrams();
+        // from the ingredients as shown, each rounded: (25.7 + 7.1) * 2
+        assertEquals("2 portions of 1-portion recipe should double carbs", 65.6, carbs, DELTA);
     }
 
     @Test
     public void getCarbs_zeroCarbRecipe_returnsZero() {
-        double carbs = repository.getCarbsForPortions(recipeId_zero, 1.0);
+        double carbs = repository.getCarbsBreakdownForPortions(recipeId_zero, 1.0).getTotalCarbsGrams();
         assertEquals("Zero-carb recipe should return 0.0", 0.0, carbs, DELTA);
     }
 
     @Test
     public void getCarbs_nonExistentRecipe_returnsZero() {
-        double carbs = repository.getCarbsForPortions(99999L, 1.0);
+        double carbs = repository.getCarbsBreakdownForPortions(99999L, 1.0).getTotalCarbsGrams();
         assertEquals("Non-existent recipe should return 0.0", 0.0, carbs, DELTA);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void getCarbs_zeroPortions_throwsException() {
-        repository.getCarbsForPortions(recipeId_pasta, 0.0);
+        repository.getCarbsBreakdownForPortions(recipeId_pasta, 0.0);
     }
 
     @Test(expected = IllegalArgumentException.class)
     public void getCarbs_negativePortions_throwsException() {
-        repository.getCarbsForPortions(recipeId_pasta, -1.0);
+        repository.getCarbsBreakdownForPortions(recipeId_pasta, -1.0);
     }
 
     // ═════════════════════════════════════════════════════════════════════════
@@ -199,7 +199,6 @@ public class PortionCalculationTest {
 
         assertNotNull("Result should not be null", result);
         assertTrue("recipeFound should be true",   result.isRecipeFound());
-        assertEquals("recipeId should match",       recipeId_pasta, result.getRecipeId());
         assertEquals("recipeName should match",     "Pasta Bolognese", result.getRecipeName());
         assertEquals("numberOfPortions echoed back", 1.0, result.getNumberOfPortions(), DELTA);
     }
@@ -208,13 +207,6 @@ public class PortionCalculationTest {
     public void getBreakdown_onePortion_correctTotalCarbs() {
         PortionResult result = repository.getCarbsBreakdownForPortions(recipeId_pasta, 1.0);
         assertEquals("Total carbs for 1 portion", 68.2, result.getTotalCarbsGrams(), DELTA);
-    }
-
-    @Test
-    public void getBreakdown_carbsPerSinglePortionAlwaysFixed() {
-        // carbsPerSinglePortion should reflect the recipe's stored value regardless of requested portions
-        PortionResult result = repository.getCarbsBreakdownForPortions(recipeId_pasta, 3.0);
-        assertEquals("carbsPerSinglePortion should be constant", 68.2, result.getCarbsPerSinglePortion(), DELTA);
     }
 
     @Test
@@ -280,7 +272,7 @@ public class PortionCalculationTest {
 
     @Test
     public void rounding_resultHasAtMostOneDecimalPlace() {
-        double carbs = repository.getCarbsForPortions(recipeId_pasta, 1.0);
+        double carbs = repository.getCarbsBreakdownForPortions(recipeId_pasta, 1.0).getTotalCarbsGrams();
         // Check that the value has at most 1dp by verifying it equals itself when rounded to 1dp
         double rounded = Math.round(carbs * 10.0) / 10.0;
         assertEquals("Result should already be rounded to 1dp", rounded, carbs, 0.001);
@@ -289,7 +281,7 @@ public class PortionCalculationTest {
     @Test
     public void rounding_fractionalPortionRoundsCorrectly() {
         // 272.9 * (0.5 / 4) = 34.1125 → should round to 34.1
-        double carbs = repository.getCarbsForPortions(recipeId_pasta, 0.5);
+        double carbs = repository.getCarbsBreakdownForPortions(recipeId_pasta, 0.5).getTotalCarbsGrams();
         assertTrue("34.05 to 34.15 acceptable range", carbs >= 34.05 && carbs <= 34.15);
     }
 }

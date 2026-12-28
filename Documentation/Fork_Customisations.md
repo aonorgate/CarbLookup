@@ -255,9 +255,12 @@ xDrip stops counting NovoRapid after 3 hours. The [UK product information](https
 | Time since the dose | Off | On |
 |---|---|---|
 | 1 hour | 3.9 | 3.9 |
-| 2 hours | 1.0 | 2.3 |
+| 2 hours | 1.0 | 2.2 |
 | 3 hours | 0 | 1.0 |
 | 4 hours | 0 | 0.4 |
+| 5 hours | 0 | 0.1 |
+
+![Insulin on board and working strength for 5 units, standard and longer curves](images/personal/novorapid-curves.png)
 
 - It changes insulin on board, the insulin activity line and the predictions, including for doses already logged. The logged doses themselves don't change.
 - Turned off, every figure comes from xDrip's own curve, exactly as before. Other insulins are never affected.
@@ -446,3 +449,4 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 28 Dec 2026 | see git log | Large clock on the taller glucose widget, and widget transparency |
 | 28 Dec 2026 | see git log | Separate insulin and carb points on the chart |
 | 28 Dec 2026 | see git log | Clinic report: progress icons, HbA1c in % first, date of birth |
+| 28 Dec 2026 | see git log | Tidy-up: shared logging code, simpler recipe database code, unused text, icons and methods removed. A recipe logged from its own page keeps its meal type |

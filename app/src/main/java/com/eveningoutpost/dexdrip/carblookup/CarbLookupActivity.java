@@ -3,7 +3,6 @@ package com.eveningoutpost.dexdrip.carblookup;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -41,11 +40,8 @@ public class CarbLookupActivity extends AppCompatActivity {
     private static final int REQUEST_MEAL_HISTORY = 1005;
     static final int REQUEST_ITEM_SEARCH = 1006;
     static final int REQUEST_INSULIN_DOSE = 1007;
-    // xDrip refuses treatments more than an hour ahead, so the dose would be lost
-    private static final long MAX_DOSE_AHEAD_MS = 60 * 60 * 1000L;
     private static final String STATE_MEAL_TIME = "meal_time_index";
     private static final String STATE_TIMESTAMP = "meal_timestamp";
-    private static final String[] MEAL_KEYS = {"any", "breakfast", "lunch", "dinner", "snack"};
 
     private TextView carbsResultTextView;
     private EditText mealTitleEditText;
@@ -53,7 +49,7 @@ public class CarbLookupActivity extends AppCompatActivity {
     private Button mealTimeButton;
     private Button logMealButton;
     private LinearLayout itemsView;
-    private int mealTimeIndex; // in MEAL_KEYS
+    private int mealTimeIndex; // in MealType.KEYS
     private long mealTimestamp;
     private double totalCarbs = 0.0;
     private MealRepository mealRepository;
@@ -241,7 +237,7 @@ public class CarbLookupActivity extends AppCompatActivity {
     }
 
     private int defaultMealTimeIndex() {
-        return FavoriteQuickLog.mealTimeIndexForHour(getCurrentHourOfDay());
+        return MealType.indexForHour(getCurrentHourOfDay());
     }
 
     protected int getCurrentHourOfDay() {
@@ -309,13 +305,8 @@ public class CarbLookupActivity extends AppCompatActivity {
             openDosePopup();
             return;
         }
-        new AlertDialog.Builder(this)
-                .setTitle(pendingDose.describe())
-                .setMessage(R.string.carblookup_dose_not_logged_yet)
-                .setPositiveButton(R.string.carblookup_dose_change, (dialog, which) -> openDosePopup())
-                .setNegativeButton(R.string.carblookup_dose_remove, (dialog, which) -> setPendingDose(null))
-                .setNeutralButton(R.string.carblookup_cancel, null)
-                .show();
+        MealLogging.askAboutDose(this, pendingDose, getString(R.string.carblookup_dose_not_logged_yet),
+                this::openDosePopup, () -> setPendingDose(null));
     }
 
     private void openDosePopup() {
@@ -329,55 +320,23 @@ public class CarbLookupActivity extends AppCompatActivity {
         showLogButton();
     }
 
-    /** True, with a message, when a dose is waiting but the meal time is too far ahead to log it. */
-    private boolean doseTimeTooFarAhead(long mealTimestamp) {
-        if (pendingDose == null
-                || mealTimestamp + MealLogService.DOSE_OFFSET_MS <= getCurrentTimeMillis() + MAX_DOSE_AHEAD_MS) {
-            return false;
-        }
-        Toast.makeText(this, R.string.carblookup_dose_time_ahead, Toast.LENGTH_LONG).show();
-        return true;
-    }
-
     private void confirmAndSaveMeal() {
         if (currentMeal.isEmpty()) {
             Toast.makeText(this, R.string.carblookup_no_items_added, Toast.LENGTH_SHORT).show();
             return;
         }
-        if (timeTooFarAhead() || doseTimeTooFarAhead(mealTimestamp)) {
+        if (timeTooFarAhead()) {
             return;
         }
-        if (MealLogService.isTooLarge(totalCarbs)) {
-            Toast.makeText(this, getString(R.string.carblookup_meal_too_large, MealLogService.MAX_MEAL_CARBS_G),
-                    Toast.LENGTH_LONG).show();
-            return;
-        }
-        // asked only when something looks wrong; anything else can be undone
-        List<String> questions = new ArrayList<>();
-        if (mealTimestamp < getCurrentTimeMillis() && !isToday(mealTimestamp)) {
-            questions.add(getString(R.string.carblookup_confirm_log_yesterday, ClockTime.format(mealTimestamp)));
-        }
-        if (MealLogService.isLarge(totalCarbs)) {
-            questions.add(getString(R.string.carblookup_confirm_large_meal, MealLogService.LARGE_MEAL_CARBS_G));
-        }
-        if (questions.isEmpty()) {
-            saveMeal();
-            return;
-        }
-        new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.carblookup_log_question_format,
-                        MealLogService.describe(this, totalCarbs, pendingDose)))
-                .setMessage(TextUtils.join("\n\n", questions))
-                .setPositiveButton(R.string.carblookup_log, (d, w) -> saveMeal())
-                .setNegativeButton(R.string.carblookup_cancel, null)
-                .show();
+        final boolean yesterday = mealTimestamp < getCurrentTimeMillis() && !isToday(mealTimestamp);
+        MealLogging.confirm(this, totalCarbs, pendingDose, yesterday ? ClockTime.format(mealTimestamp) : null, this::saveMeal);
     }
 
     private void saveMeal() {
         if (currentMeal.isEmpty()) {
             return;
         }
-        if (timeTooFarAhead() || doseTimeTooFarAhead(mealTimestamp)) {
+        if (timeTooFarAhead()) {
             return;
         }
         String mealName = MealTitle.clockName(this, selectedMealTimeKey(), mealTimestamp);
@@ -386,23 +345,14 @@ public class CarbLookupActivity extends AppCompatActivity {
                 notes.isEmpty() ? null : notes, selectedMealTimeKey(), mealTimestamp);
         if (logged == null) {
             // keep the meal on screen so it can be corrected and logged again
-            Toast.makeText(this, R.string.carblookup_meal_not_logged, Toast.LENGTH_LONG).show();
+            MealLogging.sayNotLogged(this);
             return;
         }
 
-        String saved = getString(R.string.carblookup_meal_saved_format, MealTitle.of(this, logged));
         MealDose dose = pendingDose;
-        String doseUuid = null;
-        if (dose != null) {
-            setPendingDose(null);
-            doseUuid = mealLogService.logDose(dose, mealTimestamp);
-            saved = doseUuid != null
-                    ? saved + " + " + dose.describe()
-                    : getString(R.string.carblookup_dose_log_failed, dose.describe());
-        }
-        UndoLogged.offer(logged, doseUuid,
-                MealLogService.describe(this, totalCarbs, doseUuid != null ? dose : null), mealTimestamp);
-
+        setPendingDose(null);
+        String saved = MealLogging.finish(this, mealLogService, logged, totalCarbs, dose, mealTimestamp,
+                getString(R.string.carblookup_meal_saved_format, MealTitle.of(this, logged)));
         // Increment use count for any favourites used in this meal.
         for (MealItem item : currentMeal.getItems()) {
             if (item.favoriteId > 0) {
@@ -424,12 +374,13 @@ public class CarbLookupActivity extends AppCompatActivity {
     }
 
     private String selectedMealTimeKey() {
-        return MEAL_KEYS[mealTimeIndex];
+        return MealType.KEYS[mealTimeIndex];
     }
 
+    /** True, with a message, when xDrip would refuse the meal or its dose. */
     private boolean timeTooFarAhead() {
         if (mealTimestamp - getCurrentTimeMillis() <= ClockTime.MAX_FUTURE_MS) {
-            return false;
+            return MealLogging.doseTooFarAhead(this, pendingDose, mealTimestamp, getCurrentTimeMillis());
         }
         Toast.makeText(this, R.string.toast_treatment_more_than_one_hour_in_the_future, Toast.LENGTH_LONG).show();
         return true;

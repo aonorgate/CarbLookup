@@ -323,7 +323,7 @@ final class ClinicReport {
             if (m.type < 0) {
                 placedByTime++;
                 calendar.setTimeInMillis(m.time);
-                m.type = FavoriteQuickLog.mealTimeIndexForHour(calendar.get(Calendar.HOUR_OF_DAY)) - 1;
+                m.type = MealType.indexForHour(calendar.get(Calendar.HOUR_OF_DAY)) - 1;
             }
             real.add(m);
         }

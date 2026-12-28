@@ -3,9 +3,7 @@ package com.eveningoutpost.dexdrip.carblookup;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.Editable;
 import android.text.InputType;
-import android.text.TextWatcher;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -24,7 +22,6 @@ import com.eveningoutpost.dexdrip.carblookup.model.FavoriteItem;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
 import com.eveningoutpost.dexdrip.models.JoH;
 
-import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 
@@ -152,20 +149,7 @@ public class FavoriteItemsActivity extends AppCompatActivity {
             final Button log = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
             if (log != null) log.setEnabled(portion > 0);
         };
-        grams.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                update.run();
-            }
-        });
+        TextChange.listen(grams, update);
         dialog.setOnShowListener(d -> update.run());
         dialog.show();
     }
@@ -174,20 +158,14 @@ public class FavoriteItemsActivity extends AppCompatActivity {
     void quickLog(FavoriteItem item, double portionGrams) {
         if (portionGrams <= 0) return;
         final long now = getCurrentTimeMillis();
-        final Calendar calendar = Calendar.getInstance();
-        calendar.setTimeInMillis(now);
-        final int meal = FavoriteQuickLog.mealTimeIndexForHour(calendar.get(Calendar.HOUR_OF_DAY));
-        final String mealName = MealTitle.clockName(this, FavoriteQuickLog.MEAL_KEYS[meal], now);
+        final String type = MealType.keyForTime(now);
+        final String mealName = MealTitle.clockName(this, type, now);
         final MealItem mealItem = FavoriteQuickLog.toMealItem(item, portionGrams);
-        if (MealLogService.isTooLarge(mealItem.carbsForPortion)) {
-            Toast.makeText(this, getString(R.string.carblookup_meal_too_large, MealLogService.MAX_MEAL_CARBS_G),
-                    Toast.LENGTH_LONG).show();
-            return;
-        }
+        if (MealLogging.tooLarge(this, mealItem.carbsForPortion)) return;
         final MealSummary logged = createMealLogService().logMeal(mealName, mealItem.carbsForPortion,
-                Collections.singletonList(mealItem), null, FavoriteQuickLog.MEAL_KEYS[meal], now);
+                Collections.singletonList(mealItem), null, type, now);
         if (logged == null) {
-            Toast.makeText(this, R.string.carblookup_meal_not_logged, Toast.LENGTH_LONG).show();
+            MealLogging.sayNotLogged(this);
             return;
         }
         UndoLogged.offer(logged, null, MealLogService.describe(this, mealItem.carbsForPortion, null), now);
@@ -240,12 +218,5 @@ public class FavoriteItemsActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         reloadFavorites();
-    }
-
-    private String formatDecimal(double value) {
-        if (value == Math.rint(value)) {
-            return String.format(java.util.Locale.US, "%.0f", value);
-        }
-        return String.format(java.util.Locale.US, "%.1f", value);
     }
 }

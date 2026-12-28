@@ -4,16 +4,13 @@ import android.os.Environment;
 
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
 import com.google.gson.JsonSyntaxException;
 import com.google.gson.reflect.TypeToken;
 
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
 import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -22,7 +19,7 @@ import java.util.List;
 
 /**
  * Loads user-customised common foods from /sdcard/xdrip/common_foods.json.
- * If the file is absent the hardcoded defaults are used and a seed file is written.
+ * If the file is absent the hardcoded defaults are used.
  * If the file is present its items are merged with the defaults (user items first per category,
  * allowing overrides by matching name+category).
  */
@@ -80,43 +77,6 @@ public class StandardCarbFileLoader {
             merged.add(item);
         }
         return Collections.unmodifiableList(merged);
-    }
-
-    /**
-     * Writes common_foods.json with all built-in items so users have a template to edit.
-     * Overwrites any existing file — intended to be called from an explicit user action (export).
-     */
-    public static void writeSeedFile(List<StandardCarbItem> defaults) {
-        File file = getFile();
-        try {
-            File dir = file.getParentFile();
-            if (dir != null && !dir.exists()) dir.mkdirs();
-            List<JsonCarbItem> jsonItems = new ArrayList<>(defaults.size());
-            for (StandardCarbItem item : defaults) {
-                JsonCarbItem ji = new JsonCarbItem();
-                ji.category = item.category.name();
-                ji.name = item.name;
-                ji.carbsPer100g = item.carbsPer100g;
-                ji.smallPortion = item.smallPortionGrams;
-                ji.mediumPortion = item.mediumPortionGrams;
-                ji.largePortion = item.largePortionGrams;
-                ji.source = item.source;
-                if (!StandardCarbItem.UNIT_GRAMS.equals(item.portionUnit)) {
-                    ji.portionUnit = item.portionUnit;
-                    ji.gramsPerMl = item.gramsPerPortionUnit;
-                }
-                jsonItems.add(ji);
-            }
-            Gson gson = new GsonBuilder().setPrettyPrinting().create();
-            String json = gson.toJson(jsonItems);
-            try (OutputStreamWriter writer = new OutputStreamWriter(
-                    new FileOutputStream(file), StandardCharsets.UTF_8)) {
-                writer.write(json);
-            }
-            UserError.Log.d(TAG, "Wrote seed common_foods.json with " + jsonItems.size() + " items");
-        } catch (Exception e) {
-            UserError.Log.e(TAG, "Failed to write seed file: " + e.getMessage());
-        }
     }
 
     /** Clears cached user items so the next call re-reads from disk. */

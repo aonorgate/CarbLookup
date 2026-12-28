@@ -1,11 +1,10 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
 import com.eveningoutpost.dexdrip.carblookup.utils.DecimalInput;
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -93,13 +92,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
         itemAdapter    = new RecipeDetailItemAdapter(this, displayedItems);
         itemListView.setAdapter(itemAdapter);
 
-        portionsEditText.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
-            @Override public void afterTextChanged(Editable s) {}
-            @Override public void onTextChanged(CharSequence s, int st, int b, int c) {
-                refreshBreakdown();
-            }
-        });
+        TextChange.listen(portionsEditText, this::refreshBreakdown);
 
         logMealButton.setOnClickListener(v -> confirmAndLogMeal());
         addToCurrentMealButton.setOnClickListener(v -> addToCurrentMeal());
@@ -228,21 +221,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
             return;
         }
 
-        if (MealLogService.isTooLarge(carbs)) {
-            Toast.makeText(this, getString(R.string.carblookup_meal_too_large, MealLogService.MAX_MEAL_CARBS_G),
-                    Toast.LENGTH_LONG).show();
-            return;
-        }
-        if (!MealLogService.isLarge(carbs)) {
-            logMeal();
-            return;
-        }
-        new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.carblookup_log_question_format, MealLogService.describe(this, carbs, null)))
-                .setMessage(getString(R.string.carblookup_confirm_large_meal, MealLogService.LARGE_MEAL_CARBS_G))
-                .setPositiveButton(R.string.carblookup_log, (d, w) -> logMeal())
-                .setNegativeButton(R.string.carblookup_cancel, null)
-                .show();
+        MealLogging.confirm(this, carbs, null, null, this::logMeal);
     }
 
     private void logMeal() {
@@ -250,10 +229,11 @@ public class RecipeDetailActivity extends AppCompatActivity {
 
         double carbs = currentResult.getTotalCarbsGrams();
         logged = true; // a second tap must not log it twice
-        MealSummary meal = mealLogService.logMeal(buildLoggedMealName(), carbs, buildMealItems());
+        MealSummary meal = mealLogService.logMeal(buildLoggedMealName(), carbs, buildMealItems(), null,
+                recipeData != null ? recipeData.mealTime : null, System.currentTimeMillis());
         if (meal == null) {
             logged = false;
-            Toast.makeText(this, R.string.carblookup_meal_not_logged, Toast.LENGTH_LONG).show();
+            MealLogging.sayNotLogged(this);
             return;
         }
         UndoLogged.offer(meal, null, MealLogService.describe(this, carbs, null), meal.savedAt);
@@ -277,19 +257,23 @@ public class RecipeDetailActivity extends AppCompatActivity {
     private void confirmDeleteRecipe() {
         String recipeName = recipeData != null && recipeData.name != null
                 ? recipeData.name : getString(R.string.carblookup_title_template);
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.carblookup_delete_recipe_title)
-                .setMessage(getString(R.string.carblookup_delete_recipe_message, recipeName))
-                .setPositiveButton(R.string.carblookup_context_delete, (dialog, which) -> deleteRecipe())
-                .setNegativeButton(R.string.carblookup_cancel, null)
-                .show();
+        askToDelete(this, repo, recipeId, recipeName, () -> {
+            setResult(RESULT_CANCELED);
+            finish();
+        });
     }
 
-    private void deleteRecipe() {
-        repo.deleteRecipe(recipeId);
-        Toast.makeText(this, R.string.carblookup_recipe_deleted, Toast.LENGTH_SHORT).show();
-        setResult(RESULT_CANCELED);
-        finish();
+    static void askToDelete(Activity activity, RecipeRepository repo, long id, String name, Runnable afterwards) {
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.carblookup_delete_recipe_title)
+                .setMessage(activity.getString(R.string.carblookup_delete_recipe_message, name))
+                .setPositiveButton(R.string.carblookup_context_delete, (dialog, which) -> {
+                    repo.deleteRecipe(id);
+                    Toast.makeText(activity, R.string.carblookup_recipe_deleted, Toast.LENGTH_SHORT).show();
+                    afterwards.run();
+                })
+                .setNegativeButton(R.string.carblookup_cancel, null)
+                .show();
     }
 
     private String buildLoggedMealName() {

@@ -3,8 +3,6 @@ package com.eveningoutpost.dexdrip.carblookup;
 import com.eveningoutpost.dexdrip.carblookup.utils.DecimalInput;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -24,9 +22,6 @@ import com.eveningoutpost.dexdrip.carblookup.model.FavoriteItem;
 import com.eveningoutpost.dexdrip.carblookup.standard.StandardCarbItem;
 import com.eveningoutpost.dexdrip.carblookup.utils.CarbLookupCalculator;
 import com.eveningoutpost.dexdrip.models.JoH;
-import java.util.Locale;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public class ProductDetailActivity extends AppCompatActivity {
 
@@ -141,23 +136,11 @@ public class ProductDetailActivity extends AppCompatActivity {
             loadProductDetails();
         }
 
-        portionGramsEditText.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
-            @Override
-            public void afterTextChanged(Editable s) {
-                updateCarbsResult();
-            }
-        });
+        TextChange.listen(portionGramsEditText, this::updateCarbsResult);
 
-        manualCarbsPer100gEditText.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
-            @Override
-            public void afterTextChanged(Editable s) {
-                syncManualCarbsPer100g();
-                updateCarbsResult();
-            }
+        TextChange.listen(manualCarbsPer100gEditText, () -> {
+            syncManualCarbsPer100g();
+            updateCarbsResult();
         });
 
         addToMealButton.setOnClickListener(v -> addToMeal());
@@ -287,7 +270,7 @@ public class ProductDetailActivity extends AppCompatActivity {
         showManualEntry(getString(R.string.carblookup_nutrition_missing));
         manualProductNameEditText.setText(productName);
         manualBrandEditText.setText(brand);
-        double servingGrams = parseGramAmount(product.servingSize);
+        double servingGrams = PackSize.grams(product.servingSize);
         if (servingGrams > 0) {
             portionCount.setSize(servingGrams);
         }
@@ -325,7 +308,7 @@ public class ProductDetailActivity extends AppCompatActivity {
             carbsPer100g = getIntent().getDoubleExtra(EXTRA_CARBS_PER_100G, 0.0);
             manualProductNameEditText.setText(productName);
             manualBrandEditText.setText(brand);
-            manualCarbsPer100gEditText.setText(formatDecimal(carbsPer100g));
+            manualCarbsPer100gEditText.setText(DecimalInput.format(carbsPer100g));
         } else {
             bindProductDetails(productName, brand, carbsPer100g, null, null,
                     sourceLabel != null ? sourceLabel : getString(R.string.carblookup_source_saved_item));
@@ -338,11 +321,6 @@ public class ProductDetailActivity extends AppCompatActivity {
     }
 
     private void bindProductDetails(String displayName, String displayBrand, double displayCarbsPer100g,
-                                    String servingSize, String quantity) {
-        bindProductDetails(displayName, displayBrand, displayCarbsPer100g, servingSize, quantity, null);
-    }
-
-    private void bindProductDetails(String displayName, String displayBrand, double displayCarbsPer100g,
                                     String servingSize, String quantity, String sourceLabel) {
         productNameTextView.setText(displayName);
         brandTextView.setText(displayBrand);
@@ -350,23 +328,23 @@ public class ProductDetailActivity extends AppCompatActivity {
         carbsPer100gTextView.setVisibility(View.VISIBLE);
         carbsPer100gTextView.setText(getString(R.string.carblookup_carbs_per_100_unit_format,
             carbsPer100PortionUnits(displayCarbsPer100g), portionUnit));
-        PortionInfo portionInfo = inferPortionInfo(quantity, servingSize);
+        PackSize pack = new PackSize(quantity, servingSize);
         if (servingSize != null && !servingSize.isEmpty()) {
-            if (portionInfo.portionCount > 0) {
+            if (pack.servings > 0) {
                 servingSizeTextView.setText(getString(R.string.carblookup_serving_size_portions_format,
-                        servingSize, formatDecimal(portionInfo.portionCount)));
+                        servingSize, DecimalInput.format(pack.servings)));
             } else {
                 servingSizeTextView.setText(getString(R.string.carblookup_serving_size_format, servingSize));
             }
             servingSizeTextView.setVisibility(View.VISIBLE);
-        } else if (portionInfo.portionCount > 0) {
-            servingSizeTextView.setText(getString(R.string.carblookup_portions_available_format, formatDecimal(portionInfo.portionCount)));
+        } else if (pack.servings > 0) {
+            servingSizeTextView.setText(getString(R.string.carblookup_portions_available_format, DecimalInput.format(pack.servings)));
             servingSizeTextView.setVisibility(View.VISIBLE);
         } else {
             servingSizeTextView.setVisibility(View.GONE);
         }
-        if (portionInfo.servingGrams > 0) {
-            portionCount.setSize(displayAmountForGrams(portionInfo.servingGrams));
+        if (pack.servingGrams > 0) {
+            portionCount.setSize(displayAmountForGrams(pack.servingGrams));
         }
         if (sourceLabel != null && !sourceLabel.trim().isEmpty()) {
             lookupSourceTextView.setText(sourceLabel);
@@ -399,7 +377,7 @@ public class ProductDetailActivity extends AppCompatActivity {
 
     private void bindPortionButton(Button button, int labelResId, double grams) {
         double displayAmount = displayAmountForGrams(grams);
-        button.setText(getString(labelResId, formatDecimal(displayAmount), portionUnit));
+        button.setText(getString(labelResId, DecimalInput.format(displayAmount), portionUnit));
         button.setOnClickListener(v -> portionCount.changeSize(displayAmount));
     }
 
@@ -532,56 +510,6 @@ public class ProductDetailActivity extends AppCompatActivity {
         Toast.makeText(this, R.string.carblookup_favorite_saved, Toast.LENGTH_SHORT).show();
     }
 
-    private PortionInfo inferPortionInfo(String quantity, String servingSize) {
-        PortionInfo info = new PortionInfo();
-        double quantityGrams = parseGramAmount(quantity);
-        double servingGrams = parseGramAmount(servingSize);
-        if (quantityGrams > 0 && servingGrams > 0) {
-            info.portionCount = Math.round((quantityGrams / servingGrams) * 10.0) / 10.0;
-        }
-        info.servingGrams = servingGrams;
-        return info;
-    }
-
-    // the unit must be a whole word: "1 large egg" is not one litre, "1 glass" is not one gram
-    private static final String AMOUNT = "(\\d+(?:\\.\\d+)?)\\s*(kg|gms?|grs?|g|mg|ml|l|grams?|milligrams?|kilograms?|milliliters?|millilitres?|liters?|litres?)(?![a-z])";
-    private static final Pattern AMOUNT_PATTERN = Pattern.compile(AMOUNT);
-    private static final Pattern MULTIPLIED_AMOUNT_PATTERN = Pattern.compile("(\\d+(?:\\.\\d+)?)\\s*[x×]\\s*" + AMOUNT);
-
-    static double parseGramAmount(String text) {
-        if (text == null) {
-            return 0.0;
-        }
-        String normalized = text.toLowerCase(Locale.US).replace(',', '.');
-        Matcher multiplierMatcher = MULTIPLIED_AMOUNT_PATTERN.matcher(normalized);
-        if (multiplierMatcher.find()) {
-            double count = Double.parseDouble(multiplierMatcher.group(1));
-            double amount = Double.parseDouble(multiplierMatcher.group(2));
-            return count * convertToGrams(amount, multiplierMatcher.group(3));
-        }
-        Matcher matcher = AMOUNT_PATTERN.matcher(normalized);
-        if (matcher.find()) {
-            return convertToGrams(Double.parseDouble(matcher.group(1)), matcher.group(2));
-        }
-        return 0.0;
-    }
-
-    private static double convertToGrams(double amount, String unit) {
-        if (unit.startsWith("kg") || unit.startsWith("kilogram")) {
-            return amount * 1000.0;
-        }
-        if (unit.startsWith("mg") || unit.startsWith("milligram")) {
-            return amount / 1000.0;
-        }
-        if (unit.equals("l") || unit.startsWith("liter") || unit.startsWith("litre")) {
-            return amount * 1000.0;
-        }
-        if (unit.startsWith("ml") || unit.startsWith("milliliter") || unit.startsWith("millilitre")) {
-            return amount;
-        }
-        return amount;
-    }
-
     private void bindPortionUnitFromIntent() {
         String unit = getIntent().getStringExtra(EXTRA_PORTION_UNIT);
         double gramsPerUnit = getIntent().getDoubleExtra(EXTRA_GRAMS_PER_PORTION_UNIT, 1.0);
@@ -612,17 +540,5 @@ public class ProductDetailActivity extends AppCompatActivity {
 
     private double carbsPer100PortionUnits(double carbsPer100g) {
         return carbsPer100g * gramsPerPortionUnit;
-    }
-
-    private String formatDecimal(double value) {
-        if (Math.abs(value - Math.rint(value)) < 0.000001) {
-            return String.format(Locale.US, "%.0f", value);
-        }
-        return String.format(Locale.US, "%.1f", value);
-    }
-
-    private static class PortionInfo {
-        double portionCount;
-        double servingGrams; // one portion as the pack states it
     }
 }

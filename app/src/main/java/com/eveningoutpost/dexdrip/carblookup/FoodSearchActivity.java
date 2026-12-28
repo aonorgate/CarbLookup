@@ -5,8 +5,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.widget.EditText;
 import android.widget.ListView;
 import android.widget.TextView;
@@ -65,14 +63,7 @@ public class FoodSearchActivity extends AppCompatActivity {
 
         sourceTextView.setText(getString(R.string.carblookup_item_search_source_format, foodDbSource.label()));
         statusTextView.setText(R.string.carblookup_item_search_min_chars);
-        searchEditText.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
-            @Override
-            public void afterTextChanged(Editable s) {
-                scheduleSearch(s.toString());
-            }
-        });
+        TextChange.listen(searchEditText, () -> scheduleSearch(searchEditText.getText().toString()));
         String query = getIntent().getStringExtra(EXTRA_QUERY);
         if (savedInstanceState == null && query != null) {
             searchEditText.setText(query);

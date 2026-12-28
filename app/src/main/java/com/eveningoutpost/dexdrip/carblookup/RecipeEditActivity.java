@@ -1,12 +1,9 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
 import com.eveningoutpost.dexdrip.carblookup.utils.DecimalInput;
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -38,14 +35,7 @@ import java.util.Locale;
 public class RecipeEditActivity extends AppCompatActivity {
 
     public static final String EXTRA_RECIPE_ID = "RECIPE_ID";
-    static final String EXTRA_SEED_ITEM_COUNT = "SEED_ITEM_COUNT";
-    static final String EXTRA_SEED_PRODUCT_NAMES = "SEED_PRODUCT_NAMES";
-    static final String EXTRA_SEED_BRANDS = "SEED_BRANDS";
-    static final String EXTRA_SEED_BARCODES = "SEED_BARCODES";
-    static final String EXTRA_SEED_CARBS_PER_100G = "SEED_CARBS_PER_100G";
-    static final String EXTRA_SEED_ITEM_WEIGHT_GRAMS = "SEED_ITEM_WEIGHT_GRAMS";
-    static final String EXTRA_SEED_ITEM_CARBS_GRAMS = "SEED_ITEM_CARBS_GRAMS";
-    static final String EXTRA_SEED_GI_ESTIMATES = "SEED_GI_ESTIMATES";
+    private static final String EXTRA_SEED_ITEMS = "SEED_ITEMS";
     private static final String STATE_ITEMS = "carblookup_recipe_items";
     private static final String EXTRA_SEED_MEAL_TYPE = "SEED_MEAL_TYPE";
     private static final String STATE_MEAL_TYPE = "carblookup_recipe_meal_type";
@@ -61,7 +51,7 @@ public class RecipeEditActivity extends AppCompatActivity {
     private EditText nameEditText;
     private EditText portionCountEditText;
     private EditText notesEditText;
-    private int mealTypeIndex; // in FavoriteQuickLog.MEAL_KEYS
+    private int mealTypeIndex; // in MealType.KEYS
     private TextView totalCarbsTextView;
     private ProductCacheRepository cacheRepo;
     private MealItemFactory mealItemFactory;
@@ -112,11 +102,7 @@ public class RecipeEditActivity extends AppCompatActivity {
         itemListView.setAdapter(itemAdapter);
         itemListView.setEmptyView(findViewById(R.id.emptyItemsTextView));
 
-        portionCountEditText.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
-            @Override public void onTextChanged(CharSequence s, int st, int b, int c) { updateTotalCarbs(); }
-            @Override public void afterTextChanged(Editable s) {}
-        });
+        TextChange.listen(portionCountEditText, this::updateTotalCarbs);
 
         addItemButton.setOnClickListener(v -> launchBarcodeScanner());
         addManualItemButton.setOnClickListener(v -> launchManualEntry());
@@ -178,85 +164,22 @@ public class RecipeEditActivity extends AppCompatActivity {
     static Intent newRecipeWithItems(Context context, List<RecipeItem> seedItems, String mealType) {
         Intent intent = new Intent(context, RecipeEditActivity.class);
         intent.putExtra(EXTRA_SEED_MEAL_TYPE, mealType);
-        putSeedItems(intent, seedItems);
+        intent.putExtra(EXTRA_SEED_ITEMS, new Gson().toJson(seedItems.toArray(new RecipeItem[0])));
         return intent;
     }
 
     static List<RecipeItem> seedItemsFromIntent(Intent intent) {
         List<RecipeItem> seedItems = new ArrayList<>();
-        if (intent == null) {
+        String json = intent.getStringExtra(EXTRA_SEED_ITEMS);
+        if (json == null) {
             return seedItems;
         }
-
-        int count = intent.getIntExtra(EXTRA_SEED_ITEM_COUNT, 0);
-        String[] names = intent.getStringArrayExtra(EXTRA_SEED_PRODUCT_NAMES);
-        double[] carbsPer100g = intent.getDoubleArrayExtra(EXTRA_SEED_CARBS_PER_100G);
-        double[] weights = intent.getDoubleArrayExtra(EXTRA_SEED_ITEM_WEIGHT_GRAMS);
-        double[] itemCarbs = intent.getDoubleArrayExtra(EXTRA_SEED_ITEM_CARBS_GRAMS);
-        if (count <= 0 || names == null || carbsPer100g == null || weights == null || itemCarbs == null) {
-            return seedItems;
-        }
-
-        String[] brands = intent.getStringArrayExtra(EXTRA_SEED_BRANDS);
-        String[] barcodes = intent.getStringArrayExtra(EXTRA_SEED_BARCODES);
-        int[] giEstimates = intent.getIntArrayExtra(EXTRA_SEED_GI_ESTIMATES);
-        int safeCount = Math.min(count, Math.min(names.length,
-                Math.min(carbsPer100g.length, Math.min(weights.length, itemCarbs.length))));
-        for (int i = 0; i < safeCount; i++) {
-            if (names[i] == null || names[i].trim().isEmpty() || weights[i] <= 0.0) {
-                continue;
+        for (RecipeItem item : new Gson().fromJson(json, RecipeItem[].class)) {
+            if (item.productName != null && !item.productName.trim().isEmpty() && item.itemWeightGrams > 0.0) {
+                seedItems.add(item);
             }
-            RecipeItem item = new RecipeItem();
-            item.productName = names[i];
-            item.brand = stringAt(brands, i);
-            item.barcode = stringAt(barcodes, i);
-            item.carbsPer100g = carbsPer100g[i];
-            item.itemWeightGrams = weights[i];
-            item.itemCarbsGrams = itemCarbs[i];
-            item.giEstimate = intAt(giEstimates, i);
-            seedItems.add(item);
         }
         return seedItems;
-    }
-
-    private static void putSeedItems(Intent intent, List<RecipeItem> seedItems) {
-        if (seedItems == null || seedItems.isEmpty()) {
-            return;
-        }
-        int count = seedItems.size();
-        String[] names = new String[count];
-        String[] brands = new String[count];
-        String[] barcodes = new String[count];
-        double[] carbsPer100g = new double[count];
-        double[] weights = new double[count];
-        double[] itemCarbs = new double[count];
-        int[] giEstimates = new int[count];
-        for (int i = 0; i < count; i++) {
-            RecipeItem item = seedItems.get(i);
-            names[i] = item.productName;
-            brands[i] = item.brand;
-            barcodes[i] = item.barcode;
-            carbsPer100g[i] = item.carbsPer100g;
-            weights[i] = item.itemWeightGrams;
-            itemCarbs[i] = item.itemCarbsGrams;
-            giEstimates[i] = item.giEstimate;
-        }
-        intent.putExtra(EXTRA_SEED_ITEM_COUNT, count);
-        intent.putExtra(EXTRA_SEED_PRODUCT_NAMES, names);
-        intent.putExtra(EXTRA_SEED_BRANDS, brands);
-        intent.putExtra(EXTRA_SEED_BARCODES, barcodes);
-        intent.putExtra(EXTRA_SEED_CARBS_PER_100G, carbsPer100g);
-        intent.putExtra(EXTRA_SEED_ITEM_WEIGHT_GRAMS, weights);
-        intent.putExtra(EXTRA_SEED_ITEM_CARBS_GRAMS, itemCarbs);
-        intent.putExtra(EXTRA_SEED_GI_ESTIMATES, giEstimates);
-    }
-
-    private static String stringAt(String[] values, int index) {
-        return values != null && index < values.length ? values[index] : null;
-    }
-
-    private static int intAt(int[] values, int index) {
-        return values != null && index < values.length ? values[index] : 0;
     }
 
     private void loadSeedItemsFromIntent() {
@@ -412,7 +335,7 @@ public class RecipeEditActivity extends AppCompatActivity {
 
         currentRecipe.name         = name;
         currentRecipe.portionCount = portions;
-        currentRecipe.mealTime     = FavoriteQuickLog.MEAL_KEYS[mealTypeIndex];
+        currentRecipe.mealTime     = MealType.KEYS[mealTypeIndex];
         currentRecipe.notes        = notesEditText.getText().toString().trim();
         currentRecipe.items        = new ArrayList<>(items);
 
@@ -444,15 +367,6 @@ public class RecipeEditActivity extends AppCompatActivity {
 
     private void confirmDeleteTemplate() {
         if (currentRecipe == null || currentRecipe.id == 0) return;
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.carblookup_delete_recipe_title)
-                .setMessage(getString(R.string.carblookup_delete_recipe_message, currentRecipe.name))
-                .setPositiveButton(R.string.carblookup_context_delete, (d, w) -> {
-                    repo.deleteRecipe(currentRecipe.id);
-                    Toast.makeText(this, R.string.carblookup_recipe_deleted, Toast.LENGTH_SHORT).show();
-                    finish();
-                })
-                .setNegativeButton(R.string.carblookup_cancel, null)
-                .show();
+        RecipeDetailActivity.askToDelete(this, repo, currentRecipe.id, currentRecipe.name, this::finish);
     }
 }

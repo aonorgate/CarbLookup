@@ -7,6 +7,22 @@ It is a personal project, not an official xDrip release, and it isn't supported 
 
 > **You are on the `personal` branch.** It has everything on `master`, which is xDrip+ with Carb Lookup only, plus the owner's own changes. [Personal customisations](Documentation/Fork_Customisations.md) describes each change in full, and [Setting up and looking after the personal build](Documentation/Personal_Setup_and_Maintenance.md) covers installing, backing up and updating.
 
+**On this page:** [Screenshots](#screenshots) · [What this branch changes](#what-this-branch-changes) · [Clinic report](#clinic-report) · [Carb Lookup](#what-carb-lookup-does) · [Installing](#installing) · [Original xDrip+ README](#original-xdrip-readme)
+
+## Screenshots
+
+All readings, meals and names in these pictures are made up.
+
+| Chart | Home screen widget | Building a meal |
+|:---:|:---:|:---:|
+| <img src="Documentation/images/personal/chart.png" width="250" alt="Glucose chart with a dose of 8 units on the insulin line and 93 g of carbs labelled separately"> | <img src="Documentation/images/personal/widget.png" width="250" alt="Widget with a large clock, glucose, next reminder, chart and quick log buttons"> | <img src="Documentation/images/personal/meal.png" width="250" alt="Meal page with two foods, a total of 45.5 g of carbs and a Log button"> |
+| A dose sits on the insulin line, with its carbs labelled separately | Clock, glucose, next reminder and quick log buttons | Foods, running total, and what happened after a similar snack |
+
+| Favourites | Daily patterns |
+|:---:|:---:|
+| <img src="Documentation/images/personal/favourites.png" width="250" alt="Favourites list with carbs per portion and buttons to log, edit and delete"> | <img src="Documentation/images/personal/daily-patterns.png" width="250" alt="Median glucose through the day with bands for the middle 50 and 80 percent of readings"> |
+| Log a usual food in a few taps | How glucose usually runs through the day |
+
 ## What this branch changes
 
 Everything below is on top of xDrip+ and Carb Lookup. Each name links to how it works, its settings and where the code is.
@@ -37,12 +53,13 @@ Everything below is on top of xDrip+ and Carb Lookup. Each name links to how it 
 |---|---|
 | [Reminder doses](Documentation/Fork_Customisations.md#reminder-dose-logging) | A reminder can log a dose, such as a daily long acting one |
 | [Semglee profile](Documentation/Fork_Customisations.md#semglee-insulin-profile) | Adds Semglee, with the same action curve as Lantus |
-| [Longer NovoRapid curve](Documentation/Fork_Customisations.md#longer-novorapid-curve) | Counts NovoRapid for 6 hours instead of 3. Off by default. **It changes insulin on board and predictions** |
+| [Longer NovoRapid curve](Documentation/Fork_Customisations.md#longer-novorapid-curve) | Counts NovoRapid for 6 hours instead of 3. Off by default. **It changes insulin on board and predictions**. [See the chart](#longer-novorapid-curve) |
 
-**Statistics**
+**Statistics and reports**
 
 | Change | What it does |
 |---|---|
+| [Clinic report](#clinic-report) | A two-page PDF for your diabetes team, made on the phone |
 | [Daily patterns](Documentation/Fork_Customisations.md#daily-patterns) | How glucose usually runs through the day |
 | [Statistics](Documentation/Fork_Customisations.md#statistics) | Any dates, and average insulin and carbs a day |
 
@@ -55,6 +72,23 @@ Everything below is on top of xDrip+ and Carb Lookup. Each name links to how it 
 | [Backup to a folder](Documentation/Fork_Customisations.md#backup-to-a-folder) | A dated copy each day, in a folder you choose |
 | [No update prompts](Documentation/Fork_Customisations.md#no-official-update-prompts) | **You are not told about new xDrip+ versions** |
 | [Bug fixes](Documentation/Fork_Customisations.md#general-bug-fixes) | Fixes to sync, alerts, reminders and the keypad |
+
+### Clinic report
+
+A two-page PDF of up to 90 days to take to a diabetes appointment. Open it from the menu at the top left of the chart screen.
+
+- **Page 1:** average glucose, estimated HbA1c, time in range, whether things are improving over three equal parts of the period, and a typical day
+- **Page 2:** meals and insulin ratios by mealtime, daily doses, and lows and highs by time of day
+- **Private:** the name, date of birth, NHS number and agreed ratios you type stay on the phone. They are not in backups, exports or uploads, and the report only leaves the phone if you share it
+- **Not dosing advice:** projected ratios are estimates to discuss with your clinic
+
+<img src="Documentation/images/personal/clinic-report.png" width="600" alt="First page of a sample clinic report, with made-up figures">
+
+### Longer NovoRapid curve
+
+xDrip+ normally stops counting NovoRapid after 3 hours. With this setting on, it uses a curve that peaks at the same time but tails off over 6 hours. The chart shows a 5 unit dose. It is a model, not a measurement: [read the details](Documentation/Fork_Customisations.md#longer-novorapid-curve) and talk to your diabetes team before relying on it.
+
+<img src="Documentation/images/personal/novorapid-curves.png" width="700" alt="Insulin on board after 5 units, at 0 to 6 hours. Standard: 5.0, 3.9, 1.0, then 0. Revised: 5.0, 3.9, 2.2, 1.0, 0.4, 0.1, 0">
 
 ## If you want to pick this up
 
@@ -114,11 +148,17 @@ The APK is written to `app/build/outputs/apk/fast/debug/app-fast-debug.apk`.
 | `master` | xDrip+ with Carb Lookup |
 | `personal` | This branch: `master` plus [the changes above](#what-this-branch-changes) |
 
+<br>
+
+---
 ---
 
-# About xDrip+
+<br>
 
-The rest of this page is from the original project. For official information and downloads, see the [xDrip+ info page](https://jamorham.github.io/#xdrip-plus).
+# Original xDrip+ README
+
+> [!IMPORTANT]
+> **The notes about this branch end here.** Everything below comes from the original [Nightscout xDrip+ project](https://github.com/NightscoutFoundation/xDrip) and describes the official app, not this version. For official information and downloads, see the [xDrip+ info page](https://jamorham.github.io/#xdrip-plus).
 
 ## Features
 * Voice, Keypad or Watch input of Treatments (Insulin/Carbs/Notes)

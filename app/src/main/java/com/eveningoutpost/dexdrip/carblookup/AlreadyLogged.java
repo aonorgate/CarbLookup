@@ -6,6 +6,7 @@ import android.widget.TextView;
 
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
+import com.eveningoutpost.dexdrip.insulin.reminder.ReminderDoseLogger;
 
 import java.util.List;
 
@@ -27,7 +28,7 @@ final class AlreadyLogged {
             for (final RapidDoses.Dose dose : dosesSince(start, now)) {
                 if (text.length() > 0) text.append(", ");
                 text.append(activity.getString(R.string.carblookup_units_at_time_format,
-                        RapidDoses.formatUnits(dose.units), ClockTime.format(dose.timestamp)));
+                        ReminderDoseLogger.formatUnits(dose.units), ClockTime.format(dose.timestamp)));
             }
             activity.runOnUiThread(() -> {
                 view.setText(activity.getString(R.string.carblookup_already_logged_format, text));

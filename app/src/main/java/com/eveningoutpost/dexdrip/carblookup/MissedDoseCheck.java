@@ -114,8 +114,8 @@ public final class MissedDoseCheck {
 
     /** The name of the breakfast, lunch or dinner this is, or 0 for a snack. */
     private static int mainMealName(final MealSummary meal) {
-        final String key = FavoriteQuickLog.mealTimeKey(meal);
-        return key.equals("snack") ? 0 : FavoriteQuickLog.mealName(key);
+        final String key = MealType.of(meal);
+        return key.equals(MealType.SNACK) ? 0 : MealType.mealName(key);
     }
 
     private static void showNotification(final List<MealSummary> meals) {

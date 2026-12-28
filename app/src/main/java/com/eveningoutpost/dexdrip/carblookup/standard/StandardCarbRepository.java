@@ -14,11 +14,6 @@ public class StandardCarbRepository {
     private StandardCarbRepository() {
     }
 
-    /** Forces re-read of common_foods.json on next access. Call after user edits the file. */
-    public static void reloadUserFoods() {
-        StandardCarbFileLoader.invalidateCache();
-    }
-
     public static List<StandardCarbItem> forSource(FoodDbSource source) {
         FoodDbSource.StandardFoodRegion region = source != null
                 ? source.standardFoodRegion() : FoodDbSource.StandardFoodRegion.EUROPE;
@@ -36,26 +31,6 @@ public class StandardCarbRepository {
                 break;
         }
         return StandardCarbFileLoader.mergeWithDefaults(builtIn);
-    }
-
-    /** Writes a seed common_foods.json template with the built-in items for the given source. */
-    public static void exportDefaultsToFile(FoodDbSource source) {
-        FoodDbSource.StandardFoodRegion region = source != null
-                ? source.standardFoodRegion() : FoodDbSource.StandardFoodRegion.EUROPE;
-        List<StandardCarbItem> builtIn;
-        switch (region) {
-            case US:
-                builtIn = usItems();
-                break;
-            case UK:
-                builtIn = ukItems();
-                break;
-            case EUROPE:
-            default:
-                builtIn = europeanItems();
-                break;
-        }
-        StandardCarbFileLoader.writeSeedFile(builtIn);
     }
 
     public static List<StandardCarbCategory> categoriesForSource(FoodDbSource source) {

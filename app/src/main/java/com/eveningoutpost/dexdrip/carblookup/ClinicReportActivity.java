@@ -8,8 +8,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -23,7 +21,8 @@ import com.eveningoutpost.dexdrip.carblookup.utils.DecimalInput;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
-import com.eveningoutpost.dexdrip.utilitymodels.Pref;
+import com.eveningoutpost.dexdrip.utilitymodels.Unitized;
+import com.eveningoutpost.dexdrip.insulin.reminder.ReminderDoseLogger;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -65,22 +64,9 @@ public class ClinicReportActivity extends AppCompatActivity {
         create = findViewById(R.id.clinicCreate);
         message = findViewById(R.id.clinicMessage);
         actions = findViewById(R.id.clinicActions);
-        ((TextView) findViewById(R.id.clinicCorrectionUnit)).setText(isMgdl() ? "mg/dL" : "mmol/L");
+        ((TextView) findViewById(R.id.clinicCorrectionUnit)).setText(Unitized.usingMgDl() ? "mg/dL" : "mmol/L");
 
-        nhsNumber.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(final CharSequence s, final int start, final int count, final int after) {
-            }
-
-            @Override
-            public void onTextChanged(final CharSequence s, final int start, final int before, final int count) {
-            }
-
-            @Override
-            public void afterTextChanged(final Editable typed) {
-                checkNhsNumber();
-            }
-        });
+        TextChange.listen(nhsNumber, this::checkNhsNumber);
         birth.setOnFocusChangeListener((v, focused) -> {
             if (focused) birth.setError(null);
             else checkBirth();
@@ -107,13 +93,13 @@ public class ClinicReportActivity extends AppCompatActivity {
         checkBirth();
         nhsNumber.setText(details.nhsNumber);
         for (int m = 0; m < ratios.length; m++) ratios[m].setText(number(details.agreedRatios[m]));
-        correction.setText(number(details.agreedCorrection * (isMgdl() ? Constants.MMOLL_TO_MGDL : 1)));
+        correction.setText(number(details.agreedCorrection * (Unitized.usingMgDl() ? Constants.MMOLL_TO_MGDL : 1)));
         dosesFrom = details.dosesFrom;
         showFrom();
     }
 
     private static String number(final double value) {
-        return value > 0 ? RapidDoses.formatUnits(value) : "";
+        return value > 0 ? ReminderDoseLogger.formatUnits(value) : "";
     }
 
     /** Null, with the box marked, if a number can't be read. */
@@ -125,7 +111,7 @@ public class ClinicReportActivity extends AppCompatActivity {
         details.dosesFrom = dosesFrom;
         try {
             for (int m = 0; m < ratios.length; m++) details.agreedRatios[m] = read(ratios[m], 200);
-            details.agreedCorrection = read(correction, 400) / (isMgdl() ? Constants.MMOLL_TO_MGDL : 1);
+            details.agreedCorrection = read(correction, 400) / (Unitized.usingMgDl() ? Constants.MMOLL_TO_MGDL : 1);
         } catch (NumberFormatException e) {
             return null;
         }
@@ -234,7 +220,7 @@ public class ClinicReportActivity extends AppCompatActivity {
         final File folder = new File(context.getFilesDir(), FOLDER);
         if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("No folder");
         final File draft = new File(folder, "draft");
-        final ClinicReportPdf pdf = new ClinicReportPdf(context, report, details, isMgdl(), now, TimeZone.getDefault());
+        final ClinicReportPdf pdf = new ClinicReportPdf(context, report, details, Unitized.usingMgDl(), now, TimeZone.getDefault());
         try (FileOutputStream out = new FileOutputStream(draft)) {
             pdf.write(out);
         }
@@ -297,9 +283,5 @@ public class ClinicReportActivity extends AppCompatActivity {
                 })
                 .setNegativeButton(R.string.carblookup_cancel, null)
                 .show();
-    }
-
-    private static boolean isMgdl() {
-        return "mgdl".equals(Pref.getString("units", "mgdl"));
     }
 }

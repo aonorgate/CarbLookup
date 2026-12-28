@@ -1,8 +1,6 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -130,19 +128,8 @@ final class PortionCount {
     }
 
     private void onChanged(final EditText box, final Runnable action) {
-        box.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(final CharSequence s, final int start, final int before, final int after) {
-            }
-
-            @Override
-            public void onTextChanged(final CharSequence s, final int start, final int before, final int after) {
-            }
-
-            @Override
-            public void afterTextChanged(final Editable s) {
-                if (!updating && size > 0) action.run();
-            }
+        TextChange.listen(box, () -> {
+            if (!updating && size > 0) action.run();
         });
     }
 

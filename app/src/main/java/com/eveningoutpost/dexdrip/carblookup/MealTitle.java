@@ -36,7 +36,7 @@ final class MealTitle {
     /** The name a meal without a typed title is saved under, e.g. "Dinner 17:15". */
     static String clockName(final Context context, final String mealKey, final long timestamp) {
         return context.getString(R.string.carblookup_meal_name_format,
-                context.getString(FavoriteQuickLog.mealName(mealKey)), ClockTime.format(timestamp));
+                context.getString(MealType.mealName(mealKey)), ClockTime.format(timestamp));
     }
 
     /** The title to show for a meal. Its items must be loaded. */
@@ -54,7 +54,7 @@ final class MealTitle {
     private static boolean isClockName(final Context context, final String name) {
         final Matcher matcher = CLOCK_NAME.matcher(name.trim());
         if (!matcher.matches()) return false;
-        for (final int type : FavoriteQuickLog.MEAL_NAMES) {
+        for (final int type : MealType.MEAL_NAMES) {
             if (context.getString(type).equals(matcher.group(1))) return true;
         }
         return false;

@@ -2,6 +2,7 @@ package com.eveningoutpost.dexdrip.carblookup.db;
 
 import android.content.ContentValues;
 import android.database.Cursor;
+import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
 
 import com.eveningoutpost.dexdrip.carblookup.model.PortionItemResult;
@@ -11,6 +12,7 @@ import com.eveningoutpost.dexdrip.carblookup.model.RecipeItem;
 import com.eveningoutpost.dexdrip.carblookup.model.RecipeSummary;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -24,53 +26,21 @@ public class RecipeRepository {
 
     public long saveRecipe(Recipe recipe) {
         validateRecipe(recipe);
+        addUpCarbs(recipe);
+        recipe.createdAt = System.currentTimeMillis();
+        recipe.updatedAt = recipe.createdAt;
 
-        double totalCarbs = 0.0;
-        for (RecipeItem item : recipe.items) {
-            double rawItemCarbs = item.carbsPer100g * item.itemWeightGrams / 100.0;
-            item.itemCarbsGrams = Math.round(rawItemCarbs * 10.0) / 10.0;
-            totalCarbs += rawItemCarbs;
-        }
-        recipe.totalCarbsGrams = Math.round(totalCarbs * 10.0) / 10.0;
-        recipe.carbsPerPortion = Math.round((recipe.totalCarbsGrams / recipe.portionCount) * 10.0) / 10.0;
-
-        long now = System.currentTimeMillis();
-        recipe.createdAt = now;
-        recipe.updatedAt = now;
+        ContentValues values = toValues(recipe);
+        values.put("created_at", recipe.createdAt);
+        values.put("use_count", 0);
 
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         db.beginTransaction();
         try {
-            ContentValues recipeValues = new ContentValues();
-            recipeValues.put("name", recipe.name);
-            recipeValues.put("portion_count", recipe.portionCount);
-            recipeValues.put("created_at", recipe.createdAt);
-            recipeValues.put("updated_at", recipe.updatedAt);
-            recipeValues.put("last_used_at", recipe.lastUsedAt);
-            recipeValues.put("total_carbs_grams", recipe.totalCarbsGrams);
-            recipeValues.put("carbs_per_portion", recipe.carbsPerPortion);
-            recipeValues.put("meal_time", recipe.mealTime != null ? recipe.mealTime : "any");
-            recipeValues.put("use_count", 0);
-            recipeValues.put("notes", recipe.notes);
-
-            long recipeId = db.insertOrThrow("recipes", null, recipeValues);
-            recipe.id = recipeId;
-
-            for (RecipeItem item : recipe.items) {
-                ContentValues itemValues = new ContentValues();
-                itemValues.put("recipe_id", recipeId);
-                itemValues.put("barcode", item.barcode);
-                itemValues.put("product_name", item.productName);
-                itemValues.put("brand", item.brand);
-                itemValues.put("carbs_per_100g", item.carbsPer100g);
-                itemValues.put("item_weight_grams", item.itemWeightGrams);
-                itemValues.put("item_carbs_grams", item.itemCarbsGrams);
-                itemValues.put("gi_estimate", item.giEstimate);
-                db.insertOrThrow("recipe_items", null, itemValues);
-            }
-
+            recipe.id = db.insertOrThrow("recipes", null, values);
+            insertItems(db, recipe);
             db.setTransactionSuccessful();
-            return recipeId;
+            return recipe.id;
         } finally {
             db.endTransaction();
         }
@@ -104,7 +74,24 @@ public class RecipeRepository {
 
     public void updateRecipe(Recipe recipe) {
         validateRecipe(recipe);
+        addUpCarbs(recipe);
+        recipe.updatedAt = System.currentTimeMillis();
 
+        String[] id = {String.valueOf(recipe.id)};
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        db.beginTransaction();
+        try {
+            db.update("recipes", toValues(recipe), "id = ?", id);
+            db.delete("recipe_items", "recipe_id = ?", id);
+            insertItems(db, recipe);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    /** Only the total is rounded, not what goes into it. */
+    private static void addUpCarbs(Recipe recipe) {
         double totalCarbs = 0.0;
         for (RecipeItem item : recipe.items) {
             double rawItemCarbs = item.carbsPer100g * item.itemWeightGrams / 100.0;
@@ -113,40 +100,33 @@ public class RecipeRepository {
         }
         recipe.totalCarbsGrams = Math.round(totalCarbs * 10.0) / 10.0;
         recipe.carbsPerPortion = Math.round((recipe.totalCarbsGrams / recipe.portionCount) * 10.0) / 10.0;
-        recipe.updatedAt = System.currentTimeMillis();
+    }
 
-        SQLiteDatabase db = dbHelper.getWritableDatabase();
-        db.beginTransaction();
-        try {
-            ContentValues recipeValues = new ContentValues();
-            recipeValues.put("name", recipe.name);
-            recipeValues.put("portion_count", recipe.portionCount);
-            recipeValues.put("updated_at", recipe.updatedAt);
-            recipeValues.put("last_used_at", recipe.lastUsedAt);
-            recipeValues.put("total_carbs_grams", recipe.totalCarbsGrams);
-            recipeValues.put("carbs_per_portion", recipe.carbsPerPortion);
-            recipeValues.put("meal_time", recipe.mealTime != null ? recipe.mealTime : "any");
-            recipeValues.put("notes", recipe.notes);
+    private static ContentValues toValues(Recipe recipe) {
+        ContentValues values = new ContentValues();
+        values.put("name", recipe.name);
+        values.put("portion_count", recipe.portionCount);
+        values.put("updated_at", recipe.updatedAt);
+        values.put("last_used_at", recipe.lastUsedAt);
+        values.put("total_carbs_grams", recipe.totalCarbsGrams);
+        values.put("carbs_per_portion", recipe.carbsPerPortion);
+        values.put("meal_time", recipe.mealTime != null ? recipe.mealTime : "any");
+        values.put("notes", recipe.notes);
+        return values;
+    }
 
-            db.update("recipes", recipeValues, "id = ?", new String[]{String.valueOf(recipe.id)});
-            db.delete("recipe_items", "recipe_id = ?", new String[]{String.valueOf(recipe.id)});
-
-            for (RecipeItem item : recipe.items) {
-                ContentValues itemValues = new ContentValues();
-                itemValues.put("recipe_id", recipe.id);
-                itemValues.put("barcode", item.barcode);
-                itemValues.put("product_name", item.productName);
-                itemValues.put("brand", item.brand);
-                itemValues.put("carbs_per_100g", item.carbsPer100g);
-                itemValues.put("item_weight_grams", item.itemWeightGrams);
-                itemValues.put("item_carbs_grams", item.itemCarbsGrams);
-                itemValues.put("gi_estimate", item.giEstimate);
-                db.insertOrThrow("recipe_items", null, itemValues);
-            }
-
-            db.setTransactionSuccessful();
-        } finally {
-            db.endTransaction();
+    private static void insertItems(SQLiteDatabase db, Recipe recipe) {
+        for (RecipeItem item : recipe.items) {
+            ContentValues values = new ContentValues();
+            values.put("recipe_id", recipe.id);
+            values.put("barcode", item.barcode);
+            values.put("product_name", item.productName);
+            values.put("brand", item.brand);
+            values.put("carbs_per_100g", item.carbsPer100g);
+            values.put("item_weight_grams", item.itemWeightGrams);
+            values.put("item_carbs_grams", item.itemCarbsGrams);
+            values.put("gi_estimate", item.giEstimate);
+            db.insertOrThrow("recipe_items", null, values);
         }
     }
 
@@ -155,47 +135,7 @@ public class RecipeRepository {
     }
 
     public List<RecipeSummary> getAllRecipes(String sortOrder, String mealTimeFilter) {
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
-        List<RecipeSummary> summaries = new ArrayList<>();
-
-        String orderBy;
-        switch (sortOrder != null ? sortOrder : "name") {
-            case "recent": orderBy = "r.last_used_at DESC"; break;
-            case "most_used": orderBy = "r.use_count DESC"; break;
-            default: orderBy = "r.name ASC"; break;
-        }
-
-        String whereClause = "";
-        String[] args = null;
-        if (mealTimeFilter != null && !mealTimeFilter.equals("any")) {
-            whereClause = "WHERE r.meal_time = ? OR r.meal_time = 'any' ";
-            args = new String[]{mealTimeFilter};
-        }
-
-        String sql = "SELECT r.id, r.name, r.portion_count, r.carbs_per_portion, r.total_carbs_grams, "
-                + "r.last_used_at, r.meal_time, r.use_count, COUNT(i.id) as item_count "
-                + "FROM recipes r LEFT JOIN recipe_items i ON r.id = i.recipe_id "
-                + whereClause
-                + "GROUP BY r.id ORDER BY " + orderBy;
-
-        Cursor cursor = db.rawQuery(sql, args);
-        if (cursor != null) {
-            while (cursor.moveToNext()) {
-                RecipeSummary summary = new RecipeSummary();
-                summary.id = cursor.getLong(cursor.getColumnIndexOrThrow("id"));
-                summary.name = cursor.getString(cursor.getColumnIndexOrThrow("name"));
-                summary.portionCount = cursor.getDouble(cursor.getColumnIndexOrThrow("portion_count"));
-                summary.carbsPerPortion = cursor.getDouble(cursor.getColumnIndexOrThrow("carbs_per_portion"));
-                summary.totalCarbsGrams = cursor.getDouble(cursor.getColumnIndexOrThrow("total_carbs_grams"));
-                summary.lastUsedAt = cursor.getLong(cursor.getColumnIndexOrThrow("last_used_at"));
-                summary.itemCount = cursor.getInt(cursor.getColumnIndexOrThrow("item_count"));
-                summary.mealTime = cursor.getString(cursor.getColumnIndexOrThrow("meal_time"));
-                summary.useCount = cursor.getInt(cursor.getColumnIndexOrThrow("use_count"));
-                summaries.add(summary);
-            }
-            cursor.close();
-        }
-        return summaries;
+        return findRecipes("1", new ArrayList<>(), sortOrder, mealTimeFilter);
     }
 
     public List<RecipeSummary> searchRecipes(String query) {
@@ -203,36 +143,32 @@ public class RecipeRepository {
     }
 
     public List<RecipeSummary> searchRecipes(String query, String sortOrder, String mealTimeFilter) {
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
-        List<RecipeSummary> summaries = new ArrayList<>();
         // Escape LIKE wildcards so searching for literal values such as "100%" or "Low_Carb"
         // does not accidentally broaden the result set.
         String like = "%" + query.replace("%", "\\%").replace("_", "\\_") + "%";
         // Keep ingredient matching in EXISTS so the outer LEFT JOIN still counts every
         // item in the recipe, not only the ingredient rows that matched the search term.
-        StringBuilder sql = new StringBuilder(
-                "SELECT r.id, r.name, r.portion_count, r.carbs_per_portion, r.total_carbs_grams, "
-                        + "r.last_used_at, r.meal_time, r.use_count, COUNT(i.id) as item_count "
-                        + "FROM recipes r LEFT JOIN recipe_items i ON r.id = i.recipe_id "
-                + "WHERE (r.name LIKE ? ESCAPE '\\' "
+        String matches = "(r.name LIKE ? ESCAPE '\\' "
                 + "OR COALESCE(r.notes, '') LIKE ? ESCAPE '\\' "
                 + "OR EXISTS (SELECT 1 FROM recipe_items si WHERE si.recipe_id = r.id "
                 + "AND (COALESCE(si.product_name, '') LIKE ? ESCAPE '\\' "
                 + "OR COALESCE(si.brand, '') LIKE ? ESCAPE '\\' "
-                + "OR COALESCE(si.barcode, '') LIKE ? ESCAPE '\\'))) ");
-        List<String> args = new ArrayList<>();
-        args.add(like);
-        args.add(like);
-        args.add(like);
-        args.add(like);
-        args.add(like);
+                + "OR COALESCE(si.barcode, '') LIKE ? ESCAPE '\\')))";
+        return findRecipes(matches, new ArrayList<>(Collections.nCopies(5, like)), sortOrder, mealTimeFilter);
+    }
+
+    private List<RecipeSummary> findRecipes(String where, List<String> args, String sortOrder, String mealTimeFilter) {
+        String ofType = "";
         if (mealTimeFilter != null && !mealTimeFilter.equals("any")) {
-            sql.append("AND (r.meal_time = ? OR r.meal_time = 'any') ");
+            ofType = " AND (r.meal_time = ? OR r.meal_time = 'any')";
             args.add(mealTimeFilter);
         }
-        sql.append("GROUP BY r.id ORDER BY ").append(buildSortOrder(sortOrder));
-        Cursor cursor = db.rawQuery(sql.toString(), args.toArray(new String[0]));
-        if (cursor != null) {
+        String sql = "SELECT r.id, r.name, r.portion_count, r.carbs_per_portion, r.total_carbs_grams, "
+                + "r.last_used_at, r.meal_time, r.use_count, COUNT(i.id) as item_count "
+                + "FROM recipes r LEFT JOIN recipe_items i ON r.id = i.recipe_id "
+                + "WHERE " + where + ofType + " GROUP BY r.id ORDER BY " + buildSortOrder(sortOrder);
+        List<RecipeSummary> summaries = new ArrayList<>();
+        try (Cursor cursor = dbHelper.getReadableDatabase().rawQuery(sql, args.toArray(new String[0]))) {
             while (cursor.moveToNext()) {
                 RecipeSummary summary = new RecipeSummary();
                 summary.id = cursor.getLong(cursor.getColumnIndexOrThrow("id"));
@@ -246,7 +182,6 @@ public class RecipeRepository {
                 summary.useCount = cursor.getInt(cursor.getColumnIndexOrThrow("use_count"));
                 summaries.add(summary);
             }
-            cursor.close();
         }
         return summaries;
     }
@@ -304,42 +239,8 @@ public class RecipeRepository {
         }
     }
 
-    public int getOrphanItemCount() {
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
-        Cursor cursor = db.rawQuery(
-                "SELECT COUNT(*) FROM recipe_items WHERE recipe_id NOT IN (SELECT id FROM recipes)", null);
-        int count = 0;
-        if (cursor != null) {
-            if (cursor.moveToFirst()) {
-                count = cursor.getInt(0);
-            }
-            cursor.close();
-        }
-        return count;
-    }
-
     public int getRecipeCount() {
-        SQLiteDatabase db = dbHelper.getReadableDatabase();
-        Cursor cursor = db.rawQuery("SELECT COUNT(*) FROM recipes", null);
-        int count = 0;
-        if (cursor != null) {
-            if (cursor.moveToFirst()) {
-                count = cursor.getInt(0);
-            }
-            cursor.close();
-        }
-        return count;
-    }
-
-    public double getCarbsForPortions(long recipeId, double numberOfPortions) {
-        if (numberOfPortions <= 0) {
-            throw new IllegalArgumentException("Number of portions must be greater than 0");
-        }
-        Recipe recipe = getRecipeById(recipeId);
-        if (recipe == null) {
-            return 0.0;
-        }
-        return Math.round((recipe.totalCarbsGrams * (numberOfPortions / recipe.portionCount)) * 10.0) / 10.0;
+        return (int) DatabaseUtils.queryNumEntries(dbHelper.getReadableDatabase(), "recipes");
     }
 
     public PortionResult getCarbsBreakdownForPortions(long recipeId, double numberOfPortions) {
@@ -355,10 +256,8 @@ public class RecipeRepository {
             return result;
         }
 
-        result.setRecipeId(recipeId);
         result.setRecipeName(recipe.name);
         result.setNumberOfPortions(numberOfPortions);
-        result.setCarbsPerSinglePortion(recipe.carbsPerPortion);
 
         double factor = numberOfPortions / recipe.portionCount;
         double totalCarbsGrams = 0.0;

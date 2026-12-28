@@ -40,24 +40,6 @@ class MealLogService {
         return totalCarbs > LARGE_MEAL_CARBS_G;
     }
 
-    MealSummary logMeal(String mealName, double totalCarbs, List<MealItem> items) {
-        long timestamp = System.currentTimeMillis();
-        MealSummary meal = buildMeal(mealName, totalCarbs, timestamp, items, null, null);
-        return saveLoggedMeal(totalCarbs, timestamp, meal);
-    }
-
-    MealSummary logMeal(String mealName, double totalCarbs, List<MealItem> items, String notes) {
-        long timestamp = System.currentTimeMillis();
-        MealSummary meal = buildMeal(mealName, totalCarbs, timestamp, items, notes, null);
-        return saveLoggedMeal(totalCarbs, timestamp, meal);
-    }
-
-    MealSummary logMeal(String mealName, double totalCarbs, List<MealItem> items, String notes, String mealTime) {
-        long timestamp = System.currentTimeMillis();
-        MealSummary meal = buildMeal(mealName, totalCarbs, timestamp, items, notes, mealTime);
-        return saveLoggedMeal(totalCarbs, timestamp, meal);
-    }
-
     MealSummary logMeal(String mealName, double totalCarbs, List<MealItem> items, String notes,
             String mealTime, long timestamp) {
         return logMeal(mealName, null, totalCarbs, items, notes, mealTime, timestamp);
@@ -97,10 +79,6 @@ class MealLogService {
         return Treatments.create(0, dose.totalUnits(), dose.injections(), timestamp, UUID.randomUUID().toString());
     }
 
-    private MealSummary saveLoggedMeal(double totalCarbs, long timestamp, MealSummary meal) {
-        return saveLoggedMeal(totalCarbs, timestamp, meal, meal.name);
-    }
-
     /** Returns null, saving nothing, when the carbs could not be logged as a treatment. */
     private MealSummary saveLoggedMeal(double totalCarbs, long timestamp, MealSummary meal, String nameInNote) {
         if (isTooLarge(totalCarbs) || Double.isNaN(totalCarbs)) {
@@ -118,20 +96,12 @@ class MealLogService {
         return meal;
     }
 
-    MealSummary buildMeal(String mealName, double totalCarbs, long timestamp, List<MealItem> items) {
-        return buildMeal(mealName, totalCarbs, timestamp, items, null, null);
-    }
-
-    MealSummary buildMeal(String mealName, double totalCarbs, long timestamp, List<MealItem> items, String notes) {
-        return buildMeal(mealName, totalCarbs, timestamp, items, notes, null);
-    }
-
     MealSummary buildMeal(String mealName, double totalCarbs, long timestamp, List<MealItem> items,
             String notes, String mealTime) {
         MealSummary meal = new MealSummary(mealName, totalCarbs);
         meal.savedAt = timestamp;
         meal.notes = notes;
-        meal.mealTime = mealTime == null || mealTime.trim().isEmpty() ? "any" : mealTime;
+        meal.mealTime = mealTime == null || mealTime.trim().isEmpty() ? MealType.ANY : mealTime;
         meal.items.addAll(mealItemFactory.copyMealItems(items));
         meal.itemCount = meal.items.size();
         return meal;

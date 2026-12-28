@@ -18,6 +18,7 @@ import com.eveningoutpost.dexdrip.utilitymodels.GlucoseLine;
 import com.eveningoutpost.dexdrip.utilitymodels.Notifications;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.xdrip;
+import com.eveningoutpost.dexdrip.utilitymodels.Unitized;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -347,21 +348,17 @@ public class LockScreenChart {
         return Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color));
     }
 
-    static boolean isMgdl() {
-        return Pref.getString("units", "mgdl").equals("mgdl");
-    }
-
     /** Low threshold in mg/dL (the preference is stored in the user's units). */
     static double lowMgdl() {
-        return toMgdl(JoH.tolerantParseDouble(Pref.getString("lowValue", isMgdl() ? "70" : "3.9"), isMgdl() ? 70 : 3.9));
+        return toMgdl(JoH.tolerantParseDouble(Pref.getString("lowValue", Unitized.usingMgDl() ? "70" : "3.9"), Unitized.usingMgDl() ? 70 : 3.9));
     }
 
     /** High threshold in mg/dL (the preference is stored in the user's units). */
     static double highMgdl() {
-        return toMgdl(JoH.tolerantParseDouble(Pref.getString("highValue", isMgdl() ? "170" : "9.4"), isMgdl() ? 170 : 9.4));
+        return toMgdl(JoH.tolerantParseDouble(Pref.getString("highValue", Unitized.usingMgDl() ? "170" : "9.4"), Unitized.usingMgDl() ? 170 : 9.4));
     }
 
     private static double toMgdl(final double value) {
-        return isMgdl() ? value : value * Constants.MMOLL_TO_MGDL;
+        return Unitized.usingMgDl() ? value : value * Constants.MMOLL_TO_MGDL;
     }
 }

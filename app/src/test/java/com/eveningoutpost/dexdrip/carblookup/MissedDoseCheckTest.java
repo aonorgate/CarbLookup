@@ -186,8 +186,8 @@ public class MissedDoseCheckTest extends RobolectricTestWithConfig {
         assertThat(isWaiting()).isTrue();
         PersistentStore.setString(MissedDoseCheck.STORE_PENDING, "");
         // the recipe page, which gives no meal type
-        service.logMeal("Recipe", 20, new ArrayList<>());
-        final int byClock = FavoriteQuickLog.mealTimeIndexForHour(Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
+        service.logMeal("Recipe", 20, new ArrayList<>(), null, "any", System.currentTimeMillis());
+        final int byClock = MealType.indexForHour(Calendar.getInstance().get(Calendar.HOUR_OF_DAY));
         assertThat(isWaiting()).isEqualTo(byClock != 4);
     }
 

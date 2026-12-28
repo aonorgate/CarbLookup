@@ -9,6 +9,7 @@ import com.eveningoutpost.dexdrip.models.BgReading;
 import com.eveningoutpost.dexdrip.models.Treatments;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.Unitized;
+import com.eveningoutpost.dexdrip.insulin.reminder.ReminderDoseLogger;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -71,7 +72,7 @@ final class SimilarMeal {
             if (result != null) return result;
             unusable.add(meal.id);
         }
-        if (mealTime == null || mealTime.equals(FavoriteQuickLog.MEAL_KEYS[0])) return null;
+        if (mealTime == null || mealTime.equals(MealType.ANY)) return null;
         for (final MealSummary meal : candidates) {
             if (unusable.contains(meal.id) || !mealTime.equals(meal.mealTime)) continue;
             final SimilarMeal result = outcome(meal);
@@ -171,9 +172,9 @@ final class SimilarMeal {
         // a weekday is only clear within the last week
         final String pattern = now - meal.savedAt < 6 * Constants.DAY_IN_MS ? "EEE" : "d MMM";
         final StringBuilder text = new StringBuilder(context.getString(R.string.carblookup_last_time_format,
-                context.getString(FavoriteQuickLog.mealName(meal.mealTime)).toLowerCase(Locale.getDefault()),
+                context.getString(MealType.mealName(meal.mealTime)).toLowerCase(Locale.getDefault()),
                 new SimpleDateFormat(pattern, Locale.getDefault()).format(new Date(meal.savedAt)),
-                FavoriteQuickLog.number(Math.round(meal.totalCarbs)), RapidDoses.formatUnits(units),
+                FavoriteQuickLog.number(Math.round(meal.totalCarbs)), ReminderDoseLogger.formatUnits(units),
                 Unitized.unitized_string_static(start), Unitized.unitized_string_static(peak),
                 Unitized.unitized_string_static(end)));
         if (extraDoseLater) text.append(". ").append(context.getString(R.string.carblookup_last_time_extra_dose));

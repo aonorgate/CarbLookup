@@ -11,11 +11,11 @@ public class FavoriteQuickLogTest {
 
     @Test
     public void mealTime_followsTheTimeOfDay() {
-        assertThat(FavoriteQuickLog.MEAL_KEYS[FavoriteQuickLog.mealTimeIndexForHour(7)]).isEqualTo("breakfast");
-        assertThat(FavoriteQuickLog.MEAL_KEYS[FavoriteQuickLog.mealTimeIndexForHour(12)]).isEqualTo("lunch");
-        assertThat(FavoriteQuickLog.MEAL_KEYS[FavoriteQuickLog.mealTimeIndexForHour(18)]).isEqualTo("dinner");
-        assertThat(FavoriteQuickLog.MEAL_KEYS[FavoriteQuickLog.mealTimeIndexForHour(15)]).isEqualTo("snack");
-        assertThat(FavoriteQuickLog.MEAL_KEYS[FavoriteQuickLog.mealTimeIndexForHour(23)]).isEqualTo("snack");
+        assertThat(MealType.KEYS[MealType.indexForHour(7)]).isEqualTo("breakfast");
+        assertThat(MealType.KEYS[MealType.indexForHour(12)]).isEqualTo("lunch");
+        assertThat(MealType.KEYS[MealType.indexForHour(18)]).isEqualTo("dinner");
+        assertThat(MealType.KEYS[MealType.indexForHour(15)]).isEqualTo("snack");
+        assertThat(MealType.KEYS[MealType.indexForHour(23)]).isEqualTo("snack");
     }
 
     @Test

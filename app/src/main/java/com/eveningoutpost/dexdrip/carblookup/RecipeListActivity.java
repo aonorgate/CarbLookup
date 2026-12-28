@@ -3,8 +3,6 @@ package com.eveningoutpost.dexdrip.carblookup;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.EditText;
@@ -84,11 +82,7 @@ public class RecipeListActivity extends AppCompatActivity {
         sortSpinner.setOnItemSelectedListener(refreshListener);
         mealTimeSpinner.setOnItemSelectedListener(refreshListener);
 
-        searchEditText.addTextChangedListener(new TextWatcher() {
-            @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
-            @Override public void onTextChanged(CharSequence s, int st, int b, int c) { loadRecipes(); }
-            @Override public void afterTextChanged(Editable s) {}
-        });
+        TextChange.listen(searchEditText, this::loadRecipes);
 
         boolean pickMode = getIntent().getBooleanExtra(EXTRA_PICK_MODE, false);
 
@@ -131,7 +125,7 @@ public class RecipeListActivity extends AppCompatActivity {
     private void loadRecipes() {
         String query = searchEditText.getText().toString().trim();
         String sortKey = SORT_KEYS[sortSpinner.getSelectedItemPosition()];
-        String mealKey = FavoriteQuickLog.MEAL_KEYS[mealTimeSpinner.getSelectedItemPosition()];
+        String mealKey = MealType.KEYS[mealTimeSpinner.getSelectedItemPosition()];
 
         List<RecipeSummary> results;
         if (!query.isEmpty()) {
@@ -141,7 +135,7 @@ public class RecipeListActivity extends AppCompatActivity {
         }
 
         displayedRows.clear();
-        displayedRows.addAll(mealKey.equals("any") ? results : grouped(results, mealKey, !query.isEmpty()));
+        displayedRows.addAll(mealKey.equals(MealType.ANY) ? results : grouped(results, mealKey, !query.isEmpty()));
         adapter.notifyDataSetChanged();
 
         if (results.isEmpty() && !query.isEmpty()) {
@@ -221,15 +215,6 @@ public class RecipeListActivity extends AppCompatActivity {
     }
 
     private void confirmDelete(RecipeSummary recipe) {
-        new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.carblookup_delete_recipe_title))
-                .setMessage(getString(R.string.carblookup_delete_recipe_message, recipe.name))
-                .setPositiveButton(getString(R.string.carblookup_context_delete), (d, w) -> {
-                    repo.deleteRecipe(recipe.id);
-                    loadRecipes();
-                    Toast.makeText(this, R.string.carblookup_recipe_deleted, Toast.LENGTH_SHORT).show();
-                })
-                .setNegativeButton(getString(R.string.carblookup_cancel), null)
-                .show();
+        RecipeDetailActivity.askToDelete(this, repo, recipe.id, recipe.name, this::loadRecipes);
     }
 }

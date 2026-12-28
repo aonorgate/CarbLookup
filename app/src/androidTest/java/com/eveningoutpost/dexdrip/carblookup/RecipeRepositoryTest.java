@@ -133,7 +133,7 @@ public class RecipeRepositoryTest {
 
         assertNotNull("Retrieved recipe should not be null", retrieved);
         assertEquals("Name should match",         original.name, retrieved.name);
-        assertEquals("Portion count should match", original.portionCount, retrieved.portionCount);
+        assertEquals("Portion count should match", original.portionCount, retrieved.portionCount, DELTA);
         assertEquals("Item count should match",    original.items.size(), retrieved.items.size());
     }
 
@@ -391,7 +391,8 @@ public class RecipeRepositoryTest {
         repository.deleteRecipe(id);
 
         // Directly query orphaned items — there should be none
-        int orphanCount = repository.getOrphanItemCount(); // helper method for testing
+        long orphanCount = android.database.DatabaseUtils.longForQuery(db.getReadableDatabase(),
+                "SELECT COUNT(*) FROM recipe_items WHERE recipe_id NOT IN (SELECT id FROM recipes)", null);
         assertEquals("No orphan items should remain after cascade delete", 0, orphanCount);
     }
 

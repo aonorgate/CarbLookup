@@ -4,7 +4,6 @@ import com.eveningoutpost.dexdrip.insulin.InsulinManager;
 import com.eveningoutpost.dexdrip.models.InsulinInjection;
 import com.eveningoutpost.dexdrip.models.Treatments;
 
-import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -80,7 +79,4 @@ final class RapidDoses {
         return units;
     }
 
-    static String formatUnits(final double units) {
-        return new DecimalFormat("0.##").format(units);
-    }
 }

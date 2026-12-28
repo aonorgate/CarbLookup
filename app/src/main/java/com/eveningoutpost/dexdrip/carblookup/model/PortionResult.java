@@ -3,25 +3,15 @@ package com.eveningoutpost.dexdrip.carblookup.model;
 import java.util.List;
 
 public class PortionResult {
-    private long recipeId;
     private String recipeName;
     private double numberOfPortions;
     private double totalCarbsGrams;
-    private double carbsPerSinglePortion;
     private List<PortionItemResult> items;
     private boolean recipeFound;
     private double totalGlEstimate;
     private boolean glIsPartial;
 
     // Getters and Setters
-    public long getRecipeId() {
-        return recipeId;
-    }
-
-    public void setRecipeId(long recipeId) {
-        this.recipeId = recipeId;
-    }
-
     public String getRecipeName() {
         return recipeName;
     }
@@ -44,14 +34,6 @@ public class PortionResult {
 
     public void setTotalCarbsGrams(double totalCarbsGrams) {
         this.totalCarbsGrams = totalCarbsGrams;
-    }
-
-    public double getCarbsPerSinglePortion() {
-        return carbsPerSinglePortion;
-    }
-
-    public void setCarbsPerSinglePortion(double carbsPerSinglePortion) {
-        this.carbsPerSinglePortion = carbsPerSinglePortion;
     }
 
     public List<PortionItemResult> getItems() {

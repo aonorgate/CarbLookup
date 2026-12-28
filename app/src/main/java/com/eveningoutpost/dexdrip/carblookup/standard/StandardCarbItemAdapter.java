@@ -11,6 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.eveningoutpost.dexdrip.R;
+import com.eveningoutpost.dexdrip.carblookup.utils.DecimalInput;
 
 import java.util.List;
 
@@ -53,14 +54,7 @@ public class StandardCarbItemAdapter extends ArrayAdapter<StandardCarbItem> {
 
     /** Its spaces don't break, so a size stays on one line. */
     private String portion(int label, StandardCarbItem item, double grams) {
-        return getContext().getString(label, formatAmount(item.displayAmountForGrams(grams)), item.portionUnit)
+        return getContext().getString(label, DecimalInput.format(item.displayAmountForGrams(grams)), item.portionUnit)
                 .replace(' ', '\u00a0');
-    }
-
-    private String formatAmount(double value) {
-        if (Math.abs(value - Math.rint(value)) < 0.000001) {
-            return String.format(java.util.Locale.US, "%.0f", value);
-        }
-        return String.format(java.util.Locale.US, "%.1f", value);
     }
 }

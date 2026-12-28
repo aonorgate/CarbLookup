@@ -89,7 +89,7 @@ public class MealDetailActivity extends AppCompatActivity {
     }
 
     private void showDetails() {
-        String when = getString(FavoriteQuickLog.mealName(meal.mealTime)) + ", "
+        String when = getString(MealType.mealName(meal.mealTime)) + ", "
                 + DateFormat.getDateInstance(DateFormat.MEDIUM).format(meal.savedAt) + " " + ClockTime.format(meal.savedAt);
         carbsView.setText(when + "\n" + String.format(Locale.getDefault(),
                 getString(R.string.carblookup_meal_detail_carbs_items_format),

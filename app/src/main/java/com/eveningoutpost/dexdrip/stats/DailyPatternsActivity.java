@@ -12,6 +12,7 @@ import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.utils.ActivityWithMenu;
+import com.eveningoutpost.dexdrip.utilitymodels.Unitized;
 
 import java.util.List;
 import java.util.Locale;
@@ -91,7 +92,7 @@ public class DailyPatternsActivity extends ActivityWithMenu {
     }
 
     private static String glucose(final double mgdl) {
-        return DailyPatternView.isMgdl() ? JoH.qs(mgdl, 0) : String.format(Locale.getDefault(), "%.1f", mgdl * Constants.MGDL_TO_MMOLL);
+        return Unitized.usingMgDl() ? JoH.qs(mgdl, 0) : String.format(Locale.getDefault(), "%.1f", mgdl * Constants.MGDL_TO_MMOLL);
     }
 
     /** A few lows must not be rounded away to none. */

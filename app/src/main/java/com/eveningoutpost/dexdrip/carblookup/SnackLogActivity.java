@@ -1,13 +1,9 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Rect;
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
-import android.text.TextUtils;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -40,7 +36,7 @@ import java.util.List;
  */
 public class SnackLogActivity extends AppCompatActivity {
 
-    private static final String SNACK = "snack";
+    private static final String SNACK = MealType.SNACK;
     private static final String STATE_CHOSEN = "snack_chosen";
     private static final String STATE_INSULINS = "snack_insulins";
     private static final String STATE_UNITS = "snack_units";
@@ -102,7 +98,7 @@ public class SnackLogActivity extends AppCompatActivity {
         findViewById(R.id.snackCancelButton).setOnClickListener(v -> finishAndRemoveTask());
         insulinButton.setOnClickListener(v -> onInsulinButton());
         logButton.setOnClickListener(v -> confirmAndLog());
-        onTextChanged(carbsEditText, this::showTotal);
+        TextChange.listen(carbsEditText, this::showTotal);
 
         if (savedInstanceState != null) {
             final Chosen[] saved = new Gson().fromJson(savedInstanceState.getString(STATE_CHOSEN), Chosen[].class);
@@ -232,7 +228,7 @@ public class SnackLogActivity extends AppCompatActivity {
             row.findViewById(R.id.portionNumberEditText).setSaveEnabled(false);
             new PortionCount(row.findViewById(R.id.portionCountRow), amount).showSize(item.portionSizeGrams);
         }
-        onTextChanged(amount, () -> {
+        TextChange.listen(amount, () -> {
             final String text = amount.getText().toString();
             if (byPortion) {
                 final double grams = FavoriteQuickLog.parseGrams(text);
@@ -305,15 +301,10 @@ public class SnackLogActivity extends AppCompatActivity {
             openDosePopup();
             return;
         }
-        new AlertDialog.Builder(this)
-                .setTitle(dose.describe())
-                .setPositiveButton(R.string.carblookup_dose_change, (dialog, which) -> openDosePopup())
-                .setNegativeButton(R.string.carblookup_dose_remove, (dialog, which) -> {
-                    dose = null;
-                    showDose();
-                })
-                .setNeutralButton(R.string.carblookup_cancel, null)
-                .show();
+        MealLogging.askAboutDose(this, dose, null, this::openDosePopup, () -> {
+            dose = null;
+            showDose();
+        });
     }
 
     private void openDosePopup() {
@@ -390,73 +381,25 @@ public class SnackLogActivity extends AppCompatActivity {
     private void confirmAndLog() {
         final double total = totalCarbs();
         if (total == INVALID) return;
-        if (MealLogService.isTooLarge(total)) {
-            Toast.makeText(this, getString(R.string.carblookup_meal_too_large, MealLogService.MAX_MEAL_CARBS_G),
-                    Toast.LENGTH_LONG).show();
-            return;
-        }
-        final List<String> questions = new ArrayList<>();
-        if (time.isYesterday()) {
-            questions.add(getString(R.string.carblookup_confirm_log_yesterday, ClockTime.format(time.timestamp())));
-        }
-        if (MealLogService.isLarge(total)) {
-            questions.add(getString(R.string.carblookup_confirm_large_meal, MealLogService.LARGE_MEAL_CARBS_G));
-        }
-        if (questions.isEmpty()) {
-            log(total);
-            return;
-        }
-        new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.carblookup_log_question_format, MealLogService.describe(this, total, dose)))
-                .setMessage(TextUtils.join("\n\n", questions))
-                .setPositiveButton(R.string.carblookup_log, (dialog, which) -> log(total))
-                .setNegativeButton(R.string.carblookup_cancel, null)
-                .show();
+        MealLogging.confirm(this, total, dose, time.isYesterday() ? ClockTime.format(time.timestamp()) : null, () -> log(total));
     }
 
     private void log(final double total) {
         if (logged) return;
         final long timestamp = time.timestamp();
-        if (dose != null && timestamp + MealLogService.DOSE_OFFSET_MS
-                > System.currentTimeMillis() + ClockTime.MAX_FUTURE_MS) {
-            Toast.makeText(this, R.string.carblookup_dose_time_ahead, Toast.LENGTH_LONG).show();
-            return;
-        }
+        if (MealLogging.doseTooFarAhead(this, dose, timestamp, System.currentTimeMillis())) return;
         logged = true; // a second tap must not log it twice
         final MealLogService service = new MealLogService(mealRepository);
         final MealSummary meal = service.logMeal(MealTitle.clockName(this, SNACK, timestamp), total, items(), null,
                 SNACK, timestamp);
         if (meal == null) {
             logged = false;
-            Toast.makeText(this, R.string.carblookup_meal_not_logged, Toast.LENGTH_LONG).show();
+            MealLogging.sayNotLogged(this);
             return;
         }
-        String done = getString(R.string.carblookup_quick_log_done_format, MealTitle.of(this, meal), FavoriteQuickLog.number(total));
-        String doseUuid = null;
-        if (dose != null) {
-            doseUuid = service.logDose(dose, timestamp);
-            done = doseUuid != null ? done + " + " + dose.describe()
-                    : getString(R.string.carblookup_dose_log_failed, dose.describe());
-        }
-        UndoLogged.offer(meal, doseUuid, MealLogService.describe(this, total, doseUuid != null ? dose : null), timestamp);
+        final String done = MealLogging.finish(this, service, meal, total, dose, timestamp,
+                getString(R.string.carblookup_quick_log_done_format, MealTitle.of(this, meal), FavoriteQuickLog.number(total)));
         Toast.makeText(getApplicationContext(), done, Toast.LENGTH_LONG).show();
         finishAndRemoveTask(); // back to the app that was open
-    }
-
-    private static void onTextChanged(final EditText view, final Runnable action) {
-        view.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(final CharSequence s, final int start, final int count, final int after) {
-            }
-
-            @Override
-            public void onTextChanged(final CharSequence s, final int start, final int before, final int count) {
-            }
-
-            @Override
-            public void afterTextChanged(final Editable s) {
-                action.run();
-            }
-        });
     }
 }
