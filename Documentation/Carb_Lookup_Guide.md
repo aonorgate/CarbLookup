@@ -207,10 +207,12 @@ The food database setting also decides which Common Foods names and portions you
 
 **Clinic report** in xDrip's side menu makes a two-page A4 PDF of up to 90 days for your diabetes team. If there are fewer days than that, it uses what there is and says so.
 
-- **Page 1:** average glucose, estimated HbA1c, time in range, how the start of the period compares with the end, and a typical day. Each line of the comparison has a green tick (better, or steady and at the usual goal), an amber dash (little change) or a red triangle (worse).
+- **Page 1:** average glucose, estimated HbA1c, time in range, how the start of the period compares with the end, and a typical day. Each row of the time in range table is marked against its usual goal: a green tick (met), an amber dash (just missed) or a red triangle (missed). Each line of the comparison has a green tick (clearly better), an amber dash (little change) or a red triangle (clearly worse). The report says how big a change has to be to count.
 - **Page 2:** meals and ratios by mealtime, the ratios agreed with your clinic, long acting doses, daily averages, and when lows and highs happen.
 
-Your name, date of birth, NHS number and agreed ratios are optional. They are kept only on the phone, apart from xDrip's settings, so they are not in backups, exports or uploads, and nothing else in the app uses them. If you change phone, type them again.
+Your name, date of birth, patient number and agreed ratios are optional. They are kept only on the phone, apart from xDrip's settings, so they are not in backups, exports or uploads, and nothing else in the app uses them. If you change phone, type them again.
+
+The four limits that split glucose into very low, low, in range, high and very high can be changed under **Glucose ranges**. Leave a box blank for the usual limit. The report says when the limits aren't the usual ones, because the usual goals were set for those. They change only this report, not alarms or the chart.
 
 If your earlier doses weren't logged reliably, choose the day to count meals and doses from.
 

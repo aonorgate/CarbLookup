@@ -31,6 +31,7 @@ final class ClinicReportLoader {
         data.mgdlPerMmol = Constants.MMOLL_TO_MGDL;
         data.dosesFrom = details.dosesFrom;
         data.agreedCorrection = details.agreedCorrection;
+        data.limits = details.limits();
         final long since = now - (ClinicReport.DAYS + 1) * DAY; // the report itself starts at a midnight
 
         try (Cursor cursor = Cache.openDatabase().rawQuery("SELECT timestamp, calculated_value FROM BgReadings"

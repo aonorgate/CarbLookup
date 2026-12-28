@@ -16,12 +16,15 @@ import java.util.Locale;
 final class ClinicDetails {
 
     static final String FILE = "clinic_report_details"; // private to the app
+    private static final String PATIENT_NUMBER = "nhs_number"; // its first name, kept so that a saved number still loads
 
-    String name = "", birth = "", nhsNumber = "";
+    String name = "", birth = "", patientNumber = "";
     /** Grams per unit for breakfast to snack, or 0. */
     final double[] agreedRatios = new double[RatioEstimate.MEALS];
     /** mmol/L per unit, or 0. */
     double agreedCorrection;
+    /** mmol/L from very low to very high, or 0 for the usual limit. */
+    final double[] chosenLimits = new double[GlucoseLimits.COUNT];
     /** Meals and doses count from this day, or 0 for all of them. */
     long dosesFrom;
 
@@ -30,8 +33,9 @@ final class ClinicDetails {
         final ClinicDetails details = new ClinicDetails();
         details.name = saved.getString("name", "");
         details.birth = saved.getString("birth", "");
-        details.nhsNumber = saved.getString("nhs_number", "");
+        details.patientNumber = saved.getString(PATIENT_NUMBER, "");
         for (int m = 0; m < details.agreedRatios.length; m++) details.agreedRatios[m] = saved.getFloat("ratio_" + m, 0);
+        for (int i = 0; i < details.chosenLimits.length; i++) details.chosenLimits[i] = saved.getFloat("limit_" + i, 0);
         details.agreedCorrection = saved.getFloat("correction", 0);
         details.dosesFrom = saved.getLong("doses_from", usualDosesFrom);
         return details;
@@ -41,10 +45,11 @@ final class ClinicDetails {
         final SharedPreferences.Editor editor = file(context).edit()
                 .putString("name", name)
                 .putString("birth", birth)
-                .putString("nhs_number", nhsNumber)
+                .putString(PATIENT_NUMBER, patientNumber)
                 .putFloat("correction", (float) agreedCorrection)
                 .putLong("doses_from", dosesFrom);
         for (int m = 0; m < agreedRatios.length; m++) editor.putFloat("ratio_" + m, (float) agreedRatios[m]);
+        for (int i = 0; i < chosenLimits.length; i++) editor.putFloat("limit_" + i, (float) chosenLimits[i]);
         editor.apply();
     }
 
@@ -55,6 +60,11 @@ final class ClinicDetails {
     boolean hasAgreedRatio() {
         for (final double ratio : agreedRatios) if (ratio > 0) return true;
         return false;
+    }
+
+    /** Null if they are out of order. */
+    GlucoseLimits limits() {
+        return GlucoseLimits.of(chosenLimits);
     }
 
     private static SharedPreferences file(final Context context) {
@@ -77,20 +87,5 @@ final class ClinicDetails {
     static String showBirth(final String typed) {
         final LocalDate day = birthDay(typed);
         return day == null ? typed.trim() : day.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.getDefault()));
-    }
-
-    /** The ten digits, or null if they can't be an NHS number: the last one checks the others. */
-    static String nhsDigits(final String typed) {
-        final String digits = typed.replaceAll("[\\s-]", "");
-        if (!digits.matches("[0-9]{10}")) return null;
-        int sum = 0;
-        for (int i = 0; i < 9; i++) sum += (digits.charAt(i) - '0') * (10 - i);
-        return (11 - sum % 11) % 11 == digits.charAt(9) - '0' ? digits : null;
-    }
-
-    /** In the usual groups of 3, 3 and 4, or as it was typed. */
-    static String showNhsNumber(final String typed) {
-        final String digits = nhsDigits(typed);
-        return digits == null ? typed.trim() : digits.substring(0, 3) + " " + digits.substring(3, 6) + " " + digits.substring(6);
     }
 }

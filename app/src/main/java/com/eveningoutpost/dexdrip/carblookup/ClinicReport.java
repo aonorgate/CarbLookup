@@ -20,7 +20,6 @@ import java.util.TreeMap;
 final class ClinicReport {
 
     static final int DAYS = 90;
-    static final double VERY_LOW = 3.0, LOW = 3.9, HIGH = 10.0, VERY_HIGH = 13.9;
     /** Under this share of 90 days the figures are called early. */
     static final int EARLY_PERCENT = 70;
     static final int DAYS_FOR_THREE_BLOCKS = 30;
@@ -50,6 +49,7 @@ final class ClinicReport {
         /** Meals and doses before this are left out, or 0. */
         long dosesFrom;
         double agreedCorrection; // mmol/L per unit, or 0
+        GlucoseLimits limits = GlucoseLimits.USUAL;
     }
 
     static final class Carbs {
@@ -92,21 +92,33 @@ final class ClinicReport {
         }
     }
 
-    enum Progress {GOOD, SAME, WORSE}
+    /** How a line of the report is marked. */
+    enum Rag {GREEN, AMBER, RED}
 
     /** Average glucose, time in range, time high and time low. Smaller changes than these are called little change. */
     static final double[] REAL_CHANGE = {0.5, 5, 5, 1};
-    /** The usual goals, in the same order: an average or time high or low under these, and time in range of at least. */
-    static final double[] GOALS = {8.6, 70, 25, 4};
 
-    /** How a line of the comparison went, from its figures as they are printed. */
-    static Progress progress(final int line, final double first, final double last) {
+    /** Only a real change counts as better or worse, even at the usual goal. Uses the figures as they are printed. */
+    static Rag progress(final int line, final double first, final double last) {
         final boolean moreIsBetter = line == 1;
         final double from = Math.round(first * 10) / 10d, to = Math.round(last * 10) / 10d;
         final double gain = Math.round((moreIsBetter ? to - from : from - to) * 10) / 10d;
-        if (gain >= REAL_CHANGE[line]) return Progress.GOOD;
-        if (gain <= -REAL_CHANGE[line]) return Progress.WORSE;
-        return (moreIsBetter ? to >= GOALS[line] : to < GOALS[line]) ? Progress.GOOD : Progress.SAME;
+        if (gain >= REAL_CHANGE[line]) return Rag.GREEN;
+        return gain <= -REAL_CHANGE[line] ? Rag.RED : Rag.AMBER;
+    }
+
+    /** The usual goals: under these for very high, all high, all low and very low, and at least this in range. */
+    static final int VERY_HIGH_GOAL = 5, HIGH_GOAL = 25, IN_RANGE_GOAL = 70, LOW_GOAL = 4, VERY_LOW_GOAL = 1;
+
+    /** Whether a share, as it is printed, is under its goal, or misses it by less than some points. */
+    static Rag under(final int goal, final double share, final int near) {
+        final double over = Math.round(share * 10) / 10d - goal;
+        return over < 0 ? Rag.GREEN : over < near ? Rag.AMBER : Rag.RED;
+    }
+
+    static Rag atLeast(final int goal, final double share, final int near) {
+        final double missing = goal - Math.round(share * 10) / 10d;
+        return missing <= 0 ? Rag.GREEN : missing < near ? Rag.AMBER : Rag.RED;
     }
 
     static final class Mealtime {
@@ -132,6 +144,7 @@ final class ClinicReport {
         double extreme;
     }
 
+    final GlucoseLimits limits;
     long firstDay, lastDay;
     int days;
     int coveragePercent;
@@ -163,6 +176,7 @@ final class ClinicReport {
 
     private ClinicReport(final Data data) {
         calendar = Calendar.getInstance(data.zone);
+        limits = data.limits;
         final long earliest = addDays(startOfDay(data.now), 1 - DAYS);
         final List<BgReadingStats> readings = new ArrayList<>();
         for (final BgReadingStats reading : data.readings) {
@@ -195,7 +209,7 @@ final class ClinicReport {
                 break;
             }
         }
-        pattern = new DailyPattern(readings, LOW * data.mgdlPerMmol, HIGH * data.mgdlPerMmol, data.zone);
+        pattern = new DailyPattern(readings, limits.low * data.mgdlPerMmol, limits.high * data.mgdlPerMmol, data.zone);
         lows = episodes(times, mmol, false);
         highs = episodes(times, mmol, true);
         for (final Episodes part : lows) lowCount += part.count;
@@ -217,10 +231,10 @@ final class ClinicReport {
             s.readings++;
             sum += v;
             squares += v * v;
-            if (v < VERY_LOW) s.veryLow++;
-            else if (v < LOW) s.low++;
-            else if (v <= HIGH) s.inRange++;
-            else if (v <= VERY_HIGH) s.high++;
+            if (v < limits.veryLow) s.veryLow++;
+            else if (v < limits.low) s.low++;
+            else if (v <= limits.high) s.inRange++;
+            else if (v <= limits.veryHigh) s.high++;
             else s.veryHigh++;
         }
         if (s.readings == 0) return s;
@@ -249,7 +263,7 @@ final class ClinicReport {
                 addEpisode(parts, start, end, extreme, high);
                 start = 0;
             }
-            if (high ? mmol[i] > VERY_HIGH : mmol[i] < LOW) {
+            if (high ? mmol[i] > limits.veryHigh : mmol[i] < limits.low) {
                 if (start == 0) {
                     start = times[i];
                     extreme = mmol[i];
@@ -369,7 +383,7 @@ final class ClinicReport {
                 least = Math.min(least, m.grams / m.units);
                 most = Math.max(most, m.grams / m.units);
                 dosedDays.add(startOfDay(m.time));
-                startedHigh |= startOf(m.time, times, mmol) > HIGH;
+                startedHigh |= startOf(m.time, times, mmol) > limits.high;
             }
             if (row.meals > 0) row.averageCarbs = grams / row.meals;
             if (row.dosed > 0) {

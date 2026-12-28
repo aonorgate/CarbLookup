@@ -27,7 +27,9 @@ import java.util.TimeZone;
 final class ClinicReportPdf extends PdfSheet {
 
     // points: 72 to the inch
-    private static final int VERY_LOW = 0xffa11f1f, LOW = 0xffe0605a, IN = 0xff2f8f46, HIGH = 0xfff0b03a, VERY_HIGH = 0xffd9772b, WORSE = 0xffc62828;
+    private static final int VERY_LOW = 0xffa11f1f, LOW = 0xffe0605a, IN = 0xff2f8f46, HIGH = 0xfff0b03a, VERY_HIGH = 0xffd9772b, RED = 0xffc62828;
+    /** Points by which a goal is just missed: for all high and in range, and for the others. */
+    private static final int NEAR_WIDE = 5, NEAR = 1;
     private static final int MOST_BASAL_ROWS = 6;
     private static final int[] MEAL_NAMES = {R.string.carblookup_filter_breakfast, R.string.carblookup_filter_lunch,
             R.string.carblookup_filter_dinner, R.string.carblookup_filter_snack};
@@ -36,6 +38,7 @@ final class ClinicReportPdf extends PdfSheet {
 
     private final Context context;
     private final ClinicReport report;
+    private final GlucoseLimits limits;
     private final ClinicDetails details;
     private final boolean mgdl;
     private final long now;
@@ -47,6 +50,7 @@ final class ClinicReportPdf extends PdfSheet {
                     final long now, final TimeZone zone) {
         this.context = context;
         this.report = report;
+        limits = report.limits;
         this.details = details;
         this.mgdl = mgdl;
         this.now = now;
@@ -81,8 +85,8 @@ final class ClinicReportPdf extends PdfSheet {
         final float born = LEFT + 165, second = LEFT + 285, third = LEFT + 400;
         label(LEFT, text(R.string.clinic_report_name), orNotGiven(details.name), details.name.isEmpty(), born - LEFT - 10);
         label(born, text(R.string.clinic_report_birth), orNotGiven(ClinicDetails.showBirth(details.birth)), details.birth.isEmpty(), second - born - 10);
-        label(second, text(R.string.clinic_report_nhs_number), orNotGiven(ClinicDetails.showNhsNumber(details.nhsNumber)),
-                details.nhsNumber.isEmpty(), third - second - 10);
+        label(second, text(R.string.clinic_report_patient_number), orNotGiven(details.patientNumber),
+                details.patientNumber.isEmpty(), third - second - 10);
         label(third, text(R.string.clinic_pdf_produced), date(now, true), false, RIGHT - third);
         y += 34;
 
@@ -111,14 +115,26 @@ final class ClinicReportPdf extends PdfSheet {
         heading(text(R.string.clinic_pdf_time_in_range));
         bar(all, LEFT, RIGHT, 16, false);
         y += 4;
-        final float[] at = {LEFT, LEFT + 105, LEFT + 290, LEFT + 312};
+        final float[] at = {LEFT, LEFT + 105, LEFT + 290, LEFT + 327}; // the last after its icon
         final Paint.Align[] align = {Paint.Align.LEFT, Paint.Align.LEFT, Paint.Align.RIGHT, Paint.Align.LEFT};
         header(at, align, text(R.string.clinic_pdf_range), unit(), text(R.string.clinic_pdf_share), text(R.string.clinic_pdf_goal));
-        rangeRow(at, align, VERY_HIGH, R.string.clinic_pdf_very_high, text(R.string.clinic_pdf_above, limit(ClinicReport.VERY_HIGH)), all.veryHigh, text(R.string.clinic_pdf_under, "5%"));
-        rangeRow(at, align, HIGH, R.string.clinic_pdf_high, text(R.string.clinic_pdf_to, limit(ClinicReport.HIGH), limit(ClinicReport.VERY_HIGH)), all.high, "");
-        rangeRow(at, align, IN, R.string.clinic_pdf_in, text(R.string.clinic_pdf_to, limit(ClinicReport.LOW), limit(ClinicReport.HIGH)), all.inRange, text(R.string.clinic_pdf_or_more, "70%"));
-        rangeRow(at, align, LOW, R.string.clinic_pdf_low, text(R.string.clinic_pdf_to, limit(ClinicReport.VERY_LOW), mgdl ? "69" : one(3.8)), all.low, "");
-        rangeRow(at, align, VERY_LOW, R.string.clinic_pdf_very_low, text(R.string.clinic_pdf_below, limit(ClinicReport.VERY_LOW)), all.veryLow, text(R.string.clinic_pdf_under, "1%"));
+        rangeRow(at, align, VERY_HIGH, R.string.clinic_pdf_very_high, text(R.string.clinic_pdf_above, glucose(limits.veryHigh)), all.veryHigh,
+                ClinicReport.under(ClinicReport.VERY_HIGH_GOAL, all.veryHigh, NEAR), text(R.string.clinic_pdf_under, percent(ClinicReport.VERY_HIGH_GOAL)));
+        rangeRow(at, align, HIGH, R.string.clinic_pdf_high, text(R.string.clinic_pdf_to, glucose(limits.high), glucose(limits.veryHigh)), all.high,
+                ClinicReport.under(ClinicReport.HIGH_GOAL, all.allHigh(), NEAR_WIDE), text(R.string.clinic_pdf_under_high, percent(ClinicReport.HIGH_GOAL), one(all.allHigh())));
+        rangeRow(at, align, IN, R.string.clinic_pdf_in, text(R.string.clinic_pdf_to, glucose(limits.low), glucose(limits.high)), all.inRange,
+                ClinicReport.atLeast(ClinicReport.IN_RANGE_GOAL, all.inRange, NEAR_WIDE), text(R.string.clinic_pdf_or_more, percent(ClinicReport.IN_RANGE_GOAL)));
+        rangeRow(at, align, LOW, R.string.clinic_pdf_low, text(R.string.clinic_pdf_to, glucose(limits.veryLow), mgdl ? whole(limits.low * Constants.MMOLL_TO_MGDL - 1) : one(limits.low - 0.1)), all.low,
+                ClinicReport.under(ClinicReport.LOW_GOAL, all.allLow(), NEAR), text(R.string.clinic_pdf_under_low, percent(ClinicReport.LOW_GOAL), one(all.allLow())));
+        rangeRow(at, align, VERY_LOW, R.string.clinic_pdf_very_low, text(R.string.clinic_pdf_below, glucose(limits.veryLow)), all.veryLow,
+                ClinicReport.under(ClinicReport.VERY_LOW_GOAL, all.veryLow, NEAR), text(R.string.clinic_pdf_under, percent(ClinicReport.VERY_LOW_GOAL)));
+        y += 4;
+        ragKey(R.string.clinic_pdf_goal_met, R.string.clinic_pdf_goal_near, R.string.clinic_pdf_goal_missed);
+        paragraph(text(R.string.clinic_pdf_goal_rule, NEAR_WIDE, NEAR), SMALL, MUTED);
+        if (!limits.areUsual()) {
+            final GlucoseLimits usual = GlucoseLimits.USUAL;
+            paragraph(text(R.string.clinic_pdf_other_limits, glucose(usual.veryLow), glucose(usual.low), glucose(usual.high), glucose(usual.veryHigh), unit()), SMALL, MUTED);
+        }
 
         heading(text(R.string.clinic_pdf_improving));
         improving();
@@ -129,10 +145,11 @@ final class ClinicReportPdf extends PdfSheet {
     }
 
     private void rangeRow(final float[] at, final Paint.Align[] align, final int colour, @StringRes final int name,
-                          final String range, final double share, final String goal) {
+                          final String range, final double share, final ClinicReport.Rag rag, final String goal) {
         fill.setColor(colour);
         canvas.drawRoundRect(at[0], y + 3.5f, at[0] + 8.5f, y + 12, 1.5f, 1.5f, fill);
         put(text(name), at[0] + 14, y + 11, TEXT, INK, false, Paint.Align.LEFT);
+        ragIcon(rag, at[3] - 10, y + 7.8f);
         row(at, align, false, "", range, one(share) + "%", goal);
     }
 
@@ -162,10 +179,10 @@ final class ClinicReportPdf extends PdfSheet {
         header(at, align, heads);
         at[0] = LEFT + 15; // after the icon
         for (int line = 0; line < 4; line++) {
-            progressIcon(ClinicReport.progress(line, figure(blocks.get(0), line), figure(blocks.get(names.length - 1), line)), LEFT + 5, y + 7.8f);
+            ragIcon(ClinicReport.progress(line, figure(blocks.get(0), line), figure(blocks.get(names.length - 1), line)), LEFT + 5, y + 7.8f);
             final String[] cells = new String[columns];
             cells[0] = line == 0 ? text(R.string.clinic_pdf_average_glucose) : line == 1 ? text(R.string.clinic_pdf_time_in_range)
-                    : line == 2 ? text(R.string.clinic_pdf_time_high, limit(ClinicReport.HIGH)) : text(R.string.clinic_pdf_time_low, limit(ClinicReport.LOW));
+                    : line == 2 ? text(R.string.clinic_pdf_time_high, glucose(limits.high)) : text(R.string.clinic_pdf_time_low, glucose(limits.low));
             for (int b = 0; b < names.length; b++) {
                 cells[b + 1] = line == 0 ? glucose(figure(blocks.get(b), line)) + " " + unit() : one(figure(blocks.get(b), line)) + "%";
             }
@@ -173,37 +190,39 @@ final class ClinicReportPdf extends PdfSheet {
             row(at, align, true, cells);
         }
         y += 4;
-        progressKey();
+        ragKey(R.string.clinic_pdf_progress_good, R.string.clinic_pdf_progress_same, R.string.clinic_pdf_progress_worse);
+        final double[] least = ClinicReport.REAL_CHANGE;
+        paragraph(text(R.string.clinic_pdf_progress_rule, glucose(least[0]), unit(), whole(least[1]), whole(least[3])), SMALL, MUTED);
         paragraph(text(blocks.size() == 2 ? R.string.clinic_pdf_halves_note : R.string.clinic_pdf_thirds_note,
                 Math.round(report.days / (float) blocks.size())), SMALL, MUTED);
     }
 
     /** Each has its own shape as well as colour, for black and white printing and colour blindness. */
-    private void progressIcon(final ClinicReport.Progress progress, final float x, final float middle) {
+    private void ragIcon(final ClinicReport.Rag rag, final float x, final float middle) {
         final float r = 4.8f;
         final Paint mark = new Paint(Paint.ANTI_ALIAS_FLAG);
         mark.setStyle(Paint.Style.STROKE);
         mark.setStrokeWidth(1.4f);
         mark.setStrokeCap(Paint.Cap.ROUND);
         mark.setStrokeJoin(Paint.Join.ROUND);
-        mark.setColor(progress == ClinicReport.Progress.SAME ? INK : Color.WHITE);
+        mark.setColor(rag == ClinicReport.Rag.AMBER ? INK : Color.WHITE);
         final Path path = new Path();
-        switch (progress) {
-            case GOOD:
+        switch (rag) {
+            case GREEN:
                 fill.setColor(IN);
                 canvas.drawCircle(x, middle, r, fill);
                 path.moveTo(x - 2.2f, middle + 0.2f);
                 path.lineTo(x - 0.6f, middle + 1.9f);
                 path.lineTo(x + 2.3f, middle - 1.7f);
                 break;
-            case SAME:
+            case AMBER:
                 fill.setColor(HIGH);
                 canvas.drawRoundRect(x - r, middle - r, x + r, middle + r, 1.2f, 1.2f, fill);
                 path.moveTo(x - 2.3f, middle);
                 path.lineTo(x + 2.3f, middle);
                 break;
             default:
-                fill.setColor(WORSE);
+                fill.setColor(RED);
                 final Path triangle = new Path();
                 triangle.moveTo(x, middle - r - 0.6f);
                 triangle.lineTo(x + r + 0.8f, middle + r - 0.2f);
@@ -218,20 +237,20 @@ final class ClinicReportPdf extends PdfSheet {
         canvas.drawPath(path, mark);
     }
 
-    /** What the icons mean. */
-    private void progressKey() {
-        final ClinicReport.Progress[] all = ClinicReport.Progress.values();
-        final int[] words = {R.string.clinic_pdf_progress_good, R.string.clinic_pdf_progress_same, R.string.clinic_pdf_progress_worse};
+    /** What the green, amber and red icons mean, in that order. */
+    private void ragKey(@StringRes final int... words) {
+        final ClinicReport.Rag[] all = ClinicReport.Rag.values();
         float x = LEFT;
         for (int i = 0; i < all.length; i++) {
-            progressIcon(all[i], x + 5, y + 6);
+            ragIcon(all[i], x + 5, y + 6);
             put(text(words[i]), x + 14, y + 9, SMALL, INK, false, Paint.Align.LEFT);
             x += 14 + paint(SMALL, INK, false).measureText(text(words[i])) + 16;
         }
         y += 14;
-        final double[] least = ClinicReport.REAL_CHANGE, goals = ClinicReport.GOALS;
-        paragraph(text(R.string.clinic_pdf_progress_rule, glucose(least[0]), unit(), whole(least[1]), whole(least[3]),
-                glucose(goals[0]), whole(goals[1]), whole(goals[2]), whole(goals[3])), SMALL, MUTED);
+    }
+
+    private static String percent(final int goal) {
+        return goal + "%";
     }
 
     private static double figure(final ClinicReport.Stretch block, final int line) {
@@ -277,17 +296,17 @@ final class ClinicReportPdf extends PdfSheet {
             paragraph(text(R.string.clinic_pdf_typical_none), TEXT, INK);
             return;
         }
-        paragraph(text(R.string.clinic_pdf_typical_help, limit(ClinicReport.LOW), limit(ClinicReport.HIGH), unit()), SMALL, MUTED);
+        paragraph(text(R.string.clinic_pdf_typical_help, glucose(limits.low), glucose(limits.high), unit()), SMALL, MUTED);
         y += 2;
         final float left = LEFT + 22, top = y + 4, base = Math.min(FOOT - 34, top + 250);
-        final double bottomValue = 2, topValue = Math.max(12, Math.ceil(p.top() * mmol / 2) * 2);
+        final double bottomValue = 2, topValue = Math.max(12, Math.ceil(Math.max(p.top() * mmol, limits.high) / 2) * 2);
         final Scale scale = value -> (float) (base - (value - bottomValue) * (base - top) / (topValue - bottomValue));
         fill.setColor(0xffe6f3e8);
-        canvas.drawRect(left, scale.y(ClinicReport.HIGH), RIGHT, scale.y(ClinicReport.LOW), fill);
+        canvas.drawRect(left, scale.y(limits.high), RIGHT, scale.y(limits.low), fill);
         band(p.q10, p.q90, 0xffc9d9ee, left, scale);
         band(p.q25, p.q75, 0xff8fb2df, left, scale);
-        line(scale.y(ClinicReport.LOW), left, IN);
-        line(scale.y(ClinicReport.HIGH), left, IN);
+        line(scale.y(limits.low), left, IN);
+        line(scale.y(limits.high), left, IN);
         final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
         stroke.setStyle(Paint.Style.STROKE);
         stroke.setStrokeWidth(1.8f);
@@ -306,8 +325,10 @@ final class ClinicReportPdf extends PdfSheet {
             drawing = true;
         }
         canvas.drawPath(median, stroke);
-        put(limit(ClinicReport.LOW), left - 4, scale.y(ClinicReport.LOW) + 3, 8, INK, false, Paint.Align.RIGHT);
+        put(glucose(limits.low), left - 4, scale.y(limits.low) + 3, 8, INK, false, Paint.Align.RIGHT);
+        put(glucose(limits.high), left - 4, scale.y(limits.high) + 3, 8, INK, false, Paint.Align.RIGHT);
         for (int value = 6; value <= topValue; value += topValue > 20 ? 4 : 2) {
+            if (Math.abs(value - limits.low) < 1 || Math.abs(value - limits.high) < 1) continue; // already labelled
             put(mgdl ? String.valueOf(value * 18) : String.valueOf(value), left - 4, scale.y(value) + 3, 8, INK, false, Paint.Align.RIGHT);
         }
         for (int hour = 0; hour <= 24; hour += 3) {
@@ -358,9 +379,9 @@ final class ClinicReportPdf extends PdfSheet {
         overall();
 
         final float middle = (LEFT + RIGHT) / 2, top = y;
-        episodes(report.lows, LEFT, middle - 11, text(R.string.clinic_pdf_lows_heading, limit(ClinicReport.LOW), unit()), R.string.clinic_pdf_lowest);
+        episodes(report.lows, LEFT, middle - 11, text(R.string.clinic_pdf_lows_heading, glucose(limits.low), unit()), R.string.clinic_pdf_lowest);
         y = top;
-        episodes(report.highs, middle + 11, RIGHT, text(R.string.clinic_pdf_highs_heading, limit(ClinicReport.VERY_HIGH), unit()), R.string.clinic_pdf_highest);
+        episodes(report.highs, middle + 11, RIGHT, text(R.string.clinic_pdf_highs_heading, glucose(limits.veryHigh), unit()), R.string.clinic_pdf_highest);
 
         heading(text(R.string.clinic_pdf_about));
         bullet(text(R.string.clinic_pdf_about_sensor));
@@ -407,7 +428,7 @@ final class ClinicReportPdf extends PdfSheet {
         }
         y += 4;
         final StringBuilder notes = new StringBuilder(text(R.string.clinic_pdf_dose_note, rapidName()));
-        if (mayMislead) notes.append(' ').append(text(R.string.clinic_pdf_mislead_note, limit(ClinicReport.HIGH)));
+        if (mayMislead) notes.append(' ').append(text(R.string.clinic_pdf_mislead_note, glucose(limits.high)));
         if (report.estimate.disagreesWithCorrection) notes.append(' ').append(text(R.string.clinic_pdf_correction_note));
         if (report.placedByTime > 0) notes.append(' ').append(text(R.string.clinic_pdf_placed_note, report.placedByTime));
         paragraph(notes, SMALL, MUTED);
@@ -513,12 +534,6 @@ final class ClinicReportPdf extends PdfSheet {
 
     private String glucose(final double mmol) {
         return mgdl ? whole(mmol * Constants.MMOLL_TO_MGDL) : one(mmol);
-    }
-
-    /** The usual round figures in either unit. */
-    private String limit(final double mmol) {
-        if (!mgdl) return one(mmol);
-        return mmol == ClinicReport.VERY_LOW ? "54" : mmol == ClinicReport.LOW ? "70" : mmol == ClinicReport.HIGH ? "180" : "250";
     }
 
     private static String one(final double value) {

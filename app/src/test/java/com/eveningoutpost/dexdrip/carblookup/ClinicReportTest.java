@@ -283,20 +283,57 @@ public class ClinicReportTest {
 
     @Test
     public void progress_isBetterWorseOrLittleChange() {
-        assertThat(ClinicReport.progress(0, 10.0, 9.5)).isEqualTo(ClinicReport.Progress.GOOD);
-        assertThat(ClinicReport.progress(0, 9.0, 9.5)).isEqualTo(ClinicReport.Progress.WORSE);
-        assertThat(ClinicReport.progress(0, 9.0, 9.4)).isEqualTo(ClinicReport.Progress.SAME);
-        assertThat(ClinicReport.progress(1, 50, 55)).isEqualTo(ClinicReport.Progress.GOOD);
-        assertThat(ClinicReport.progress(1, 80, 74)).isEqualTo(ClinicReport.Progress.WORSE); // even though still at the goal
-        assertThat(ClinicReport.progress(2, 40, 37)).isEqualTo(ClinicReport.Progress.SAME);
-        assertThat(ClinicReport.progress(3, 1.0, 2.0)).isEqualTo(ClinicReport.Progress.WORSE);
-        assertThat(ClinicReport.progress(3, 6.0, 5.5)).isEqualTo(ClinicReport.Progress.SAME);
+        assertThat(ClinicReport.progress(0, 10.0, 9.5)).isEqualTo(ClinicReport.Rag.GREEN);
+        assertThat(ClinicReport.progress(0, 9.0, 9.5)).isEqualTo(ClinicReport.Rag.RED);
+        assertThat(ClinicReport.progress(0, 9.0, 9.4)).isEqualTo(ClinicReport.Rag.AMBER);
+        assertThat(ClinicReport.progress(1, 50, 55)).isEqualTo(ClinicReport.Rag.GREEN);
+        assertThat(ClinicReport.progress(1, 80, 74)).isEqualTo(ClinicReport.Rag.RED); // even though still at the goal
+        assertThat(ClinicReport.progress(2, 40, 37)).isEqualTo(ClinicReport.Rag.AMBER);
+        assertThat(ClinicReport.progress(3, 1.0, 2.0)).isEqualTo(ClinicReport.Rag.RED);
+        assertThat(ClinicReport.progress(3, 6.0, 5.5)).isEqualTo(ClinicReport.Rag.AMBER);
     }
 
     @Test
-    public void progress_steadyAtTheGoal_isGood() {
-        assertThat(ClinicReport.progress(0, 7.5, 7.7)).isEqualTo(ClinicReport.Progress.GOOD);
-        assertThat(ClinicReport.progress(1, 88, 86)).isEqualTo(ClinicReport.Progress.GOOD);
-        assertThat(ClinicReport.progress(3, 0, 0)).isEqualTo(ClinicReport.Progress.GOOD);
+    public void progress_steadyAtTheGoal_isLittleChange() {
+        assertThat(ClinicReport.progress(0, 7.5, 7.7)).isEqualTo(ClinicReport.Rag.AMBER);
+        assertThat(ClinicReport.progress(1, 86, 88)).isEqualTo(ClinicReport.Rag.AMBER);
+        assertThat(ClinicReport.progress(2, 19.7, 22.5)).isEqualTo(ClinicReport.Rag.AMBER);
+        assertThat(ClinicReport.progress(3, 0, 0)).isEqualTo(ClinicReport.Rag.AMBER);
+    }
+
+    @Test
+    public void goals_areMetJustMissedOrMissed_asPrinted() {
+        assertThat(ClinicReport.under(25, 24.9, 5)).isEqualTo(ClinicReport.Rag.GREEN);
+        assertThat(ClinicReport.under(25, 24.96, 5)).isEqualTo(ClinicReport.Rag.AMBER); // printed as 25.0
+        assertThat(ClinicReport.under(25, 29.9, 5)).isEqualTo(ClinicReport.Rag.AMBER);
+        assertThat(ClinicReport.under(25, 30, 5)).isEqualTo(ClinicReport.Rag.RED);
+        assertThat(ClinicReport.under(1, 0, 1)).isEqualTo(ClinicReport.Rag.GREEN);
+        assertThat(ClinicReport.atLeast(70, 70, 5)).isEqualTo(ClinicReport.Rag.GREEN);
+        assertThat(ClinicReport.atLeast(70, 65.1, 5)).isEqualTo(ClinicReport.Rag.AMBER);
+        assertThat(ClinicReport.atLeast(70, 65, 5)).isEqualTo(ClinicReport.Rag.RED);
+    }
+
+    @Test
+    public void chosenLimits_splitTheReadings() {
+        readings(december(11, 0, 0), december(12, 0, 0), t -> 7.9);
+        readings(december(12, 0, 0), december(13, 0, 0), t -> 3.6);
+        assertThat(ClinicReport.from(data).all.inRange).isWithin(0.001).of(50);
+        data.limits = GlucoseLimits.of(new double[]{0, 3.5, 7.8, 0});
+        final ClinicReport.Stretch all = ClinicReport.from(data).all;
+        assertThat(all.inRange).isWithin(0.001).of(50);
+        assertThat(all.high).isWithin(0.001).of(50);
+        assertThat(all.allLow()).isEqualTo(0.0);
+    }
+
+    @Test
+    public void limits_fallBackToTheUsual_andMustRise() {
+        assertThat(GlucoseLimits.of(new double[4]).areUsual()).isTrue();
+        assertThat(GlucoseLimits.of(new double[]{54 / 18.0, 70 / 18.01559, 180 / 18.01559, 250 / 18.01559}).areUsual()).isTrue();
+        final GlucoseLimits chosen = GlucoseLimits.of(new double[]{0, 3.5f, 7.8f, 0});
+        assertThat(chosen.areUsual()).isFalse();
+        assertThat(chosen.veryLow).isEqualTo(3.0);
+        assertThat(chosen.high).isWithin(0.001).of(7.8);
+        assertThat(GlucoseLimits.of(new double[]{4, 0, 0, 0})).isNull(); // above the usual low
+        assertThat(GlucoseLimits.of(new double[]{0, 0, 8, 8})).isNull();
     }
 }

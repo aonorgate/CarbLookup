@@ -27,7 +27,7 @@ import java.util.Arrays;
 
 public class ClinicReportActivityTest extends RobolectricTestWithConfig {
 
-    private static final String VALID_NHS_NUMBER = "9434765919"; // the NHS's own example of a valid number
+    private static final String PATIENT_NUMBER = "AB-1234 567/C"; // countries differ, so anything goes
 
     private final long now = JoH.tsl();
     private Context context;
@@ -45,33 +45,24 @@ public class ClinicReportActivityTest extends RobolectricTestWithConfig {
     }
 
     @Test
-    public void nhsNumbers_areChecked() {
-        assertThat(ClinicDetails.nhsDigits("943 476 5919")).isEqualTo(VALID_NHS_NUMBER);
-        assertThat(ClinicDetails.nhsDigits("943-476-5918")).isNull();
-        assertThat(ClinicDetails.nhsDigits("94347659")).isNull();
-        assertThat(ClinicDetails.showNhsNumber(VALID_NHS_NUMBER)).isEqualTo("943 476 5919");
-        assertThat(ClinicDetails.showNhsNumber(" abc ")).isEqualTo("abc");
-    }
-
-    @Test
     public void whatIsTyped_isKeptApartFromTheAppsSettings() {
         final ActivityController<ClinicReportActivity> page = Robolectric.buildActivity(ClinicReportActivity.class).setup();
         final ClinicReportActivity activity = page.get();
         ((EditText) activity.findViewById(R.id.clinicName)).setText(" Test Person ");
-        ((EditText) activity.findViewById(R.id.clinicNhsNumber)).setText(VALID_NHS_NUMBER);
+        ((EditText) activity.findViewById(R.id.clinicPatientNumber)).setText(PATIENT_NUMBER);
         ((EditText) activity.findViewById(R.id.clinicBirth)).setText("09/04/1975");
         ((EditText) activity.findViewById(R.id.clinicLunch)).setText("9,5");
         page.pause();
 
         final ClinicDetails saved = ClinicDetails.load(context, 0);
         assertThat(saved.name).isEqualTo("Test Person");
-        assertThat(saved.nhsNumber).isEqualTo(VALID_NHS_NUMBER);
+        assertThat(saved.patientNumber).isEqualTo(PATIENT_NUMBER);
         assertThat(saved.birth).isEqualTo("09/04/1975");
         assertThat(saved.agreedRatios[1]).isEqualTo(9.5);
         assertThat(saved.agreedRatios[0]).isEqualTo(0.0);
         assertThat(SdcardImportExport.PREFERENCES_FILE).doesNotContain(ClinicDetails.FILE);
         for (final Object value : androidx.preference.PreferenceManager.getDefaultSharedPreferences(context).getAll().values()) {
-            assertThat(String.valueOf(value)).doesNotContain(VALID_NHS_NUMBER);
+            assertThat(String.valueOf(value)).doesNotContain(PATIENT_NUMBER);
             assertThat(String.valueOf(value)).doesNotContain("09/04/1975");
         }
     }
@@ -88,13 +79,10 @@ public class ClinicReportActivityTest extends RobolectricTestWithConfig {
     }
 
     @Test
-    public void nhsNumberWithAMistake_isMarked() {
+    public void numberSavedByAnEarlierVersion_isKept() {
+        context.getSharedPreferences(ClinicDetails.FILE, Context.MODE_PRIVATE).edit().putString("nhs_number", PATIENT_NUMBER).commit();
         final ClinicReportActivity activity = Robolectric.buildActivity(ClinicReportActivity.class).setup().get();
-        final EditText box = activity.findViewById(R.id.clinicNhsNumber);
-        box.setText("943 476 5918");
-        assertThat(box.getError()).isNotNull();
-        box.setText("943 476 5919");
-        assertThat(box.getError()).isNull();
+        assertThat(((EditText) activity.findViewById(R.id.clinicPatientNumber)).getText().toString()).isEqualTo(PATIENT_NUMBER);
     }
 
     @Test
@@ -147,5 +135,21 @@ public class ClinicReportActivityTest extends RobolectricTestWithConfig {
         assertThat(data.rapid.get(0).name).isEqualTo(MealHistoryFixture.RAPID);
         assertThat(data.basal.get(0).units).isEqualTo(14.0);
         assertThat(data.basal.get(0).name).isEqualTo(MealHistoryFixture.LONG_ACTING);
+    }
+
+    @Test
+    public void chosenLimits_areKept_andMarkedWhenOutOfOrder() {
+        final ActivityController<ClinicReportActivity> page = Robolectric.buildActivity(ClinicReportActivity.class).setup();
+        final EditText high = page.get().findViewById(R.id.clinicHigh);
+        assertThat(high.getText().toString()).isEmpty();
+        high.setText("7,8");
+        page.pause();
+        assertThat(ClinicDetails.load(context, 0).limits().high).isWithin(0.001).of(7.8);
+        assertThat(ClinicReportLoader.load(context, ClinicDetails.load(context, 0), now).limits.high).isWithin(0.001).of(7.8);
+
+        high.setText("3");
+        page.get().findViewById(R.id.clinicCreate).performClick();
+        assertThat(high.getError()).isNotNull();
+        assertThat(page.get().findViewById(R.id.clinicCreate).isEnabled()).isTrue();
     }
 }

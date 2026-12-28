@@ -8,16 +8,22 @@
     <string name="clinic_report_intro">Makes a two-page PDF of up to 90 days for your diabetes team. It stays on this phone unless you share it.</string>
     <string name="clinic_report_your_details">Your details (optional)</string>
     <string name="clinic_report_name">Name</string>
-    <string name="clinic_report_nhs_number">NHS number</string>
+    <string name="clinic_report_patient_number">Patient number</string>
     <string name="clinic_report_birth">Date of birth</string>
     <string name="clinic_report_birth_hint">Date of birth, DD/MM/YYYY</string>
     <string name="clinic_report_birth_check">Check this date. Use day, month and year, such as 09/04/1975</string>
-    <string name="clinic_report_nhs_check">Check this number: it isn\'t a valid NHS number</string>
     <string name="clinic_report_details_private">Kept only on this phone. Not included in backups, exports or uploads.</string>
     <string name="clinic_report_agreed_heading">Agreed with your clinic (optional)</string>
     <string name="clinic_report_agreed_help">Only for the report. Nothing else in the app uses these. Leave them blank if none are agreed.</string>
     <string name="clinic_report_grams_per_unit">grams for 1 unit</string>
     <string name="clinic_report_correction">Correction: 1 unit lowers glucose by</string>
+    <string name="clinic_report_limits_heading">Glucose ranges, %1$s (optional)</string>
+    <string name="clinic_report_limits_help">Only for the report. Leave blank for the usual limits, shown in grey. The usual goals were set for those.</string>
+    <string name="clinic_report_very_low">Very low\nbelow</string>
+    <string name="clinic_report_low">Low\nbelow</string>
+    <string name="clinic_report_high">High\nabove</string>
+    <string name="clinic_report_very_high">Very high\nabove</string>
+    <string name="clinic_report_limits_order">Each limit needs to be higher than the one before</string>
     <string name="clinic_report_from_heading">Count meals and doses from</string>
     <string name="clinic_report_from_all">All of them</string>
     <string name="clinic_report_from_help">Choose a later day if earlier doses weren\'t logged reliably.</string>
@@ -28,10 +34,10 @@
     <string name="clinic_report_made">Made %1$s</string>
     <string name="clinic_report_no_data">There are no glucose readings from the last 90 days, so there is nothing to report.</string>
     <string name="clinic_report_failed">The report could not be made.</string>
-    <string name="clinic_report_bad_number">Check the ratios: each needs to be a number, or blank</string>
+    <string name="clinic_report_bad_number">Check this number, or leave it blank</string>
     <string name="clinic_report_no_viewer">No app on this phone can open a PDF</string>
     <string name="clinic_report_clear">Clear details and report</string>
-    <string name="clinic_report_clear_question">Remove your name, date of birth, NHS number, agreed ratios and the last report from this phone?</string>
+    <string name="clinic_report_clear_question">Remove your name, date of birth, patient number, agreed ratios, glucose ranges and the last report from this phone?</string>
     <string name="clinic_report_cleared">Cleared</string>
 
     <!-- the PDF -->
@@ -58,6 +64,13 @@
     <string name="clinic_pdf_below">below %1$s</string>
     <string name="clinic_pdf_to">%1$s to %2$s</string>
     <string name="clinic_pdf_under">under %1$s</string>
+    <string name="clinic_pdf_under_high">under %1$s, with very high (%2$s%%)</string>
+    <string name="clinic_pdf_under_low">under %1$s, with very low (%2$s%%)</string>
+    <string name="clinic_pdf_goal_met">Goal met</string>
+    <string name="clinic_pdf_goal_near">Just missed</string>
+    <string name="clinic_pdf_goal_missed">Missed</string>
+    <string name="clinic_pdf_goal_rule">Just missed is by less than %1$d points for high and in range, or %2$d point for the others.</string>
+    <string name="clinic_pdf_other_limits">The ranges in this report were chosen. The usual goals were set for limits of %1$s, %2$s, %3$s and %4$s %5$s.</string>
     <string name="clinic_pdf_or_more">%1$s or more</string>
     <string name="clinic_pdf_improving">Is it improving?</string>
     <string name="clinic_pdf_first_half">First half</string>
@@ -75,10 +88,10 @@
     <string name="clinic_pdf_points">%1$s points</string>
     <string name="clinic_pdf_halves_note">Compares the start of the report period with the end. Each half is only about %1$d days, too short to call it a trend. A full report compares three 30-day blocks.</string>
     <string name="clinic_pdf_thirds_note">Compares three equal parts of the report period, each about %1$d days. The change is from the first to the last.</string>
-    <string name="clinic_pdf_progress_good">Better, or steady and at the usual goal</string>
+    <string name="clinic_pdf_progress_good">Better</string>
     <string name="clinic_pdf_progress_same">Little change</string>
     <string name="clinic_pdf_progress_worse">Worse</string>
-    <string name="clinic_pdf_progress_rule">Little change is less than %1$s %2$s on the average, %3$s points in range or high, or %4$s point low. Usual goals: average under %5$s, in range %6$s%% or more, high under %7$s%%, low under %8$s%%.</string>
+    <string name="clinic_pdf_progress_rule">Little change is less than %1$s %2$s on the average, %3$s points in range or high, or %4$s point low.</string>
     <string name="clinic_pdf_too_short">There are too few days to compare the start with the end.</string>
     <string name="clinic_pdf_typical_day">Typical day</string>
     <string name="clinic_pdf_typical_help">Line: middle reading. Dark band: middle half of readings. Light band: 8 in 10 readings. Green: %1$s to %2$s %3$s.</string>

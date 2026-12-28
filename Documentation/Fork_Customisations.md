@@ -467,3 +467,4 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 28 Dec 2026 | see git log | Current reading in bold with a lighter red when low, the same on the chart screen, widget and lock screen. README and Carb Lookup guide brought up to date |
 | 28 Dec 2026 | see git log | Meal page: Log and Add insulin between the food buttons, and Edit for a logged meal |
 | 28 Dec 2026 | see git log | Update check, its menu entry and its settings turned off |
+| 28 Dec 2026 | see git log | Clinic report: a green tick only for a clear improvement, the same marks against the goals for time in range, glucose ranges that can be changed, and a patient number that suits any country in place of the NHS number |

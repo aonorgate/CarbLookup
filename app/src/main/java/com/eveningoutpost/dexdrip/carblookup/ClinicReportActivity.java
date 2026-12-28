@@ -42,8 +42,11 @@ public class ClinicReportActivity extends AppCompatActivity {
     private static final String PDF = "application/pdf";
     private static final int[] RATIOS = {R.id.clinicBreakfast, R.id.clinicLunch, R.id.clinicDinner, R.id.clinicSnack};
 
-    private EditText name, birth, nhsNumber, correction;
+    private static final int[] LIMITS = {R.id.clinicVeryLow, R.id.clinicLow, R.id.clinicHigh, R.id.clinicVeryHigh};
+
+    private EditText name, birth, patientNumber, correction;
     private final EditText[] ratios = new EditText[RATIOS.length];
+    private final EditText[] limits = new EditText[LIMITS.length];
     private Button from, create;
     private TextView message;
     private View actions;
@@ -57,16 +60,21 @@ public class ClinicReportActivity extends AppCompatActivity {
         JoH.fixActionBar(this);
         name = findViewById(R.id.clinicName);
         birth = findViewById(R.id.clinicBirth);
-        nhsNumber = findViewById(R.id.clinicNhsNumber);
+        patientNumber = findViewById(R.id.clinicPatientNumber);
         correction = findViewById(R.id.clinicCorrection);
         for (int m = 0; m < RATIOS.length; m++) ratios[m] = findViewById(RATIOS[m]);
+        for (int i = 0; i < LIMITS.length; i++) {
+            limits[i] = findViewById(LIMITS[i]);
+            limits[i].setHint(Unitized.usingMgDl() ? String.valueOf(Math.round(GlucoseLimits.USUAL.all()[i] * Constants.MMOLL_TO_MGDL))
+                    : String.format(Locale.getDefault(), "%.1f", GlucoseLimits.USUAL.all()[i]));
+        }
+        ((TextView) findViewById(R.id.clinicLimitsHeading)).setText(getString(R.string.clinic_report_limits_heading, Unitized.usingMgDl() ? "mg/dL" : "mmol/L"));
         from = findViewById(R.id.clinicFrom);
         create = findViewById(R.id.clinicCreate);
         message = findViewById(R.id.clinicMessage);
         actions = findViewById(R.id.clinicActions);
         ((TextView) findViewById(R.id.clinicCorrectionUnit)).setText(Unitized.usingMgDl() ? "mg/dL" : "mmol/L");
 
-        TextChange.listen(nhsNumber, this::checkNhsNumber);
         birth.setOnFocusChangeListener((v, focused) -> {
             if (focused) birth.setError(null);
             else checkBirth();
@@ -91,9 +99,10 @@ public class ClinicReportActivity extends AppCompatActivity {
         name.setText(details.name);
         birth.setText(details.birth);
         checkBirth();
-        nhsNumber.setText(details.nhsNumber);
+        patientNumber.setText(details.patientNumber);
         for (int m = 0; m < ratios.length; m++) ratios[m].setText(number(details.agreedRatios[m]));
-        correction.setText(number(details.agreedCorrection * (Unitized.usingMgDl() ? Constants.MMOLL_TO_MGDL : 1)));
+        correction.setText(number(details.agreedCorrection * perMmol()));
+        for (int i = 0; i < limits.length; i++) limits[i].setText(limit(details.chosenLimits[i]));
         dosesFrom = details.dosesFrom;
         showFrom();
     }
@@ -102,29 +111,46 @@ public class ClinicReportActivity extends AppCompatActivity {
         return value > 0 ? ReminderDoseLogger.formatUnits(value) : "";
     }
 
-    /** Null, with the box marked, if a number can't be read. */
+    private static double perMmol() {
+        return Unitized.usingMgDl() ? Constants.MMOLL_TO_MGDL : 1;
+    }
+
+    private static String limit(final double mmol) {
+        return Unitized.usingMgDl() ? number(Math.round(mmol * perMmol())) : number(mmol);
+    }
+
+    /** Null, with the box marked, if a number can't be used. */
     private ClinicDetails typed() {
         final ClinicDetails details = new ClinicDetails();
         details.name = name.getText().toString().trim();
         details.birth = birth.getText().toString().trim();
-        details.nhsNumber = nhsNumber.getText().toString().trim();
+        details.patientNumber = patientNumber.getText().toString().trim();
         details.dosesFrom = dosesFrom;
         try {
-            for (int m = 0; m < ratios.length; m++) details.agreedRatios[m] = read(ratios[m], 200);
-            details.agreedCorrection = read(correction, 400) / (Unitized.usingMgDl() ? Constants.MMOLL_TO_MGDL : 1);
+            for (int m = 0; m < ratios.length; m++) details.agreedRatios[m] = read(ratios[m], 0, 200);
+            details.agreedCorrection = read(correction, 0, 400) / perMmol();
+            for (int i = 0; i < limits.length; i++) {
+                details.chosenLimits[i] = read(limits[i], GlucoseLimits.LEAST * perMmol(), GlucoseLimits.MOST * perMmol()) / perMmol();
+            }
         } catch (NumberFormatException e) {
+            return null;
+        }
+        if (details.limits() == null) {
+            for (int i = 0; i < limits.length; i++) { // mark what was typed, not a blank box
+                if (details.chosenLimits[i] > 0) limits[i].setError(getString(R.string.clinic_report_limits_order));
+            }
             return null;
         }
         return details;
     }
 
-    private double read(final EditText box, final double most) {
+    private double read(final EditText box, final double least, final double most) {
         final String text = box.getText().toString().trim();
         box.setError(null);
         if (text.isEmpty()) return 0;
         try {
             final double value = DecimalInput.parse(text);
-            if (value <= 0 || value > most) throw new NumberFormatException("out of range");
+            if (value <= 0 || value < least || value > most) throw new NumberFormatException("out of range");
             return value;
         } catch (NumberFormatException e) {
             box.setError(getString(R.string.clinic_report_bad_number));
@@ -138,12 +164,6 @@ public class ClinicReportActivity extends AppCompatActivity {
         final boolean right = typed.isEmpty() || ClinicDetails.birthDay(typed) != null;
         birth.setError(right ? null : getString(R.string.clinic_report_birth_check));
         return right;
-    }
-
-    private void checkNhsNumber() {
-        final String typed = nhsNumber.getText().toString();
-        final boolean wrong = typed.replaceAll("[\\s-]", "").length() >= 10 && ClinicDetails.nhsDigits(typed) == null;
-        nhsNumber.setError(wrong ? getString(R.string.clinic_report_nhs_check) : null);
     }
 
     private void chooseFrom() {

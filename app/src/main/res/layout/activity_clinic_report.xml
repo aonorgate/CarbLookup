@@ -48,13 +48,13 @@
             android:textSize="16sp" />
 
         <EditText
-            android:id="@+id/clinicNhsNumber"
+            android:id="@+id/clinicPatientNumber"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/clinic_report_nhs_number"
+            android:hint="@string/clinic_report_patient_number"
             android:importantForAutofill="no"
-            android:inputType="phone"
-            android:maxLength="14"
+            android:inputType="textCapCharacters|textNoSuggestions"
+            android:maxLength="30"
             android:minHeight="@dimen/look_touch"
             android:textSize="16sp" />
 
@@ -251,6 +251,85 @@
                 android:layout_marginStart="8dp"
                 android:textColor="@color/look_muted"
                 android:textSize="14sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/clinicLimitsHeading"
+            style="@style/LookHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/clinic_report_limits_help"
+            android:textColor="@color/look_muted"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <LinearLayout style="@style/ClinicLimit">
+
+                <TextView
+                    style="@style/ClinicLimit.Label"
+                    android:labelFor="@+id/clinicVeryLow"
+                    android:text="@string/clinic_report_very_low" />
+
+                <EditText
+                    android:id="@id/clinicVeryLow"
+                    style="@style/ClinicLimit.Box"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/ClinicLimit">
+
+                <TextView
+                    style="@style/ClinicLimit.Label"
+                    android:labelFor="@+id/clinicLow"
+                    android:text="@string/clinic_report_low" />
+
+                <EditText
+                    android:id="@id/clinicLow"
+                    style="@style/ClinicLimit.Box"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/ClinicLimit">
+
+                <TextView
+                    style="@style/ClinicLimit.Label"
+                    android:labelFor="@+id/clinicHigh"
+                    android:text="@string/clinic_report_high" />
+
+                <EditText
+                    android:id="@id/clinicHigh"
+                    style="@style/ClinicLimit.Box"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal" />
+            </LinearLayout>
+
+            <LinearLayout style="@style/ClinicLimit">
+
+                <TextView
+                    style="@style/ClinicLimit.Label"
+                    android:labelFor="@+id/clinicVeryHigh"
+                    android:text="@string/clinic_report_very_high" />
+
+                <EditText
+                    android:id="@id/clinicVeryHigh"
+                    style="@style/ClinicLimit.Box"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal" />
+            </LinearLayout>
         </LinearLayout>
 
         <TextView

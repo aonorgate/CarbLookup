@@ -76,6 +76,30 @@
         <item name="android:paddingBottom">3dp</item>
     </style>
 
+    <!-- one of the four limits on the clinic report page -->
+    <style name="ClinicLimit">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="ClinicLimit.Label" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="ClinicLimit.Box" parent="Widget.AppCompat.EditText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:maxLength">5</item>
+        <item name="android:minHeight">@dimen/look_touch</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
     <style name="LookHeading">
         <item name="android:textColor">@color/look_muted</item>
         <item name="android:textSize">14sp</item>

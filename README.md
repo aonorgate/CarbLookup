@@ -91,9 +91,10 @@ Everything below is on top of xDrip+ and Carb Lookup. Each name links to how it 
 
 A two-page PDF of up to 90 days to take to a diabetes appointment. Open it from the menu at the top left of the chart screen.
 
-- **Page 1:** average glucose, estimated HbA1c, time in range, whether things are improving over three equal parts of the period, and a typical day
+- **Page 1:** average glucose, estimated HbA1c, time in range against the usual goals, whether things are improving over three equal parts of the period, and a typical day
 - **Page 2:** meals and insulin ratios by mealtime, daily doses, and lows and highs by time of day
-- **Private:** the name, date of birth, NHS number and agreed ratios you type stay on the phone. They are not in backups, exports or uploads, and the report only leaves the phone if you share it
+- **Private:** the name, date of birth, patient number and agreed ratios you type stay on the phone. They are not in backups, exports or uploads, and the report only leaves the phone if you share it
+- **Your ranges:** the limits for very low, low, high and very high can be changed
 - **Not dosing advice:** projected ratios are estimates to discuss with your clinic
 
 <img src="Documentation/images/personal/clinic-report.png" width="600" alt="First page of a sample clinic report, with made-up figures">
