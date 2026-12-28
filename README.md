@@ -17,6 +17,7 @@ It is a personal project, not an official xDrip release, and it isn't supported 
 - **Add an insulin dose** to the same meal, logged with it as a separate treatment
 - **Favourites**, which can be logged from the home screen in a few taps
 - **Recipes** you can log by the portion, and a **meal history** you can copy from
+- **Clinic report:** a two-page PDF of up to 90 days for your diabetes team, with glucose, meals, insulin ratios, lows and highs
 
 ## Using it
 
@@ -32,7 +33,7 @@ The [Carb Lookup guide](Documentation/Carb_Lookup_Guide.md) covers every screen.
 
 ## Before you rely on it
 
-Carb Lookup adds up carbs. It doesn't recommend insulin doses. Open Food Facts is written by volunteers and can be wrong or out of date, and the Common Foods values are typical figures, so check them against the label. Glycaemic values are rough estimates based on the food's name. Don't use this app to make medical decisions.
+Carb Lookup adds up carbs. It doesn't recommend insulin doses. The projected ratios in the clinic report are estimates to discuss with your clinic, not doses to take. Open Food Facts is written by volunteers and can be wrong or out of date, and the Common Foods values are typical figures, so check them against the label. Glycaemic values are rough estimates based on the food's name. Don't use this app to make medical decisions.
 
 Barcode scans and searches are sent to Open Food Facts and need an internet connection. Common Foods, Manual Entry, Favourites and Recipes work offline.
 

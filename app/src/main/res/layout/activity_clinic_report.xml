@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/clinic_report_intro"
+            android:textSize="15sp" />
+
+        <TextView
+            style="@style/LookHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/clinic_report_your_details" />
+
+        <EditText
+            android:id="@+id/clinicName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/clinic_report_name"
+            android:importantForAutofill="no"
+            android:inputType="textPersonName|textCapWords|textNoSuggestions"
+            android:maxLength="60"
+            android:minHeight="@dimen/look_touch"
+            android:textSize="16sp" />
+
+        <EditText
+            android:id="@+id/clinicNhsNumber"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/clinic_report_nhs_number"
+            android:importantForAutofill="no"
+            android:inputType="phone"
+            android:maxLength="14"
+            android:minHeight="@dimen/look_touch"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/clinic_report_details_private"
+            android:textColor="@color/look_muted"
+            android:textSize="13sp" />
+
+        <TextView
+            style="@style/LookHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/clinic_report_agreed_heading" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/clinic_report_agreed_help"
+            android:textColor="@color/look_muted"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:labelFor="@+id/clinicBreakfast"
+                android:text="@string/carblookup_filter_breakfast"
+                android:textSize="15sp" />
+
+            <EditText
+                android:id="@id/clinicBreakfast"
+                android:layout_width="72dp"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="no"
+                android:inputType="numberDecimal"
+                android:maxLength="6"
+                android:minHeight="@dimen/look_touch"
+                android:textAlignment="center"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="104dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/clinic_report_grams_per_unit"
+                android:textColor="@color/look_muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:labelFor="@+id/clinicLunch"
+                android:text="@string/carblookup_filter_lunch"
+                android:textSize="15sp" />
+
+            <EditText
+                android:id="@id/clinicLunch"
+                android:layout_width="72dp"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="no"
+                android:inputType="numberDecimal"
+                android:maxLength="6"
+                android:minHeight="@dimen/look_touch"
+                android:textAlignment="center"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="104dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/clinic_report_grams_per_unit"
+                android:textColor="@color/look_muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:labelFor="@+id/clinicDinner"
+                android:text="@string/carblookup_filter_dinner"
+                android:textSize="15sp" />
+
+            <EditText
+                android:id="@id/clinicDinner"
+                android:layout_width="72dp"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="no"
+                android:inputType="numberDecimal"
+                android:maxLength="6"
+                android:minHeight="@dimen/look_touch"
+                android:textAlignment="center"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="104dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/clinic_report_grams_per_unit"
+                android:textColor="@color/look_muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:labelFor="@+id/clinicSnack"
+                android:text="@string/carblookup_filter_snack"
+                android:textSize="15sp" />
+
+            <EditText
+                android:id="@id/clinicSnack"
+                android:layout_width="72dp"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="no"
+                android:inputType="numberDecimal"
+                android:maxLength="6"
+                android:minHeight="@dimen/look_touch"
+                android:textAlignment="center"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="104dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="@string/clinic_report_grams_per_unit"
+                android:textColor="@color/look_muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:labelFor="@+id/clinicCorrection"
+                android:text="@string/clinic_report_correction"
+                android:textSize="15sp" />
+
+            <EditText
+                android:id="@id/clinicCorrection"
+                android:layout_width="72dp"
+                android:layout_height="wrap_content"
+                android:importantForAutofill="no"
+                android:inputType="numberDecimal"
+                android:maxLength="6"
+                android:minHeight="@dimen/look_touch"
+                android:textAlignment="center"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/clinicCorrectionUnit"
+                android:layout_width="104dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textColor="@color/look_muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/LookHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/clinic_report_from_heading" />
+
+        <Button
+            android:id="@+id/clinicFrom"
+            style="@style/LookFixedButton"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/look_touch"
+            android:text="@string/clinic_report_from_all" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/clinic_report_from_help"
+            android:textColor="@color/look_muted"
+            android:textSize="13sp" />
+
+        <Button
+            android:id="@+id/clinicCreate"
+            style="@style/LookLogButton"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/look_log_height"
+            android:layout_marginTop="16dp"
+            android:text="@string/clinic_report_create" />
+
+        <TextView
+            android:id="@+id/clinicMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:id="@+id/clinicActions"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/look_touch"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <Button
+                android:id="@+id/clinicView"
+                style="@style/LookRowButton"
+                android:text="@string/clinic_report_view" />
+
+            <Button
+                android:id="@+id/clinicShare"
+                style="@style/LookRowButton"
+                android:layout_marginStart="@dimen/look_gap"
+                android:text="@string/clinic_report_share" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/clinicClear"
+            style="@style/LookFixedButton"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/look_touch"
+            android:layout_marginTop="24dp"
+            android:text="@string/clinic_report_clear" />
+    </LinearLayout>
+</ScrollView>

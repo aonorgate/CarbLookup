@@ -187,6 +187,28 @@ Portions are in grams. A food with the same category and name as a built-in one 
 
 The food database setting also decides which Common Foods names and portions you see: US, UK or European.
 
+## Clinic report
+
+**Clinic report** in xDrip's side menu makes a two-page A4 PDF of up to 90 days for your diabetes team. If there are fewer days than that, it uses what there is and says so.
+
+- **Page 1:** average glucose, estimated HbA1c, time in range, how the start of the period compares with the end, and a typical day.
+- **Page 2:** meals and ratios by mealtime, the ratios agreed with your clinic, long acting doses, daily averages, and when lows and highs happen.
+
+Your name, NHS number and agreed ratios are optional. They are kept only on the phone, apart from xDrip's settings, so they are not in backups, exports or uploads, and nothing else in the app uses them. If you change phone, type them again.
+
+If your earlier doses weren't logged reliably, choose the day to count meals and doses from.
+
+Tap **Create report**, then **View** or **Share**. It works offline. Each new report replaces the last, and nothing leaves the phone unless you share it. **Clear details and report** removes both.
+
+### The two ratios
+
+- **Actual ratio** is what you took: total carbs divided by total rapid insulin, for meals with a dose from 45 minutes before to 60 minutes after. It can include units taken to bring a high down.
+- **Projected ratio** is an estimate, from your past readings, meals and doses, of the ratio that would have brought glucose back to where it started. **It is something to discuss with your clinic, not a dose to take.** It appears only in the PDF.
+
+A mealtime shows "Not enough data yet" until the estimate passes several checks. It needs at least 21 usable days, 5 meals with a dose on 5 different days, and carbs per unit that varied. The answer also has to stay much the same when single days are left out and when food is assumed to act faster or slower.
+
+Both ratios depend on complete logging. A dose or snack that wasn't logged makes them wrong.
+
 ## Backups
 
 Meals, recipes and favourites are included in xDrip's own backup and restored with it.

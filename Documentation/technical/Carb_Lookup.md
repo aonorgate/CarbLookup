@@ -193,6 +193,32 @@ The meals waiting are kept in `PersistentStore`, and `MissedDoseReceiver` is wok
 - If xDrip refuses the carb treatment, the meal is not saved and stays on screen.
 - Products with no carbs value in the database ask for one instead of assuming 0 g.
 
+## Clinic report
+
+`ClinicReportActivity` makes the PDF on a background thread. `ClinicReportLoader` reads the databases, `ClinicReport` works out the figures, `RatioEstimate` the projected ratios, and `ClinicReportPdf` draws the pages.
+
+- `ClinicDetails` keeps the name, NHS number and agreed ratios in a preferences file of its own, `clinic_report_details`. Settings exports, backups and syncs only cover the default file. **Never log these details, and never use the ratios anywhere else.**
+- The PDF is kept in the app's private `files/clinic_report` folder and shared read-only through the `FileProvider`.
+- `clinic_report_doses_from_default` can set the usual first day for meals and doses. It is empty here.
+- Lows and highs need 15 minutes past the limit, and end after 15 minutes back or a 30 minute gap in readings.
+
+### Projected ratios
+
+All the usable data is fitted together by least squares, over 4 hour stretches: the change in glucose is the carbs absorbed, less the insulin absorbed, plus a drift that depends on the time of day. The ratio is the insulin effect divided by the carb effect. Hours after a low, a sensor's first day, and the hours after a meal of 25 g or more with no dose are left out.
+
+`RatioEstimateTest` tries it on made-up people whose real ratios are known (`MadeUpPatient`). **Run it again before changing any limit.** With 200 people for each row:
+
+| Days | Logging | Mealtimes given a ratio | Within 20% of the truth |
+|---|---|---|---|
+| 90 | Complete | 41% | 99% |
+| 90 | 1 in 10 doses missing | 40% | 98% |
+| 90 | 1 in 4 doses missing | 33% | 94% |
+| 30 | Complete | 30% | 93% |
+| 30 | 1 in 10 doses missing | 26% | 94% |
+| 30 | 1 in 4 doses missing | 19% | 86% |
+
+Stretches shorter than 4 hours gave ratios about a tenth too low, and with fewer than 21 usable days more than 1 in 10 were wrong. Real people vary in more ways than these, so the PDF calls the figure an estimate to discuss with the clinic.
+
 ## Backup
 
 `Backup` includes `CarbLookupDatabase.db` (`CarbLookupDatabase.prepareForBackup`). Backups made before this was added still restore, without Carb Lookup data.
@@ -205,6 +231,7 @@ Everything outside the `carblookup` package is kept small, so that merging upstr
 |---|---|
 | `Home.java`, `activity_home.xml`, `menu_home.xml` | The buttons under the chart, and the menu entry |
 | `AndroidManifest.xml` | Carb Lookup's screens, and the reminder's receiver |
+| `NavDrawerBuilder.java`, `provider_paths.xml` | The clinic report in the side menu, and sharing its PDF |
 | `Notifications.java` | One line, to add the quick log buttons |
 | `xdrip.java` | One line, to resume the missed insulin reminder |
 | `Constants.java` | Ids for the reminder, the buttons and Undo |

@@ -426,3 +426,4 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 27 Dec 2026 | see git log | New guide: setting up and looking after the personal build |
 | 27 Dec 2026 | see git log | Daily patterns, dates and daily insulin in Statistics, edit a note, deletions made in Nightscout, daily backup to a folder |
 | 28 Dec 2026 | see git log | From `master`: portion counts, Search and Scan on the snack page, meal types, common foods page with search (Carb Lookup database version 12) |
+| 28 Dec 2026 | see git log | From `master`: clinic report as a PDF. Here it counts meals and doses from 25 December 2026 unless another day is chosen (`clinic_report_doses_from_default`) |
