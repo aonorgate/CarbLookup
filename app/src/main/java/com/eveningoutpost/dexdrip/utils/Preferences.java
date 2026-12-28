@@ -120,7 +120,6 @@ import com.eveningoutpost.dexdrip.utilitymodels.Intents;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.utilitymodels.ShotStateStore;
 import com.eveningoutpost.dexdrip.utilitymodels.SpeechUtil;
-import com.eveningoutpost.dexdrip.utilitymodels.UpdateActivity;
 import com.eveningoutpost.dexdrip.utilitymodels.WholeHouse;
 import com.eveningoutpost.dexdrip.utilitymodels.pebble.PebbleUtil;
 import com.eveningoutpost.dexdrip.utilitymodels.pebble.PebbleWatchSync;
@@ -817,26 +816,6 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
             return false; // Reject input if not numeric
         }
     };
-    private static Preference.OnPreferenceChangeListener sBindPreferenceTitleAppendToValueListenerUpdateChannel = new Preference.OnPreferenceChangeListener() {
-        @Override
-        public boolean onPreferenceChange(Preference preference, Object value) {
-
-            boolean do_update = false;
-            // detect not first run
-            if (preference.getTitle().toString().contains("(")) {
-                do_update = true;
-            }
-
-            preference.setTitle(preference.getTitle().toString().replaceAll("  \\([a-z0-9A-Z]+\\)$", "") + "  (" + value.toString() + ")");
-            if (do_update) {
-                preference.getSharedPreferences().edit().putString(preference.getKey(), value.toString()).apply(); // update prefs now
-                UpdateActivity.last_check_time = -2;
-                UpdateActivity.checkForAnUpdate(preference.getContext());
-            }
-            return true;
-        }
-    };
-
     private static Preference.OnPreferenceChangeListener sBindPreferenceTitleAppendToIntegerValueListener = new Preference.OnPreferenceChangeListener() {
         @Override
         public boolean onPreferenceChange(Preference preference, Object value) {
@@ -940,18 +919,6 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
                             .getString(preference.getKey(), ""));
         } catch (Exception e) {
             Log.e(TAG, "Got exception binding preference summary: " + e.toString());
-        }
-    }
-
-    private static void bindPreferenceTitleAppendToValueUpdateChannel(Preference preference) {
-        try {
-            preference.setOnPreferenceChangeListener(sBindPreferenceTitleAppendToValueListenerUpdateChannel);
-            sBindPreferenceTitleAppendToValueListenerUpdateChannel.onPreferenceChange(preference,
-                    PreferenceManager
-                            .getDefaultSharedPreferences(preference.getContext())
-                            .getString(preference.getKey(), ""));
-        } catch (Exception e) {
-            Log.e(TAG, "Got exception binding preference title: " + e.toString());
         }
     }
 
@@ -1237,7 +1204,6 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
             bindPreferenceSummaryToValue(findPreference("persistent_high_threshold_mins"));
             bindPreferenceSummaryToValue(findPreference("persistent_high_repeat_mins"));
 
-            bindPreferenceTitleAppendToValueUpdateChannel(findPreference("update_channel"));
 
 
 
@@ -2237,12 +2203,6 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
 
             } catch (NullPointerException e) {
                 Log.wtf(TAG, "Got null pointer exception removing pref: ", e);
-            }
-
-            if (engineering_mode || this.prefs.getString("update_channel", "").matches("alpha|nightly")) {
-                ListPreference update_channel = (ListPreference) findPreference("update_channel");
-                update_channel.setEntryValues(getResources().getStringArray(R.array.UpdateChannelE));
-                update_channel.setEntries(getResources().getStringArray(R.array.UpdateChannelDetailE));
             }
 
             final DecimalFormat df = new DecimalFormat("#.#");

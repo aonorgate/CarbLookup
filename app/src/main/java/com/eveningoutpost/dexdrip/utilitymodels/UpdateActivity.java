@@ -60,6 +60,8 @@ import static com.eveningoutpost.dexdrip.utilitymodels.PersistentStore.increment
 
 public class UpdateActivity extends BaseAppCompatActivity {
 
+    // official builds don't have what this fork adds, so it neither looks for them nor offers them
+    private static final boolean OFFICIAL_UPDATES = false;
     public static final String AUTO_UPDATE_PREFS_NAME = "auto_update_download";
     private static final String useInternalDownloaderPrefsName = "use_internal_downloader";
     private static final String last_update_check_time = "last_update_check_time";
@@ -89,7 +91,7 @@ public class UpdateActivity extends BaseAppCompatActivity {
     }
 
     public static void checkForAnUpdate(final Context context, final boolean fromUi) {
-        if (!fromUi) return; // this fork isn't updated from the official builds, so only look when asked to
+        if (!OFFICIAL_UPDATES) return;
         if (prefs == null) prefs = PreferenceManager.getDefaultSharedPreferences(context);
         String channel = prefs.getString("update_channel", "beta");
         if (last_check_time == 0)
@@ -214,23 +216,6 @@ public class UpdateActivity extends BaseAppCompatActivity {
                 httpClient = null; // for GC
             }).start();
         }
-    }
-
-    public static void forceUpdateCheckNow() {
-        JoH.static_toast_long(xdrip.gs(R.string.checking_for_update));
-        UpdateActivity.last_check_time = -2;
-        UpdateActivity.checkForAnUpdate(xdrip.getAppContext(), true);
-    }
-
-    public static boolean testAndSetNightly(final boolean set) {
-        val update_channel = "update_channel";
-        val nightly_channel = "nightly";
-        val nightly = Pref.getString(update_channel, "").matches(nightly_channel);
-        if (!nightly && set) {
-            Pref.setString(update_channel, nightly_channel);
-            UpdateActivity.forceUpdateCheckNow();
-        }
-        return nightly;
     }
 
     private static String getDownloadFolder() {

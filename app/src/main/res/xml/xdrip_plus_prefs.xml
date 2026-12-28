@@ -1226,16 +1226,8 @@
     <PreferenceScreen
         android:icon="@drawable/ic_briefcase_download_grey600_48dp"
         android:key="xdrip_plus_update_settings"
-        android:summary="@string/automatic_updates_crash_reports_and_feedback"
-        android:title="@string/xdrip_plus_update_settings">
-        <ListPreference
-            android:defaultValue="beta"
-            android:entries="@array/UpdateChannelDetail"
-            android:entryValues="@array/UpdateChannel"
-            android:key="update_channel"
-            android:shouldDisableView="true"
-            android:summary="@string/choose_stable_beta_or_alpha_releases"
-            android:title="@string/update_channel" />
+        android:summary="@string/crash_reports_and_feedback_summary"
+        android:title="@string/crash_reports_and_feedback">
         <CheckBoxPreference
             android:defaultValue="true"
             android:key="enable_crashlytics"

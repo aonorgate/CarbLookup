@@ -125,7 +125,6 @@ import com.eveningoutpost.dexdrip.utilitymodels.ShotStateStore;
 import com.eveningoutpost.dexdrip.utilitymodels.SourceWizard;
 import com.eveningoutpost.dexdrip.utilitymodels.StatusLine;
 import com.eveningoutpost.dexdrip.utilitymodels.UndoRedo;
-import com.eveningoutpost.dexdrip.utilitymodels.UpdateActivity;
 import com.eveningoutpost.dexdrip.utilitymodels.VoiceCommands;
 import com.eveningoutpost.dexdrip.calibrations.NativeCalibrationPipe;
 import com.eveningoutpost.dexdrip.calibrations.PluggableCalibration;
@@ -3714,14 +3713,6 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         BgReading.deleteALL();
         toast(gs(R.string.deleting_all_bg_readings));
         staticRefreshBGCharts();
-    }
-
-    public void checkForUpdate(MenuItem myitem) {
-        if (JoH.ratelimit("manual-update-check", 5)) {
-            toast(getString(R.string.checking_for_update));
-            UpdateActivity.last_check_time = -1;
-            UpdateActivity.checkForAnUpdate(this, true);
-        }
     }
 
     public void toggleSpeakReadings(MenuItem myitem) {

@@ -884,6 +884,7 @@
 
         <activity
             android:name=".utilitymodels.UpdateActivity"
+            android:enabled="false"
             android:configChanges="orientation|screenSize"
             android:label="@string/title_activity_update" />
         <activity

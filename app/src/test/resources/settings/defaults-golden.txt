@@ -466,7 +466,6 @@ tidepool_only_while_charging=Boolean:false
 tidepool_only_while_unmetered=Boolean:false
 treatment_fingerstick_calibration_usage=String:auto
 units=String:mgdl
-update_channel=String:beta
 use_custom_sync_key=Boolean:true
 use_double_calibrations=Boolean:true
 use_flair_colors=Boolean:false

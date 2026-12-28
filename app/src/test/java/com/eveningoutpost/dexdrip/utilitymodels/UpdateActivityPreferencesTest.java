@@ -5,6 +5,7 @@ import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
 import com.eveningoutpost.dexdrip.xdrip;
 
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.widget.CheckBox;
 import android.widget.Switch;
@@ -92,19 +93,26 @@ public class UpdateActivityPreferencesTest extends RobolectricTestWithConfig {
 
     // ===== No official update prompts in this fork ===================================================================
 
-    /** An automatic check does nothing, even with the switch still stored as on. */
+    /** No check does anything, even with the switch still stored as on. */
     @Test
-    public void automaticChecksDoNothing() {
+    public void checksDoNothing() {
         // :: Setup
         store().edit().putBoolean("auto_update_download", true).commit();
         UpdateActivity.last_check_time = 0;
 
         // :: Act
         UpdateActivity.checkForAnUpdate(xdrip.getAppContext());
+        UpdateActivity.checkForAnUpdate(xdrip.getAppContext(), true);
 
         // :: Verify
         assertThat(UpdateActivity.last_check_time).isEqualTo(0);
         assertThat(store().contains("last_update_check_time")).isFalse();
+    }
+
+    @Test
+    public void theUpdatePageCannotBeOpened() {
+        final Intent intent = new Intent(xdrip.getAppContext(), UpdateActivity.class);
+        assertThat(xdrip.getAppContext().getPackageManager().resolveActivity(intent, 0)).isNull();
     }
 
     /** An update flagged before this change can't raise a notification. */
