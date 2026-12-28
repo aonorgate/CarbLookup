@@ -2706,4 +2706,6 @@
     <string name="carblookup_common_foods_none_format">No common food matches “%s”</string>
     <string name="carblookup_search_online_format">Search online for “%s”</string>
     <string name="carblookup_portion_sizes_format">%1$s · %2$s · %3$s</string>
+    <string name="carblookup_online_results">Online</string>
+    <string name="carblookup_item_search_no_online_results">No online results</string>
 </resources>

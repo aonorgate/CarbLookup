@@ -18,12 +18,17 @@ import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.carblookup.api.FoodDbSource;
 import com.eveningoutpost.dexdrip.carblookup.api.OpenFoodFactsClient;
 import com.eveningoutpost.dexdrip.carblookup.api.ProductData;
+import com.eveningoutpost.dexdrip.carblookup.standard.StandardCarbItem;
+import com.eveningoutpost.dexdrip.carblookup.standard.StandardCarbRepository;
+import com.eveningoutpost.dexdrip.carblookup.standard.StandardCarbSearch;
 import com.eveningoutpost.dexdrip.models.JoH;
 
 import java.util.List;
 
 public class FoodSearchActivity extends AppCompatActivity {
     public static final String EXTRA_BARCODE = "BARCODE";
+    static final String EXTRA_COMMON_FOOD = "COMMON_FOOD"; // the name of the one picked, instead of a barcode
+    static final String EXTRA_WITH_COMMON_FOODS = "WITH_COMMON_FOODS"; // lists them above the online results
     static final String EXTRA_QUERY = "QUERY"; // to search for at once
 
     private static final int MIN_QUERY_LENGTH = 2;
@@ -82,11 +87,15 @@ public class FoodSearchActivity extends AppCompatActivity {
         String query = normalizeSearchQuery(rawQuery);
         searchGeneration++;
         if (query.length() < MIN_QUERY_LENGTH) {
+            resultAdapter.setCommonFoods(null);
             resultAdapter.setProducts(null);
             statusTextView.setText(R.string.carblookup_item_search_min_chars);
             return;
         }
 
+        if (getIntent().getBooleanExtra(EXTRA_WITH_COMMON_FOODS, false)) {
+            resultAdapter.setCommonFoods(StandardCarbSearch.find(StandardCarbRepository.forSource(foodDbSource), query));
+        }
         final int generation = searchGeneration;
         pendingSearch = () -> {
             pendingSearch = null;
@@ -106,7 +115,8 @@ public class FoodSearchActivity extends AppCompatActivity {
                         }
                         resultAdapter.setProducts(products);
                         if (products == null || products.isEmpty()) {
-                            statusTextView.setText(R.string.carblookup_item_search_no_results);
+                            statusTextView.setText(resultAdapter.isEmpty() ? R.string.carblookup_item_search_no_results
+                                    : R.string.carblookup_item_search_no_online_results);
                         } else {
                             statusTextView.setText(getResources().getQuantityString(
                                     R.plurals.carblookup_results, products.size(), products.size()));
@@ -129,7 +139,13 @@ public class FoodSearchActivity extends AppCompatActivity {
     }
 
     private void selectProduct(int position) {
-        ProductData.Product product = resultAdapter.getItem(position);
+        Object row = resultAdapter.getItem(position);
+        if (row instanceof StandardCarbItem) {
+            setResult(Activity.RESULT_OK, new Intent().putExtra(EXTRA_COMMON_FOOD, ((StandardCarbItem) row).name));
+            finish();
+            return;
+        }
+        ProductData.Product product = (ProductData.Product) row;
         if (product == null || product.code == null || product.code.trim().isEmpty()) {
             Toast.makeText(this, R.string.carblookup_barcode_not_found, Toast.LENGTH_SHORT).show();
             return;

@@ -107,7 +107,7 @@ A dose up to an hour before the meal counts. Long-acting insulin doesn't. Snacks
 Expand xDrip's ongoing glucose notification to see three buttons:
 
 - **Dose:** the insulin window. Tap an amount, or **Other** for the keypad, check the time, then tap the button at the bottom.
-- **Snack:** a small box with your usual snacks. **Search** and **Scan** add any other packaged food, or just type the grams of carbs. Change how many or the grams in the list, and take an added food off with its cross. Insulin is optional. It's saved as a snack in Meal History.
+- **Snack:** a small box with your usual snacks. **Search** finds common foods and packaged ones, **Scan** adds a packaged one, or just type the grams of carbs. Change how many or the grams in the list, and take an added food off with its cross. Insulin is optional. It's saved as a snack in Meal History.
 - **Meal:** the full meal page. If you're part way through a meal, it takes you back to it.
 
 The insulin window always opens empty, on rapid insulin and at the current time. It never suggests an amount. Change the time with the minus and plus buttons, or tap the time to choose one. It tells you if rapid insulin was logged in the last 30 minutes.

@@ -21,9 +21,12 @@ import com.activeandroid.query.Select;
 import com.eveningoutpost.dexdrip.PhoneKeypadInputActivity;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
+import com.eveningoutpost.dexdrip.carblookup.api.FoodDbSource;
 import com.eveningoutpost.dexdrip.carblookup.db.CarbLookupDatabase;
 import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
+import com.eveningoutpost.dexdrip.carblookup.standard.StandardCarbItem;
+import com.eveningoutpost.dexdrip.carblookup.standard.StandardCarbRepository;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.Treatments;
 import com.eveningoutpost.dexdrip.xdrip;
@@ -249,6 +252,21 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
         assertThat(treatments().get(0).carbs).isEqualTo(25.0);
         assertThat(lastSnack().items.get(0).portionSizeGrams).isEqualTo(25.0);
         assertThat(lastSnack().items.get(0).portionGrams).isEqualTo(50.0);
+    }
+
+    @Test
+    public void commonFoodFromSearchOpensItsPortionPage() {
+        final TestSnackLogActivity activity = open();
+        activity.findViewById(R.id.snackSearchButton).performClick();
+        final ShadowActivity.IntentForResult search = shadowOf(activity).getNextStartedActivityForResult();
+        assertThat(search.intent.getBooleanExtra(FoodSearchActivity.EXTRA_WITH_COMMON_FOODS, false)).isTrue();
+        final StandardCarbItem food = StandardCarbRepository.forSource(FoodDbSource.current()).get(0);
+        activity.onActivityResult(search.requestCode, Activity.RESULT_OK,
+                new Intent().putExtra(FoodSearchActivity.EXTRA_COMMON_FOOD, food.name));
+        final Intent page = shadowOf(activity).getNextStartedActivityForResult().intent;
+        assertThat(page.getStringExtra(ProductDetailActivity.EXTRA_PRODUCT_NAME)).isEqualTo(food.name);
+        assertThat(page.getBooleanExtra(ProductDetailActivity.EXTRA_STANDARD_CARB_ITEM, false)).isTrue();
+        assertThat(page.getBooleanExtra(ProductDetailActivity.EXTRA_FOR_SNACK, false)).isTrue();
     }
 
     @Test
