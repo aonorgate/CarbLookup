@@ -4,6 +4,7 @@ import static com.google.common.truth.Truth.assertThat;
 
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
 import com.eveningoutpost.dexdrip.models.JoH;
+import com.eveningoutpost.dexdrip.utilitymodels.Inevitable;
 import com.eveningoutpost.dexdrip.utils.DexCollectionType;
 
 import org.junit.After;
@@ -16,6 +17,7 @@ public class ManualRefreshTest extends RobolectricTestWithConfig {
 
     @After
     public void tearDown() {
+        Inevitable.kill("NS-Follow-Manual"); // or it fetches during a later test and uses up its rate limits
         DexCollectionType.setDexCollectionType(DexCollectionType.BluetoothWixel);
         JoH.clearRatelimit(ManualRefresh.RATE_LIMIT);
     }
