@@ -8,7 +8,7 @@ It is a personal project, not an official xDrip release, and it isn't supported 
 ## What Carb Lookup does
 
 - **Scan a barcode** or **search by name** in [Open Food Facts](https://world.openfoodfacts.org), with World, US, UK, France and Germany versions
-- **Common Foods:** a built-in list of everyday foods in 12 groups, with small, medium and large portions, and your own additions from a file
+- **Common Foods:** a built-in list of everyday foods in 12 groups, with a search and small, medium and large portions, and your own additions from a file
 - **Manual entry** for anything else
 - **Build a meal** from several foods, with a running carb total
 - **Log it to xDrip** as a carb treatment, with a short note listing the foods. If you upload to Nightscout, both go there too

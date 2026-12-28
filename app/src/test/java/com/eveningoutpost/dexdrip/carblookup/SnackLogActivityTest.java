@@ -34,7 +34,9 @@ import org.junit.Test;
 import org.robolectric.Robolectric;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
+import org.robolectric.shadows.ShadowActivity;
 import org.robolectric.shadows.ShadowAlertDialog;
+import org.robolectric.shadows.ShadowToast;
 
 import java.util.List;
 
@@ -210,6 +212,90 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
         assertThat(((EditText) activity.findViewById(R.id.snackItemAmount)).getText().toString()).isEqualTo("40");
         assertThat(log(activity).getText().toString()).isEqualTo("Log 20 g carbs");
         assertThat(choice(activity).isSelected()).isTrue();
+    }
+
+    private static Intent food(final String name, final double grams, final double size) {
+        final Intent data = new Intent();
+        ProductDetailContract.putProductResult(data, name, null, "123", 50, grams, grams / 2);
+        if (size > 0) data.putExtra(ProductDetailActivity.EXTRA_PORTION_SIZE_GRAMS, size);
+        return data;
+    }
+
+    private static ViewGroup rows(final Activity activity) {
+        return activity.findViewById(R.id.snackItems);
+    }
+
+    @Test
+    public void searchedFoodJoinsTheSnackAndIsOnlyLoggedByLog() {
+        final TestSnackLogActivity activity = open();
+        activity.findViewById(R.id.snackSearchButton).performClick();
+        final ShadowActivity.IntentForResult search = shadowOf(activity).getNextStartedActivityForResult();
+        assertThat(search.intent.getComponent().getClassName()).isEqualTo(FoodSearchActivity.class.getName());
+        activity.onActivityResult(search.requestCode, Activity.RESULT_OK,
+                new Intent().putExtra(FoodSearchActivity.EXTRA_BARCODE, "123"));
+        final ShadowActivity.IntentForResult product = shadowOf(activity).getNextStartedActivityForResult();
+        assertThat(product.intent.getStringExtra(ProductDetailActivity.EXTRA_BARCODE)).isEqualTo("123");
+        assertThat(product.intent.getBooleanExtra(ProductDetailActivity.EXTRA_FOR_SNACK, false)).isTrue();
+
+        activity.onActivityResult(product.requestCode, Activity.RESULT_CANCELED, null);
+        assertThat(rows(activity).getChildCount()).isEqualTo(0);
+        activity.onActivityResult(product.requestCode, Activity.RESULT_OK, food("Crisps", 25, 25));
+        assertThat(treatments()).isEmpty();
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 12.5 g carbs");
+        ((EditText) activity.findViewById(R.id.portionNumberEditText)).setText("2");
+        assertThat(((EditText) activity.findViewById(R.id.snackItemAmount)).getText().toString()).isEqualTo("50");
+        log(activity).performClick();
+        assertThat(treatments()).hasSize(1);
+        assertThat(treatments().get(0).carbs).isEqualTo(25.0);
+        assertThat(lastSnack().items.get(0).portionSizeGrams).isEqualTo(25.0);
+        assertThat(lastSnack().items.get(0).portionGrams).isEqualTo(50.0);
+    }
+
+    @Test
+    public void sameFoodTwiceIsTwoRowsBesideAUsualSnackAndTypedCarbs() {
+        final ActivityController<TestSnackLogActivity> first = controller().setup();
+        pickBiscuit(first.get());
+        first.get().onActivityResult(3, Activity.RESULT_OK, food("Crisps", 20, 0));
+        first.get().onActivityResult(3, Activity.RESULT_OK, food("Crisps", 20, 0));
+        ((EditText) rows(first.get()).getChildAt(2).findViewById(R.id.snackItemAmount)).setText("40");
+        ((EditText) first.get().findViewById(R.id.snackCarbsEditText)).setText("5");
+        assertThat(rows(first.get()).getChildAt(0).findViewById(R.id.snackItemRemove).getVisibility()).isEqualTo(View.GONE);
+
+        // away in the camera, and the app is closed to free memory
+        final Bundle state = new Bundle();
+        first.saveInstanceState(state).pause().stop().destroy();
+        final TestSnackLogActivity activity = controller().setup(state).get();
+        assertThat(rows(activity).getChildCount()).isEqualTo(3);
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 45 g carbs");
+        rows(activity).getChildAt(1).findViewById(R.id.snackItemRemove).performClick();
+        assertThat(rows(activity).getChildCount()).isEqualTo(2);
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 35 g carbs");
+        log(activity).performClick();
+        assertThat(treatments()).hasSize(1);
+        assertThat(treatments().get(0).carbs).isEqualTo(35.0);
+    }
+
+    @Test
+    public void scanAsksForTheCameraAndSaysWhenItIsRefused() {
+        final TestSnackLogActivity activity = open();
+        activity.findViewById(R.id.snackScanButton).performClick();
+        final ShadowActivity.PermissionsRequest asked = shadowOf(activity).getLastRequestedPermission();
+        shadowOf(activity).clearNextStartedActivities(); // the system's own question
+        assertThat(asked.requestedPermissions).asList().containsExactly(android.Manifest.permission.CAMERA);
+        activity.onRequestPermissionsResult(asked.requestCode, asked.requestedPermissions,
+                new int[]{android.content.pm.PackageManager.PERMISSION_DENIED});
+        assertThat(ShadowToast.getTextOfLatestToast())
+                .isEqualTo(activity.getString(R.string.without_camera_permission_cannot_scan_barcode));
+        assertThat(shadowOf(activity).getNextStartedActivity()).isNull();
+
+        activity.onRequestPermissionsResult(asked.requestCode, asked.requestedPermissions,
+                new int[]{android.content.pm.PackageManager.PERMISSION_GRANTED});
+        final ShadowActivity.IntentForResult scanner = shadowOf(activity).getNextStartedActivityForResult();
+        activity.onActivityResult(scanner.requestCode, Activity.RESULT_CANCELED, null);
+        assertThat(ShadowToast.getTextOfLatestToast()).isEqualTo(activity.getString(R.string.carblookup_scan_cancelled));
+        activity.onActivityResult(scanner.requestCode, Activity.RESULT_OK, new Intent().putExtra("SCAN_RESULT", "5000"));
+        assertThat(shadowOf(activity).getNextStartedActivityForResult().intent
+                .getStringExtra(ProductDetailActivity.EXTRA_BARCODE)).isEqualTo("5000");
     }
 
     public static class TestSnackLogActivity extends SnackLogActivity {

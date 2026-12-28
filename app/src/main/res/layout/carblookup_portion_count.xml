@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How many portions; see PortionCount -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/portionCountRow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="4dp"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:visibility="gone">
+
+    <TextView
+        android:id="@+id/portionCountLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="6dp"
+        android:layout_weight="1"
+        android:text="@string/carblookup_how_many"
+        android:textSize="16sp" />
+
+    <Button
+        android:id="@+id/portionMinusButton"
+        style="@style/LookButton"
+        android:layout_width="@dimen/look_touch"
+        android:layout_height="@dimen/look_touch"
+        android:contentDescription="@string/carblookup_fewer"
+        android:text="@string/carblookup_minus"
+        android:textSize="22sp" />
+
+    <EditText
+        android:id="@+id/portionNumberEditText"
+        android:layout_width="64dp"
+        android:layout_height="wrap_content"
+        android:contentDescription="@string/carblookup_how_many"
+        android:gravity="center"
+        android:importantForAutofill="no"
+        android:inputType="numberDecimal"
+        android:maxLength="6"
+        android:minHeight="@dimen/look_touch"
+        android:selectAllOnFocus="true"
+        android:singleLine="true"
+        android:textSize="18sp" />
+
+    <Button
+        android:id="@+id/portionPlusButton"
+        style="@style/LookButton"
+        android:layout_width="@dimen/look_touch"
+        android:layout_height="@dimen/look_touch"
+        android:contentDescription="@string/carblookup_more_portions"
+        android:text="@string/carblookup_plus"
+        android:textSize="22sp" />
+
+    <TextView
+        android:id="@+id/portionSizeTextView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:textColor="@android:color/white"
+        android:textSize="16sp" />
+
+</LinearLayout>

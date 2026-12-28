@@ -248,6 +248,13 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".carblookup.CommonFoodsActivity"
+            android:label="@string/carblookup_common_foods"
+            android:exported="false"
+            android:theme="@style/LookPage"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+
+        <activity
             android:name=".carblookup.FoodSearchActivity"
             android:label="@string/carblookup_title_item_search"
             android:exported="false"

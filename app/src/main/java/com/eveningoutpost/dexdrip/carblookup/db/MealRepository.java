@@ -134,6 +134,7 @@ public class MealRepository {
                     itemValues.put("brand", item.brand);
                     itemValues.put("carbs_per_100g", item.carbsPer100g);
                     itemValues.put("portion_grams", item.portionGrams);
+                    itemValues.put("portion_size_grams", item.portionSizeGrams);
                     itemValues.put("carbs_for_portion", item.carbsForPortion);
                     itemValues.put("gi_estimate", item.giEstimate);
                     itemValues.put("gl_estimate", item.glEstimate);
@@ -151,6 +152,14 @@ public class MealRepository {
 
     public void renameMeal(long mealId, String name) {
         ContentValues values = new ContentValues();
+        values.put("name", name);
+        db.getWritableDatabase().update("saved_meals", values, "id = ?", new String[]{String.valueOf(mealId)});
+    }
+
+    /** Changes the type of a logged meal, and its name, which may have been made from the old type. */
+    public void changeMealTime(long mealId, String mealTime, String name) {
+        ContentValues values = new ContentValues();
+        values.put("meal_time", normalizeMealTime(mealTime));
         values.put("name", name);
         db.getWritableDatabase().update("saved_meals", values, "id = ?", new String[]{String.valueOf(mealId)});
     }
@@ -204,6 +213,7 @@ public class MealRepository {
                 ? cursor.getString(brandIdx) : null;
         item.carbsPer100g = cursor.getDouble(cursor.getColumnIndexOrThrow("carbs_per_100g"));
         item.portionGrams = cursor.getDouble(cursor.getColumnIndexOrThrow("portion_grams"));
+        item.portionSizeGrams = cursor.getDouble(cursor.getColumnIndexOrThrow("portion_size_grams"));
         item.carbsForPortion = cursor.getDouble(cursor.getColumnIndexOrThrow("carbs_for_portion"));
         int giIdx = cursor.getColumnIndex("gi_estimate");
         item.giEstimate = giIdx != -1 ? cursor.getInt(giIdx) : 0;

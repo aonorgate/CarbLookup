@@ -36,11 +36,15 @@ The buttons for adding food are stacked down each side, above the green **Log** 
 | **Favourites** | Foods you've saved, with their usual portion. |
 | **Scan** | Packaged food. Looks the product up in Open Food Facts. |
 | **Search** | Finding a product by name in Open Food Facts. Type at least two characters. |
-| **Common** | Everyday foods with no barcode. Pick a group, then a food. |
+| **Common** | Everyday foods with no barcode. Search them all at the top, or pick a group, then a food. |
 | **Saved** | Your saved recipes. Pick one, then how many portions. |
 | **More**, then **Type it in** | Anything else. Enter the name and the carbs per 100 g from the label. |
 
 Scan, Search, Common and Type it in open **Product Details**, where you enter the portion. Common offers small, medium and large portions. Drinks and sauces are measured in ml.
+
+When the size of a portion is known, from the pack, a favourite or a common food, **How many** appears above the grams. Type a number, or tap minus and plus to go in halves, and the grams are worked out for you: 2 of a 37.5 g serving is 75 g. Typing the grams works out how many instead. One portion is one serving as the pack states it, which may be more than one biscuit or slice, so check it against the pack's own wording beside it. If the pack gives no weight, there is only the grams box.
+
+The search in Common finds any part of a food's name, or its group, in any word order. If nothing matches, it offers to search Open Food Facts for the same words.
 
 If the database has no carbs value for a product, you're asked to enter it from the label. You also get a warning when the value is 0 g or looks unusually high.
 
@@ -103,7 +107,7 @@ A dose up to an hour before the meal counts. Long-acting insulin doesn't. Snacks
 Expand xDrip's ongoing glucose notification to see three buttons:
 
 - **Dose:** the insulin window. Tap an amount, or **Other** for the keypad, check the time, then tap the button at the bottom.
-- **Snack:** a small box with your usual snacks, or just type the grams of carbs. Insulin is optional. It's saved as a snack in Meal History.
+- **Snack:** a small box with your usual snacks. **Search** and **Scan** add any other packaged food, or just type the grams of carbs. Change how many or the grams in the list, and take an added food off with its cross. Insulin is optional. It's saved as a snack in Meal History.
 - **Meal:** the full meal page. If you're part way through a meal, it takes you back to it.
 
 The insulin window always opens empty, on rapid insulin and at the current time. It never suggests an amount. Change the time with the minus and plus buttons, or tap the time to choose one. It tells you if rapid insulin was logged in the last 30 minutes.
@@ -125,15 +129,16 @@ Each row also has edit and delete buttons.
 
 A recipe is a saved list of ingredients with a number of portions.
 
-- **Add Recipe** on the meal page starts a new recipe from the foods in the current meal. The meal itself isn't changed.
-- **Saved Recipes** lists them. You can search, sort, and filter by meal time. Touch and hold one to edit, duplicate or delete it.
+- **Add Recipe** on the meal page starts a new recipe from the foods in the current meal, with the meal's type. The meal itself isn't changed.
+- Every recipe has a **meal type**. A new one starts on the likeliest type for the time of day. Tap another in the editor, or tap the type on the recipe's own page to change it straight away.
+- **Saved Recipes** lists them. You can search, sort, and filter by meal type. Recipes of the type you pick come first, then the ones for any time. Touch and hold one to edit, duplicate or delete it.
 - Open a recipe, enter how many portions you're having, then log it straight away or add it to the current meal.
 
 ## Meal history
 
 **Meal History** lists the meals you've logged over the last 30, 90 or 180 days. Changing this only changes what is listed; older meals are kept.
 
-Each meal is listed by its title: the one you typed, or one made from up to three of its foods, most carbs first. Meals logged before titles were added get one too. To change a title, open the meal and tap it. Empty it to go back to the automatic one. This only changes Meal History, not the note already in Nightscout.
+Each meal is listed by its title: the one you typed, or one made from up to three of its foods, most carbs first. Meals logged before titles were added get one too. To change a title, open the meal and tap it. Empty it to go back to the automatic one. Tap the line with the meal type and time to change the type. This only changes Meal History, not the note already in Nightscout.
 
 Open a meal to see its foods, copy it into the current meal, or delete it. Deleting a meal also deletes the carb treatment it created.
 

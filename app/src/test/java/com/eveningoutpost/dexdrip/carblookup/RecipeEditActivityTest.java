@@ -11,7 +11,6 @@ import android.widget.TextView;
 
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
-import com.eveningoutpost.dexdrip.carblookup.api.FoodDbSource;
 import com.eveningoutpost.dexdrip.carblookup.db.ProductCacheRepository;
 import com.eveningoutpost.dexdrip.carblookup.db.RecipeRepository;
 import com.eveningoutpost.dexdrip.carblookup.model.Recipe;
@@ -40,7 +39,7 @@ public class RecipeEditActivityTest extends RobolectricTestWithConfig {
     public void resetOverrides() {
         TestRecipeEditActivity.recipeRepositoryOverride = null;
         TestRecipeEditActivity.cacheRepositoryOverride = null;
-        TestRecipeEditActivity.sourceOverride = FoodDbSource.WORLD;
+        TestRecipeEditActivity.nowOverride = 0;
     }
 
     @Test
@@ -69,7 +68,7 @@ public class RecipeEditActivityTest extends RobolectricTestWithConfig {
         seedItem.itemCarbsGrams = 18.5;
         seedItem.giEstimate = 70;
         Intent intent = RecipeEditActivity.newRecipeWithItems(RuntimeEnvironment.getApplication(),
-                java.util.Collections.singletonList(seedItem));
+                java.util.Collections.singletonList(seedItem), "dinner");
 
         TestRecipeEditActivity activity = Robolectric.buildActivity(TestRecipeEditActivity.class, intent)
                 .create()
@@ -216,34 +215,11 @@ public class RecipeEditActivityTest extends RobolectricTestWithConfig {
     }
 
     @Test
-    public void commonFoodsPicker_startsProductDetailForRecipeIngredient() {
-        TestRecipeEditActivity.sourceOverride = FoodDbSource.US;
-        TestRecipeEditActivity activity = Robolectric.buildActivity(TestRecipeEditActivity.class)
-                .create()
-                .start()
-                .resume()
-                .get();
-
+    public void commonFoods_opensThePage() {
+        RecipeEditActivity activity = Robolectric.buildActivity(RecipeEditActivity.class).setup().get();
         activity.findViewById(R.id.commonFoodsButton).performClick();
-        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
-        assertNotNull(dialog);
-        assertEquals("Common foods - Open Food Facts US", shadowOf(dialog).getTitle().toString());
-        View categoryRow = dialog.getListView().getAdapter().getView(0, null, dialog.getListView());
-
-        dialog.getListView().performItemClick(categoryRow, 0, 0L);
-        dialog = ShadowAlertDialog.getLatestAlertDialog();
-        assertNotNull(dialog);
-        assertEquals("Starches, grains & breads", shadowOf(dialog).getTitle().toString());
-        View foodRow = dialog.getListView().getAdapter().getView(0, null, dialog.getListView());
-        assertEquals("Back", dialog.getButton(AlertDialog.BUTTON_NEUTRAL).getText().toString());
-
-        dialog.getListView().performItemClick(foodRow, 0, 0L);
-
-        IntentForResult started = shadowOf(activity).getNextStartedActivityForResult();
-        assertNotNull(started);
-        assertEquals(ProductDetailActivity.class.getName(), started.intent.getComponent().getClassName());
-        assertEquals("Rice, white, cooked", started.intent.getStringExtra(ProductDetailActivity.EXTRA_PRODUCT_NAME));
-        assertTrue(started.intent.getBooleanExtra(ProductDetailActivity.EXTRA_STANDARD_CARB_ITEM, false));
+        assertEquals(CommonFoodsActivity.class.getName(),
+                shadowOf(activity).getNextStartedActivityForResult().intent.getComponent().getClassName());
     }
 
     private Recipe buildRecipe() {
@@ -263,6 +239,56 @@ public class RecipeEditActivityTest extends RobolectricTestWithConfig {
         return recipe;
     }
 
+    private static final int[] TYPES = {R.id.mealAny, R.id.mealBreakfast, R.id.mealLunch, R.id.mealDinner, R.id.mealSnack};
+
+    /** The type that would be saved. */
+    private static String savedType(TestRecipeEditActivity activity, RecipeRepository repository) {
+        ((EditText) activity.findViewById(R.id.recipeNameEditText)).setText("Test");
+        activity.findViewById(R.id.saveRecipeButton).performClick();
+        org.mockito.ArgumentCaptor<Recipe> saved = org.mockito.ArgumentCaptor.forClass(Recipe.class);
+        org.mockito.Mockito.verify(repository, org.mockito.Mockito.atLeastOnce()).saveRecipe(saved.capture());
+        return saved.getValue().mealTime;
+    }
+
+    private static Intent seeded(String type) {
+        RecipeItem toast = new RecipeItem();
+        toast.productName = "Toast";
+        toast.itemWeightGrams = 40;
+        toast.itemCarbsGrams = 18.0;
+        return RecipeEditActivity.newRecipeWithItems(RuntimeEnvironment.getApplication(),
+                java.util.Collections.singletonList(toast), type);
+    }
+
+    @Test
+    public void newRecipe_typeComesFromTheTimeOfDay() {
+        int[] hours = {4, 5, 9, 10, 11, 13, 14, 16, 17, 20, 21};
+        String[] types = {"snack", "breakfast", "breakfast", "snack", "lunch", "lunch", "snack", "snack", "dinner",
+                "dinner", "snack"};
+        for (int i = 0; i < hours.length; i++) {
+            java.util.Calendar time = java.util.Calendar.getInstance();
+            time.set(2026, java.util.Calendar.JULY, 1, hours[i], 0, 0);
+            TestRecipeEditActivity.nowOverride = time.getTimeInMillis();
+            TestRecipeEditActivity.recipeRepositoryOverride = mock(RecipeRepository.class);
+            Intent intent = seeded(null);
+            assertEquals(types[i], savedType(Robolectric.buildActivity(TestRecipeEditActivity.class, intent).setup().get(),
+                    TestRecipeEditActivity.recipeRepositoryOverride));
+        }
+    }
+
+    @Test
+    public void newRecipe_takesTheMealsTypeAndAPickedOneWinsAndSurvivesTurning() {
+        TestRecipeEditActivity.recipeRepositoryOverride = mock(RecipeRepository.class);
+        org.robolectric.android.controller.ActivityController<TestRecipeEditActivity> first =
+                Robolectric.buildActivity(TestRecipeEditActivity.class, seeded("dinner")).setup();
+        assertTrue(first.get().findViewById(R.id.mealDinner).isSelected());
+        first.get().findViewById(R.id.mealAny).performClick();
+        android.os.Bundle state = new android.os.Bundle();
+        first.saveInstanceState(state).pause().stop().destroy();
+        TestRecipeEditActivity after = Robolectric.buildActivity(TestRecipeEditActivity.class, first.getIntent()).setup(state).get();
+        for (int id : TYPES) assertEquals(id == R.id.mealAny, after.findViewById(id).isSelected());
+        assertEquals("any", savedType(after, TestRecipeEditActivity.recipeRepositoryOverride));
+    }
+
     @Test
     public void turningThePhone_keepsTheRecipeBeingBuilt() {
         RecipeItem toast = new RecipeItem();
@@ -272,7 +298,7 @@ public class RecipeEditActivityTest extends RobolectricTestWithConfig {
         toast.itemCarbsGrams = 18.0;
         org.robolectric.android.controller.ActivityController<RecipeEditActivity> before = Robolectric.buildActivity(
                 RecipeEditActivity.class, RecipeEditActivity.newRecipeWithItems(
-                        RuntimeEnvironment.getApplication(), java.util.Arrays.asList(toast, toast))).setup();
+                        RuntimeEnvironment.getApplication(), java.util.Arrays.asList(toast, toast), "snack")).setup();
         ((EditText) before.get().findViewById(R.id.recipeNameEditText)).setText("Breakfast");
         ListView list = before.get().findViewById(R.id.recipeItemsListView);
         list.getAdapter().getView(0, null, list).findViewById(R.id.removeItemButton).performClick();
@@ -291,7 +317,7 @@ public class RecipeEditActivityTest extends RobolectricTestWithConfig {
     public static class TestRecipeEditActivity extends RecipeEditActivity {
         static RecipeRepository recipeRepositoryOverride;
         static ProductCacheRepository cacheRepositoryOverride;
-        static FoodDbSource sourceOverride;
+        static long nowOverride;
 
         @Override
         protected RecipeRepository createRecipeRepository() {
@@ -304,8 +330,8 @@ public class RecipeEditActivityTest extends RobolectricTestWithConfig {
         }
 
         @Override
-        protected FoodDbSource createFoodDbSource() {
-            return sourceOverride != null ? sourceOverride : super.createFoodDbSource();
+        protected long getCurrentTimeMillis() {
+            return nowOverride > 0 ? nowOverride : super.getCurrentTimeMillis();
         }
     }
 }

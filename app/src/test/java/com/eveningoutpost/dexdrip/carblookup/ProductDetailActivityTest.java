@@ -2,6 +2,7 @@ package com.eveningoutpost.dexdrip.carblookup;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -173,7 +174,7 @@ public class ProductDetailActivityTest extends RobolectricTestWithConfig {
                 TestProductDetailActivity.class, buildIntent("555")).create().start().resume().get();
 
         assertEquals("Diet Cola", ((TextView) activity.findViewById(R.id.productNameTextView)).getText().toString());
-        assertEquals("Serving size: 330 ml · Portions: 3.0",
+        assertEquals("Serving size: 330 ml · 3 portions in the pack",
                 ((TextView) activity.findViewById(R.id.servingSizeTextView)).getText().toString());
     }
 
@@ -471,7 +472,7 @@ public class ProductDetailActivityTest extends RobolectricTestWithConfig {
         TextView source = activity.findViewById(R.id.lookupSourceTextView);
 
         assertEquals("45", portion.getText().toString());
-        assertEquals("Serving size: 45g · Portions: 10.0", servingSize.getText().toString());
+        assertEquals("Serving size: 45g · 10 portions in the pack", servingSize.getText().toString());
         assertEquals("Carbs: 9.0g", carbsResult.getText().toString());
         assertEquals("Source: Open Food Facts", source.getText().toString());
     }
@@ -516,6 +517,136 @@ public class ProductDetailActivityTest extends RobolectricTestWithConfig {
         assertEquals(28.2, result.getDoubleExtra(ProductDetailActivity.EXTRA_CARBS_PER_100G, 0.0), 0.01);
         assertEquals(100.0, result.getDoubleExtra(ProductDetailActivity.EXTRA_PORTION_GRAMS, 0.0), 0.01);
         assertEquals(28.2, result.getDoubleExtra(ProductDetailActivity.EXTRA_CARBS_FOR_PORTION, 0.0), 0.01);
+    }
+
+    private TestProductDetailActivity openCrackers(String servingSize) {
+        final ProductData.Product product = new ProductData.Product();
+        product.productName = "Crackers";
+        product.servingSize = servingSize;
+        product.nutriments = new ProductData.Nutriments();
+        product.nutriments.carbohydrates100g = 20.0;
+        TestProductDetailActivity.clientOverride = new OpenFoodFactsClient() {
+            @Override
+            public void fetchByBarcode(String barcode, ProductCallback callback) {
+                callback.onSuccess(product);
+            }
+        };
+        TestProductDetailActivity.cacheRepositoryOverride = createIsolatedCacheRepository();
+        return Robolectric.buildActivity(TestProductDetailActivity.class, buildIntent("1234567890123")).setup().get();
+    }
+
+    private static EditText box(Activity activity, int id) {
+        return activity.findViewById(id);
+    }
+
+    private static String text(Activity activity, int id) {
+        return ((TextView) activity.findViewById(id)).getText().toString();
+    }
+
+    @Test
+    public void portionCount_andGramsWorkEachOtherOut() {
+        TestProductDetailActivity activity = openCrackers("37.5 g");
+        EditText count = box(activity, R.id.portionNumberEditText);
+        EditText grams = box(activity, R.id.portionGramsEditText);
+        assertEquals(View.VISIBLE, activity.findViewById(R.id.portionCountRow).getVisibility());
+        assertEquals("× 37.5 g", text(activity, R.id.portionSizeTextView));
+        assertEquals("1", count.getText().toString());
+        assertEquals("37.5", grams.getText().toString());
+
+        count.setText("2");
+        assertEquals("75", grams.getText().toString());
+        assertEquals("Carbs: 15.0g", text(activity, R.id.carbsResultTextView));
+        count.setText("0.5");
+        assertEquals("18.75", grams.getText().toString());
+        count.setText("1,5");
+        assertEquals("56.25", grams.getText().toString());
+        count.setText("");
+        assertEquals("", grams.getText().toString());
+        count.setText("0");
+        assertEquals("", grams.getText().toString());
+
+        grams.setText("100");
+        assertEquals("2.67", count.getText().toString());
+        assertEquals("100", grams.getText().toString()); // the rounded count never changes the grams
+        assertEquals("Carbs: 20.0g", text(activity, R.id.carbsResultTextView));
+        grams.setText("");
+        assertEquals("", count.getText().toString());
+    }
+
+    @Test
+    public void portionCount_buttonsGoUpAndDownInHalves() {
+        TestProductDetailActivity activity = openCrackers("40g");
+        View minus = activity.findViewById(R.id.portionMinusButton);
+        View plus = activity.findViewById(R.id.portionPlusButton);
+        plus.performClick();
+        plus.performClick();
+        assertEquals("80", text(activity, R.id.portionGramsEditText));
+        for (int i = 0; i < 9; i++) minus.performClick();
+        assertEquals("0.5", text(activity, R.id.portionNumberEditText));
+        assertEquals("20", text(activity, R.id.portionGramsEditText));
+        box(activity, R.id.portionNumberEditText).setText("");
+        plus.performClick();
+        assertEquals("1", text(activity, R.id.portionNumberEditText));
+    }
+
+    @Test
+    public void portionCount_isReturnedWithItsSizeAndLimited() {
+        TestProductDetailActivity activity = openCrackers("40g");
+        box(activity, R.id.portionNumberEditText).setText("126");
+        activity.findViewById(R.id.addToMealButton).performClick();
+        assertNull(shadowOf(activity).getResultIntent()); // over 5,000 g
+        box(activity, R.id.portionNumberEditText).setText("2");
+        activity.findViewById(R.id.addToMealButton).performClick();
+        com.eveningoutpost.dexdrip.carblookup.model.MealItem item =
+                ProductDetailContract.mealItemFromResult(shadowOf(activity).getResultIntent());
+        assertEquals(80.0, item.portionGrams, 0.001);
+        assertEquals(40.0, item.portionSizeGrams, 0.001);
+        assertEquals(16.0, item.carbsForPortion, 0.001);
+
+        Activity again = Robolectric.buildActivity(TestProductDetailActivity.class,
+                ProductDetailContract.forMealItem(RuntimeEnvironment.getApplication(), item)).setup().get();
+        assertEquals("2", text(again, R.id.portionNumberEditText));
+        assertEquals("80", text(again, R.id.portionGramsEditText));
+    }
+
+    @Test
+    public void portionCount_isHiddenWhenTheServingHasNoWeight() {
+        for (String serving : new String[]{"1 cracker", null}) {
+            assertEquals(View.GONE, openCrackers(serving).findViewById(R.id.portionCountRow).getVisibility());
+        }
+    }
+
+    @Test
+    public void portionCount_favouriteKeepsOnePortion() {
+        FavoriteItemRepository favorites = createIsolatedFavoriteRepository();
+        TestProductDetailActivity.favoriteItemRepositoryOverride = favorites;
+        TestProductDetailActivity activity = openCrackers("40g");
+        box(activity, R.id.portionNumberEditText).setText("2");
+        activity.findViewById(R.id.saveToFavoritesButton).performClick();
+        assertEquals(40.0, favorites.getAll().get(0).defaultPortionGrams, 0.01);
+    }
+
+    @Test
+    public void portionCount_staysWhenAnotherSizeIsPickedAndThePhoneIsTurned() {
+        StandardCarbItem honey = findStandardItem(FoodDbSource.US, "Honey");
+        org.robolectric.android.controller.ActivityController<TestProductDetailActivity> first = Robolectric.buildActivity(
+                TestProductDetailActivity.class, ProductDetailContract.forStandardCarbItem(
+                        RuntimeEnvironment.getApplication(), honey)).setup();
+        box(first.get(), R.id.portionNumberEditText).setText("2");
+        first.get().findViewById(R.id.largePortionButton).performClick();
+        assertEquals("2", text(first.get(), R.id.portionNumberEditText));
+        String amount = text(first.get(), R.id.portionGramsEditText);
+        assertEquals(2 * honey.displayAmountForGrams(honey.largePortionGrams), Double.parseDouble(amount), 0.01);
+        assertTrue(text(first.get(), R.id.portionSizeTextView).endsWith("ml"));
+
+        android.os.Bundle state = new android.os.Bundle();
+        first.saveInstanceState(state).pause().stop().destroy();
+        Activity after = Robolectric.buildActivity(TestProductDetailActivity.class, first.getIntent()).setup(state).get();
+        assertEquals("2", text(after, R.id.portionNumberEditText));
+        assertEquals(amount, text(after, R.id.portionGramsEditText));
+        after.findViewById(R.id.addToMealButton).performClick();
+        assertEquals(honey.largePortionGrams, shadowOf(after).getResultIntent()
+                .getDoubleExtra(ProductDetailActivity.EXTRA_PORTION_SIZE_GRAMS, 0), 0.01);
     }
 
     @Test

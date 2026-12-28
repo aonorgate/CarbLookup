@@ -1,44 +1,34 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
 import com.eveningoutpost.dexdrip.carblookup.utils.DecimalInput;
-import android.Manifest;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ListView;
-import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 
 import com.eveningoutpost.dexdrip.R;
-import com.eveningoutpost.dexdrip.carblookup.api.FoodDbSource;
 import com.eveningoutpost.dexdrip.carblookup.db.CarbLookupDatabase;
 import com.eveningoutpost.dexdrip.carblookup.db.ProductCacheRepository;
 import com.eveningoutpost.dexdrip.carblookup.db.RecipeRepository;
 import com.eveningoutpost.dexdrip.carblookup.model.Recipe;
 import com.eveningoutpost.dexdrip.carblookup.model.RecipeItem;
-import com.eveningoutpost.dexdrip.carblookup.standard.StandardCarbItem;
 import com.eveningoutpost.dexdrip.carblookup.utils.GiLookupTable;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
-import com.google.zxing.integration.android.IntentIntegrator;
-import com.google.zxing.integration.android.IntentResult;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -57,12 +47,11 @@ public class RecipeEditActivity extends AppCompatActivity {
     static final String EXTRA_SEED_ITEM_CARBS_GRAMS = "SEED_ITEM_CARBS_GRAMS";
     static final String EXTRA_SEED_GI_ESTIMATES = "SEED_GI_ESTIMATES";
     private static final String STATE_ITEMS = "carblookup_recipe_items";
+    private static final String EXTRA_SEED_MEAL_TYPE = "SEED_MEAL_TYPE";
+    private static final String STATE_MEAL_TYPE = "carblookup_recipe_meal_type";
     private static final String STATE_EDITING_INDEX = "carblookup_recipe_editing_index";
-    private static final int REQUEST_CAMERA_PERMISSION = 1001;
     private static final int REQUEST_PRODUCT_DETAIL = 1002;
     static final int REQUEST_ITEM_SEARCH = 1003;
-
-    private static final String[] MEAL_KEYS   = {"any", "breakfast", "lunch", "dinner", "snack"};
 
     private RecipeRepository repo;
     private Recipe currentRecipe;
@@ -72,12 +61,13 @@ public class RecipeEditActivity extends AppCompatActivity {
     private EditText nameEditText;
     private EditText portionCountEditText;
     private EditText notesEditText;
-    private Spinner  mealTimeSpinner;
+    private int mealTypeIndex; // in FavoriteQuickLog.MEAL_KEYS
     private TextView totalCarbsTextView;
     private ProductCacheRepository cacheRepo;
     private MealItemFactory mealItemFactory;
     private ImageButton editTitleButton;
     private ImageButton deleteTemplateButton;
+    private final FoodScanner scanner = new FoodScanner(this, R.string.carblookup_scan_product_prompt, false);
     private int editingItemIndex = -1;
 
     @Override
@@ -94,7 +84,6 @@ public class RecipeEditActivity extends AppCompatActivity {
         nameEditText        = findViewById(R.id.recipeNameEditText);
         portionCountEditText = findViewById(R.id.portionCountEditText);
         notesEditText       = findViewById(R.id.recipeNotesEditText);
-        mealTimeSpinner     = findViewById(R.id.mealTimeSpinner);
         totalCarbsTextView  = findViewById(R.id.totalCarbsTextView);
         ListView itemListView = findViewById(R.id.recipeItemsListView);
         Button addItemButton = findViewById(R.id.addItemButton);
@@ -110,13 +99,6 @@ public class RecipeEditActivity extends AppCompatActivity {
             nameEditText.setSelection(nameEditText.getText().length());
         });
         deleteTemplateButton.setOnClickListener(v -> confirmDeleteTemplate());
-
-        // Meal-time spinner
-        String[] mealLabels = {getString(R.string.carblookup_meal_time_any), getString(R.string.carblookup_filter_breakfast), getString(R.string.carblookup_filter_lunch), getString(R.string.carblookup_filter_dinner), getString(R.string.carblookup_filter_snack)};
-        ArrayAdapter<String> mealAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, mealLabels);
-        mealAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        mealTimeSpinner.setAdapter(mealAdapter);
 
         itemAdapter = new RecipeEditItemAdapter(this, items,
                 (item, position) -> {
@@ -152,7 +134,13 @@ public class RecipeEditActivity extends AppCompatActivity {
             portionCountEditText.setText(String.valueOf(1));
             loadSeedItemsFromIntent();
             updateTotalCarbs();
+            String seedType = getIntent().getStringExtra(EXTRA_SEED_MEAL_TYPE);
+            mealTypeIndex = seedType != null ? MealType.index(seedType) : MealType.indexForTime(getCurrentTimeMillis());
         }
+        if (savedInstanceState != null) {
+            mealTypeIndex = savedInstanceState.getInt(STATE_MEAL_TYPE, mealTypeIndex);
+        }
+        MealType.bindButtons(findViewById(R.id.mealTypeButtons), mealTypeIndex, index -> mealTypeIndex = index);
         restoreItems(savedInstanceState);
     }
 
@@ -162,6 +150,7 @@ public class RecipeEditActivity extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         outState.putString(STATE_ITEMS, new Gson().toJson(items.toArray(new RecipeItem[0])));
         outState.putInt(STATE_EDITING_INDEX, editingItemIndex);
+        outState.putInt(STATE_MEAL_TYPE, mealTypeIndex);
     }
 
     private void restoreItems(Bundle state) {
@@ -182,8 +171,13 @@ public class RecipeEditActivity extends AppCompatActivity {
         updateTotalCarbs();
     }
 
-    static Intent newRecipeWithItems(Context context, List<RecipeItem> seedItems) {
+    protected long getCurrentTimeMillis() {
+        return System.currentTimeMillis();
+    }
+
+    static Intent newRecipeWithItems(Context context, List<RecipeItem> seedItems, String mealType) {
         Intent intent = new Intent(context, RecipeEditActivity.class);
+        intent.putExtra(EXTRA_SEED_MEAL_TYPE, mealType);
         putSeedItems(intent, seedItems);
         return intent;
     }
@@ -287,10 +281,6 @@ public class RecipeEditActivity extends AppCompatActivity {
         return new MealItemFactory();
     }
 
-    protected FoodDbSource createFoodDbSource() {
-        return FoodDbSource.current();
-    }
-
     private void loadRecipe(long id) {
         currentRecipe = repo.getRecipeById(id);
         if (currentRecipe == null) {
@@ -307,13 +297,7 @@ public class RecipeEditActivity extends AppCompatActivity {
                 : String.format(Locale.getDefault(), "%.1f", currentRecipe.portionCount));
         notesEditText.setText(currentRecipe.notes != null ? currentRecipe.notes : "");
 
-        // Set meal-time spinner
-        for (int i = 0; i < MEAL_KEYS.length; i++) {
-            if (MEAL_KEYS[i].equals(currentRecipe.mealTime)) {
-                mealTimeSpinner.setSelection(i);
-                break;
-            }
-        }
+        mealTypeIndex = MealType.index(currentRecipe.mealTime);
 
         items.clear();
         items.addAll(currentRecipe.items);
@@ -323,29 +307,7 @@ public class RecipeEditActivity extends AppCompatActivity {
 
     private void launchBarcodeScanner() {
         editingItemIndex = -1;
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
-                != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.CAMERA},
-                    REQUEST_CAMERA_PERMISSION);
-            return;
-        }
-
-        launchBarcodeScannerInternal();
-    }
-
-    private void launchBarcodeScannerInternal() {
-        try {
-            new IntentIntegrator(this)
-                    .setDesiredBarcodeFormats(IntentIntegrator.PRODUCT_CODE_TYPES)
-                    .setPrompt(getString(R.string.carblookup_scan_product_prompt))
-                    .setCaptureActivity(CarbLookupCaptureActivity.class)
-                    .setOrientationLocked(false)
-                    .setBeepEnabled(false)
-                    .initiateScan();
-        } catch (RuntimeException e) {
-            Toast.makeText(this, R.string.carblookup_scanner_unavailable, Toast.LENGTH_SHORT).show();
-        }
+        scanner.scan();
     }
 
     private void launchManualEntry() {
@@ -360,12 +322,7 @@ public class RecipeEditActivity extends AppCompatActivity {
 
     private void showCommonFoods() {
         editingItemIndex = -1;
-        new CommonFoodsPicker(this, createFoodDbSource(), this::launchStandardCarbItem).show();
-    }
-
-    private void launchStandardCarbItem(StandardCarbItem item) {
-        editingItemIndex = -1;
-        startActivityForResult(ProductDetailContract.forStandardCarbItem(this, item), REQUEST_PRODUCT_DETAIL);
+        startActivityForResult(new Intent(this, CommonFoodsActivity.class), REQUEST_PRODUCT_DETAIL);
     }
 
     private void editIngredient(RecipeItem item, int position) {
@@ -375,16 +332,10 @@ public class RecipeEditActivity extends AppCompatActivity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        IntentResult scanResult = IntentIntegrator.parseActivityResult(requestCode, resultCode, data);
-        if (scanResult != null) {
-            if (scanResult.getContents() != null) {
-                editingItemIndex = -1;
-                startActivityForResult(ProductDetailContract.forBarcode(this, scanResult.getContents()),
-                        REQUEST_PRODUCT_DETAIL);
-            } else {
-                editingItemIndex = -1;
-                Toast.makeText(this, R.string.carblookup_scan_cancelled, Toast.LENGTH_SHORT).show();
-            }
+        if (scanner.onActivityResult(requestCode, resultCode, data, barcode -> {
+            editingItemIndex = -1;
+            startActivityForResult(ProductDetailContract.forBarcode(this, barcode), REQUEST_PRODUCT_DETAIL);
+        })) {
             return;
         }
 
@@ -420,14 +371,7 @@ public class RecipeEditActivity extends AppCompatActivity {
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
             @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == REQUEST_CAMERA_PERMISSION) {
-            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                launchBarcodeScannerInternal();
-            } else {
-                Toast.makeText(this, R.string.without_camera_permission_cannot_scan_barcode,
-                        Toast.LENGTH_SHORT).show();
-            }
-        }
+        scanner.onPermissionResult(requestCode, grantResults);
     }
 
     private void updateTotalCarbs() {
@@ -468,7 +412,7 @@ public class RecipeEditActivity extends AppCompatActivity {
 
         currentRecipe.name         = name;
         currentRecipe.portionCount = portions;
-        currentRecipe.mealTime     = MEAL_KEYS[mealTimeSpinner.getSelectedItemPosition()];
+        currentRecipe.mealTime     = FavoriteQuickLog.MEAL_KEYS[mealTypeIndex];
         currentRecipe.notes        = notesEditText.getText().toString().trim();
         currentRecipe.items        = new ArrayList<>(items);
 

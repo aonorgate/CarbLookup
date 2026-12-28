@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- see MealType.bindButtons -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mealTypeButtons"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/look_touch"
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <Button
+        android:id="@+id/mealBreakfast"
+        style="@style/LookRowButton"
+        android:text="@string/carblookup_filter_breakfast" />
+
+    <Button
+        android:id="@+id/mealLunch"
+        style="@style/LookRowButton"
+        android:layout_marginStart="4dp"
+        android:text="@string/carblookup_filter_lunch" />
+
+    <Button
+        android:id="@+id/mealDinner"
+        style="@style/LookRowButton"
+        android:layout_marginStart="4dp"
+        android:text="@string/carblookup_filter_dinner" />
+
+    <Button
+        android:id="@+id/mealSnack"
+        style="@style/LookRowButton"
+        android:layout_marginStart="4dp"
+        android:text="@string/carblookup_filter_snack" />
+
+    <Button
+        android:id="@+id/mealAny"
+        style="@style/LookRowButton"
+        android:layout_marginStart="4dp"
+        android:text="@string/carblookup_meal_time_any" />
+
+</LinearLayout>

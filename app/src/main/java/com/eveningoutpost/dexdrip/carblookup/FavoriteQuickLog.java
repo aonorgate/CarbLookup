@@ -6,7 +6,6 @@ import com.eveningoutpost.dexdrip.carblookup.model.FavoriteItem;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
 import com.eveningoutpost.dexdrip.carblookup.utils.CarbLookupCalculator;
 
-import java.util.Calendar;
 import java.util.Locale;
 
 /**
@@ -33,9 +32,7 @@ final class FavoriteQuickLog {
     /** The meal's type; one saved as "any" goes by its time of day. */
     static String mealTimeKey(final MealSummary meal) {
         if (meal.mealTime != null && !meal.mealTime.equals(MEAL_KEYS[0])) return meal.mealTime;
-        final Calendar calendar = Calendar.getInstance();
-        calendar.setTimeInMillis(meal.savedAt);
-        return MEAL_KEYS[mealTimeIndexForHour(calendar.get(Calendar.HOUR_OF_DAY))];
+        return MealType.keyForTime(meal.savedAt);
     }
 
     /** The name to show for one of {@link #MEAL_KEYS}. */
@@ -53,6 +50,7 @@ final class FavoriteQuickLog {
         item.barcode = favorite.barcode;
         item.carbsPer100g = favorite.carbsPer100g;
         item.portionGrams = portionGrams;
+        item.portionSizeGrams = favorite.defaultPortionGrams;
         item.carbsForPortion = CarbLookupCalculator.calculateCarbs(favorite.carbsPer100g, portionGrams);
         item.favoriteId = favorite.id;
         return item;

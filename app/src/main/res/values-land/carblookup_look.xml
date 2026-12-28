@@ -2,4 +2,5 @@
 <resources>
     <dimen name="home_button_height">48dp</dimen>
     <dimen name="meal_button_height">48dp</dimen>
+    <dimen name="look_log_height">52dp</dimen>
 </resources>

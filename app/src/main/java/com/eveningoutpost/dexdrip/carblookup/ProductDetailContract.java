@@ -28,6 +28,7 @@ class ProductDetailContract {
         Intent intent = withProductValues(new Intent(context, ProductDetailActivity.class),
                 item.productName, item.brand, item.barcode, item.carbsPer100g, item.portionGrams);
         intent.putExtra(ProductDetailActivity.EXTRA_CARBS_FOR_PORTION, item.carbsForPortion);
+        putPortionSize(intent, item.portionSizeGrams);
         putManualEntryWhenNeeded(intent, item.barcode);
         return intent;
     }
@@ -41,6 +42,7 @@ class ProductDetailContract {
     static Intent forFavorite(Context context, FavoriteItem item) {
         Intent intent = withProductValues(manualEntry(context), item.productName, item.brand,
                 item.barcode, item.carbsPer100g, item.defaultPortionGrams);
+        putPortionSize(intent, item.defaultPortionGrams);
         intent.putExtra(ProductDetailActivity.EXTRA_FAVORITE_ID, item.id);
         intent.putExtra(ProductDetailActivity.EXTRA_FAVORITE_USE_COUNT, item.useCount + 1);
         return intent;
@@ -58,6 +60,7 @@ class ProductDetailContract {
     static Intent forStandardCarbItem(Context context, StandardCarbItem item) {
         Intent intent = withProductValues(new Intent(context, ProductDetailActivity.class), item.name, "",
                 null, item.carbsPer100g, item.mediumPortionGrams);
+        putPortionSize(intent, item.mediumPortionGrams);
         intent.putExtra(ProductDetailActivity.EXTRA_LOOKUP_SOURCE, "Source: " + item.source);
         intent.putExtra(ProductDetailActivity.EXTRA_SMALL_PORTION_GRAMS, item.smallPortionGrams);
         intent.putExtra(ProductDetailActivity.EXTRA_MEDIUM_PORTION_GRAMS, item.mediumPortionGrams);
@@ -87,6 +90,7 @@ class ProductDetailContract {
         item.barcode = data.getStringExtra(ProductDetailActivity.EXTRA_BARCODE);
         item.carbsPer100g = data.getDoubleExtra(ProductDetailActivity.EXTRA_CARBS_PER_100G, 0.0);
         item.portionGrams = data.getDoubleExtra(ProductDetailActivity.EXTRA_PORTION_GRAMS, 0.0);
+        item.portionSizeGrams = data.getDoubleExtra(ProductDetailActivity.EXTRA_PORTION_SIZE_GRAMS, 0.0);
         item.carbsForPortion = data.getDoubleExtra(ProductDetailActivity.EXTRA_CARBS_FOR_PORTION, 0.0);
         item.favoriteId = data.getLongExtra(ProductDetailActivity.EXTRA_FAVORITE_ID, 0L);
         return item;
@@ -102,6 +106,13 @@ class ProductDetailContract {
             intent.putExtra(ProductDetailActivity.EXTRA_PORTION_GRAMS, portionGrams);
         }
         return intent;
+    }
+
+    /** The size of one portion, when it is known. */
+    static void putPortionSize(Intent intent, double portionSizeGrams) {
+        if (portionSizeGrams > 0.0) {
+            intent.putExtra(ProductDetailActivity.EXTRA_PORTION_SIZE_GRAMS, portionSizeGrams);
+        }
     }
 
     private static void putManualEntryWhenNeeded(Intent intent, String barcode) {

@@ -87,6 +87,43 @@ public class MealDetailActivityTest extends RobolectricTestWithConfig {
         assertEquals("Meal deleted", ShadowToast.getTextOfLatestToast());
     }
 
+    /** Picks dinner for a meal logged at breakfast, and returns it as saved. */
+    private MealSummary changedToDinner(String name) {
+        try (com.eveningoutpost.dexdrip.carblookup.db.CarbLookupDatabase database =
+                     com.eveningoutpost.dexdrip.carblookup.db.CarbLookupDatabase.createInMemoryInstance(
+                             org.robolectric.RuntimeEnvironment.getApplication())) {
+            MealRepository repository = new MealRepository(database);
+            MealSummary meal = buildMeal(0);
+            meal.mealTime = "breakfast";
+            meal.name = name != null ? name : MealTitle.clockName(
+                    org.robolectric.RuntimeEnvironment.getApplication(), "breakfast", meal.savedAt);
+            meal.treatmentUuid = "treatment";
+            repository.saveMeal(meal);
+            TestMealDetailActivity.mealRepositoryOverride = repository;
+            long id = repository.getAllMeals().get(0).id;
+            TestMealDetailActivity activity = Robolectric.buildActivity(TestMealDetailActivity.class, buildIntent(id))
+                    .setup().get();
+            android.widget.TextView details = activity.findViewById(R.id.mealDetailCarbsTextView);
+            assertTrue(details.getText().toString().startsWith("Breakfast, "));
+            details.performClick();
+            shadowOf(ShadowAlertDialog.getLatestAlertDialog().getListView()).performItemClick(3);
+            ShadowLooper.idleMainLooper();
+            assertTrue(details.getText().toString().startsWith("Dinner, "));
+            return repository.getMealById(id);
+        }
+    }
+
+    @Test
+    public void mealTypeCanBeChanged() {
+        MealSummary meal = changedToDinner(null);
+        assertEquals("dinner", meal.mealTime);
+        assertEquals(MealTitle.clockName(org.robolectric.RuntimeEnvironment.getApplication(), "dinner", 1000L), meal.name);
+        assertEquals(1000L, meal.savedAt);
+        assertEquals(18.5, meal.totalCarbs, 0.001);
+        assertEquals("treatment", meal.treatmentUuid);
+        assertEquals("Fish and chips", changedToDinner("Fish and chips").name);
+    }
+
     private Intent buildIntent(long mealId) {
         Intent intent = new Intent();
         intent.putExtra(MealDetailActivity.EXTRA_MEAL_ID, mealId);

@@ -11,6 +11,7 @@ import android.widget.TextView;
 
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
+import com.eveningoutpost.dexdrip.carblookup.db.CarbLookupDatabase;
 import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
 import com.eveningoutpost.dexdrip.carblookup.db.RecipeRepository;
 import com.eveningoutpost.dexdrip.carblookup.model.PortionItemResult;
@@ -310,6 +311,36 @@ public class RecipeDetailActivityTest extends RobolectricTestWithConfig {
         items.add(item);
         result.setItems(items);
         return result;
+    }
+
+    @Test
+    public void typeCanBeChangedHereAndEditOpensTheEditor() {
+        try (CarbLookupDatabase database = CarbLookupDatabase.createInMemoryInstance(
+                org.robolectric.RuntimeEnvironment.getApplication())) {
+            RecipeRepository repository = new RecipeRepository(database);
+            Recipe recipe = buildRecipe();
+            recipe.id = 0;
+            recipe.mealTime = "lunch";
+            long id = repository.saveRecipe(recipe);
+            long updated = repository.getRecipeById(id).updatedAt;
+            TestRecipeDetailActivity.recipeRepositoryOverride = repository;
+            TestRecipeDetailActivity activity = Robolectric.buildActivity(TestRecipeDetailActivity.class, buildIntent(id))
+                    .setup().get();
+            Button type = activity.findViewById(R.id.recipeMealTypeButton);
+            assertEquals("Meal type: Lunch", type.getText().toString());
+            type.performClick();
+            android.widget.ListView choices = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog().getListView();
+            org.robolectric.Shadows.shadowOf(choices).performItemClick(3);
+            org.robolectric.shadows.ShadowLooper.idleMainLooper();
+            assertEquals("Meal type: Dinner", type.getText().toString());
+            assertEquals("dinner", repository.getRecipeById(id).mealTime);
+            assertEquals(updated, repository.getRecipeById(id).updatedAt);
+            assertEquals("dinner", repository.getRecipeById(repository.duplicateRecipe(id, "Copy")).mealTime);
+
+            activity.findViewById(R.id.editRecipeButton).performClick();
+            Intent editor = org.robolectric.Shadows.shadowOf(activity).getNextStartedActivity();
+            assertEquals(id, editor.getLongExtra(RecipeEditActivity.EXTRA_RECIPE_ID, 0));
+        }
     }
 
     public static class TestRecipeDetailActivity extends RecipeDetailActivity {

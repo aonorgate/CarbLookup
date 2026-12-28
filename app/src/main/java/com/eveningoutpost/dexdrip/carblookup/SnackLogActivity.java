@@ -42,15 +42,20 @@ public class SnackLogActivity extends AppCompatActivity {
     private static final String STATE_INSULINS = "snack_insulins";
     private static final String STATE_UNITS = "snack_units";
     private static final int REQUEST_DOSE = 1;
+    private static final int REQUEST_SEARCH = 2;
+    private static final int REQUEST_FOOD = 3;
     private static final double INVALID = -1;
+    /** In place of a meal, for a food that was searched for or scanned. */
+    private static final long ADDED = -1;
 
-    /** A usual snack that has been picked, with its portions as edited here. */
+    /** A usual snack that has been picked, or one food that was added, with its portions as edited here. */
     private static final class Chosen {
         long mealId;
         List<MealItem> items;
     }
 
     private final List<Chosen> chosen = new ArrayList<>();
+    private final FoodScanner scanner = new FoodScanner(this, R.string.carblookup_scan_food_prompt, true);
     private MealRepository mealRepository;
     private TimeStepper time;
     private List<UsualFood> usual = Collections.emptyList();
@@ -81,6 +86,9 @@ public class SnackLogActivity extends AppCompatActivity {
         logButton = findViewById(R.id.snackLogButton);
         totalView = findViewById(R.id.snackTotal);
         makeRoomForKeyboard();
+        findViewById(R.id.snackSearchButton).setOnClickListener(v ->
+                startActivityForResult(new Intent(this, FoodSearchActivity.class), REQUEST_SEARCH));
+        findViewById(R.id.snackScanButton).setOnClickListener(v -> scanner.scan());
         findViewById(R.id.snackOtherButton).setOnClickListener(v -> {
             showOtherAmount();
             carbsEditText.requestFocus();
@@ -189,13 +197,23 @@ public class SnackLogActivity extends AppCompatActivity {
     private void showItems() {
         itemsView.removeAllViews();
         for (final Chosen choice : chosen) {
-            for (final MealItem item : choice.items) addItemRow(item);
+            for (final MealItem item : choice.items) addItemRow(choice, item);
         }
         showTotal();
     }
 
-    private void addItemRow(final MealItem item) {
-        final View row = getLayoutInflater().inflate(R.layout.carblookup_snack_item, itemsView, false);
+    /** Usual snacks are taken off by tapping them again, foods added here with their own button. */
+    private void addItemRow(final Chosen choice, final MealItem item) {
+        final boolean countable = item.carbsPer100g > 0 && item.portionGrams > 0 && item.portionSizeGrams > 0;
+        final View row = getLayoutInflater().inflate(
+                countable ? R.layout.carblookup_snack_item_portions : R.layout.carblookup_snack_item, itemsView, false);
+        final View remove = row.findViewById(R.id.snackItemRemove);
+        remove.setVisibility(choice.mealId == ADDED ? View.VISIBLE : View.GONE);
+        remove.setContentDescription(getString(R.string.carblookup_remove_food_format, item.productName));
+        remove.setOnClickListener(v -> {
+            chosen.remove(choice);
+            showItems();
+        });
         // a food without a portion only has its carbs to change
         final boolean byPortion = item.carbsPer100g > 0 && item.portionGrams > 0;
         ((TextView) row.findViewById(R.id.snackItemName)).setText(item.productName);
@@ -204,7 +222,11 @@ public class SnackLogActivity extends AppCompatActivity {
         final EditText amount = row.findViewById(R.id.snackItemAmount);
         amount.setSaveEnabled(false); // the rows share an id; their values are saved with the items
         if (item.carbsForPortion != INVALID) {
-            amount.setText(FavoriteQuickLog.number(byPortion ? item.portionGrams : item.carbsForPortion));
+            amount.setText(PortionCount.text(byPortion ? item.portionGrams : item.carbsForPortion));
+        }
+        if (countable) {
+            row.findViewById(R.id.portionNumberEditText).setSaveEnabled(false);
+            new PortionCount(row.findViewById(R.id.portionCountRow), amount).showSize(item.portionSizeGrams);
         }
         onTextChanged(amount, () -> {
             final String text = amount.getText().toString();
@@ -296,12 +318,49 @@ public class SnackLogActivity extends AppCompatActivity {
 
     @Override
     protected void onActivityResult(final int requestCode, final int resultCode, final Intent data) {
+        if (scanner.onActivityResult(requestCode, resultCode, data, this::openFood)) return;
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_SEARCH && resultCode == RESULT_OK && data != null) {
+            openFood(data.getStringExtra(FoodSearchActivity.EXTRA_BARCODE));
+        } else if (requestCode == REQUEST_FOOD && resultCode == RESULT_OK && data != null) {
+            addFood(new MealItemFactory().fromProductResult(data));
+        }
         final MealDose entered = requestCode == REQUEST_DOSE && resultCode == RESULT_OK ? MealDose.fromResult(data) : null;
         if (entered != null) {
             dose = entered;
             showDose();
         }
+    }
+
+    private void openFood(final String barcode) {
+        if (barcode == null || barcode.trim().isEmpty()) return;
+        startActivityForResult(ProductDetailContract.forBarcode(this, barcode)
+                .putExtra(ProductDetailActivity.EXTRA_FOR_SNACK, true), REQUEST_FOOD);
+    }
+
+    /** Only joins the list: nothing is logged until Log is tapped. */
+    private void addFood(final MealItem item) {
+        final Chosen choice = new Chosen();
+        choice.mealId = ADDED;
+        choice.items = new ArrayList<>(Collections.singletonList(item));
+        chosen.add(choice);
+        showItems();
+        final View row = itemsView.getChildAt(itemsView.getChildCount() - 1);
+        row.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(final View v, final int left, final int top, final int right, final int bottom,
+                                       final int oldLeft, final int oldTop, final int oldRight, final int oldBottom) {
+                row.removeOnLayoutChangeListener(this);
+                row.post(() -> row.requestRectangleOnScreen(new Rect(0, 0, row.getWidth(), row.getHeight())));
+            }
+        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(final int requestCode, @NonNull final String[] permissions,
+                                           @NonNull final int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        scanner.onPermissionResult(requestCode, grantResults);
     }
 
     private void showDose() {

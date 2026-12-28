@@ -54,7 +54,9 @@ class MealItemAdapter extends ArrayAdapter<MealItem> {
         if (item.brand != null && !item.brand.trim().isEmpty()) {
             detail.append(item.brand.trim()).append(getContext().getString(R.string.carblookup_detail_separator));
         }
-        detail.append(String.format(Locale.getDefault(), getContext().getString(R.string.carblookup_grams_format), item.portionGrams));
+        String portions = PortionCount.describe(getContext(), item.portionGrams, item.portionSizeGrams);
+        detail.append(portions != null ? portions
+                : String.format(Locale.getDefault(), getContext().getString(R.string.carblookup_grams_format), item.portionGrams));
         if (item.glEstimate > 0) {
             detail.append(String.format(Locale.getDefault(), getContext().getString(R.string.carblookup_detail_gl_format), item.glEstimate));
         } else if (item.giEstimate > 0) {
