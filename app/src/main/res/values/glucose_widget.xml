@@ -12,6 +12,13 @@
         <item name="android:textSize">15dp</item>
     </style>
 
+    <!-- the shadow only shows once the background is see-through -->
+    <style name="GlucoseWidgetText">
+        <item name="android:shadowColor">#cc000000</item>
+        <item name="android:shadowDy">1</item>
+        <item name="android:shadowRadius">4</item>
+    </style>
+
     <string name="glucose_widget_name">xDrip glucose and quick add</string>
     <string name="glucose_widget_chart">Glucose chart</string>
     <string name="glucose_widget_no_reading">No reading</string>
@@ -23,6 +30,8 @@
     <string name="glucose_widget_days">%1$d d %2$d h</string>
     <string name="glucose_widget_add">Add home screen widget</string>
     <string name="glucose_widget_add_summary">Glucose, clock, next reminder, chart and quick log buttons</string>
+    <string name="glucose_widget_transparency">Widget transparency</string>
+    <string name="glucose_widget_transparency_summary">Only the background fades. 0 is solid, 100 is fully see-through.</string>
     <string name="glucose_widget_add_by_hand">Hold a blank part of the home screen, then choose Widgets, xDrip+.</string>
 
     <string name="quiet_notification_text">xDrip is running</string>

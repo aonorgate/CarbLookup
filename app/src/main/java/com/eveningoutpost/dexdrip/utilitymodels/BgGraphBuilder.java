@@ -183,7 +183,8 @@ public class BgGraphBuilder {
     private final List<PointValue> filteredValues = new ArrayList<PointValue>();
     private final List<PointValue> bloodTestValues = new ArrayList<PointValue>();
     private final List<PointValue> calibrationValues = new ArrayList<PointValue>();
-    private final List<PointValue> treatmentValues = new ArrayList<PointValue>();
+    private final List<PointValue> treatmentValues = new ArrayList<PointValue>(); // carbs and notes
+    private final List<PointValue> insulinValues = new ArrayList<>(); // insulin doses, kept apart from carbs (fork)
     private final List<PointValue> smbValues = new ArrayList<>();
     private final List<PointValue> iconValues = new ArrayList<>();
     private final List<PointValue> iobValues = new ArrayList<PointValue>();
@@ -895,11 +896,15 @@ public class BgGraphBuilder {
             lines.addAll(iconLines());
 
             lines.add(calib[0]); // white circle of calib in background
-            if (showTreatments) lines.add(treatments[0]); // white circle of treatment in background
+            if (showTreatments) {
+                lines.add(treatments[0]); // white circle of treatment in background
+                lines.add(treatments[9]); // white circle of insulin in background
+            }
 
             lines.add(calib[1]); // red dot of calib in foreground
             if (showTreatments) {
                 lines.add(treatments[1]); // blue dot in centre // has annotation
+                lines.add(treatments[10]); // insulin dot, has the units
                 lines.add(treatments[4]); // annotations
             }
 
@@ -1108,7 +1113,7 @@ public class BgGraphBuilder {
     }
 
     public Line[] treatmentValuesLine() {
-        Line[] lines = new Line[9];
+        Line[] lines = new Line[11];
         try {
 
             lines[0] = new Line(treatmentValues);
@@ -1211,11 +1216,87 @@ public class BgGraphBuilder {
             lines[8].setHasPoints(true);
             lines[8].setHasLabels(false);
 
+            // insulin doses: a round dot in the insulin line's colour (fork)
+            lines[9] = new Line(insulinValues);
+            lines[9].setColor(getCol(X.color_treatment_dot_background));
+            lines[9].setHasLines(false);
+            lines[9].setPointRadius(pointSize * 5 / 2);
+            lines[9].setHasPoints(true);
+
+            lines[10] = new Line(insulinValues);
+            lines[10].setColor(getCol(X.color_treatment) | 0xFF000000); // the line can be see-through, the dot isn't
+            lines[10].setHasLines(false);
+            lines[10].setPointRadius(pointSize * 3 / 2);
+            lines[10].setHasPoints(true);
+            lines[10].setShape(ValueShape.CIRCLE);
+            lines[10].setHasLabels(true);
+            lines[10].setFormatter(new SimpleLineChartValueFormatter(1));
+
 
         } catch (Exception e) {
             if (d) Log.i(TAG, "Exception making treatment lines: " + e.toString());
         }
         return lines;
+    }
+
+    /** Every dose, carb entry and note in one line, for receivers that take a single list (fork). */
+    public Line allTreatmentsLine() {
+        final List<PointValue> all = new ArrayList<>(treatmentValues);
+        all.addAll(insulinValues);
+        return new Line(all).setColor(getCol(X.color_treatment_dot_foreground));
+    }
+
+    /** Adds a point, joining its label to the one before when they are too close to read apart. */
+    private static void addLabelled(final List<PointValue> points, final PointValue point, final String label) {
+        point.setLabel(label);
+        if (!points.isEmpty() && label.length() > 0) {
+            final PointValue last = points.get(points.size() - 1);
+            if (Math.abs(last.getX() - point.getX()) < ((10 * 60 * 1000) / FUZZER)) {
+                final String lastLabel = String.valueOf(last.getLabelAsChars());
+                if (lastLabel.length() > 0) {
+                    last.setLabel(lastLabel + "+" + label);
+                    point.setLabel("");
+                }
+            }
+        }
+        points.add(point);
+    }
+
+    /**
+     * Puts each dose at the top of the rise it makes in the insulin line, then moves carbs that would
+     * cover it. A dose with no insulin line keeps the height of its own units. (fork)
+     */
+    private void placeInsulin(final List<PointValue> carbs, final double bgScale) {
+        final long step = 5 * Constants.MINUTE_IN_MS; // the insulin line's step, see Treatments.ioBForGraph_new
+        for (final PointValue dose : insulinValues) {
+            final long from = (((PointValueExtended) dose).real_timestamp / step) * step / FUZZER;
+            double top = -1;
+            for (final PointValue iob : iobValues) {
+                if (iob.getX() >= from && iob.getX() <= from + step / FUZZER) top = Math.max(top, iob.getY());
+            }
+            if (top >= 0) dose.set(dose.getX(), (float) top);
+        }
+
+        final double near = 20d * Constants.MINUTE_IN_MS / FUZZER;
+        final double gap = 2 * bgScale;
+        final double highest = tallestPlot() + windowBottomOffset;
+        for (final PointValue carb : carbs) {
+            double above = carb.getY();
+            double lowestDose = Double.MAX_VALUE;
+            boolean moved;
+            do {
+                moved = false;
+                for (final PointValue dose : insulinValues) {
+                    if (Math.abs(dose.getX() - carb.getX()) < near && Math.abs(dose.getY() - above) < gap - 0.001) {
+                        above = dose.getY() + gap;
+                        lowestDose = Math.min(lowestDose, dose.getY());
+                        moved = true;
+                    }
+                }
+            } while (moved);
+            if (above > highest) above = lowestDose - gap;
+            if (lowestDose != Double.MAX_VALUE) carb.set(carb.getX(), clampNonGlucoseY((float) above));
+        }
     }
 
     private void addBgReadingValues() {
@@ -1248,6 +1329,7 @@ public class BgGraphBuilder {
             noisePolyBgValues.clear();
             annotationValues.clear();
             treatmentValues.clear();
+            insulinValues.clear();
             badValues.clear();
             highValues.clear();
             lowValues.clear();
@@ -1703,6 +1785,7 @@ public class BgGraphBuilder {
                 //Log.i(TAG,"Average2 value: "+unitized(avg2value));
 
 
+                final List<PointValue> carbPoints = new ArrayList<>();
                 readings_lock.lock();
                 try {
                     // display treatment blobs and annotations
@@ -1756,8 +1839,6 @@ public class BgGraphBuilder {
 
 
                         double height = 6 * bgScale;
-                        if (treatment.insulin > 0)
-                            height = treatment.insulin; // some scaling needed I think
                         if (height > highMark) height = highMark;
                         if (height < lowMark) height = lowMark;
                         float yPosition = clampNonGlucoseY((float) height + windowBottomOffset);
@@ -1812,20 +1893,18 @@ public class BgGraphBuilder {
                         } else {
                             pv.note = treatment.getBestShortText();
                         }
-                        if (treatmentValues.size() > 0) { // not sure if this >1 is right really - needs a review
-                            PointValue lastpv = treatmentValues.get(treatmentValues.size() - 1);
-                            if (Math.abs(lastpv.getX() - pv.getX()) < ((10 * 60 * 1000) / FUZZER)) {
-                                // merge label with previous - Intelligent parsing and additions go here
-                                if (d)
-                                    Log.d(TAG, "Merge treatment difference: " + Double.toString(lastpv.getX() - pv.getX()));
-                                String lastlabel = String.valueOf(lastpv.getLabelAsChars());
-                                if (lastlabel.length() > 0) {
-                                    lastpv.setLabel(lastlabel + "+" + mylabel);
-                                    pv.setLabel("");
-                                }
-                            }
+                        if (treatment.insulin > 0) {
+                            // its own point, so carbs logged at the same time don't move it (fork)
+                            final PointValueExtended dose = new PointValueExtended(pv.getX(),
+                                    clampNonGlucoseY((float) Math.min(treatment.insulin * bgScale, tallestPlot()) + windowBottomOffset));
+                            dose.setType(pv.type).setUUID(pv.uuid);
+                            dose.real_timestamp = pv.real_timestamp;
+                            dose.note = pv.note;
+                            addLabelled(insulinValues, dose, (JoH.qs(treatment.insulin, 2) + "u").replace(".0u", "u"));
+                            if (treatment.carbs <= 0) continue;
                         }
-                        treatmentValues.add(pv); // hover
+                        if (treatment.carbs > 0) carbPoints.add(pv);
+                        addLabelled(treatmentValues, pv, treatment.carbs > 0 ? (JoH.qs(treatment.carbs, 1) + "g").replace(".0g", "g") : "");
                         if (d)
                             Log.d(TAG, "Treatment total record: " + Double.toString(height) + " " + " timestamp: " + Long.toString(treatment.timestamp));
                     }
@@ -2044,6 +2123,7 @@ public class BgGraphBuilder {
                 } catch (Exception e) {
                     Log.e(TAG, "Exception doing iob values in bggraphbuilder: " + e.toString());
                 }
+                placeInsulin(carbPoints, bgScale);
             } // if !simple
         } finally {
             readings_lock.unlock();

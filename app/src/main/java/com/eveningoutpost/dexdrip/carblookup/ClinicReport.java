@@ -92,6 +92,23 @@ final class ClinicReport {
         }
     }
 
+    enum Progress {GOOD, SAME, WORSE}
+
+    /** Average glucose, time in range, time high and time low. Smaller changes than these are called little change. */
+    static final double[] REAL_CHANGE = {0.5, 5, 5, 1};
+    /** The usual goals, in the same order: an average or time high or low under these, and time in range of at least. */
+    static final double[] GOALS = {8.6, 70, 25, 4};
+
+    /** How a line of the comparison went, from its figures as they are printed. */
+    static Progress progress(final int line, final double first, final double last) {
+        final boolean moreIsBetter = line == 1;
+        final double from = Math.round(first * 10) / 10d, to = Math.round(last * 10) / 10d;
+        final double gain = Math.round((moreIsBetter ? to - from : from - to) * 10) / 10d;
+        if (gain >= REAL_CHANGE[line]) return Progress.GOOD;
+        if (gain <= -REAL_CHANGE[line]) return Progress.WORSE;
+        return (moreIsBetter ? to >= GOALS[line] : to < GOALS[line]) ? Progress.GOOD : Progress.SAME;
+    }
+
     static final class Mealtime {
         int meals, dosed;
         double averageCarbs, averageDose;

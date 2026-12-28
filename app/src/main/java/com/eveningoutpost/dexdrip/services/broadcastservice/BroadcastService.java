@@ -538,7 +538,7 @@ public class BroadcastService extends Service {
                 Line[] treatments = bgGraphBuilder.treatmentValuesLine();
 
                 bundle.putParcelable("graph.iob", new GraphLine(treatments[2])); //insulin on board
-                bundle.putParcelable("graph.treatment", new GraphLine(treatments[1])); //treatmentValues
+                bundle.putParcelable("graph.treatment", new GraphLine(bgGraphBuilder.allTreatmentsLine())); //treatmentValues
 
                 bundle.putParcelable("graph.predictedBg", new GraphLine(treatments[5]));  // predictive
                 bundle.putParcelable("graph.cob", new GraphLine(treatments[6]));  //cobValues

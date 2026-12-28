@@ -280,4 +280,23 @@ public class ClinicReportTest {
         for (final ClinicReport.Mealtime meal : report.mealtimes) assertThat(meal.meals).isEqualTo(0);
         for (final RatioEstimate.Ratio ratio : report.estimate.ratios) assertThat(ratio).isNull();
     }
+
+    @Test
+    public void progress_isBetterWorseOrLittleChange() {
+        assertThat(ClinicReport.progress(0, 10.0, 9.5)).isEqualTo(ClinicReport.Progress.GOOD);
+        assertThat(ClinicReport.progress(0, 9.0, 9.5)).isEqualTo(ClinicReport.Progress.WORSE);
+        assertThat(ClinicReport.progress(0, 9.0, 9.4)).isEqualTo(ClinicReport.Progress.SAME);
+        assertThat(ClinicReport.progress(1, 50, 55)).isEqualTo(ClinicReport.Progress.GOOD);
+        assertThat(ClinicReport.progress(1, 80, 74)).isEqualTo(ClinicReport.Progress.WORSE); // even though still at the goal
+        assertThat(ClinicReport.progress(2, 40, 37)).isEqualTo(ClinicReport.Progress.SAME);
+        assertThat(ClinicReport.progress(3, 1.0, 2.0)).isEqualTo(ClinicReport.Progress.WORSE);
+        assertThat(ClinicReport.progress(3, 6.0, 5.5)).isEqualTo(ClinicReport.Progress.SAME);
+    }
+
+    @Test
+    public void progress_steadyAtTheGoal_isGood() {
+        assertThat(ClinicReport.progress(0, 7.5, 7.7)).isEqualTo(ClinicReport.Progress.GOOD);
+        assertThat(ClinicReport.progress(1, 88, 86)).isEqualTo(ClinicReport.Progress.GOOD);
+        assertThat(ClinicReport.progress(3, 0, 0)).isEqualTo(ClinicReport.Progress.GOOD);
+    }
 }

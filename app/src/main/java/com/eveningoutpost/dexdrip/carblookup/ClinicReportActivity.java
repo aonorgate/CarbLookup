@@ -43,7 +43,7 @@ public class ClinicReportActivity extends AppCompatActivity {
     private static final String PDF = "application/pdf";
     private static final int[] RATIOS = {R.id.clinicBreakfast, R.id.clinicLunch, R.id.clinicDinner, R.id.clinicSnack};
 
-    private EditText name, nhsNumber, correction;
+    private EditText name, birth, nhsNumber, correction;
     private final EditText[] ratios = new EditText[RATIOS.length];
     private Button from, create;
     private TextView message;
@@ -57,6 +57,7 @@ public class ClinicReportActivity extends AppCompatActivity {
         setContentView(R.layout.activity_clinic_report);
         JoH.fixActionBar(this);
         name = findViewById(R.id.clinicName);
+        birth = findViewById(R.id.clinicBirth);
         nhsNumber = findViewById(R.id.clinicNhsNumber);
         correction = findViewById(R.id.clinicCorrection);
         for (int m = 0; m < RATIOS.length; m++) ratios[m] = findViewById(RATIOS[m]);
@@ -80,6 +81,10 @@ public class ClinicReportActivity extends AppCompatActivity {
                 checkNhsNumber();
             }
         });
+        birth.setOnFocusChangeListener((v, focused) -> {
+            if (focused) birth.setError(null);
+            else checkBirth();
+        });
         from.setOnClickListener(v -> chooseFrom());
         create.setOnClickListener(v -> create());
         findViewById(R.id.clinicView).setOnClickListener(v -> open(false));
@@ -98,6 +103,8 @@ public class ClinicReportActivity extends AppCompatActivity {
 
     private void show(final ClinicDetails details) {
         name.setText(details.name);
+        birth.setText(details.birth);
+        checkBirth();
         nhsNumber.setText(details.nhsNumber);
         for (int m = 0; m < ratios.length; m++) ratios[m].setText(number(details.agreedRatios[m]));
         correction.setText(number(details.agreedCorrection * (isMgdl() ? Constants.MMOLL_TO_MGDL : 1)));
@@ -113,6 +120,7 @@ public class ClinicReportActivity extends AppCompatActivity {
     private ClinicDetails typed() {
         final ClinicDetails details = new ClinicDetails();
         details.name = name.getText().toString().trim();
+        details.birth = birth.getText().toString().trim();
         details.nhsNumber = nhsNumber.getText().toString().trim();
         details.dosesFrom = dosesFrom;
         try {
@@ -136,6 +144,14 @@ public class ClinicReportActivity extends AppCompatActivity {
             box.setError(getString(R.string.clinic_report_bad_number));
             throw e;
         }
+    }
+
+    /** Blank is fine. */
+    private boolean checkBirth() {
+        final String typed = birth.getText().toString().trim();
+        final boolean right = typed.isEmpty() || ClinicDetails.birthDay(typed) != null;
+        birth.setError(right ? null : getString(R.string.clinic_report_birth_check));
+        return right;
     }
 
     private void checkNhsNumber() {
@@ -181,6 +197,11 @@ public class ClinicReportActivity extends AppCompatActivity {
     private void create() {
         final ClinicDetails details = typed();
         if (details == null || creating) return;
+        if (!checkBirth()) { // a wrong one could be taken for someone else's report
+            birth.requestFocus();
+            checkBirth(); // taking the focus clears the mark
+            return;
+        }
         details.save(this);
         creating = true;
         create.setEnabled(false);

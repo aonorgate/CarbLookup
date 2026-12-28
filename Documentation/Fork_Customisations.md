@@ -11,6 +11,7 @@ These are for personal use. None of them have been offered to the xDrip project.
 - [Semglee insulin profile](#semglee-insulin-profile)
 - [Lock screen number wall](#lock-screen-number-wall)
 - [Glucose drawn as a line](#glucose-drawn-as-a-line)
+- [Insulin and carb points](#insulin-and-carb-points)
 - [Home chart fit](#home-chart-fit)
 - [Chart element toggles](#chart-element-toggles)
 - [90 day stats in the header](#90-day-stats-in-the-header)
@@ -125,6 +126,20 @@ To smooth noisy readings themselves, rather than just the shape of the line, use
 
 ---
 
+## Insulin and carb points
+
+Insulin and carbs have separate points on the chart, even when they were logged together.
+
+- **Insulin:** a round dot in the insulin line's colour, inside the white circle, labelled with the units. It sits at the time of the dose, level with the top of the rise it makes in the insulin line. If the insulin line isn't available, its height is the size of the dose.
+- **Carbs:** a diamond, as before, labelled with the grams. It moves up or down if a dose would cover it.
+- Entries of the same kind within 10 minutes still share a label, such as `3u+2u`.
+
+The colour is the **Insulin on Board** one in xDrip's colour settings. Before, a dose and its carbs shared one label, and a small dose was drawn at the low line, away from the insulin line.
+
+**Code:** `BgGraphBuilder` (`insulinValues`, `placeInsulin`)
+
+---
+
 ## Home chart fit
 
 This setting is in Settings → Display settings → **Graph Settings**.
@@ -208,7 +223,7 @@ If Nightscout can't be reached, the chart screen says so in plain words, and the
 
 ## Glucose widget
 
-A home screen widget called **xDrip glucose and quick add**. To add it, use Settings → Predictive simulations → **Add home screen widget**, or hold a blank part of the home screen and choose Widgets. It can be resized.
+A home screen widget called **xDrip glucose and quick add**. To add it, use Settings → Predictive simulations → **Add home screen widget**, or hold a blank part of the home screen and choose Widgets. It can be resized, and at four or more rows tall it shows a large clock at the top. **Widget transparency**, in the same settings, fades its background and leaves everything on it solid.
 
 - Glucose, trend arrow, change and age. An old reading is struck through in grey, and its age turns amber after 15 minutes.
 - A 24 hour clock with the date. It keeps time by itself.
@@ -358,6 +373,7 @@ Keys added by the changes on this page. Carb Lookup's own settings are in its gu
 | `header_90day_stats` | checkbox | on | Graph Settings → 90 day stats in header |
 | `header_a1c_unit` | list | % | Graph Settings → Estimated A1c units |
 | `notification_glucose_view` | checkbox | on | Predictive simulations → Show glucose in the notification shade |
+| `glucose_widget_transparency` | slider 0–100 | 0 | Predictive simulations → Widget transparency |
 | `novorapid_long_curve` | checkbox | off | Multiple Insulin Types → Longer NovoRapid curve |
 | `chart_show_shading` | boolean | on | Header bar → layers icon |
 | `chart_show_treatments` | boolean | on | Header bar → layers icon |
@@ -427,3 +443,6 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 27 Dec 2026 | see git log | Daily patterns, dates and daily insulin in Statistics, edit a note, deletions made in Nightscout, daily backup to a folder |
 | 28 Dec 2026 | see git log | From `master`: portion counts, Search and Scan on the snack page, meal types, common foods page with search (Carb Lookup database version 12) |
 | 28 Dec 2026 | see git log | From `master`: clinic report as a PDF. Here it counts meals and doses from 25 December 2026 unless another day is chosen (`clinic_report_doses_from_default`) |
+| 28 Dec 2026 | see git log | Large clock on the taller glucose widget, and widget transparency |
+| 28 Dec 2026 | see git log | Separate insulin and carb points on the chart |
+| 28 Dec 2026 | see git log | Clinic report: progress icons, HbA1c in % first, date of birth |

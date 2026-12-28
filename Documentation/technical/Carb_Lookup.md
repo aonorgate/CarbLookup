@@ -197,7 +197,7 @@ The meals waiting are kept in `PersistentStore`, and `MissedDoseReceiver` is wok
 
 `ClinicReportActivity` makes the PDF on a background thread. `ClinicReportLoader` reads the databases, `ClinicReport` works out the figures, `RatioEstimate` the projected ratios, and `ClinicReportPdf` draws the pages.
 
-- `ClinicDetails` keeps the name, NHS number and agreed ratios in a preferences file of its own, `clinic_report_details`. Settings exports, backups and syncs only cover the default file. **Never log these details, and never use the ratios anywhere else.**
+- `ClinicDetails` keeps the name, date of birth, NHS number and agreed ratios in a preferences file of its own, `clinic_report_details`. Settings exports, backups and syncs only cover the default file. **Never log these details, and never use the ratios anywhere else.**
 - The PDF is kept in the app's private `files/clinic_report` folder and shared read-only through the `FileProvider`.
 - `clinic_report_doses_from_default` can set the usual first day for meals and doses. It is empty here.
 - Lows and highs need 15 minutes past the limit, and end after 15 minutes back or a 30 minute gap in readings.

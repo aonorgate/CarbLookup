@@ -75,10 +75,12 @@ public class BgMibandSparklineBuilder extends BgSparklineBuilder {
                 line.setPointRadius(1);
         }
         if (showTreatment) {
-            treatments[1].setFilled(false); //bolus dots
-            treatments[1].setHasLabels(false);
-            treatments[1].setPointRadius(2);
-            lines.add(treatments[1]);
+            for (final Line dots : new Line[]{treatments[1], treatments[10]}) { // carbs, then bolus dots
+                dots.setFilled(false);
+                dots.setHasLabels(false);
+                dots.setPointRadius(2);
+                lines.add(dots);
+            }
         }
 
         LineChartData lineData = new LineChartData(lines);

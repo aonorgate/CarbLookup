@@ -1,11 +1,69 @@
 # xDrip+ with Carb Lookup
 > xDrip+ with a built-in carb calculator and meal logger
 
-This is a fork of [NightscoutFoundation/xDrip](https://github.com/NightscoutFoundation/xDrip) with one addition: **Carb Lookup**. Scan, search for or pick the foods in your meal, enter the portions, and the total carbs are logged as a normal xDrip treatment. Everything else is xDrip+ as published by the Nightscout Foundation.
+This is a fork of [NightscoutFoundation/xDrip](https://github.com/NightscoutFoundation/xDrip) with **Carb Lookup** added: scan, search for or pick the foods in your meal, enter the portions, and the total carbs are logged as a normal xDrip treatment. This branch also changes other parts of xDrip+, [listed below](#what-this-branch-changes).
 
-It is a personal project, not an official xDrip release, and it isn't supported by the xDrip or Nightscout teams. Please don't report Carb Lookup problems to them.
+It is a personal project, not an official xDrip release, and it isn't supported by the xDrip or Nightscout teams. Please don't report problems with this version to them.
 
-> **You are on the `personal` branch.** It has everything on `master` plus the owner's own tweaks: chart changes, a glucose widget with quick log buttons, a quiet notification option, reminder doses, a Semglee profile, a lock screen chart and Nightscout sync fixes. [Personal customisations](Documentation/Fork_Customisations.md) describes each one, and [Setting up and looking after the personal build](Documentation/Personal_Setup_and_Maintenance.md) covers installing, backing up and updating.
+> **You are on the `personal` branch.** It has everything on `master`, which is xDrip+ with Carb Lookup only, plus the owner's own changes. [Personal customisations](Documentation/Fork_Customisations.md) describes each change in full, and [Setting up and looking after the personal build](Documentation/Personal_Setup_and_Maintenance.md) covers installing, backing up and updating.
+
+## What this branch changes
+
+Everything below is on top of xDrip+ and Carb Lookup. Each name links to how it works, its settings and where the code is.
+
+**Chart screen**
+
+| Change | What it does |
+|---|---|
+| [Glucose as a line](Documentation/Fork_Customisations.md#glucose-drawn-as-a-line) | One curved line in your high, in range and low colours, with optional shading. Off by default |
+| [Separate insulin and carb points](Documentation/Fork_Customisations.md#insulin-and-carb-points) | A dose is a dot on the insulin line, and carbs logged with it have their own label |
+| [Chart fit](Documentation/Fork_Customisations.md#home-chart-fit) | Uses the full height, and insulin and carb plots are no longer cut off |
+| [Layers menu](Documentation/Fork_Customisations.md#chart-element-toggles) | Shows or hides treatments, insulin, predictions and other parts of the chart |
+| [New layout](Documentation/Fork_Customisations.md#chart-screen-layout) | A slim header, small labels, and undo and redo only when needed |
+| [90 day figures](Documentation/Fork_Customisations.md#90-day-stats-in-the-header) | Time in range and estimated A1c in the header |
+| [Options for a logged entry](Documentation/Fork_Customisations.md#delete-a-treatment-from-the-chart) | Tap a dose, carbs or meal to delete it or change its note |
+
+**Outside the app**
+
+| Change | What it does |
+|---|---|
+| [Glucose widget](Documentation/Fork_Customisations.md#glucose-widget) | Glucose, clock, next reminder, chart and quick log buttons. Replaces the extended widget |
+| [Lock screen chart](Documentation/Fork_Customisations.md#lock-screen-number-wall) | A chart under the number wall, plus sizing fixes |
+| [Quiet notification](Documentation/Fork_Customisations.md#quiet-notification) | Takes glucose out of the notification shade |
+
+**Insulin and reminders**
+
+| Change | What it does |
+|---|---|
+| [Reminder doses](Documentation/Fork_Customisations.md#reminder-dose-logging) | A reminder can log a dose, such as a daily long acting one |
+| [Semglee profile](Documentation/Fork_Customisations.md#semglee-insulin-profile) | Adds Semglee, with the same action curve as Lantus |
+| [Longer NovoRapid curve](Documentation/Fork_Customisations.md#longer-novorapid-curve) | Counts NovoRapid for 6 hours instead of 3. Off by default. **It changes insulin on board and predictions** |
+
+**Statistics**
+
+| Change | What it does |
+|---|---|
+| [Daily patterns](Documentation/Fork_Customisations.md#daily-patterns) | How glucose usually runs through the day |
+| [Statistics](Documentation/Fork_Customisations.md#statistics) | Any dates, and average insulin and carbs a day |
+
+**Nightscout, backup and updates**
+
+| Change | What it does |
+|---|---|
+| [Refresh by hand](Documentation/Fork_Customisations.md#nightscout-refresh) | Tap the age of the reading to fetch new ones, with plain messages when Nightscout is unreachable |
+| [Deletions](Documentation/Fork_Customisations.md#deletions-made-in-nightscout) | Entries deleted in Nightscout go from xDrip too |
+| [Backup to a folder](Documentation/Fork_Customisations.md#backup-to-a-folder) | A dated copy each day, in a folder you choose |
+| [No update prompts](Documentation/Fork_Customisations.md#no-official-update-prompts) | **You are not told about new xDrip+ versions** |
+| [Bug fixes](Documentation/Fork_Customisations.md#general-bug-fixes) | Fixes to sync, alerts, reminders and the keypad |
+
+## If you want to pick this up
+
+- It was made for one person and one phone, and it has not been reviewed by the xDrip project. Try it on a spare phone first, next to whatever you use now.
+- For Carb Lookup without the rest, use `master`.
+- Read [Installing](#installing) first. Moving from another xDrip+ build means uninstalling it, which deletes its data.
+- The clinic report counts meals and doses from 25 December 2026 unless you choose another day. To change that, edit `clinic_report_doses_from_default` in `app/src/main/res/values`.
+- To bring in newer xDrip+ changes, see [Keeping up with xDrip+](Documentation/Fork_Customisations.md#keeping-up-with-xdrip).
+- The tests run with `./gradlew :app:testFastDebugUnitTest`.
 
 ## What Carb Lookup does
 
@@ -54,7 +112,7 @@ The APK is written to `app/build/outputs/apk/fast/debug/app-fast-debug.apk`.
 | Branch | Contents |
 |---|---|
 | `master` | xDrip+ with Carb Lookup |
-| `personal` | `master` plus the owner's own tweaks, such as chart changes and reminder doses |
+| `personal` | This branch: `master` plus [the changes above](#what-this-branch-changes) |
 
 ---
 

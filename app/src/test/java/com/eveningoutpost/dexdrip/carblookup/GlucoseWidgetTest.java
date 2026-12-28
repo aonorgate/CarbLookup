@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.text.format.DateFormat;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.TextClock;
 import android.widget.TextView;
 
@@ -49,6 +50,7 @@ public class GlucoseWidgetTest extends RobolectricTestWithConfig {
         new Delete().from(Reminder.class).execute();
         new Delete().from(BgReading.class).execute();
         Pref.setString("units", "mgdl");
+        Pref.setInt(GlucoseWidget.PREF_TRANSPARENCY, 0);
         Pref.setBoolean(Reminder.REMINDERS_ALL_DISABLED, false);
         if (Sensor.currentSensor() == null) Sensor.create(now - Constants.DAY_IN_MS);
     }
@@ -193,6 +195,25 @@ public class GlucoseWidgetTest extends RobolectricTestWithConfig {
         final GlucoseWidgetSize size = GlucoseWidgetSize.of(options, context.getResources());
         assertThat(size.width).isEqualTo(300);
         assertThat(size.height).isEqualTo(250);
+    }
+
+    // ===== background ============================================================================
+
+    @Test
+    public void transparency_fadesOnlyTheBackground() {
+        assertThat(backgroundAlpha()).isEqualTo(255); // solid until it is changed
+        Pref.setInt(GlucoseWidget.PREF_TRANSPARENCY, 60);
+        assertThat(backgroundAlpha()).isEqualTo(102);
+        Pref.setInt(GlucoseWidget.PREF_TRANSPARENCY, 100);
+        final View widget = widget(DEFAULT);
+        assertThat(backgroundAlpha()).isEqualTo(0);
+        assertThat(widget.getAlpha()).isEqualTo(1f);
+        assertThat(widget.findViewById(R.id.glucoseWidgetClock).getAlpha()).isEqualTo(1f);
+        assertThat(widget.findViewById(R.id.glucoseWidgetDose).getBackground().getAlpha()).isEqualTo(255);
+    }
+
+    private int backgroundAlpha() {
+        return ((ImageView) widget(DEFAULT).findViewById(R.id.glucoseWidgetBackground)).getImageAlpha();
     }
 
     // ===== averages ==============================================================================

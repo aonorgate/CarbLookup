@@ -37,6 +37,17 @@
             android:textSize="16sp" />
 
         <EditText
+            android:id="@+id/clinicBirth"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/clinic_report_birth_hint"
+            android:importantForAutofill="no"
+            android:inputType="date"
+            android:maxLength="10"
+            android:minHeight="@dimen/look_touch"
+            android:textSize="16sp" />
+
+        <EditText
             android:id="@+id/clinicNhsNumber"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

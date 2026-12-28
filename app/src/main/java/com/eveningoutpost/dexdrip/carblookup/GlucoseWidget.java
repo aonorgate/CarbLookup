@@ -31,12 +31,16 @@ import com.eveningoutpost.dexdrip.utilitymodels.ColorCache.X;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.GlucoseAverages;
 import com.eveningoutpost.dexdrip.utilitymodels.Notifications;
+import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 
 /**
  * Home screen widget: glucose, clock, next reminder, chart and the Dose, Snack and Meal buttons.
  * The buttons only open their windows; nothing is logged from the widget itself.
  */
 public class GlucoseWidget extends AppWidgetProvider {
+
+    /** How see-through the background is, 0 to 100. */
+    public static final String PREF_TRANSPARENCY = "glucose_widget_transparency";
 
     private static final String TAG = "GlucoseWidget";
     private static final long AGE_WARNING = 15 * Constants.MINUTE_IN_MS;
@@ -83,6 +87,7 @@ public class GlucoseWidget extends AppWidgetProvider {
     static RemoteViews build(final Context context, final GlucoseWidgetSize size, final long now) {
         final RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.glucose_widget);
         addActions(context, views);
+        views.setInt(R.id.glucoseWidgetBackground, "setImageAlpha", backgroundAlpha());
         views.setTextViewTextSize(R.id.glucoseWidgetValue, TypedValue.COMPLEX_UNIT_DIP, size.largeText() ? 34 : 26);
         views.setTextViewTextSize(R.id.glucoseWidgetArrow, TypedValue.COMPLEX_UNIT_DIP, size.largeText() ? 26 : 20);
         views.setTextViewTextSize(R.id.glucoseWidgetClock, TypedValue.COMPLEX_UNIT_DIP, size.largeText() ? 30 : 24);
@@ -111,6 +116,11 @@ public class GlucoseWidget extends AppWidgetProvider {
         views.setImageViewBitmap(R.id.glucoseWidgetChart, chart);
         views.setViewVisibility(R.id.glucoseWidgetChart, chart != null ? View.VISIBLE : View.INVISIBLE);
         return views;
+    }
+
+    private static int backgroundAlpha() {
+        final int transparency = Math.max(0, Math.min(100, Pref.getInt(PREF_TRANSPARENCY, 0)));
+        return Math.round(255 * (100 - transparency) / 100f);
     }
 
     private static void showReading(final Context context, final RemoteViews views, final BgGraphBuilder graph, final long now) {

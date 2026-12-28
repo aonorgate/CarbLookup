@@ -9,6 +9,9 @@
     <string name="clinic_report_your_details">Your details (optional)</string>
     <string name="clinic_report_name">Name</string>
     <string name="clinic_report_nhs_number">NHS number</string>
+    <string name="clinic_report_birth">Date of birth</string>
+    <string name="clinic_report_birth_hint">Date of birth, DD/MM/YYYY</string>
+    <string name="clinic_report_birth_check">Check this date. Use day, month and year, such as 09/04/1975</string>
     <string name="clinic_report_nhs_check">Check this number: it isn\'t a valid NHS number</string>
     <string name="clinic_report_details_private">Kept only on this phone. Not included in backups, exports or uploads.</string>
     <string name="clinic_report_agreed_heading">Agreed with your clinic (optional)</string>
@@ -28,7 +31,7 @@
     <string name="clinic_report_bad_number">Check the ratios: each needs to be a number, or blank</string>
     <string name="clinic_report_no_viewer">No app on this phone can open a PDF</string>
     <string name="clinic_report_clear">Clear details and report</string>
-    <string name="clinic_report_clear_question">Remove your name, NHS number, agreed ratios and the last report from this phone?</string>
+    <string name="clinic_report_clear_question">Remove your name, date of birth, NHS number, agreed ratios and the last report from this phone?</string>
     <string name="clinic_report_cleared">Cleared</string>
 
     <!-- the PDF -->
@@ -38,7 +41,7 @@
     <string name="clinic_pdf_period">The report covers up to 90 days. There are readings for %1$d%% of the 90 days.</string>
     <string name="clinic_pdf_period_early">The report covers up to 90 days. There are readings for only %1$d%% of the 90 days, so treat the figures as early.</string>
     <string name="clinic_pdf_average">%1$s average glucose</string>
-    <string name="clinic_pdf_hba1c">estimated HbA1c, mmol/mol (%1$s%%)</string>
+    <string name="clinic_pdf_hba1c">estimated HbA1c\n(%1$d mmol/mol)</string>
     <string name="clinic_pdf_in_range">of time in range</string>
     <string name="clinic_pdf_variability" formatted="false">variability (CV), goal 36% or less</string>
     <string name="clinic_pdf_lows">lows of 15 minutes or more</string>
@@ -72,6 +75,10 @@
     <string name="clinic_pdf_points">%1$s points</string>
     <string name="clinic_pdf_halves_note">Compares the start of the report period with the end. Each half is only about %1$d days, too short to call it a trend. A full report compares three 30-day blocks.</string>
     <string name="clinic_pdf_thirds_note">Compares three equal parts of the report period, each about %1$d days. The change is from the first to the last.</string>
+    <string name="clinic_pdf_progress_good">Better, or steady and at the usual goal</string>
+    <string name="clinic_pdf_progress_same">Little change</string>
+    <string name="clinic_pdf_progress_worse">Worse</string>
+    <string name="clinic_pdf_progress_rule">Little change is less than %1$s %2$s on the average, %3$s points in range or high, or %4$s point low. Usual goals: average under %5$s, in range %6$s%% or more, high under %7$s%%, low under %8$s%%.</string>
     <string name="clinic_pdf_too_short">There are too few days to compare the start with the end.</string>
     <string name="clinic_pdf_typical_day">Typical day</string>
     <string name="clinic_pdf_typical_help">Line: middle reading. Dark band: middle half of readings. Light band: 8 in 10 readings. Green: %1$s to %2$s %3$s.</string>

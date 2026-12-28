@@ -3200,6 +3200,14 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
                     return true;
                 });
             }
+            final Preference transparency = findPreference(GlucoseWidget.PREF_TRANSPARENCY);
+            if (transparency != null) {
+                transparency.setOnPreferenceChangeListener((preference, value) -> {
+                    // after the new value has been saved
+                    JoH.runOnUiThreadDelayed(WidgetUpdateService::staticRefreshWidgets, 200);
+                    return true;
+                });
+            }
             final Preference addWidget = findPreference("glucose_widget_add");
             if (addWidget != null) {
                 addWidget.setOnPreferenceClickListener(preference -> {

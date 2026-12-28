@@ -36,7 +36,7 @@ final class ClinicReportPdf {
     private static final float LEFT = 40, RIGHT = WIDTH - 40, FOOT = HEIGHT - 28;
     private static final int INK = 0xff16202c, MUTED = 0xff4d5a68, FAINT = 0xff7b8794, RULE = 0xffd9dfe6,
             BLUE = 0xff123a73, NOTE = 0xfffff5dc;
-    private static final int VERY_LOW = 0xffa11f1f, LOW = 0xffe0605a, IN = 0xff2f8f46, HIGH = 0xfff0b03a, VERY_HIGH = 0xffd9772b;
+    private static final int VERY_LOW = 0xffa11f1f, LOW = 0xffe0605a, IN = 0xff2f8f46, HIGH = 0xfff0b03a, VERY_HIGH = 0xffd9772b, WORSE = 0xffc62828;
     private static final float TEXT = 9.2f, SMALL = 8.4f;
     private static final float ROW = 15.5f;
     private static final int MOST_BASAL_ROWS = 6;
@@ -92,8 +92,9 @@ final class ClinicReportPdf {
 
     private void firstPage() {
         title(text(R.string.clinic_pdf_title), 20);
-        final float second = LEFT + 210, third = LEFT + 370;
-        label(LEFT, text(R.string.clinic_report_name), orNotGiven(details.name), details.name.isEmpty(), second - LEFT - 10);
+        final float born = LEFT + 165, second = LEFT + 285, third = LEFT + 400;
+        label(LEFT, text(R.string.clinic_report_name), orNotGiven(details.name), details.name.isEmpty(), born - LEFT - 10);
+        label(born, text(R.string.clinic_report_birth), orNotGiven(ClinicDetails.showBirth(details.birth)), details.birth.isEmpty(), second - born - 10);
         label(second, text(R.string.clinic_report_nhs_number), orNotGiven(ClinicDetails.showNhsNumber(details.nhsNumber)),
                 details.nhsNumber.isEmpty(), third - second - 10);
         label(third, text(R.string.clinic_pdf_produced), date(now, true), false, RIGHT - third);
@@ -110,7 +111,7 @@ final class ClinicReportPdf {
         final double a1c = (all.average * Constants.MMOLL_TO_MGDL + 46.7) / 28.7; // as in the app's statistics
         final String[][] figures = {
                 {glucose(all.average), text(R.string.clinic_pdf_average, unit())},
-                {String.valueOf(Math.round((a1c - 2.15) * 10.929)), text(R.string.clinic_pdf_hba1c, one(a1c))},
+                {one(a1c) + "%", text(R.string.clinic_pdf_hba1c, Math.round((a1c - 2.15) * 10.929))},
                 {Math.round(all.inRange) + "%", text(R.string.clinic_pdf_in_range)},
                 {one(all.variability) + "%", text(R.string.clinic_pdf_variability)},
                 {String.valueOf(report.lowCount), text(R.string.clinic_pdf_lows)}};
@@ -173,7 +174,9 @@ final class ClinicReportPdf {
             heads[c] = c == 0 ? "" : c <= names.length ? text(names[c - 1]) : text(R.string.clinic_pdf_change);
         }
         header(at, align, heads);
+        at[0] = LEFT + 15; // after the icon
         for (int line = 0; line < 4; line++) {
+            progressIcon(ClinicReport.progress(line, figure(blocks.get(0), line), figure(blocks.get(names.length - 1), line)), LEFT + 5, y + 7.8f);
             final String[] cells = new String[columns];
             cells[0] = line == 0 ? text(R.string.clinic_pdf_average_glucose) : line == 1 ? text(R.string.clinic_pdf_time_in_range)
                     : line == 2 ? text(R.string.clinic_pdf_time_high, limit(ClinicReport.HIGH)) : text(R.string.clinic_pdf_time_low, limit(ClinicReport.LOW));
@@ -184,8 +187,65 @@ final class ClinicReportPdf {
             row(at, align, true, cells);
         }
         y += 4;
+        progressKey();
         paragraph(text(blocks.size() == 2 ? R.string.clinic_pdf_halves_note : R.string.clinic_pdf_thirds_note,
                 Math.round(report.days / (float) blocks.size())), SMALL, MUTED);
+    }
+
+    /** Each has its own shape as well as colour, for black and white printing and colour blindness. */
+    private void progressIcon(final ClinicReport.Progress progress, final float x, final float middle) {
+        final float r = 4.8f;
+        final Paint mark = new Paint(Paint.ANTI_ALIAS_FLAG);
+        mark.setStyle(Paint.Style.STROKE);
+        mark.setStrokeWidth(1.4f);
+        mark.setStrokeCap(Paint.Cap.ROUND);
+        mark.setStrokeJoin(Paint.Join.ROUND);
+        mark.setColor(progress == ClinicReport.Progress.SAME ? INK : Color.WHITE);
+        final Path path = new Path();
+        switch (progress) {
+            case GOOD:
+                fill.setColor(IN);
+                canvas.drawCircle(x, middle, r, fill);
+                path.moveTo(x - 2.2f, middle + 0.2f);
+                path.lineTo(x - 0.6f, middle + 1.9f);
+                path.lineTo(x + 2.3f, middle - 1.7f);
+                break;
+            case SAME:
+                fill.setColor(HIGH);
+                canvas.drawRoundRect(x - r, middle - r, x + r, middle + r, 1.2f, 1.2f, fill);
+                path.moveTo(x - 2.3f, middle);
+                path.lineTo(x + 2.3f, middle);
+                break;
+            default:
+                fill.setColor(WORSE);
+                final Path triangle = new Path();
+                triangle.moveTo(x, middle - r - 0.6f);
+                triangle.lineTo(x + r + 0.8f, middle + r - 0.2f);
+                triangle.lineTo(x - r - 0.8f, middle + r - 0.2f);
+                triangle.close();
+                canvas.drawPath(triangle, fill);
+                path.moveTo(x, middle - 1.7f);
+                path.lineTo(x, middle + 1);
+                path.moveTo(x, middle + 3);
+                path.lineTo(x, middle + 3.05f);
+        }
+        canvas.drawPath(path, mark);
+    }
+
+    /** What the icons mean. */
+    private void progressKey() {
+        final ClinicReport.Progress[] all = ClinicReport.Progress.values();
+        final int[] words = {R.string.clinic_pdf_progress_good, R.string.clinic_pdf_progress_same, R.string.clinic_pdf_progress_worse};
+        float x = LEFT;
+        for (int i = 0; i < all.length; i++) {
+            progressIcon(all[i], x + 5, y + 6);
+            put(text(words[i]), x + 14, y + 9, SMALL, INK, false, Paint.Align.LEFT);
+            x += 14 + paint(SMALL, INK, false).measureText(text(words[i])) + 16;
+        }
+        y += 14;
+        final double[] least = ClinicReport.REAL_CHANGE, goals = ClinicReport.GOALS;
+        paragraph(text(R.string.clinic_pdf_progress_rule, glucose(least[0]), unit(), whole(least[1]), whole(least[3]),
+                glucose(goals[0]), whole(goals[1]), whole(goals[2]), whole(goals[3])), SMALL, MUTED);
     }
 
     private static double figure(final ClinicReport.Stretch block, final int line) {

@@ -904,6 +904,14 @@
                 android:key="glucose_widget_add"
                 android:summary="@string/glucose_widget_add_summary"
                 android:title="@string/glucose_widget_add" />
+            <SeekBarPreference
+                android:defaultValue="0"
+                android:key="glucose_widget_transparency"
+                android:max="100"
+                android:summary="@string/glucose_widget_transparency_summary"
+                android:title="@string/glucose_widget_transparency"
+                app:seekBarIncrement="5"
+                app:showSeekBarValue="true" />
             <CheckBoxPreference
                 android:defaultValue="true"
                 android:key="predict_use_momentum"
