@@ -30,7 +30,7 @@ Without opening xDrip, use the [quick log buttons](#quick-log-buttons) on its ho
 
 ## Adding foods
 
-The buttons for adding food are stacked down each side, above the green **Log** button:
+The buttons for adding food are stacked down each side of the page, with the green **Log** button and **Add insulin** between them. With the phone sideways they are in rows, with **Add insulin** and **Log** underneath:
 
 | Button | Use it for |
 |---|---|
@@ -57,9 +57,9 @@ On the meal page, tap a food to change it, or its cross to remove it. The curren
 
 1. Check the **meal type and time** at the top right. They start on the likeliest meal for now. Tap them to choose another type, or a time if you ate earlier.
 2. Give the meal a **title** at the top left, or tap **Add a note**, if you want them. Left empty, the title is made from the foods, for example *Pasta, garlic bread and salad*.
-3. Tap the green **Log** button at the bottom. It says what will be logged, such as *Log 45.5 g carbs at 21:17*.
+3. Tap the green **Log** button. It keeps the running total, and shows what will be logged: the carbs, any insulin and the time.
 
-One tap logs it, and Carb Lookup returns to the chart. A quiet notification says what was logged and offers **Undo** for ten minutes. Undo removes exactly that meal, with its dose if it had one. The undo arrow on the chart screen does the same.
+One tap logs it, and Carb Lookup returns to the chart. A quiet notification says what was logged and offers **Undo** and **Edit** for ten minutes. Undo removes exactly that meal, with its dose if it had one. The undo arrow on the chart screen does the same. To put something right without entering it all again, use [Edit](#correcting-a-logged-meal).
 
 You're only asked to confirm when something looks unusual:
 
@@ -68,6 +68,19 @@ You're only asked to confirm when something looks unusual:
 - **Large meals:** over 150 g of carbs, you're asked to check the portions. Over 400 g, the meal can't be logged.
 
 **More**, then **Clear this meal**, empties the meal, including its title, notes and any insulin dose.
+
+## Correcting a logged meal
+
+Tap **Edit** on the notification, or open the meal in **Meal History** and tap **Edit this meal**. The meal page opens with the foods, title, note, type, time and any insulin logged with it. Change what you need, then tap the green **Save** button.
+
+- The original stays logged until you save. To leave it as it was, just go back.
+- Saving puts the corrected meal and dose in place of the original, in xDrip, Meal History and Nightscout.
+- If you change the meal's time, insulin logged with it moves too.
+- Insulin logged on its own isn't changed. If there was some within half an hour of the meal, **Add insulin** tells you first, so the same dose isn't logged twice.
+- The time can be changed for about a day. After that you can still change everything else.
+- **Undo** after an edit removes the corrected meal. It doesn't bring the original back.
+
+A meal you're part way through building isn't affected.
 
 ## Adding an insulin dose
 
@@ -83,7 +96,7 @@ Carb Lookup never suggests a dose. It only records the one you enter.
 
 ## Last time you ate this
 
-When the meal you're building is like one you've logged before, a line above **Add insulin** shows what happened then:
+When the meal you're building is like one you've logged before, a line above the buttons shows what happened then:
 
 ```
 Last similar breakfast (Thu): 30 g, 5 U
@@ -141,9 +154,9 @@ A recipe is a saved list of ingredients with a number of portions.
 
 On the meal page, **More**, then **Meal History**, lists the meals you've logged over the last 30, 90 or 180 days. Changing this only changes what is listed; older meals are kept.
 
-Each meal is listed by its title: the one you typed, or one made from up to three of its foods, most carbs first. Meals logged before titles were added get one too. To change a title, open the meal and tap it. Empty it to go back to the automatic one. Tap the line with the meal type and time to change the type. This only changes Meal History, not the note already in Nightscout.
+Each meal is listed by its title: the one you typed, or one made from up to three of its foods, most carbs first. Meals logged before titles were added get one too. To change a title, open the meal and tap it. Empty it to go back to the automatic one. Tap the line with the meal type and time to change the type. These two shortcuts only change Meal History, not the note already in Nightscout.
 
-Open a meal to see its foods, copy it into the current meal, or delete it. Deleting a meal also deletes the carb treatment it created.
+Open a meal to see its foods, [edit it](#correcting-a-logged-meal), copy it into the current meal, or delete it. Deleting a meal also deletes the carb treatment it created.
 
 ## What appears in xDrip and Nightscout
 

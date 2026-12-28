@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Three ways to add food up each side, within reach of either thumb -->
+<!-- Three ways to add food up each side, within reach of either thumb, with logging between them -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -40,13 +40,34 @@
 
     </LinearLayout>
 
-    <!-- keeps each button a quarter of the width, less the gaps -->
-    <Space
+    <LinearLayout
         android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_height="match_parent"
         android:layout_marginStart="@dimen/look_gap"
-        android:layout_marginEnd="16dp"
-        android:layout_weight="2" />
+        android:layout_marginEnd="@dimen/look_gap"
+        android:layout_weight="2"
+        android:orientation="vertical">
+
+        <!-- as tall as two of the others -->
+        <Button
+            android:id="@+id/logMealButton"
+            style="@style/LookLogButton"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:autoSizeMaxTextSize="22sp"
+            android:maxLines="3" />
+
+        <!-- the dose is only kept here, and logged together with the meal -->
+        <Button
+            android:id="@+id/insulinDoseButton"
+            style="@style/LookFixedButton"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/meal_button_height"
+            android:layout_marginTop="@dimen/look_gap"
+            android:text="@string/carblookup_add_insulin" />
+
+    </LinearLayout>
 
     <LinearLayout
         android:layout_width="0dp"

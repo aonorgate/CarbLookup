@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Two rows, as there is no height for stacks when the phone is sideways -->
+<!-- Rows, as there is no height for stacks when the phone is sideways -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -61,6 +61,31 @@
             android:layout_marginStart="@dimen/look_gap"
             android:drawableStart="@drawable/look_ic_search"
             android:text="@string/carblookup_search" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/look_log_height"
+        android:layout_marginTop="@dimen/look_gap"
+        android:orientation="horizontal">
+
+        <!-- the dose is only kept here, and logged together with the meal -->
+        <Button
+            android:id="@+id/insulinDoseButton"
+            style="@style/LookFixedButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:text="@string/carblookup_add_insulin" />
+
+        <Button
+            android:id="@+id/logMealButton"
+            style="@style/LookLogButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/look_gap"
+            android:layout_weight="2" />
 
     </LinearLayout>
 

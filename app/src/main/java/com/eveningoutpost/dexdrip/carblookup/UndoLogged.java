@@ -41,7 +41,7 @@ public final class UndoLogged {
     }
 
     /**
-     * Says what was logged, with an Undo button.
+     * Says what was logged, with an Undo button, and an Edit button for a meal.
      *
      * @param meal     null when only a dose was logged
      * @param doseUuid null when only a meal was logged
@@ -52,8 +52,7 @@ public final class UndoLogged {
         if (mealUuid != null && doseUuid != null) UndoRedo.groupTreatments(mealUuid, doseUuid);
 
         final Context context = xdrip.getAppContext();
-        // each has its own notification, so logging a second thing doesn't take away the first Undo
-        final String tag = mealUuid != null ? mealUuid : doseUuid != null ? doseUuid : "meal-" + (meal != null ? meal.id : 0);
+        final String tag = tag(meal, doseUuid);
         final Intent undo = new Intent(context, UndoLoggedReceiver.class)
                 .setData(Uri.fromParts("carblookup-undo", tag, null))
                 .putExtra(EXTRA_MEAL_ID, meal != null ? meal.id : 0)
@@ -71,7 +70,25 @@ public final class UndoLogged {
                         PendingIntent.getBroadcast(context, Constants.UNDO_LOGGED_ID, undo,
                                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
                         .setAuthenticationRequired(true).build());
+        if (meal != null && !meal.items.isEmpty()) {
+            builder.addAction(new NotificationCompat.Action.Builder(0, context.getString(R.string.carblookup_context_edit),
+                    PendingIntent.getActivity(context, Constants.UNDO_LOGGED_ID,
+                            CarbLookupActivity.editIntent(context, meal.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE))
+                    .setAuthenticationRequired(true).build());
+        }
         manager(context).notify(tag, Constants.UNDO_LOGGED_ID, builder.build());
+    }
+
+    /** Each has its own notification, so logging a second thing doesn't take away the first Undo. */
+    private static String tag(final MealSummary meal, final String doseUuid) {
+        if (meal != null && meal.treatmentUuid != null) return meal.treatmentUuid;
+        return doseUuid != null ? doseUuid : "meal-" + (meal != null ? meal.id : 0);
+    }
+
+    /** Takes away the notification for a meal that a corrected one has replaced. */
+    static void withdraw(final MealSummary meal, final String doseUuid) {
+        manager(xdrip.getAppContext()).cancel(tag(meal, doseUuid), Constants.UNDO_LOGGED_ID);
     }
 
     /** Removes exactly what one notification was for. False when it had already gone. */

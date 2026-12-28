@@ -15,11 +15,4 @@
 
     <include layout="@layout/carblookup_meal_buttons" />
 
-    <Button
-        android:id="@+id/logMealButton"
-        style="@style/LookLogButton"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/look_log_height"
-        android:layout_marginTop="8dp" />
-
 </merge>

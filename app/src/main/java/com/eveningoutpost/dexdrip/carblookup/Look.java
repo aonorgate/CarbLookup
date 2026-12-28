@@ -50,6 +50,14 @@ public final class Look {
         return amount;
     }
 
+    /** The text with one part of it larger. */
+    static CharSequence larger(final String text, final String part) {
+        final SpannableString spanned = new SpannableString(text);
+        final int start = text.indexOf(part);
+        spanned.setSpan(new RelativeSizeSpan(1.35f), start, start + part.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return spanned;
+    }
+
     /** At the bottom of the screen, always the same size there, so that nothing moves while it is used. */
     public static void placeWindow(final Activity activity, final int heightDp) {
         final DisplayMetrics screen = activity.getResources().getDisplayMetrics();

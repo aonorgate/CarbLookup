@@ -1,7 +1,9 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
 import android.app.AlertDialog;
+import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
@@ -20,6 +22,7 @@ import com.eveningoutpost.dexdrip.carblookup.db.RecipeRepository;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
 import com.eveningoutpost.dexdrip.carblookup.model.PortionResult;
 import com.eveningoutpost.dexdrip.carblookup.utils.CarbLookupCalculator;
+import com.eveningoutpost.dexdrip.insulin.reminder.ReminderDoseLogger;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
@@ -30,6 +33,7 @@ import java.util.List;
 
 public class CarbLookupActivity extends AppCompatActivity {
 
+    private static final String EXTRA_EDIT_MEAL_ID = "edit_meal_id";
     private static final String STATE_MEAL_ITEMS = "carblookup_meal_items";
     private static final String STATE_EDITING_INDEX = "carblookup_editing_index";
     private static final String STATE_DOSE_INSULINS = "carblookup_dose_insulins";
@@ -43,7 +47,6 @@ public class CarbLookupActivity extends AppCompatActivity {
     private static final String STATE_MEAL_TIME = "meal_time_index";
     private static final String STATE_TIMESTAMP = "meal_timestamp";
 
-    private TextView carbsResultTextView;
     private EditText mealTitleEditText;
     private EditText mealNotesEditText;
     private Button mealTimeButton;
@@ -64,13 +67,20 @@ public class CarbLookupActivity extends AppCompatActivity {
     private TextView similarMealTextView;
     private int hintsRequest; // so a slow search never replaces the answer to a newer one
     private MealDose pendingDose; // entered but not logged; only logged together with the meal
+    private MealEdit editing; // the logged meal being corrected, or null for a new one
+
+    /** Opens a page of its own, so a meal already being built is left as it was. */
+    static Intent editIntent(Context context, long mealId) {
+        return new Intent(context, CarbLookupActivity.class)
+                .setData(Uri.fromParts("carblookup-edit", String.valueOf(mealId), null)) // so notifications don't share it
+                .putExtra(EXTRA_EDIT_MEAL_ID, mealId);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_carb_lookup);
 
-        carbsResultTextView = findViewById(R.id.carbsResultTextView);
         mealTitleEditText = findViewById(R.id.mealTitleEditText);
         mealNotesEditText = findViewById(R.id.mealNotesEditText);
         mealTimeButton = findViewById(R.id.mealTimeButton);
@@ -109,8 +119,36 @@ public class CarbLookupActivity extends AppCompatActivity {
         insulinDoseButton.setOnClickListener(v -> onInsulinDoseButton());
         setPendingDose(null);
 
+        long editMealId = getIntent().getLongExtra(EXTRA_EDIT_MEAL_ID, 0L);
+        if (editMealId != 0L && !beginEdit(editMealId, savedInstanceState == null)) {
+            Toast.makeText(this, R.string.carblookup_meal_not_found, Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
         restoreCurrentMeal(savedInstanceState);
         updateMealDisplay();
+    }
+
+    /** @param show false when what was on the page is about to be restored */
+    private boolean beginEdit(long mealId, boolean show) {
+        editing = MealEdit.of(mealRepository, mealId);
+        if (editing == null) {
+            return false;
+        }
+        findViewById(R.id.editingMealTextView).setVisibility(View.VISIBLE);
+        if (show) {
+            MealSummary meal = editing.meal;
+            mealTitleEditText.setText(MealTitle.typed(this, meal));
+            if (meal.notes != null && !meal.notes.trim().isEmpty()) {
+                mealNotesEditText.setText(meal.notes);
+                showNotes();
+            }
+            mealTimeIndex = MealType.index(meal.mealTime);
+            mealTimestamp = meal.savedAt;
+            currentMeal.addAll(mealItemFactory.copyMealItems(meal.items));
+            setPendingDose(editing.dose);
+        }
+        return true;
     }
 
     /** The less used ways to add food, and the rest. */
@@ -143,13 +181,16 @@ public class CarbLookupActivity extends AppCompatActivity {
         final View view = getLayoutInflater().inflate(R.layout.carblookup_meal_time, null);
         final TimeStepper stepper = new TimeStepper(this, view.findViewById(R.id.timeStepper), null, () -> { });
         stepper.set(mealTimestamp);
+        // the time of an older meal is out of the stepper's reach, but its type can still be changed
+        final boolean old = getCurrentTimeMillis() - mealTimestamp > TimeStepper.MAX_BACK_MS;
+        view.findViewById(R.id.timeStepper).setVisibility(old ? View.GONE : View.VISIBLE);
         final int[] picked = {mealTimeIndex};
         MealType.bindButtons(view, mealTimeIndex, index -> picked[0] = index);
         new AlertDialog.Builder(this)
                 .setTitle(R.string.carblookup_meal_and_time)
                 .setView(view)
                 .setPositiveButton(R.string.carblookup_done, (dialog, which) ->
-                        setMealTime(picked[0], stepper.timestamp()))
+                        setMealTime(picked[0], old ? mealTimestamp : stepper.timestamp()))
                 .setNegativeButton(R.string.carblookup_cancel, null)
                 .show();
     }
@@ -170,23 +211,29 @@ public class CarbLookupActivity extends AppCompatActivity {
         showLogButton();
     }
 
-    /** e.g. "17:40" or "23:50 yesterday". */
+    /** e.g. "17:40", "23:50 yesterday" or "18:30 on 24 Dec". */
     private String mealClock() {
         return TimeStepper.clock(this, mealTimestamp, getCurrentTimeMillis());
     }
 
     private void showLogButton() {
         logMealButton.setEnabled(!currentMeal.isEmpty());
-        logMealButton.setText(currentMeal.isEmpty() ? getString(R.string.carblookup_add_some_food)
-                : getString(R.string.carblookup_log_at_format,
-                        MealLogService.describe(this, totalCarbs, pendingDose), mealClock()));
+        if (currentMeal.isEmpty()) {
+            logMealButton.setText(R.string.carblookup_add_some_food);
+            return;
+        }
+        String carbs = getString(R.string.carblookup_grams_spaced_format, FavoriteQuickLog.number(totalCarbs));
+        String amount = pendingDose == null ? carbs
+                : getString(R.string.carblookup_and_dose_format, carbs, pendingDose.describeUnits());
+        logMealButton.setText(Look.larger(getString(R.string.carblookup_log_meal_format,
+                getString(editing != null ? R.string.carblookup_save : R.string.carblookup_log), amount, mealClock()), amount));
     }
 
     /** Opened again, from the glucose notification: carry on with a meal, or start one for now. */
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        if (currentMeal.isEmpty() && pendingDose == null) {
+        if (editing == null && currentMeal.isEmpty() && pendingDose == null) {
             setMealTime(defaultMealTimeIndex(), getCurrentTimeMillis());
         }
     }
@@ -302,11 +349,27 @@ public class CarbLookupActivity extends AppCompatActivity {
 
     private void onInsulinDoseButton() {
         if (pendingDose == null) {
-            openDosePopup();
+            if (editing != null && editing.otherUnits > 0) {
+                confirmAnotherDose();
+            } else {
+                openDosePopup();
+            }
             return;
         }
-        MealLogging.askAboutDose(this, pendingDose, getString(R.string.carblookup_dose_not_logged_yet),
+        MealLogging.askAboutDose(this, pendingDose, getString(editing != null
+                        ? R.string.carblookup_dose_changes_on_save : R.string.carblookup_dose_not_logged_yet),
                 this::openDosePopup, () -> setPendingDose(null));
+    }
+
+    /** So that a dose logged on its own isn't logged again with the corrected meal. */
+    private void confirmAnotherDose() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.carblookup_dose_already_logged_title)
+                .setMessage(getString(R.string.carblookup_dose_already_logged,
+                        ReminderDoseLogger.formatUnits(editing.otherUnits)))
+                .setPositiveButton(R.string.carblookup_add_insulin, (dialog, which) -> openDosePopup())
+                .setNegativeButton(R.string.carblookup_cancel, null)
+                .show();
     }
 
     private void openDosePopup() {
@@ -328,7 +391,7 @@ public class CarbLookupActivity extends AppCompatActivity {
         if (timeTooFarAhead()) {
             return;
         }
-        final boolean yesterday = mealTimestamp < getCurrentTimeMillis() && !isToday(mealTimestamp);
+        final boolean yesterday = editing == null && mealTimestamp < getCurrentTimeMillis() && !isToday(mealTimestamp);
         MealLogging.confirm(this, totalCarbs, pendingDose, yesterday ? ClockTime.format(mealTimestamp) : null, this::saveMeal);
     }
 
@@ -337,6 +400,12 @@ public class CarbLookupActivity extends AppCompatActivity {
             return;
         }
         if (timeTooFarAhead()) {
+            return;
+        }
+        if (editing != null && !editing.isStillLogged()) {
+            // logging it now would leave the same meal and dose in twice
+            Toast.makeText(this, R.string.carblookup_edit_meal_gone, Toast.LENGTH_LONG).show();
+            finish();
             return;
         }
         String mealName = MealTitle.clockName(this, selectedMealTimeKey(), mealTimestamp);
@@ -351,8 +420,9 @@ public class CarbLookupActivity extends AppCompatActivity {
 
         MealDose dose = pendingDose;
         setPendingDose(null);
-        String saved = MealLogging.finish(this, mealLogService, logged, totalCarbs, dose, mealTimestamp,
-                getString(R.string.carblookup_meal_saved_format, MealTitle.of(this, logged)));
+        String saved = MealLogging.finish(this, mealLogService, editing, logged, totalCarbs, dose, mealTimestamp,
+                getString(editing != null ? R.string.carblookup_meal_changed_format : R.string.carblookup_meal_saved_format,
+                        MealTitle.of(this, logged)));
         // Increment use count for any favourites used in this meal.
         for (MealItem item : currentMeal.getItems()) {
             if (item.favoriteId > 0) {
@@ -366,7 +436,11 @@ public class CarbLookupActivity extends AppCompatActivity {
         resetMealTimeToNow();
         updateMealDisplay();
         Toast.makeText(this, saved, Toast.LENGTH_LONG).show();
-        CarbLookupNavigation.returnToChart(this);
+        if (editing != null) {
+            finish(); // back to where it was opened from
+        } else {
+            CarbLookupNavigation.returnToChart(this);
+        }
     }
 
     private String typedTitle() {
@@ -444,8 +518,6 @@ public class CarbLookupActivity extends AppCompatActivity {
             itemsView.addView(mealItemAdapter.getView(i, null, itemsView));
         }
         findViewById(R.id.emptyCurrentMealTextView).setVisibility(currentMeal.isEmpty() ? View.VISIBLE : View.GONE);
-        carbsResultTextView.setText(Look.amount(getString(R.string.carblookup_quick_log_carbs_format,
-                FavoriteQuickLog.number(totalCarbs))));
         showMealTime();
         String automaticTitle = MealTitle.fromFoods(this, currentMeal.getItems());
         mealTitleEditText.setHint(automaticTitle != null ? automaticTitle : getString(R.string.carblookup_new_meal));
@@ -459,7 +531,7 @@ public class CarbLookupActivity extends AppCompatActivity {
         final double carbs = totalCarbs;
         final String mealTime = selectedMealTimeKey();
         final long now = getCurrentTimeMillis();
-        if (items.isEmpty()) {
+        if (items.isEmpty() || editing != null) { // a logged meal would only be compared with itself
             showSimilarMeal(null);
             return;
         }

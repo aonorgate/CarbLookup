@@ -397,7 +397,7 @@ public class SnackLogActivity extends AppCompatActivity {
             MealLogging.sayNotLogged(this);
             return;
         }
-        final String done = MealLogging.finish(this, service, meal, total, dose, timestamp,
+        final String done = MealLogging.finish(this, service, null, meal, total, dose, timestamp,
                 getString(R.string.carblookup_quick_log_done_format, MealTitle.of(this, meal), FavoriteQuickLog.number(total)));
         Toast.makeText(getApplicationContext(), done, Toast.LENGTH_LONG).show();
         finishAndRemoveTask(); // back to the app that was open

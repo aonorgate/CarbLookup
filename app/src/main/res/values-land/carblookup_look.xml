@@ -3,4 +3,6 @@
     <dimen name="home_button_height">48dp</dimen>
     <dimen name="meal_button_height">48dp</dimen>
     <dimen name="look_log_height">52dp</dimen>
+    <!-- one line, as there is no height for three -->
+    <string name="carblookup_log_meal_format">%1$s %2$s at %3$s</string>
 </resources>

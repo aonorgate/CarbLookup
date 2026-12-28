@@ -1,6 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <TextView
+        android:id="@+id/editingMealTextView"
+        style="@style/LookHeading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/carblookup_editing_meal"
+        android:visibility="gone" />
+
     <!-- the title made from the foods shows as the hint until one is typed -->
     <LinearLayout
         android:layout_width="match_parent"

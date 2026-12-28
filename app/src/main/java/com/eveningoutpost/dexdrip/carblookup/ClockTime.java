@@ -49,4 +49,9 @@ final class ClockTime {
     static String format(final long timestamp) {
         return new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date(timestamp));
     }
+
+    /** e.g. "24 Dec". */
+    static String day(final long timestamp) {
+        return new SimpleDateFormat("d MMM", Locale.getDefault()).format(new Date(timestamp));
+    }
 }

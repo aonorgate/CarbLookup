@@ -27,6 +27,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.shadows.ShadowActivity.IntentForResult;
+import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowAlertDialog;
 
 import java.util.Calendar;
@@ -73,7 +74,7 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
 
         assertEquals(1, items(activity).getChildCount());
         assertEquals("Toast", itemName(activity, 0));
-        assertEquals("18.5 g carbs", ((TextView) activity.findViewById(R.id.carbsResultTextView)).getText().toString());
+        assertEquals("Log\n18.5 g\nat 09:15", text(activity, R.id.logMealButton));
         assertEquals("with butter", ((EditText) activity.findViewById(R.id.mealNotesEditText)).getText().toString());
         assertEquals(View.VISIBLE, activity.findViewById(R.id.mealNotesEditText).getVisibility());
         assertEquals("Breakfast 09:15", text(activity, R.id.mealTimeButton));
@@ -212,11 +213,11 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
     @Test
     public void logButton_saysWhatItWillLogAndWhen() {
         TestCarbLookupActivity activity = openWithMeal(new CapturingMealLogService(mock(MealRepository.class)));
-        assertEquals("Log 18.5 g carbs at 14:07", text(activity, R.id.logMealButton));
+        assertEquals("Log\n18.5 g\nat 14:07", text(activity, R.id.logMealButton));
         activity.onActivityResult(CarbLookupActivity.REQUEST_INSULIN_DOSE, Activity.RESULT_OK, doseResult(6));
         activity.setMealTime(3, timestampAt(2026, Calendar.MAY, 30, 23, 50));
-        assertEquals("Log 18.5 g carbs + 6 U " + InsulinManager.getProfile(0).getName() + " at 23:50 yesterday",
-                text(activity, R.id.logMealButton));
+        assertEquals("Log\n18.5 g + 6 U\nat 23:50 yesterday", text(activity, R.id.logMealButton));
+        assertEquals("6 U " + InsulinManager.getProfile(0).getName(), doseButtonText(activity));
         assertEquals("Dinner 23:50 yesterday", text(activity, R.id.mealTimeButton));
     }
 
@@ -317,9 +318,8 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
 
         activity.handleMealHistoryReuseResult(99L);
 
-        TextView carbsTotal = activity.findViewById(R.id.carbsResultTextView);
         assertEquals(1, items(activity).getChildCount());
-        assertEquals("18.5 g carbs", carbsTotal.getText().toString());
+        assertTrue(text(activity, R.id.logMealButton).startsWith("Log\n18.5 g\nat "));
     }
 
     @Test
@@ -342,13 +342,12 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
 
         activity.handleFavoriteResult(favoriteResult);
 
-        TextView carbsTotal = activity.findViewById(R.id.carbsResultTextView);
         assertEquals(1, items(activity).getChildCount());
         assertEquals("Toast", itemName(activity, 0));
         Bundle state = new Bundle();
         activity.onSaveInstanceState(state);
         assertTrue(state.toString().contains("\"favoriteId\":7"));
-        assertEquals("18 g carbs", carbsTotal.getText().toString());
+        assertTrue(text(activity, R.id.logMealButton).startsWith("Log\n18 g\nat "));
     }
 
     @Test
@@ -638,6 +637,13 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
                 assertNotNull(way, "land".equals(way) ? icons[0] : icons[1]);
             }
         }
+    }
+
+    @Test
+    @Config(qualifiers = "land")
+    public void logButton_isOneLineWhenThePhoneIsSideways() {
+        TestCarbLookupActivity activity = openWithMeal(new CapturingMealLogService(mock(MealRepository.class)));
+        assertEquals("Log 18.5 g at 14:07", text(activity, R.id.logMealButton));
     }
 
     @Test

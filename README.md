@@ -9,7 +9,7 @@ In practice that means:
 - **Logging in a few taps:** doses, meals and snacks from the chart, the home screen widget or the notification
 - **Less working out:** carbs are added up for you, and usual foods are saved
 - **Easy to read:** a clearer chart, and the current reading in bold on the chart screen, widget and lock screen
-- **Easy to put right:** fewer "are you sure?" questions, and an Undo instead
+- **Easy to put right:** fewer "are you sure?" questions, with Undo and Edit instead
 - **Easy to look back on:** daily patterns, statistics and a report to take to the clinic
 
 ## What it is
@@ -134,10 +134,12 @@ xDrip+ normally stops counting NovoRapid after 3 hours. With this setting on, it
 1. Tap **Meal**.
 2. Add foods with **Common**, **Saved** (your recipes), **Favourites**, **Scan** or **Search**, and enter the portion where asked. To type a food in yourself, tap **More**, then **Type it in**.
 3. Check the meal type and time at the top right. Tap them to change either.
-4. Tap **Add insulin** if you want to log a dose with it.
-5. Tap the green button, which says what will be logged, such as **Log 45.5 g carbs at 21:17**.
+4. Tap **Add insulin**, under the green button, if you want to log a dose with it.
+5. Tap the green button in the middle. It shows the total carbs, any insulin and the time that will be logged.
 
-It's logged straight away, and a notification offers **Undo** for ten minutes. You're only asked to confirm something unusual, such as a very large meal or a time from yesterday.
+It's logged straight away, and a notification offers **Undo** and **Edit** for ten minutes. You're only asked to confirm something unusual, such as a very large meal or a time from yesterday.
+
+**To correct a meal:** tap **Edit** on that notification, or later open the meal in **More** → **Meal History** and tap **Edit this meal**. Everything you entered is there to change, including the insulin.
 
 **For something quicker:** **Snack** logs usual snacks or just the grams of carbs, and **Favourites** logs a saved food with its usual portion.
 

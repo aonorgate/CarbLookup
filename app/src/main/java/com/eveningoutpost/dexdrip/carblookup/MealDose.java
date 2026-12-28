@@ -9,8 +9,10 @@ import com.eveningoutpost.dexdrip.insulin.InsulinManager;
 import com.eveningoutpost.dexdrip.insulin.MultipleInsulins;
 import com.eveningoutpost.dexdrip.insulin.reminder.ReminderDoseLogger;
 import com.eveningoutpost.dexdrip.models.InsulinInjection;
+import com.eveningoutpost.dexdrip.models.Treatments;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -56,6 +58,22 @@ class MealDose {
         return new MealDose(insulins, units);
     }
 
+    /** The dose in a treatment, or null when it has none that could be logged again. */
+    static MealDose fromTreatment(final Treatments treatment) {
+        List<InsulinInjection> injections = treatment.getInsulinInjections();
+        if (injections == null || injections.isEmpty()) {
+            injections = Collections.singletonList(new InsulinInjection(InsulinManager.getBolusProfile(), treatment.insulin));
+        }
+        final String[] insulins = new String[injections.size()];
+        final double[] units = new double[injections.size()];
+        for (int i = 0; i < units.length; i++) {
+            insulins[i] = injections.get(i).getInsulin();
+            units[i] = injections.get(i).getUnits();
+            if (insulins[i] == null || InsulinManager.getProfile(insulins[i]) == null) return null;
+        }
+        return fromArrays(insulins, units);
+    }
+
     String[] insulinNames() {
         return insulins.clone();
     }
@@ -83,14 +101,25 @@ class MealDose {
 
     /** e.g. "6 U Novorapid", or "6 U Novorapid + 14 U Semglee". */
     String describe() {
-        if (!MultipleInsulins.isEnabled()) {
-            return ReminderDoseLogger.formatUnits(totalUnits()) + " U";
-        }
+        return describe(true);
+    }
+
+    /** e.g. "6 U", or "6 U + 14 U". */
+    String describeUnits() {
+        return describe(false);
+    }
+
+    private String describe(final boolean named) {
+        if (!MultipleInsulins.isEnabled()) return amount(totalUnits());
         final StringBuilder text = new StringBuilder();
         for (int i = 0; i < units.length; i++) {
             if (text.length() > 0) text.append(" + ");
-            text.append(ReminderDoseLogger.describe(units[i], insulins[i]));
+            text.append(named ? ReminderDoseLogger.describe(units[i], insulins[i]) : amount(units[i]));
         }
         return text.toString();
+    }
+
+    private static String amount(final double units) {
+        return ReminderDoseLogger.formatUnits(units) + " U";
     }
 }

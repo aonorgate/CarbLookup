@@ -78,6 +78,13 @@ public class MealDetailActivity extends AppCompatActivity {
 
         ImageButton deleteMealButton = findViewById(R.id.deleteMealButton);
         deleteMealButton.setOnClickListener(v -> confirmDeleteMeal());
+
+        View editMealButton = findViewById(R.id.editMealButton);
+        editMealButton.setVisibility(meal.items.isEmpty() ? View.GONE : View.VISIBLE);
+        editMealButton.setOnClickListener(v -> {
+            startActivity(CarbLookupActivity.editIntent(this, meal.id));
+            finish(); // back to Meal History afterwards, as this meal will have been replaced
+        });
     }
 
     protected MealRepository createMealRepository() {

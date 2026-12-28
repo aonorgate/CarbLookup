@@ -434,7 +434,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
 
     private String withUnit(final String amount) {
         if (isInsulin()) return getString(R.string.carblookup_units_format, amount);
-        if (shown.equals(CARBS)) return getString(R.string.carblookup_grams_format_spaced, amount);
+        if (shown.equals(CARBS)) return getString(R.string.carblookup_grams_spaced_format, amount);
         return amount + " " + (Pref.getString("units", "mgdl").equals("mgdl") ? "mg/dl" : "mmol/l");
     }
 
@@ -448,7 +448,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         setText(R.id.insulintabbuttonValue, doses.isEmpty() ? "–"
                 : getString(R.string.carblookup_units_format, TextUtils.join(" + ", doses)));
         setText(R.id.carbstabbuttonValue, value(CARBS) > 0
-                ? getString(R.string.carblookup_grams_format_spaced, number(value(CARBS))) : "–");
+                ? getString(R.string.carblookup_grams_spaced_format, number(value(CARBS))) : "–");
         setText(R.id.bloodtesttabbuttonValue, value(BLOOD) > 0 ? number(value(BLOOD)) : "–");
 
         final boolean chooseInsulin = isInsulin() && MultipleInsulins.isEnabled();

@@ -21,7 +21,7 @@ public final class TimeStepper {
 
     private static final String STATE_TIME = "time_stepper_time";
     // the chart reads a time further back than this as one still to come
-    private static final long MAX_BACK_MS = 23 * Constants.HOUR_IN_MS - Constants.MINUTE_IN_MS;
+    static final long MAX_BACK_MS = 23 * Constants.HOUR_IN_MS - Constants.MINUTE_IN_MS;
     private static final long REFRESH_MS = 5 * Constants.SECOND_IN_MS;
 
     private final Activity activity;
@@ -126,10 +126,13 @@ public final class TimeStepper {
         return context.getString(R.string.carblookup_time_label_format, clock(context, time, now), distance);
     }
 
-    /** e.g. "09:42" or "23:50 yesterday". */
+    /** e.g. "09:42", "23:50 yesterday" or "18:30 on 24 Dec". */
     static String clock(final Context context, final long time, final long now) {
         final String clock = ClockTime.format(time);
         if (ClockTime.isSameDay(time, now)) return clock;
+        if (time < now && !ClockTime.isSameDay(time + Constants.DAY_IN_MS, now)) {
+            return context.getString(R.string.carblookup_time_day_format, clock, ClockTime.day(time));
+        }
         return context.getString(time < now ? R.string.carblookup_time_yesterday_format
                 : R.string.carblookup_time_tomorrow_format, clock);
     }

@@ -44,6 +44,13 @@ public class UndoRedo {
         }
     }
 
+    /** For a treatment that a corrected one has replaced. */
+    public static void forgetTreatment(final String uuid) {
+        synchronized (queue_lock) {
+            undo_queue.removeIf(item -> uuid.equals(item.Treatment_uuid));
+        }
+    }
+
     public static void addUndoCalibration(String calibration_uuid)
     {
         if (calibration_uuid == null) return;

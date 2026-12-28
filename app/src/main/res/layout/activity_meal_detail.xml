@@ -92,4 +92,12 @@
         android:text="@string/carblookup_no_item_details"
         android:textColor="@color/look_muted" />
 
+    <Button
+        android:id="@+id/editMealButton"
+        style="@style/LookButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/look_gap"
+        android:text="@string/carblookup_edit_meal" />
+
 </LinearLayout>

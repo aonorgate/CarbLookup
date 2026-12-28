@@ -65,14 +65,19 @@ final class MealLogging {
     /**
      * After the meal is logged: logs its dose, if any, and offers Undo for both.
      *
+     * @param original the logged meal this one corrects, which is then taken out, or null
      * @return what to tell the user: done, with the dose added, or that the dose was not logged
      */
-    static String finish(final Context context, final MealLogService service, final MealSummary meal, final double carbs,
-                         final MealDose dose, final long timestamp, final String done) {
+    static String finish(final Context context, final MealLogService service, final MealEdit original,
+                         final MealSummary meal, final double carbs, final MealDose dose, final long timestamp,
+                         final String done) {
         final String doseUuid = dose != null ? service.logDose(dose, timestamp) : null;
+        final boolean doseFailed = dose != null && doseUuid == null;
+        if (original != null) original.removeOriginal(!doseFailed);
         UndoLogged.offer(meal, doseUuid, MealLogService.describe(context, carbs, doseUuid != null ? dose : null), timestamp);
         if (dose == null) return done;
-        return doseUuid != null ? done + " + " + dose.describe()
+        if (!doseFailed) return done + " + " + dose.describe();
+        return original != null && original.dose != null ? context.getString(R.string.carblookup_dose_change_failed)
                 : context.getString(R.string.carblookup_dose_log_failed, dose.describe());
     }
 

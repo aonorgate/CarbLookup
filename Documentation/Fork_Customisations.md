@@ -343,13 +343,14 @@ Deleting an entry more than four days old in xDrip now reaches Nightscout as wel
 
 ## No official update prompts
 
-This version is updated by building it, not from the official releases, so xDrip no longer looks for them by itself:
+This version is updated by building it, not from the official releases, so xDrip no longer looks for them:
 
 - The automatic check does nothing, whatever the phone had saved for **Automatic update check**. That switch is gone from the settings.
 - There is no "update available" notification, and no reminder to turn update checks back on.
-- **Check for updates** in the menu still works, but it offers official xDrip+ builds. They don't have Carb Lookup or anything on this page.
+- **Check for updates** is gone from the menu, **Update Channel** from the settings, and the update page can't be opened. They only offered official xDrip+ builds, which don't have Carb Lookup or anything on this page.
+- An unknown transmitter firmware is still shown, but no longer offers to switch to xDrip's nightly builds.
 
-**Code:** `utilitymodels/UpdateActivity.java` (`checkForAnUpdate`), `alert/UpdateAvailable.java`, `ui/dialog/HeyFamUpdateOptInDialog.java`
+**Code:** `utilitymodels/UpdateActivity.java` (`OFFICIAL_UPDATES`), `alert/UpdateAvailable.java`, `ui/dialog/HeyFamUpdateOptInDialog.java`
 
 ---
 
@@ -464,3 +465,5 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 28 Dec 2026 | see git log | Clinic report: progress icons, HbA1c in % first, date of birth |
 | 28 Dec 2026 | see git log | Tidy-up: shared logging code, simpler recipe database code, unused text, icons and methods removed. A recipe logged from its own page keeps its meal type |
 | 28 Dec 2026 | see git log | Current reading in bold with a lighter red when low, the same on the chart screen, widget and lock screen. README and Carb Lookup guide brought up to date |
+| 28 Dec 2026 | see git log | Meal page: Log and Add insulin between the food buttons, and Edit for a logged meal |
+| 28 Dec 2026 | see git log | Update check, its menu entry and its settings turned off |

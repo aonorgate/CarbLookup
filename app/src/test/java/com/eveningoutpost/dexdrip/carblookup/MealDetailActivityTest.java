@@ -87,6 +87,18 @@ public class MealDetailActivityTest extends RobolectricTestWithConfig {
         assertEquals("Meal deleted", ShadowToast.getTextOfLatestToast());
     }
 
+    @Test
+    public void editMealButton_opensTheMealToCorrect() {
+        MealRepository repository = mock(MealRepository.class);
+        when(repository.getMealById(42L)).thenReturn(buildMeal(42L));
+        TestMealDetailActivity.mealRepositoryOverride = repository;
+        TestMealDetailActivity activity = Robolectric.buildActivity(TestMealDetailActivity.class, buildIntent(42L))
+                .setup().get();
+        activity.findViewById(R.id.editMealButton).performClick();
+        assertTrue(shadowOf(activity).getNextStartedActivity().filterEquals(CarbLookupActivity.editIntent(activity, 42L)));
+        assertTrue(activity.isFinishing());
+    }
+
     /** Picks dinner for a meal logged at breakfast, and returns it as saved. */
     private MealSummary changedToDinner(String name) {
         try (com.eveningoutpost.dexdrip.carblookup.db.CarbLookupDatabase database =

@@ -178,6 +178,10 @@ The meals waiting are kept in `PersistentStore`, and `MissedDoseReceiver` is wok
 
 `UndoLogged.offer` runs after every meal or dose logged here. Its notification carries the ids of what was saved, so Undo works after a restart. `UndoRedo.groupTreatments` ties a meal to its dose for the arrows on the chart screen. Its channel is listed in `NotificationChannels`, which deletes any channel it doesn't know each time xDrip starts.
 
+**Correcting a logged meal.** `CarbLookupActivity.editIntent` opens the meal page on a logged meal, in an activity of its own so a meal being built is left alone. `MealEdit` holds the original and the dose logged with it. On saving, `MealLogging.finish` logs the corrected meal and dose, and only then calls `MealEdit.removeOriginal`. The treatments are replaced rather than updated, because `NightscoutUploader` sends them without a Nightscout id, so sending one again would add a second copy.
+
+The dose is found by its time, exactly `DOSE_OFFSET_MS` after the meal. If two match, from two meals logged for the same minute, neither is touched.
+
 ## Shared Style
 
 `carblookup_look.xml` holds the colours, sizes and styles for every Carb Lookup screen, the entry window and their pop-ups.

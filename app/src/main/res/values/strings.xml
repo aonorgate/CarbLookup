@@ -431,6 +431,8 @@
     <string name="this_device_will_send_data_to_followers">This device will send data to followers</string>
     <string name="disable_all_sync_features">Disable all sync features</string>
     <string name="temporary_work_around_disable_all_sync_detail">Temporary work-around option, completely stops all synchronization. May need reboot after being re-enabled. Use with care!</string>
+    <string name="crash_reports_and_feedback">Crash reports and feedback</string>
+    <string name="crash_reports_and_feedback_summary">Automatic crash reports, and feedback to the xDrip+ developers</string>
     <string name="automatic_updates_crash_reports_and_feedback">Automatic Updates, crash reports and Feedback to Developer</string>
     <string name="crowd_sourced_translation">Crowd-sourced translation</string>
     <string name="please_enter_your_question_or_comments_here">Please enter your question or comments here.\n\nIf you supply an email address you may get a response.\n\n</string>
@@ -2545,6 +2547,7 @@
     <string name="carblookup_dose_change">Change</string>
     <string name="carblookup_dose_remove">Remove</string>
     <string name="carblookup_dose_not_logged_yet">Not logged yet. It will be logged when you log this meal.</string>
+    <string name="carblookup_dose_changes_on_save">Any change is logged when you save this meal.</string>
     <string name="carblookup_dose_time_ahead">Nothing logged: the meal time is over an hour ahead, too far for an insulin dose. Check the time.</string>
     <string name="carblookup_dose_log_failed">Meal saved, but %1$s was NOT logged. Add it from the chart.</string>
     <string name="treatment_options_which">Which entry?</string>
@@ -2593,7 +2596,15 @@
     <string name="carblookup_clear_meal">Clear this meal</string>
     <string name="carblookup_add_some_food">Add some food</string>
     <string name="carblookup_choose_a_snack">Choose a snack</string>
-    <string name="carblookup_log_at_format">Log %1$s at %2$s</string>
+    <string name="carblookup_log_meal_format">%1$s\n%2$s\nat %3$s</string>
+    <string name="carblookup_edit_meal">Edit this meal</string>
+    <string name="carblookup_editing_meal">Editing a logged meal. It stays as it was until you save.</string>
+    <string name="carblookup_meal_changed_format">Meal changed: %s</string>
+    <string name="carblookup_edit_meal_gone">Not saved: this meal has already been changed or removed</string>
+    <string name="carblookup_dose_change_failed">Meal changed, but its insulin was NOT. Check it on the chart.</string>
+    <string name="carblookup_dose_already_logged_title">Insulin already logged</string>
+    <string name="carblookup_dose_already_logged">%1$s U of rapid insulin is already logged around this meal. Only add it here if this is another dose.</string>
+    <string name="carblookup_time_day_format">%1$s on %2$s</string>
     <string name="carblookup_meal_and_time">Meal and time</string>
     <string name="carblookup_done">Done</string>
     <string name="carblookup_time_now">Now</string>
@@ -2618,7 +2629,6 @@
     <string name="carblookup_blood_test">Blood test</string>
     <string name="carblookup_blood_amount_format">blood test %s</string>
     <string name="carblookup_units_format">%s U</string>
-    <string name="carblookup_grams_format_spaced">%s g</string>
     <string name="carblookup_other_amount">Other amount</string>
     <string name="carblookup_change_amount_format">%s (change)</string>
     <string name="carblookup_enter_amount">Enter an amount</string>
