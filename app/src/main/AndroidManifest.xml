@@ -248,6 +248,12 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".carblookup.ClinicReportActivity"
+            android:label="@string/clinic_report"
+            android:exported="false"
+            android:theme="@style/LookPage"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
             android:name=".carblookup.CommonFoodsActivity"
             android:label="@string/carblookup_common_foods"
             android:exported="false"
