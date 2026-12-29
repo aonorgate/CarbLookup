@@ -27,6 +27,7 @@ import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.NightscoutTreatments;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.utilitymodels.PumpStatus;
+import com.eveningoutpost.dexdrip.utilitymodels.TreatmentMarkers;
 import com.eveningoutpost.dexdrip.utilitymodels.UndoRedo;
 import com.eveningoutpost.dexdrip.utilitymodels.NightscoutUploader;
 import com.eveningoutpost.dexdrip.utilitymodels.UploaderQueue;
@@ -502,6 +503,7 @@ public class Treatments extends Model {
 
     private static void pushTreatmentSync(final Treatments treatment, boolean is_new, String suggested_uuid) {
 
+        TreatmentMarkers.changed(treatment);
         BackgroundQueue.postDelayed(() -> {
             if (Home.get_master_or_follower()) {
                 GcmActivity.pushTreatmentAsync(treatment);
@@ -690,6 +692,7 @@ public class Treatments extends Model {
             }
 
             thistreat.delete();
+            TreatmentMarkers.changed(thistreat);
             Home.staticRefreshBGCharts();
         }
     }
@@ -706,6 +709,7 @@ public class Treatments extends Model {
             UploaderQueue.newEntry("delete", thistreat);
             NightscoutTreatments.rememberDeleted(thistreat.uuid);
             thistreat.delete();
+            TreatmentMarkers.changed(thistreat);
         }
         return null;
     }

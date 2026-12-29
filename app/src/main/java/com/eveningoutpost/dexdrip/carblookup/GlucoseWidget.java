@@ -195,6 +195,7 @@ public class GlucoseWidget extends AppWidgetProvider {
                     .showAxes()
                     .setAxisTextSize(AXIS_TEXT_SIZE)
                     .alwaysGlucoseLine()
+                    .showTreatments()
                     .build();
         } catch (RuntimeException e) {
             UserError.Log.e(TAG, "Could not draw the chart: " + e);

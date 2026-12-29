@@ -10,6 +10,7 @@ These are for personal use. None of them have been offered to the xDrip project.
 - [Reminder dose logging](#reminder-dose-logging)
 - [Semglee insulin profile](#semglee-insulin-profile)
 - [Lock screen number wall](#lock-screen-number-wall)
+- [Treatment markers](#treatment-markers)
 - [Glucose drawn as a line](#glucose-drawn-as-a-line)
 - [Insulin and carb points](#insulin-and-carb-points)
 - [Home chart fit](#home-chart-fit)
@@ -91,6 +92,7 @@ These are changes to xDrip's existing number wall feature, found under Settings 
 **BG chart on the lock screen.** Turn on **Show BG chart**. A chart of recent readings is drawn on the lock screen wallpaper, in your high, in range and low colours:
 - It covers the same 3 hours as the notification chart.
 - High and low limits are drawn as dashed lines with no value labels, and hour marks run along the bottom.
+- [Markers](#treatment-markers) show when insulin and carbs were logged.
 - **Last reading HH:mm** is shown directly under the chart.
 - The chart's vertical position is set with the chart slider on the Configure number wall screen.
 - The chart is not shown when the number wall shows several numbers (tiled mode).
@@ -101,6 +103,19 @@ These are changes to xDrip's existing number wall feature, found under Settings 
 - The Configure number wall preview matches the lock screen 1:1, and its slider controls sit at the bottom of the screen.
 
 **Code:** `ui/LockScreenChart.java`, `ui/LockScreenWallPaper.java`, `ui/helpers/BitmapUtil.java`, `ui/NumberGraphic.java`, `ui/activities/NumberWallPreview.java`
+
+---
+
+## Treatment markers
+
+The lock screen chart, the glucose widget and the chart in xDrip's notification mark when insulin and carbs were logged. The markers match the main chart, without the amounts:
+- A blue dot for rapid insulin, a green diamond for carbs and a syringe for long-acting insulin.
+- They sit along the bottom, and move up where they would cover the glucose line or each other. Their height means nothing.
+- Notes, exercise, illness and alcohol are not marked.
+- Turning **Treatments and notes** off with the chart's layers icon hides them here too.
+- Logging, changing or deleting an entry from the last 3 hours redraws these charts within a few seconds.
+
+**Code:** `utilitymodels/TreatmentMarkers.java`, used by `BgSparklineBuilder` and `LockScreenChart`
 
 ---
 
@@ -241,7 +256,7 @@ A home screen widget called **xDrip glucose and quick add**. To add it, use Sett
 - Glucose, trend arrow, change and age. An old reading is struck through in grey, and its age turns amber after 15 minutes.
 - A 24 hour clock with the date. It keeps time by itself.
 - The next reminder, how long there is to go and its clock time. Snoozed reminders count from the end of the snooze.
-- The last three hours, always drawn as a line in the main chart's colours.
+- The last three hours, always drawn as a line in the main chart's colours, with [markers](#treatment-markers) for insulin and carbs.
 - 7 and 30 day averages, when the widget is tall enough. They show `--` until there are readings from at least half of the days.
 - **Dose**, **Snack** and **Meal** open the same windows as elsewhere. The widget itself never logs anything.
 
@@ -470,3 +485,4 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 28 Dec 2026 | see git log | Clinic report: a green tick only for a clear improvement, the same marks against the goals for time in range, glucose ranges that can be changed, and a patient number that suits any country in place of the NHS number |
 | 29 Dec 2026 | see git log | Exercise, illness and alcohol can be logged, with a caution beside the chart and where a dose is entered. Their hours are left out of projected ratios |
 | 29 Dec 2026 | see git log | Monthly summary as a PDF on the 1st, with up to three suggestions (`monthly_summary_on`) |
+| 29 Dec 2026 | see git log | Insulin and carb markers on the widget, notification and lock screen charts |

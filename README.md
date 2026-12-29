@@ -58,7 +58,7 @@ Everything below is on top of xDrip+ and Carb Lookup. Each name links to how it 
 | Change | What it does |
 |---|---|
 | [Glucose widget](Documentation/Fork_Customisations.md#glucose-widget) | Glucose, clock, next reminder, chart and quick log buttons. Replaces the extended widget |
-| [Lock screen chart](Documentation/Fork_Customisations.md#lock-screen-number-wall) | A chart under the number wall, plus sizing fixes |
+| [Lock screen chart](Documentation/Fork_Customisations.md#lock-screen-number-wall) | A chart under the number wall, plus sizing fixes. This chart, the widget and the notification mark when insulin and carbs were logged |
 | [Quiet notification](Documentation/Fork_Customisations.md#quiet-notification) | Takes glucose out of the notification shade |
 
 **Insulin and reminders**

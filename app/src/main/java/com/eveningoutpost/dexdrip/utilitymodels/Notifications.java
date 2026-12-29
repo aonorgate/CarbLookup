@@ -676,6 +676,7 @@ public class Notifications extends IntentService {
                         .showAxes(true)
                         .setBackgroundColor(getCol(X.color_notification_chart_background))
                         .setShowFiltered(DexCollectionType.hasFiltered() && Pref.getBooleanDefaultFalse("show_filtered_curve"))
+                        .showTreatments()
                         .build();
 
                 Notification.DecoratedCustomViewStyle customViewStyle = new Notification.DecoratedCustomViewStyle();

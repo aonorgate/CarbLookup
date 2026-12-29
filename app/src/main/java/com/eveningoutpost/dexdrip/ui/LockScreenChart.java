@@ -7,6 +7,7 @@ import android.graphics.CornerPathEffect;
 import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.PointF;
 import android.graphics.RectF;
 
 import com.eveningoutpost.dexdrip.models.BgReading;
@@ -17,6 +18,7 @@ import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.GlucoseLine;
 import com.eveningoutpost.dexdrip.utilitymodels.Notifications;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
+import com.eveningoutpost.dexdrip.utilitymodels.TreatmentMarkers;
 import com.eveningoutpost.dexdrip.xdrip;
 import com.eveningoutpost.dexdrip.utilitymodels.Unitized;
 
@@ -95,7 +97,7 @@ public class LockScreenChart {
             final Canvas canvas = new Canvas(target);
             final float density = getScreenDensity();
             final RectF area = chartArea(target.getWidth(), target.getHeight(), getPosition(), stampSpace(density));
-            draw(canvas, area, points, start, end, lowMgdl(), highMgdl(), density,
+            draw(canvas, area, points, TreatmentMarkers.load(start, end), start, end, lowMgdl(), highMgdl(), density,
                     getCol(ColorCache.X.color_number_wall), getCol(ColorCache.X.color_number_wall_shadow),
                     // as on the main chart, rather than the colours of the glucose figure
                     getCol(ColorCache.X.color_inrange_values), getCol(ColorCache.X.color_high_values),
@@ -187,7 +189,8 @@ public class LockScreenChart {
         return inRange;
     }
 
-    static void draw(final Canvas canvas, final RectF area, final List<Point> points, final long start, final long end,
+    static void draw(final Canvas canvas, final RectF area, final List<Point> points,
+                     final List<TreatmentMarkers.Marker> markers, final long start, final long end,
                      final double lowMgdl, final double highMgdl, final float density,
                      final int textColor, final int shadowColor, final int inRangeColor, final int highColor, final int lowColor) {
 
@@ -250,6 +253,14 @@ public class LockScreenChart {
             canvas.drawText(stampText(points.get(points.size() - 1).timestamp), area.centerX(),
                     area.bottom + STAMP_TEXT_DP * density * 1.4f, stamp);
         }
+
+        // when insulin and carbs were logged
+        final List<PointF> readings = new ArrayList<>();
+        for (final Point p : points) {
+            readings.add(new PointF(xFor(p.timestamp, start, end, plotLeft, plotRight),
+                    yFor(p.mgdl, range[0], range[1], plotTop, plotBottom)));
+        }
+        TreatmentMarkers.draw(canvas, new RectF(plotLeft, plotTop, plotRight, plotBottom), start, end, markers, readings, density);
 
         // readings
         final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
