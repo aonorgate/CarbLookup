@@ -22,6 +22,7 @@ These are for personal use. None of them have been offered to the xDrip project.
 - [Glucose widget](#glucose-widget)
 - [Quiet notification](#quiet-notification)
 - [Longer NovoRapid curve](#longer-novorapid-curve)
+- [Predicted lows and highs](#predicted-lows-and-highs)
 - [Delete a treatment from the chart](#delete-a-treatment-from-the-chart)
 - [Daily patterns](#daily-patterns)
 - [Statistics](#statistics)
@@ -300,6 +301,22 @@ A similar change is being discussed for xDrip+ itself ([pull request 4566](https
 
 ---
 
+## Predicted lows and highs
+
+Settings → Alarms and Alerts → Forecasted Low Alert → **Use insulin and carbs on board** (off by default).
+
+xDrip normally forecasts a low by carrying on the trend of the last few readings, whatever insulin or carbs are active. With this on:
+- **Low predicted** comes from the projected glucose line, so it counts insulin and carbs on board. A falling trend no longer predicts a low if the projection shows carbs covering it.
+- The projected line stops once no insulin or carbs are active. From that point on, the trend is used as before.
+- **High predicted** is shown on the chart screen when the projected line reaches your High Value and no low is predicted. It never sounds an alarm.
+- Both look up to 99 minutes ahead, like xDrip's own forecast. The **Forecast Low** alarm, if you've turned it on, follows the same prediction.
+
+**It is only as good as what it is given.** It needs your own insulin sensitivity and carb ratio, in the units you use, and every dose and meal logged. Something not logged, or carbs absorbed more slowly than expected, can hide a real low. Don't rely on it as your only low alarm.
+
+**Code:** `utilitymodels/GlucoseProjection.java`, used by `BgGraphBuilder`. The high label is in `Home.java`.
+
+---
+
 ## Delete a treatment from the chart
 
 Tap a dose or carb entry on the home chart. The bar at the bottom shows what it is and offers **Options**, with:
@@ -405,6 +422,7 @@ Keys added by the changes on this page. Carb Lookup's own settings are in its gu
 | `header_90day_stats` | checkbox | on | Graph Settings → 90 day stats in header |
 | `header_a1c_unit` | list | % | Graph Settings → Estimated A1c units |
 | `notification_glucose_view` | checkbox | on | Predictive simulations → Show glucose in the notification shade |
+| `predict_lows_from_projection` | checkbox | off | Forecasted Low Alert → Use insulin and carbs on board |
 | `glucose_widget_transparency` | slider 0–100 | 0 | Predictive simulations → Widget transparency |
 | `novorapid_long_curve` | checkbox | off | Multiple Insulin Types → Longer NovoRapid curve |
 | `chart_show_shading` | boolean | on | Header bar → layers icon |
@@ -486,3 +504,4 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 29 Dec 2026 | see git log | Exercise, illness and alcohol can be logged, with a caution beside the chart and where a dose is entered. Their hours are left out of projected ratios |
 | 29 Dec 2026 | see git log | Monthly summary as a PDF on the 1st, with up to three suggestions (`monthly_summary_on`) |
 | 29 Dec 2026 | see git log | Insulin and carb markers on the widget, notification and lock screen charts |
+| 29 Dec 2026 | see git log | Option to predict lows, and highs, from insulin and carbs on board (`predict_lows_from_projection`) |

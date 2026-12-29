@@ -174,6 +174,9 @@
     <string name="space_mins">" mins"</string>
     <string name="till">till</string>
     <string name="low_predicted">Low predicted</string>
+    <string name="high_predicted">High predicted</string>
+    <string name="predict_lows_from_projection">Use insulin and carbs on board</string>
+    <string name="predict_lows_from_projection_summary">Forecast lows from the projected glucose line instead of the trend alone, and show predicted highs on the chart screen. Needs your own insulin sensitivity and carb ratio, and every dose and meal logged.</string>
     <string name="in">in</string>
     <string name="split_delete_or_do_nothing">Split, delete or do nothing</string>
     <string name="split_this_block_in_two">Split this block in two</string>

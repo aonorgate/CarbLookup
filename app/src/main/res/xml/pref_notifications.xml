@@ -204,6 +204,12 @@
                 <CheckBoxPreference
                     android:defaultValue="false"
                     android:dependency="predict_lows"
+                    android:key="predict_lows_from_projection"
+                    android:summary="@string/predict_lows_from_projection_summary"
+                    android:title="@string/predict_lows_from_projection" />
+                <CheckBoxPreference
+                    android:defaultValue="false"
+                    android:dependency="predict_lows"
                     android:key="predict_lows_alarm"
                     android:summary="@string/notify_when_predicted_low_time_reaches_threshold"
                     android:title="@string/raise_alarm_on_forecast_low" />

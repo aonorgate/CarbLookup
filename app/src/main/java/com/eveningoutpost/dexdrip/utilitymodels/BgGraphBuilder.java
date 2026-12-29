@@ -102,6 +102,7 @@ public class BgGraphBuilder {
     public final static double NOISE_FORGIVE = 100;
     public static double low_occurs_at = -1;
     public static double previous_low_occurs_at = -1;
+    public static double high_occurs_at = -1; // only from the projection (fork)
     private static double low_occurs_at_processed_till_timestamp = -1;
     private static long noise_processed_till_timestamp = -1;
     private final static String TAG = "jamorham graph";
@@ -1713,6 +1714,9 @@ public class BgGraphBuilder {
                 // low estimator
                 // work backwards to see whether we think a low is estimated
                 low_occurs_at = -1;
+                high_occurs_at = -1;
+                final boolean lowsFromProjection = predict_lows && GlucoseProjection.isEnabled();
+                final List<PointValue> trendLowValues = new ArrayList<>(); // the dots leading down to it
                 try {
                     if ((predict_lows) && (prediction_enabled) && (poly != null)) {
                         final double offset = ActivityRecognizedService.raise_limit_due_to_vehicle_mode() ? unitized(ActivityRecognizedService.getVehicle_mode_adjust_mgdl()) : 0;
@@ -1731,11 +1735,11 @@ public class BgGraphBuilder {
                                 polyPredicty = poly.predict(plow_timestamp);
                                 if (polyPredicty > (forecastLowMark + offset)) {
                                     PointValue zv = new HPointValue((double) (plow_timestamp / FUZZER), (float) polyPredicty);
-                                    polyBgValues.add(zv);
+                                    trendLowValues.add(zv);
                                 } else {
                                     low_occurs_at = plow_timestamp;
                                     if (polyPredicty > lowMarkIndicator) {
-                                        polyBgValues.add(new HPointValue((double) (plow_timestamp / FUZZER), (float) polyPredicty));
+                                        trendLowValues.add(new HPointValue((double) (plow_timestamp / FUZZER), (float) polyPredicty));
                                     }
                                 }
                             }
@@ -1747,6 +1751,7 @@ public class BgGraphBuilder {
                 } catch (NullPointerException e) {
                     //Log.d(TAG,"Error with low prediction trend: "+e.toString());
                 }
+                if (!lowsFromProjection) polyBgValues.addAll(trendLowValues);
 
                 final boolean show_noise_working_line;
                 if (last_noise > NOISE_TRIGGER ||
@@ -1956,6 +1961,8 @@ public class BgGraphBuilder {
                     // final List<Iob> iobinfo_old = Treatments.ioBForGraph(numValues, (start_time * FUZZER));
                     final List<Iob> iobinfo = (simulation_enabled) ? Treatments.ioBForGraph_new(start_time * FUZZER) : null; // for test
 
+                    final GlucoseProjection projection = new GlucoseProjection(JoH.tsl(), initial_predicted_bg);
+
                     long fuzzed_timestamp = (long) end_time; // initial value in case there are no iob records
                     if (d)
                         Log.d(TAG, "Internal date timestamp: " + android.text.format.DateFormat.format("yyyy-MM-dd HH:mm:ss", new java.util.Date()));
@@ -2038,6 +2045,7 @@ public class BgGraphBuilder {
                                         if (d)
                                             Log.d(TAG, "forecast predict_weight: " + JoH.qs(predict_weight));
                                     }
+                                    projection.add(iob.timestamp, predictedbg_final);
                                     predict_weight = predict_weight * 2.5; // from 0-infinity - // TODO account for step!!!
                                     // we should pull in actual graph upper and lower limits here
                                     if (((predictedbg_final < cob_insulin_max_draw_value) || (predictedbg_final < relaxed_predicted_bg_limit)) && (predictedbg_final > 0)) {
@@ -2084,6 +2092,14 @@ public class BgGraphBuilder {
                         if (d) Log.i(TAG, "iobinfo was null");
                     }
 
+                    if (lowsFromProjection && prediction_enabled && mylastbg != null) {
+                        final double trendLow = low_occurs_at;
+                        final double offset = ActivityRecognizedService.raise_limit_due_to_vehicle_mode() ? unitized(ActivityRecognizedService.getVehicle_mode_adjust_mgdl()) : 0;
+                        low_occurs_at = projection.lowAt(forecastLowMark + offset, trendLow);
+                        high_occurs_at = projection.highAt(highMark);
+                        if (low_occurs_at > 0 && low_occurs_at == trendLow) polyBgValues.addAll(trendLowValues);
+                    }
+
                     double[] evaluation;
                     if (prediction_enabled && simulation_enabled) {
                         // if (doMgdl) {
@@ -2128,6 +2144,11 @@ public class BgGraphBuilder {
         } finally {
             readings_lock.unlock();
         }
+    }
+
+    /** A dose or carbs logged since the last reading changes the projection, so it is worked out again. (fork) */
+    static synchronized void forgetLowOccursAt() {
+        low_occurs_at_processed_till_timestamp = -1;
     }
 
     public static synchronized double getCurrentLowOccursAt() {

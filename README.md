@@ -68,6 +68,7 @@ Everything below is on top of xDrip+ and Carb Lookup. Each name links to how it 
 | [Reminder doses](Documentation/Fork_Customisations.md#reminder-dose-logging) | A reminder can log a dose, such as a daily long acting one |
 | [Semglee profile](Documentation/Fork_Customisations.md#semglee-insulin-profile) | Adds Semglee, with the same action curve as Lantus |
 | [Longer NovoRapid curve](Documentation/Fork_Customisations.md#longer-novorapid-curve) | Counts NovoRapid for 6 hours instead of 3. Off by default. **It changes insulin on board and predictions**. [See the chart](#longer-novorapid-curve) |
+| [Predicted lows and highs](Documentation/Fork_Customisations.md#predicted-lows-and-highs) | Predicts them from insulin and carbs on board instead of the recent trend. Off by default. **It changes when a low is predicted** |
 
 **Statistics and reports**
 

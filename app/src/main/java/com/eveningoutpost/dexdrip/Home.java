@@ -2747,6 +2747,13 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
                 lowPredictText.setVisibility(View.VISIBLE);
             }
             BgGraphBuilder.previous_low_occurs_at = BgGraphBuilder.low_occurs_at;
+        } else {
+            final int minutes = (int) ((BgGraphBuilder.high_occurs_at - JoH.ts()) / Constants.MINUTE_IN_MS);
+            if (minutes > 1) {
+                lowPredictText.setText(getString(R.string.high_predicted) + "\n" + getString(R.string.in) + ": " + minutes + getString(R.string.space_mins));
+                lowPredictText.setTextColor(getCol(X.color_high_bg_values));
+                lowPredictText.setVisibility(View.VISIBLE);
+            }
         }
 
         if (navigationDrawerFragment == null) Log.e("Runtime", "navigationdrawerfragment is null");
