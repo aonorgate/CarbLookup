@@ -15,7 +15,9 @@ Carb Lookup works out the carbs in a meal and logs them in xDrip. For how it is 
 - [What appears in xDrip and Nightscout](#what-appears-in-xdrip-and-nightscout)
 - [Your own common foods](#your-own-common-foods)
 - [Settings](#settings)
+- [Exercise, illness and alcohol](#exercise-illness-and-alcohol)
 - [Clinic report](#clinic-report)
+- [Monthly summary](#monthly-summary)
 - [Backups](#backups)
 - [Accuracy and privacy](#accuracy-and-privacy)
 
@@ -203,6 +205,23 @@ Portions are in grams. A food with the same category and name as a built-in one 
 
 The food database setting also decides which Common Foods names and portions you see: US, UK or European.
 
+## Exercise, illness and alcohol
+
+On the chart screen, open the menu at the top right and tap **Log exercise, illness or alcohol**. Choose which it was, how much, and when it started, then tap **Log**. Nothing is saved before that, and **Undo** is offered after.
+
+It is kept as a note, such as "Exercise: moderate, 45 min", with its own icon on the chart. It syncs, and you can edit or delete it like any other note. Keep the wording if you edit one, or it stops counting as an event.
+
+While one could still matter, a line beside the chart and on the pages where a dose is entered says so:
+
+| Event | How long it is taken to matter |
+|---|---|
+| Moderate or hard exercise | Until 24 hours after it ends |
+| Light exercise | Until 6 hours after it ends |
+| Alcohol | An hour for each drink, then 24 hours |
+| Illness | The number of days you chose |
+
+These are general figures, not yours. **An event never changes the predicted line or a dose**, because how far one moves glucose differs too much between people and days. It warns you, and those hours are left out of the projected ratios. The monthly summary shows what glucose did around them.
+
 ## Clinic report
 
 **Clinic report** in xDrip's side menu makes a two-page A4 PDF of up to 90 days for your diabetes team. If there are fewer days than that, it uses what there is and says so.
@@ -221,11 +240,36 @@ Tap **Create report**, then **View** or **Share**. It works offline. Each new re
 ### The two ratios
 
 - **Actual ratio** is what you took: total carbs divided by total rapid insulin, for meals with a dose from 45 minutes before to 60 minutes after. It can include units taken to bring a high down.
-- **Projected ratio** is an estimate, from your past readings, meals and doses, of the ratio that would have brought glucose back to where it started. **It is something to discuss with your clinic, not a dose to take.** It appears only in the PDF.
+- **Projected ratio** is an estimate, from your past readings, meals and doses, of the ratio that would have brought glucose back to where it started. **It is something to discuss with your clinic, not a dose to take.** It appears only in the PDFs.
 
 A mealtime shows "Not enough data yet" until the estimate passes several checks. It needs at least 21 usable days, 5 meals with a dose on 5 different days, and carbs per unit that varied. The answer also has to stay much the same when single days are left out and when food is assumed to act faster or slower.
 
 Both ratios depend on complete logging. A dose or snack that wasn't logged makes them wrong.
+
+## Monthly summary
+
+**Monthly summaries** in xDrip's side menu lists the summaries kept on the phone, with **Open**, **Download**, **Share** and **Delete**. One is made on the 1st of each month at about 09:00 for the month before, or when the phone is next on. A quiet notification says when it is ready. The switch on that page turns this off. **This month so far** and **Last month** make one straight away.
+
+- **Page 1:** the month against the one before, with the same marks as the clinic report, time in range, a typical day, and month by month once there are three months.
+- **Page 2:** what is worth changing, meals and ratios by mealtime, and exercise, illness and alcohol if any were logged.
+
+It uses the ranges, agreed ratios and first day for meals from the clinic report page. It has no name, date of birth or patient number.
+
+### Worth changing
+
+At most three suggestions, the most important first, worked out by fixed rules on the phone. Each says whether **you can try this** or should **discuss with your clinic**, and whether the pattern is clear or only possible.
+
+| Looks for | Needs |
+|---|---|
+| Lows at the same time of day | 3 days or more within 2 hours, and at least 4 in 10 of the month's lows |
+| Serious lows | Below 3.0 mmol/L on 2 days, or 4% of the time low |
+| Glucose falling or rising overnight | Over 2.0 mmol/L on 5 nights or more, and on 7 in 10 of the nights without recent food or rapid insulin |
+| A projected ratio that differs | Over 20% from the agreed or actual ratio |
+| Doses after eating began | 5 at one mealtime, each followed by a rise over 4.0 mmol/L |
+| Meals with no dose | 5 of over 20 g |
+| A food followed by a big rise | 3 times, and at least half of the times it was eaten |
+
+It never gives a dose. It doesn't suggest more insulin for a time of day with lows on 2 days or more, or at any time after serious lows. Lows always mean below 3.9 mmol/L here, whatever ranges you chose. With readings on fewer than 14 days it makes no suggestions. **Agree any insulin change with your clinic.**
 
 ## Backups
 

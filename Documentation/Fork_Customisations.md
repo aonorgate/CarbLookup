@@ -468,3 +468,5 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 28 Dec 2026 | see git log | Meal page: Log and Add insulin between the food buttons, and Edit for a logged meal |
 | 28 Dec 2026 | see git log | Update check, its menu entry and its settings turned off |
 | 28 Dec 2026 | see git log | Clinic report: a green tick only for a clear improvement, the same marks against the goals for time in range, glucose ranges that can be changed, and a patient number that suits any country in place of the NHS number |
+| 29 Dec 2026 | see git log | Exercise, illness and alcohol can be logged, with a caution beside the chart and where a dose is entered. Their hours are left out of projected ratios |
+| 29 Dec 2026 | see git log | Monthly summary as a PDF on the 1st, with up to three suggestions (`monthly_summary_on`) |

@@ -2,11 +2,7 @@ package com.eveningoutpost.dexdrip.carblookup;
 
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
-import android.content.ActivityNotFoundException;
-import android.content.ClipData;
 import android.content.Context;
-import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -14,7 +10,6 @@ import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.FileProvider;
 
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.carblookup.utils.DecimalInput;
@@ -39,7 +34,6 @@ import java.util.TimeZone;
 public class ClinicReportActivity extends AppCompatActivity {
 
     static final String FOLDER = "clinic_report"; // also in provider_paths.xml
-    private static final String PDF = "application/pdf";
     private static final int[] RATIOS = {R.id.clinicBreakfast, R.id.clinicLunch, R.id.clinicDinner, R.id.clinicSnack};
 
     private static final int[] LIMITS = {R.id.clinicVeryLow, R.id.clinicLow, R.id.clinicHigh, R.id.clinicVeryHigh};
@@ -273,22 +267,7 @@ public class ClinicReportActivity extends AppCompatActivity {
 
     private void open(final boolean share) {
         final File file = last(this);
-        if (file == null) return;
-        final Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".provider", file);
-        final Intent intent = new Intent(share ? Intent.ACTION_SEND : Intent.ACTION_VIEW);
-        if (share) {
-            intent.setType(PDF);
-            intent.putExtra(Intent.EXTRA_STREAM, uri);
-        } else {
-            intent.setDataAndType(uri, PDF);
-        }
-        intent.setClipData(ClipData.newRawUri("", uri));
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        try {
-            startActivity(share ? Intent.createChooser(intent, getString(R.string.clinic_report_share)) : intent);
-        } catch (ActivityNotFoundException e) {
-            JoH.static_toast_long(getString(R.string.clinic_report_no_viewer));
-        }
+        if (file != null) PdfFile.open(this, file, share);
     }
 
     private void askToClear() {

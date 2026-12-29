@@ -30,9 +30,12 @@ final class AlreadyLogged {
                 text.append(activity.getString(R.string.carblookup_units_at_time_format,
                         ReminderDoseLogger.formatUnits(dose.units), ClockTime.format(dose.timestamp)));
             }
+            final String cautions = HealthEvent.cautions(activity, now);
+            final String logged = text.length() == 0 ? "" : activity.getString(R.string.carblookup_already_logged_format, text);
+            final String lines = logged + (logged.isEmpty() || cautions.isEmpty() ? "" : "\n") + cautions;
             activity.runOnUiThread(() -> {
-                view.setText(activity.getString(R.string.carblookup_already_logged_format, text));
-                view.setVisibility(text.length() > 0 ? View.VISIBLE : View.GONE);
+                view.setText(lines);
+                view.setVisibility(lines.isEmpty() ? View.GONE : View.VISIBLE);
             });
         });
     }

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="16dp"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/monthlyName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="4dp"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/look_touch"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/monthlyOpen"
+            style="@style/LookRowButton"
+            android:text="@string/monthly_summary_open" />
+
+        <Button
+            android:id="@+id/monthlyDownload"
+            style="@style/LookRowButton"
+            android:layout_marginStart="@dimen/look_gap"
+            android:text="@string/monthly_summary_download" />
+
+        <Button
+            android:id="@+id/monthlyShare"
+            style="@style/LookRowButton"
+            android:layout_marginStart="@dimen/look_gap"
+            android:text="@string/clinic_report_share" />
+
+        <Button
+            android:id="@+id/monthlyDelete"
+            style="@style/LookRowButton"
+            android:layout_marginStart="@dimen/look_gap"
+            android:text="@string/monthly_summary_delete" />
+    </LinearLayout>
+</LinearLayout>

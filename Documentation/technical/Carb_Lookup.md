@@ -202,7 +202,7 @@ The dose is found by its time, exactly `DOSE_OFFSET_MS` after the meal. If two m
 
 `ClinicReportActivity` makes the PDF on a background thread. `ClinicReportLoader` reads the databases, `ClinicReport` works out the figures, `RatioEstimate` the projected ratios, and `ClinicReportPdf` draws the pages.
 
-- `ClinicDetails` keeps the name, date of birth, patient number and agreed ratios in a preferences file of its own, `clinic_report_details`. Settings exports, backups and syncs only cover the default file. **Never log these details, and never use the ratios anywhere else.**
+- `ClinicDetails` keeps the name, date of birth, patient number and agreed ratios in a preferences file of its own, `clinic_report_details`. Settings exports, backups and syncs only cover the default file. **Never log these details, and never use the ratios outside the two PDFs.**
 - `GlucoseLimits` holds the limits between the ranges. A blank or 0 means the usual one. `RatioEstimate` keeps its own fixed limit for a low.
 - The PDF is kept in the app's private `files/clinic_report` folder and shared read-only through the `FileProvider`.
 - `clinic_report_doses_from_default` can set the usual first day for meals and doses. It is empty here.
@@ -225,6 +225,29 @@ All the usable data is fitted together by least squares, over 4 hour stretches: 
 
 Stretches shorter than 4 hours gave ratios about a tenth too low, and with fewer than 21 usable days more than 1 in 10 were wrong. Real people vary in more ways than these, so the PDF calls the figure an estimate to discuss with the clinic.
 
+## Monthly summary
+
+`MonthlySummaryMaker` sets the alarm, makes the PDF and shows the notification. `MonthlySummary` runs `ClinicReport` over the month, the month before, and the 90 days that the projected ratios need. `MonthlySummaryPdf` draws the pages, sharing `ReportSheet` with the clinic report.
+
+- The last month that was announced is kept in `PersistentStore`. A new install starts from last month, so an old one isn't announced.
+- The PDFs are kept in the app's private `files/monthly_summary` folder. `PdfFile` opens, shares and downloads them.
+- `monthly_summary_on` sets whether it starts switched on.
+
+`MonthlyAdvice` holds the rules and their limits. **Nothing in it may feed a page where a dose is entered.** It always uses the usual limits for a low, so chosen ranges can't hide one. `MonthlyAdviceTest` has a test for each rule and each safety rule. **Run it again before changing a limit.**
+
+What the limits were checked against:
+
+- **Lows at the same time:** with 3 days alone, evenly spread lows set it off in 54% of months with 8 lows and 94% with 12. Asking for 4 in 10 of the lows too brings that to 9% and 7%. It still finds 5 lows at one time of day in 98 to 100% of months with up to 6 other lows, and in 64% with 10.
+- **Ratios:** with 40 made-up people logging everything, a ratio was raised for 17, none of them in the wrong direction.
+
+The other rules were only tested on single made-up patterns, so how often they are wrong for real people isn't known.
+
+## Exercise, illness and alcohol
+
+`HealthEvent` is a note in a fixed English wording, so it needs no database change, and it syncs, backs up, edits and undoes like any note. `Treatments.create_event` keeps it apart from other entries, as `create_note` joins whatever is within 5 minutes.
+
+**An event must never move the prediction or raise a dose.** It warns (`HealthEvent.cautions`), and `RatioEstimate` leaves its hours out. If doses are ever suggested, exercise and alcohol may only lower or hold back a suggestion, and illness should stop it.
+
 ## Backup
 
 `Backup` includes `CarbLookupDatabase.db` (`CarbLookupDatabase.prepareForBackup`). Backups made before this was added still restore, without Carb Lookup data.
@@ -237,11 +260,13 @@ Everything outside the `carblookup` package is kept small, so that merging upstr
 |---|---|
 | `Home.java`, `activity_home.xml`, `menu_home.xml` | The buttons under the chart, and the menu entry |
 | `AndroidManifest.xml` | Carb Lookup's screens, and the reminder's receiver |
-| `NavDrawerBuilder.java`, `provider_paths.xml` | The clinic report in the side menu, and sharing its PDF |
+| `NavDrawerBuilder.java`, `provider_paths.xml` | The clinic report and monthly summaries in the side menu, and sharing their PDFs |
+| `Treatments.java`, `NoteClassifier.java` | Saving an event, and its icon on the chart |
+| `home_labels.xml` | The caution beside the chart |
 | `Notifications.java` | One line, to add the quick log buttons |
-| `xdrip.java` | One line, to resume the missed insulin reminder |
-| `Constants.java` | Ids for the reminder, the buttons and Undo |
-| `NotificationChannels.java` | The Undo channel |
+| `xdrip.java` | Two lines, to resume the missed insulin reminder and the monthly summary |
+| `Constants.java` | Ids for the reminder, the buttons, Undo and the monthly summary |
+| `NotificationChannels.java` | The Undo and monthly summary channels |
 | `UndoRedo.java` | A meal and its dose undone together |
 | `Treatments.java` | `createWithNote`, so the carbs and note are saved and uploaded together. Deletes are remembered, and a dose with an unknown insulin name can be used |
 | `InsulinInjection.java` | An insulin name xDrip doesn't know counts as bolus insulin, instead of breaking insulin on board |

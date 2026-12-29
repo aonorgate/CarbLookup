@@ -14,6 +14,7 @@ import com.eveningoutpost.dexdrip.insulin.reminder.ReminderDoseLogger;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -45,6 +46,8 @@ final class SimilarMeal {
     boolean extraDoseLater;
     boolean moreFoodLater;
     boolean wentLow;
+    /** Exercise, illness or alcohol that could have changed how it went. */
+    List<HealthEvent> events;
 
     private SimilarMeal(final MealSummary meal, final double units) {
         this.meal = meal;
@@ -126,6 +129,7 @@ final class SimilarMeal {
             return null;
         }
         result.extraDoseLater = extraDose;
+        result.events = HealthEvent.affecting(ate, ate + OUTCOME_MS);
         for (final Treatments treatment : treatments) {
             if (treatment.carbs > 0 && treatment.timestamp > ate
                     && (treatment.uuid == null || !treatment.uuid.equals(meal.treatmentUuid))) {
@@ -180,6 +184,12 @@ final class SimilarMeal {
         if (extraDoseLater) text.append(". ").append(context.getString(R.string.carblookup_last_time_extra_dose));
         if (moreFoodLater) text.append(". ").append(context.getString(R.string.carblookup_last_time_more_food));
         if (wentLow) text.append(". ").append(context.getString(R.string.carblookup_last_time_went_low));
+        final Set<HealthEvent.Type> named = EnumSet.noneOf(HealthEvent.Type.class);
+        for (final HealthEvent event : events) {
+            if (named.add(event.type)) {
+                text.append(". ").append(context.getString(R.string.health_event_around_then, context.getString(event.type.name)));
+            }
+        }
         return text.toString();
     }
 }

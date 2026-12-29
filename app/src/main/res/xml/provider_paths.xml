@@ -2,4 +2,5 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <external-path name="external_files" path="."/>
     <files-path name="clinic_report" path="clinic_report/"/>
+    <files-path name="monthly_summary" path="monthly_summary/"/>
 </paths>

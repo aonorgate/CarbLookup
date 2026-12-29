@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/monthly_summary_intro"
+            android:textSize="15sp" />
+
+        <Switch
+            android:id="@+id/monthlyEnabled"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:minHeight="@dimen/look_touch"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/monthly_summary_automatic"
+            android:textSize="16sp" />
+
+        <TextView
+            style="@style/LookHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/monthly_summary_make_now" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/look_touch"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/monthlyThis"
+                style="@style/LookRowButton"
+                android:text="@string/monthly_summary_this_month" />
+
+            <Button
+                android:id="@+id/monthlyLast"
+                style="@style/LookRowButton"
+                android:layout_marginStart="@dimen/look_gap"
+                android:text="@string/monthly_summary_last_month" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/monthlyMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:textSize="15sp" />
+
+        <TextView
+            style="@style/LookHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/monthly_summary_kept" />
+
+        <TextView
+            android:id="@+id/monthlyNone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/monthly_summary_none"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:id="@+id/monthlyList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </LinearLayout>
+</ScrollView>

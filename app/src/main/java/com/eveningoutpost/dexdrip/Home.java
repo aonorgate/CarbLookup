@@ -65,6 +65,8 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
+import com.eveningoutpost.dexdrip.carblookup.HealthEventActivity;
+import com.eveningoutpost.dexdrip.carblookup.HealthEvent;
 import com.eveningoutpost.dexdrip.utilitymodels.ChartLayers;
 import com.eveningoutpost.dexdrip.utilitymodels.HeaderStats;
 import android.widget.LinearLayout;
@@ -2713,6 +2715,8 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         ((HomeLabel) notificationText).tidy();
         fitHeader();
 
+        ((TextView) findViewById(R.id.homeEventCautions)).setText(HealthEvent.cautions(this, JoH.tsl()));
+
         // TODO we need to consider noise level?
         // when to raise the alarm
         lowPredictText.setText("");
@@ -3761,6 +3765,10 @@ public class Home extends ActivityWithMenu implements ActivityCompat.OnRequestPe
         }
         if (item.getItemId() == R.id.action_add_note) {
             addNote(Pref.getBooleanDefaultFalse("default_to_voice_notes"));
+            return true;
+        }
+        if (item.getItemId() == R.id.action_log_event) {
+            startActivity(new Intent(this, HealthEventActivity.class));
             return true;
         }
         if (item.getItemId() == R.id.action_add_note_other_way) {

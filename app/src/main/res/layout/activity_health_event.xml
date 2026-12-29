@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/look_window"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/look_touch"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/health_event_title"
+            android:textColor="@android:color/white"
+            android:textSize="19sp"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/eventCancelButton"
+            android:layout_width="@dimen/look_touch"
+            android:layout_height="@dimen/look_touch"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/carblookup_cancel"
+            android:src="@drawable/look_ic_close" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/look_touch"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/eventExercise"
+                    style="@style/LookKey"
+                    android:autoSizeMaxTextSize="16sp"
+                    android:text="@string/health_event_exercise" />
+
+                <Button
+                    android:id="@+id/eventIllness"
+                    style="@style/LookKey"
+                    android:layout_marginStart="6dp"
+                    android:autoSizeMaxTextSize="16sp"
+                    android:text="@string/health_event_illness" />
+
+                <Button
+                    android:id="@+id/eventAlcohol"
+                    style="@style/LookKey"
+                    android:layout_marginStart="6dp"
+                    android:autoSizeMaxTextSize="16sp"
+                    android:text="@string/health_event_alcohol" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/eventEfforts"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/look_touch"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/eventLight"
+                    style="@style/LookKey"
+                    android:autoSizeMaxTextSize="16sp"
+                    android:text="@string/health_event_light" />
+
+                <Button
+                    android:id="@+id/eventModerate"
+                    style="@style/LookKey"
+                    android:layout_marginStart="6dp"
+                    android:autoSizeMaxTextSize="16sp"
+                    android:text="@string/health_event_moderate" />
+
+                <Button
+                    android:id="@+id/eventHard"
+                    style="@style/LookKey"
+                    android:layout_marginStart="6dp"
+                    android:autoSizeMaxTextSize="16sp"
+                    android:text="@string/health_event_hard" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/eventAmountName"
+                style="@style/LookHeading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/look_touch"
+                android:layout_marginTop="0dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/eventAmount1"
+                    style="@style/LookKey"
+                    android:autoSizeMaxTextSize="16sp" />
+
+                <Button
+                    android:id="@+id/eventAmount2"
+                    style="@style/LookKey"
+                    android:layout_marginStart="6dp"
+                    android:autoSizeMaxTextSize="16sp" />
+
+                <Button
+                    android:id="@+id/eventAmount3"
+                    style="@style/LookKey"
+                    android:layout_marginStart="6dp"
+                    android:autoSizeMaxTextSize="16sp" />
+
+                <Button
+                    android:id="@+id/eventAmount4"
+                    style="@style/LookKey"
+                    android:layout_marginStart="6dp"
+                    android:autoSizeMaxTextSize="16sp" />
+
+                <Button
+                    android:id="@+id/eventAmount5"
+                    style="@style/LookKey"
+                    android:layout_marginStart="6dp"
+                    android:autoSizeMaxTextSize="16sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/eventHelp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:textColor="@color/look_muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </ScrollView>
+
+    <include
+        layout="@layout/carblookup_time_stepper"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" />
+
+    <Button
+        android:id="@+id/eventLogButton"
+        style="@style/LookLogButton"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/look_log_height"
+        android:layout_marginTop="8dp" />
+
+</LinearLayout>

@@ -87,6 +87,10 @@ public class Constants {
     public static final int WIDGET_DOSE_ID = 2018;
     public static final int WIDGET_SNACK_ID = 2019;
     public static final int WIDGET_MEAL_ID = 2020;
+    public static final int MONTHLY_SUMMARY_NOTIFICATION_ID = 2021;
+    public static final int MONTHLY_SUMMARY_CHECK_ID = 2022;
+    public static final int MONTHLY_SUMMARY_OPEN_ID = 2023;
+    public static final int MONTHLY_SUMMARY_DOWNLOAD_ID = 2024;
 
     // increments from this start number
     public static final int INCOMPATIBLE_BASE_ID = 5000;

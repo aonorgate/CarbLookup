@@ -1,86 +1,43 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.pdf.PdfDocument;
 import android.text.SpannableStringBuilder;
 
 import androidx.annotation.StringRes;
 
 import com.eveningoutpost.dexdrip.R;
-import com.eveningoutpost.dexdrip.stats.DailyPattern;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.HeaderStats;
-import com.eveningoutpost.dexdrip.insulin.reminder.ReminderDoseLogger;
 
-import java.io.IOException;
-import java.io.OutputStream;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.TimeZone;
 
 /** Draws the clinic report as two A4 pages. All the text stays text, so it can be searched and copied. */
-final class ClinicReportPdf extends PdfSheet {
+final class ClinicReportPdf extends ReportSheet {
 
-    // points: 72 to the inch
-    private static final int VERY_LOW = 0xffa11f1f, LOW = 0xffe0605a, IN = 0xff2f8f46, HIGH = 0xfff0b03a, VERY_HIGH = 0xffd9772b, RED = 0xffc62828;
     /** Points by which a goal is just missed: for all high and in range, and for the others. */
     private static final int NEAR_WIDE = 5, NEAR = 1;
     private static final int MOST_BASAL_ROWS = 6;
-    private static final int[] MEAL_NAMES = {R.string.carblookup_filter_breakfast, R.string.carblookup_filter_lunch,
-            R.string.carblookup_filter_dinner, R.string.carblookup_filter_snack};
     private static final int[] PARTS = {R.string.clinic_pdf_night, R.string.clinic_pdf_morning,
             R.string.clinic_pdf_midday, R.string.clinic_pdf_evening};
 
-    private final Context context;
     private final ClinicReport report;
-    private final GlucoseLimits limits;
     private final ClinicDetails details;
-    private final boolean mgdl;
     private final long now;
-    private final TimeZone zone;
-    /** Where the second page's text ended, to check that it fits. */
-    float bottom;
 
     ClinicReportPdf(final Context context, final ClinicReport report, final ClinicDetails details, final boolean mgdl,
                     final long now, final TimeZone zone) {
-        this.context = context;
+        super(context, report.limits, mgdl, zone);
         this.report = report;
-        limits = report.limits;
         this.details = details;
-        this.mgdl = mgdl;
         this.now = now;
-        this.zone = zone;
-    }
-
-    boolean fits() {
-        return bottom <= FOOT - 12;
-    }
-
-    void write(final OutputStream out) throws IOException {
-        final PdfDocument document = new PdfDocument();
-        try {
-            PdfDocument.Page page = document.startPage(new PdfDocument.PageInfo.Builder(WIDTH, HEIGHT, 1).create());
-            canvas = page.getCanvas();
-            firstPage();
-            document.finishPage(page);
-            page = document.startPage(new PdfDocument.PageInfo.Builder(WIDTH, HEIGHT, 2).create());
-            canvas = page.getCanvas();
-            secondPage();
-            document.finishPage(page);
-            document.writeTo(out);
-        } finally {
-            document.close();
-        }
     }
 
     // ---- page 1
 
-    private void firstPage() {
+    @Override
+    void firstPage() {
         title(text(R.string.clinic_pdf_title), 20);
         final float born = LEFT + 165, second = LEFT + 285, third = LEFT + 400;
         label(LEFT, text(R.string.clinic_report_name), orNotGiven(details.name), details.name.isEmpty(), born - LEFT - 10);
@@ -140,7 +97,7 @@ final class ClinicReportPdf extends PdfSheet {
         improving();
 
         heading(text(R.string.clinic_pdf_typical_day));
-        typicalDay();
+        typicalDay(report.pattern, 250);
         footer(1);
     }
 
@@ -197,58 +154,6 @@ final class ClinicReportPdf extends PdfSheet {
                 Math.round(report.days / (float) blocks.size())), SMALL, MUTED);
     }
 
-    /** Each has its own shape as well as colour, for black and white printing and colour blindness. */
-    private void ragIcon(final ClinicReport.Rag rag, final float x, final float middle) {
-        final float r = 4.8f;
-        final Paint mark = new Paint(Paint.ANTI_ALIAS_FLAG);
-        mark.setStyle(Paint.Style.STROKE);
-        mark.setStrokeWidth(1.4f);
-        mark.setStrokeCap(Paint.Cap.ROUND);
-        mark.setStrokeJoin(Paint.Join.ROUND);
-        mark.setColor(rag == ClinicReport.Rag.AMBER ? INK : Color.WHITE);
-        final Path path = new Path();
-        switch (rag) {
-            case GREEN:
-                fill.setColor(IN);
-                canvas.drawCircle(x, middle, r, fill);
-                path.moveTo(x - 2.2f, middle + 0.2f);
-                path.lineTo(x - 0.6f, middle + 1.9f);
-                path.lineTo(x + 2.3f, middle - 1.7f);
-                break;
-            case AMBER:
-                fill.setColor(HIGH);
-                canvas.drawRoundRect(x - r, middle - r, x + r, middle + r, 1.2f, 1.2f, fill);
-                path.moveTo(x - 2.3f, middle);
-                path.lineTo(x + 2.3f, middle);
-                break;
-            default:
-                fill.setColor(RED);
-                final Path triangle = new Path();
-                triangle.moveTo(x, middle - r - 0.6f);
-                triangle.lineTo(x + r + 0.8f, middle + r - 0.2f);
-                triangle.lineTo(x - r - 0.8f, middle + r - 0.2f);
-                triangle.close();
-                canvas.drawPath(triangle, fill);
-                path.moveTo(x, middle - 1.7f);
-                path.lineTo(x, middle + 1);
-                path.moveTo(x, middle + 3);
-                path.lineTo(x, middle + 3.05f);
-        }
-        canvas.drawPath(path, mark);
-    }
-
-    /** What the green, amber and red icons mean, in that order. */
-    private void ragKey(@StringRes final int... words) {
-        final ClinicReport.Rag[] all = ClinicReport.Rag.values();
-        float x = LEFT;
-        for (int i = 0; i < all.length; i++) {
-            ragIcon(all[i], x + 5, y + 6);
-            put(text(words[i]), x + 14, y + 9, SMALL, INK, false, Paint.Align.LEFT);
-            x += 14 + paint(SMALL, INK, false).measureText(text(words[i])) + 16;
-        }
-        y += 14;
-    }
-
     private static String percent(final int goal) {
         return goal + "%";
     }
@@ -257,116 +162,10 @@ final class ClinicReportPdf extends PdfSheet {
         return line == 0 ? block.average : line == 1 ? block.inRange : line == 2 ? block.allHigh() : block.allLow();
     }
 
-    /** From the figures as they are printed, so that the sum always looks right. */
-    private String change(final double from, final double to, final boolean isGlucose) {
-        final double scale = isGlucose && mgdl ? 1 : 10;
-        final double unit = isGlucose && mgdl ? Constants.MMOLL_TO_MGDL : 1;
-        final double difference = (Math.round(to * unit * scale) - Math.round(from * unit * scale)) / scale;
-        if (difference == 0) return text(R.string.clinic_pdf_same);
-        final String size = scale == 1 ? String.valueOf(Math.round(Math.abs(difference))) : one(Math.abs(difference));
-        return text(difference > 0 ? R.string.clinic_pdf_up : R.string.clinic_pdf_down,
-                isGlucose ? size : text(R.string.clinic_pdf_points, size));
-    }
-
-    private void bar(final ClinicReport.Stretch s, final float left, final float right, final float height, final boolean labels) {
-        final double[] shares = {s.veryLow, s.low, s.inRange, s.high, s.veryHigh};
-        final int[] colours = {VERY_LOW, LOW, IN, HIGH, VERY_HIGH};
-        canvas.save();
-        final Path rounded = new Path();
-        rounded.addRoundRect(left, y, right, y + height, 3, 3, Path.Direction.CW);
-        canvas.clipPath(rounded);
-        double x = left;
-        for (int i = 0; i < shares.length; i++) {
-            final double width = shares[i] * (right - left) / 100;
-            fill.setColor(colours[i]);
-            canvas.drawRect((float) x, y, (float) (x + width), y + height, fill);
-            if (labels && shares[i] >= 7) {
-                put(Math.round(shares[i]) + "%", (float) (x + width / 2), y + height / 2 + 3, 8, i == 2 || i == 0 ? Color.WHITE : INK, true, Paint.Align.CENTER);
-            }
-            x += width;
-        }
-        canvas.restore();
-        y += height;
-    }
-
-    private void typicalDay() {
-        final DailyPattern p = report.pattern;
-        final double mmol = Constants.MGDL_TO_MMOLL;
-        if (p.top() == 0) {
-            paragraph(text(R.string.clinic_pdf_typical_none), TEXT, INK);
-            return;
-        }
-        paragraph(text(R.string.clinic_pdf_typical_help, glucose(limits.low), glucose(limits.high), unit()), SMALL, MUTED);
-        y += 2;
-        final float left = LEFT + 22, top = y + 4, base = Math.min(FOOT - 34, top + 250);
-        final double bottomValue = 2, topValue = Math.max(12, Math.ceil(Math.max(p.top() * mmol, limits.high) / 2) * 2);
-        final Scale scale = value -> (float) (base - (value - bottomValue) * (base - top) / (topValue - bottomValue));
-        fill.setColor(0xffe6f3e8);
-        canvas.drawRect(left, scale.y(limits.high), RIGHT, scale.y(limits.low), fill);
-        band(p.q10, p.q90, 0xffc9d9ee, left, scale);
-        band(p.q25, p.q75, 0xff8fb2df, left, scale);
-        line(scale.y(limits.low), left, IN);
-        line(scale.y(limits.high), left, IN);
-        final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
-        stroke.setStyle(Paint.Style.STROKE);
-        stroke.setStrokeWidth(1.8f);
-        stroke.setStrokeJoin(Paint.Join.ROUND);
-        stroke.setColor(BLUE);
-        final Path median = new Path();
-        boolean drawing = false;
-        for (int i = 0; i <= DailyPattern.POINTS; i++) {
-            final double value = p.q50[i % DailyPattern.POINTS];
-            if (Double.isNaN(value)) {
-                drawing = false;
-                continue;
-            }
-            if (drawing) median.lineTo(x(i, left), scale.y(value * mmol));
-            else median.moveTo(x(i, left), scale.y(value * mmol));
-            drawing = true;
-        }
-        canvas.drawPath(median, stroke);
-        put(glucose(limits.low), left - 4, scale.y(limits.low) + 3, 8, INK, false, Paint.Align.RIGHT);
-        put(glucose(limits.high), left - 4, scale.y(limits.high) + 3, 8, INK, false, Paint.Align.RIGHT);
-        for (int value = 6; value <= topValue; value += topValue > 20 ? 4 : 2) {
-            if (Math.abs(value - limits.low) < 1 || Math.abs(value - limits.high) < 1) continue; // already labelled
-            put(mgdl ? String.valueOf(value * 18) : String.valueOf(value), left - 4, scale.y(value) + 3, 8, INK, false, Paint.Align.RIGHT);
-        }
-        for (int hour = 0; hour <= 24; hour += 3) {
-            put(String.format(Locale.getDefault(), "%02d:00", hour % 24), x(hour * 2, left), base + 14, 8, INK, false,
-                    hour == 0 ? Paint.Align.LEFT : hour == 24 ? Paint.Align.RIGHT : Paint.Align.CENTER);
-        }
-    }
-
-    private interface Scale {
-        float y(double mmol);
-    }
-
-    private static float x(final int point, final float left) {
-        return left + point * (RIGHT - left) / DailyPattern.POINTS;
-    }
-
-    private void band(final double[] lower, final double[] upper, final int colour, final float left, final Scale scale) {
-        fill.setColor(colour);
-        for (int start = 0; start < DailyPattern.POINTS; start++) {
-            if (Double.isNaN(lower[start])) continue;
-            int end = start;
-            while (end < DailyPattern.POINTS && !Double.isNaN(lower[(end + 1) % DailyPattern.POINTS])) end++;
-            final Path area = new Path();
-            for (int i = start; i <= end; i++) {
-                final float at = scale.y(upper[i % DailyPattern.POINTS] * Constants.MGDL_TO_MMOLL);
-                if (i == start) area.moveTo(x(i, left), at);
-                else area.lineTo(x(i, left), at);
-            }
-            for (int i = end; i >= start; i--) area.lineTo(x(i, left), scale.y(lower[i % DailyPattern.POINTS] * Constants.MGDL_TO_MMOLL));
-            area.close();
-            canvas.drawPath(area, fill);
-            start = end;
-        }
-    }
-
     // ---- page 2
 
-    private void secondPage() {
+    @Override
+    void secondPage() {
         title(text(R.string.clinic_pdf_title_2), 16);
         y -= 4;
         heading(text(R.string.clinic_pdf_meals));
@@ -387,6 +186,7 @@ final class ClinicReportPdf extends PdfSheet {
         bullet(text(R.string.clinic_pdf_about_sensor));
         bullet(text(R.string.clinic_pdf_about_episodes, date(now, "HH:mm, d MMMM")));
         bullet(text(R.string.clinic_pdf_about_logged));
+        if (report.eventCount > 0) bullet(text(R.string.clinic_pdf_about_events, report.eventCount));
         bottom = y;
         footer(2);
     }
@@ -509,16 +309,7 @@ final class ClinicReportPdf extends PdfSheet {
         rowRight = RIGHT;
     }
 
-    private void footer(final int page) {
-        put(text(R.string.clinic_pdf_source), LEFT, FOOT, 8, MUTED, false, Paint.Align.LEFT);
-        put(text(R.string.clinic_pdf_page, page), RIGHT, FOOT, 8, MUTED, false, Paint.Align.RIGHT);
-    }
-
     // ---- words and numbers
-
-    private String text(@StringRes final int id, final Object... values) {
-        return values.length == 0 ? context.getString(id) : context.getString(id, values);
-    }
 
     private String orNotGiven(final String value) {
         return value.isEmpty() ? text(R.string.clinic_pdf_not_given) : value;
@@ -528,41 +319,8 @@ final class ClinicReportPdf extends PdfSheet {
         return report.rapidName == null ? text(R.string.clinic_pdf_rapid) : report.rapidName;
     }
 
-    private String unit() {
-        return mgdl ? "mg/dL" : "mmol/L";
-    }
-
-    private String glucose(final double mmol) {
-        return mgdl ? whole(mmol * Constants.MMOLL_TO_MGDL) : one(mmol);
-    }
-
-    private static String one(final double value) {
-        return String.format(Locale.getDefault(), "%.1f", value);
-    }
-
-    private static String whole(final double value) {
-        return String.valueOf(Math.round(value));
-    }
-
-    private static String number(final double value) {
-        return ReminderDoseLogger.formatUnits(value);
-    }
-
-    private static String clock(final int minuteOfDay) {
-        return String.format(Locale.getDefault(), "%02d:%02d", minuteOfDay / 60, minuteOfDay % 60);
-    }
-
     private boolean sameYear(final long a, final long b) {
         return date(a, "yyyy").equals(date(b, "yyyy"));
     }
 
-    private String date(final long time, final boolean year) {
-        return date(time, year ? "d MMMM yyyy" : "d MMMM");
-    }
-
-    private String date(final long time, final String pattern) {
-        final SimpleDateFormat format = new SimpleDateFormat(pattern, Locale.getDefault());
-        format.setTimeZone(zone);
-        return format.format(new Date(time));
-    }
 }

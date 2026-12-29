@@ -35,10 +35,15 @@ final class ClinicReport {
     private static final long EPISODE = 14 * MINUTE; // 15 minutes, with a little give in reading times
     private static final long EPISODE_GAP = 30 * MINUTE;
     private static final int SAME_TIME_MINUTES = 120;
+    private static final long RISE_WITHIN = 180 * MINUTE;
 
     /** What the phone has recorded. Lists are oldest first. */
     static final class Data {
         long now;
+        /** How many days, counting the one that now is in. */
+        int days = DAYS;
+        /** Projecting ratios is the slow part, so it can be left out. */
+        boolean withRatios = true;
         TimeZone zone = TimeZone.getDefault();
         List<BgReadingStats> readings = new ArrayList<>(); // mg/dL
         double mgdlPerMmol = 18.01559;
@@ -46,10 +51,31 @@ final class ClinicReport {
         List<Dose> rapid = new ArrayList<>();
         List<Dose> basal = new ArrayList<>();
         long[] sensorStarts = new long[0];
+        List<HealthEvent> events = new ArrayList<>();
         /** Meals and doses before this are left out, or 0. */
         long dosesFrom;
         double agreedCorrection; // mmol/L per unit, or 0
         GlucoseLimits limits = GlucoseLimits.USUAL;
+
+        /** The same records, for a report on other days. */
+        Data over(final int days, final long until, final boolean withRatios, final GlucoseLimits limits) {
+            final Data data = new Data();
+            data.now = until;
+            data.days = days;
+            data.withRatios = withRatios;
+            data.limits = limits;
+            data.zone = zone;
+            data.readings = readings;
+            data.mgdlPerMmol = mgdlPerMmol;
+            data.carbs = carbs;
+            data.rapid = rapid;
+            data.basal = basal;
+            data.sensorStarts = sensorStarts;
+            data.events = events;
+            data.dosesFrom = dosesFrom;
+            data.agreedCorrection = agreedCorrection;
+            return data;
+        }
     }
 
     static final class Carbs {
@@ -57,11 +83,18 @@ final class ClinicReport {
         final double grams;
         /** Breakfast 0 to snack 3, or -1 if it was not saved with one. */
         final int meal;
+        /** The food that is most of it, or null. */
+        final String food;
 
         Carbs(final long time, final double grams, final int meal) {
+            this(time, grams, meal, null);
+        }
+
+        Carbs(final long time, final double grams, final int meal, final String food) {
             this.time = time;
             this.grams = grams;
             this.meal = meal;
+            this.food = food;
         }
     }
 
@@ -129,6 +162,20 @@ final class ClinicReport {
         boolean mayMislead;
     }
 
+    /** Everything eaten within half an hour, with the doses that go with it. */
+    static final class Meal {
+        long time;
+        double grams, units;
+        int type;
+        /** The first dose, or 0. */
+        long dosed;
+        /** Glucose as it began, or 0, and how far it then rose, or NaN without enough readings. */
+        double startedAt, rise = Double.NaN;
+        /** What most of the carbs came from, or null. */
+        String food;
+        private double largest;
+    }
+
     static final class BasalPeriod {
         String name;
         long firstDay, lastDay;
@@ -154,17 +201,26 @@ final class ClinicReport {
     DailyPattern pattern;
     Episodes[] lows, highs;
     int lowCount;
+    final List<Long> lowStarts = new ArrayList<>();
+    /** The readings that were used. */
+    final long[] times;
+    final double[] mmol;
+    int readingDays;
 
     /** The first day meals and doses count from, and whether earlier ones were left out. */
     long mealsFrom;
     boolean earlierLeftOut;
+    final List<Meal> meals = new ArrayList<>();
     final Mealtime[] mealtimes = new Mealtime[RatioEstimate.MEALS];
     int placedByTime;
+    /** Null if it was not asked for. */
     RatioEstimate estimate;
     List<BasalPeriod> basal = new ArrayList<>();
     /** Averages over the full days on which any were logged. */
     double rapidPerDay, carbsPerDay;
     int rapidDays, carbDays;
+    /** Exercise, illness and alcohol logged since the meals began to count. */
+    int eventCount;
     String rapidName;
 
     private final Calendar calendar;
@@ -177,7 +233,7 @@ final class ClinicReport {
     private ClinicReport(final Data data) {
         calendar = Calendar.getInstance(data.zone);
         limits = data.limits;
-        final long earliest = addDays(startOfDay(data.now), 1 - DAYS);
+        final long earliest = addDays(startOfDay(data.now), 1 - data.days);
         final List<BgReadingStats> readings = new ArrayList<>();
         for (final BgReadingStats reading : data.readings) {
             final BgReadingStats last = readings.isEmpty() ? null : readings.get(readings.size() - 1);
@@ -185,14 +241,16 @@ final class ClinicReport {
                     && (last == null || reading.timestamp - last.timestamp >= READING_EVERY / 2)) readings.add(reading);
         }
         final int n = readings.size();
-        final long[] times = new long[n];
-        final double[] mmol = new double[n];
-        final Set<Long> slots = new HashSet<>();
+        times = new long[n];
+        mmol = new double[n];
+        final Set<Long> slots = new HashSet<>(), onDays = new HashSet<>();
         for (int i = 0; i < n; i++) {
             times[i] = readings.get(i).timestamp;
             mmol[i] = readings.get(i).calculated_value / data.mgdlPerMmol;
             slots.add(times[i] / READING_EVERY);
+            onDays.add(startOfDay(times[i]));
         }
+        readingDays = onDays.size();
         firstDay = n == 0 ? startOfDay(data.now) : startOfDay(times[0]);
         lastDay = startOfDay(data.now);
         days = daysBetween(firstDay, lastDay) + 1;
@@ -286,6 +344,7 @@ final class ClinicReport {
 
     private void addEpisode(final Episodes[] parts, final long start, final long end, final double extreme, final boolean high) {
         if (end - start < EPISODE) return;
+        if (!high) lowStarts.add(start);
         calendar.setTimeInMillis(start);
         int p = PARTS - 1;
         while (calendar.get(Calendar.HOUR_OF_DAY) < PART_STARTS[p]) p--;
@@ -295,13 +354,6 @@ final class ClinicReport {
         part.count++;
     }
 
-    private static final class Meal {
-        long time;
-        double grams, units;
-        int type;
-        double largest;
-    }
-
     private void meals(final Data data, final long earliest, final long[] times, final double[] mmol) {
         long from = Math.max(earliest, data.dosesFrom);
         final List<Dose> rapid = new ArrayList<>();
@@ -309,10 +361,11 @@ final class ClinicReport {
             if (dose.time < from && dose.time >= earliest) earlierLeftOut = true;
             if (dose.time >= from && dose.time <= data.now) rapid.add(dose);
         }
-        final List<Meal> meals = new ArrayList<>();
+        final List<Meal> eaten = new ArrayList<>();
         final List<RatioEstimate.Entry> carbEntries = new ArrayList<>();
         final TreeMap<Long, Double> carbDay = new TreeMap<>(), rapidDay = new TreeMap<>();
         Meal meal = null;
+        double biggest = 0;
         final long today = startOfDay(data.now);
         final List<Carbs> counted = new ArrayList<>();
         for (final Carbs carbs : data.carbs) {
@@ -321,29 +374,33 @@ final class ClinicReport {
             counted.add(carbs);
             if (startOfDay(carbs.time) < today) carbDay.merge(startOfDay(carbs.time), carbs.grams, Double::sum);
             if (meal == null || carbs.time - meal.time > SAME_MEAL) {
-                meals.add(meal = new Meal());
+                eaten.add(meal = new Meal());
                 meal.time = carbs.time;
                 meal.type = -1;
+                biggest = 0;
             }
             meal.grams += carbs.grams;
+            if (carbs.grams > biggest) {
+                biggest = carbs.grams;
+                meal.food = carbs.food;
+            }
             if (carbs.meal >= 0 && carbs.grams > meal.largest) { // the biggest part says what it was
                 meal.largest = carbs.grams;
                 meal.type = carbs.meal;
             }
         }
-        final List<Meal> real = new ArrayList<>();
-        for (final Meal m : meals) {
+        for (final Meal m : eaten) {
             if (m.grams < SMALLEST_MEAL) continue;
             if (m.type < 0) {
                 placedByTime++;
                 calendar.setTimeInMillis(m.time);
                 m.type = MealType.indexForHour(calendar.get(Calendar.HOUR_OF_DAY)) - 1;
             }
-            real.add(m);
+            meals.add(m);
         }
         for (final Carbs carbs : counted) {
             int type = carbs.meal;
-            for (final Meal m : meals) {
+            for (final Meal m : eaten) {
                 if (carbs.time >= m.time && carbs.time - m.time <= SAME_MEAL && m.type >= 0) type = m.type;
             }
             carbEntries.add(new RatioEstimate.Entry(carbs.time, carbs.grams, type < 0 ? RatioEstimate.MEALS - 1 : type));
@@ -356,14 +413,22 @@ final class ClinicReport {
             if (startOfDay(dose.time) < today) rapidDay.merge(startOfDay(dose.time), dose.units, Double::sum);
             if (dose.name != null) names.merge(dose.name, dose.units, Double::sum);
             Meal nearest = null; // a dose counts for one meal only
-            for (final Meal m : real) {
+            for (final Meal m : meals) {
                 if (dose.time < m.time - RatioEstimate.DOSE_BEFORE || dose.time >= m.time + RatioEstimate.DOSE_AFTER) continue;
                 if (nearest == null || Math.abs(dose.time - m.time) < Math.abs(dose.time - nearest.time)) nearest = m;
             }
-            if (nearest != null) nearest.units += dose.units;
+            if (nearest == null) continue;
+            nearest.units += dose.units;
+            if (nearest.dosed == 0) nearest.dosed = dose.time;
         }
         for (final String name : names.keySet()) {
             if (rapidName == null || names.get(name) > names.get(rapidName)) rapidName = name;
+        }
+
+        for (int i = 0; i < meals.size(); i++) {
+            final Meal m = meals.get(i);
+            m.startedAt = startOf(m.time, times, mmol);
+            m.rise = rise(m, i + 1 < meals.size() ? meals.get(i + 1).time : Long.MAX_VALUE);
         }
 
         final RatioEstimate.Input in = new RatioEstimate.Input();
@@ -372,7 +437,7 @@ final class ClinicReport {
             double grams = 0, dosedGrams = 0, units = 0, least = Double.MAX_VALUE, most = 0;
             boolean startedHigh = false;
             final Set<Long> dosedDays = new HashSet<>();
-            for (final Meal m : real) {
+            for (final Meal m : meals) {
                 if (m.type != type) continue;
                 row.meals++;
                 grams += m.grams;
@@ -383,7 +448,7 @@ final class ClinicReport {
                 least = Math.min(least, m.grams / m.units);
                 most = Math.max(most, m.grams / m.units);
                 dosedDays.add(startOfDay(m.time));
-                startedHigh |= startOf(m.time, times, mmol) > limits.high;
+                startedHigh |= m.startedAt > limits.high;
             }
             if (row.meals > 0) row.averageCarbs = grams / row.meals;
             if (row.dosed > 0) {
@@ -414,11 +479,27 @@ final class ClinicReport {
         in.doses = doseEntries;
         in.start = mealsFrom;
         in.sensorStarts = data.sensorStarts;
+        in.unusual = new long[data.events.size() * 2];
+        for (int i = 0; i < data.events.size(); i++) {
+            in.unusual[2 * i] = data.events.get(i).start;
+            in.unusual[2 * i + 1] = data.events.get(i).affectsUntil();
+            if (in.unusual[2 * i + 1] > mealsFrom && in.unusual[2 * i] <= data.now) eventCount++;
+        }
         in.agreedCorrection = data.agreedCorrection;
         in.zone = data.zone;
         in.basalChanges = new long[Math.max(0, basal.size() - 1)];
         for (int i = 0; i < in.basalChanges.length; i++) in.basalChanges[i] = basal.get(i + 1).firstDay;
-        estimate = RatioEstimate.of(in);
+        if (data.withRatios) estimate = RatioEstimate.of(in);
+    }
+
+    /** To the highest reading in the three hours after it, or before the next meal if that comes first. */
+    private double rise(final Meal meal, final long next) {
+        final long until = Math.min(meal.time + RISE_WITHIN, next);
+        if (meal.startedAt == 0 || until - meal.time < RISE_WITHIN / 2) return Double.NaN;
+        double highest = 0;
+        int count = 0;
+        for (int i = firstAtOrAfter(times, meal.time); i < times.length && times[i] < until; i++, count++) highest = Math.max(highest, mmol[i]);
+        return count * READING_EVERY < 0.7 * (until - meal.time) ? Double.NaN : highest - meal.startedAt;
     }
 
     /** The average from 15 minutes before to 5 after, or 0 without readings. */
@@ -432,7 +513,7 @@ final class ClinicReport {
         return count == 0 ? 0 : sum / count;
     }
 
-    private static int firstAtOrAfter(final long[] times, final long time) {
+    static int firstAtOrAfter(final long[] times, final long time) {
         final int found = Arrays.binarySearch(times, time);
         return found >= 0 ? found : -found - 1;
     }

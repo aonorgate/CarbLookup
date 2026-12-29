@@ -20,7 +20,7 @@ It is a personal project, not an official xDrip release, and it isn't supported 
 
 > **You are on the `personal` branch.** It has everything on `master`, which is xDrip+ with Carb Lookup only, plus the owner's own changes. [Personal customisations](Documentation/Fork_Customisations.md) describes each change in full, and [Setting up and looking after the personal build](Documentation/Personal_Setup_and_Maintenance.md) covers installing, backing up and updating.
 
-**On this page:** [Why I made this](#why-i-made-this) · [Screenshots](#screenshots) · [What this branch changes](#what-this-branch-changes) · [Clinic report](#clinic-report) · [Carb Lookup](#what-carb-lookup-does) · [Using it](#using-it) · [Installing](#installing) · [Original xDrip+ README](#original-xdrip-readme)
+**On this page:** [Why I made this](#why-i-made-this) · [Screenshots](#screenshots) · [What this branch changes](#what-this-branch-changes) · [Clinic report](#clinic-report) · [Monthly summary](#monthly-summary) · [Carb Lookup](#what-carb-lookup-does) · [Using it](#using-it) · [Installing](#installing) · [Original xDrip+ README](#original-xdrip-readme)
 
 ## Screenshots
 
@@ -74,6 +74,8 @@ Everything below is on top of xDrip+ and Carb Lookup. Each name links to how it 
 | Change | What it does |
 |---|---|
 | [Clinic report](#clinic-report) | A two-page PDF for your diabetes team, made on the phone |
+| [Monthly summary](#monthly-summary) | How each month went, and what is worth changing, made on the 1st |
+| [Exercise, illness and alcohol](Documentation/Carb_Lookup_Guide.md#exercise-illness-and-alcohol) | Log them in a few taps. They warn beside the chart and where a dose is entered |
 | [Daily patterns](Documentation/Fork_Customisations.md#daily-patterns) | How glucose usually runs through the day |
 | [Statistics](Documentation/Fork_Customisations.md#statistics) | Any dates, and average insulin and carbs a day |
 
@@ -99,6 +101,17 @@ A two-page PDF of up to 90 days to take to a diabetes appointment. Open it from 
 
 <img src="Documentation/images/personal/clinic-report.png" width="600" alt="First page of a sample clinic report, with made-up figures">
 
+### Monthly summary
+
+Two pages about the month, for you and not the clinic. The phone makes one on the 1st at about 09:00 and shows one quiet notification with **Open** and **Download**. You can also make one for this month so far or for last month, from **Monthly summaries** in the side menu.
+
+- **Page 1:** the month against the one before, time in range, a typical day, and up to 12 months side by side
+- **Page 2:** up to three things worth changing, each with its evidence, then meals and ratios by mealtime, and glucose around exercise, illness and alcohol
+- **Fixed rules, not AI:** each suggestion says whether you can try it yourself or should discuss it with your clinic. It never gives a dose, and never suggests more insulin for a time of day with repeated lows
+- **Private:** it stays on the phone unless you share or download it, and carries no name or patient number
+
+<img src="Documentation/images/personal/monthly-summary.png" width="600" alt="Second page of a sample monthly summary, with made-up figures">
+
 ### Longer NovoRapid curve
 
 xDrip+ normally stops counting NovoRapid after 3 hours. With this setting on, it uses a curve that peaks at the same time but tails off over 6 hours. The chart shows a 5 unit dose. It is a model, not a measurement: [read the details](Documentation/Fork_Customisations.md#longer-novorapid-curve) and talk to your diabetes team before relying on it.
@@ -111,6 +124,7 @@ xDrip+ normally stops counting NovoRapid after 3 hours. With this setting on, it
 - For Carb Lookup without the rest, use `master`.
 - Read [Installing](#installing) first. Moving from another xDrip+ build means uninstalling it, which deletes its data.
 - The clinic report counts meals and doses from 25 December 2026 unless you choose another day. To change that, edit `clinic_report_doses_from_default` in `app/src/main/res/values`.
+- A monthly summary is made on the 1st unless you switch it off under **Monthly summaries**. To have it off from the start, set `monthly_summary_on` to `false` in the same folder.
 - To bring in newer xDrip+ changes, see [Keeping up with xDrip+](Documentation/Fork_Customisations.md#keeping-up-with-xdrip).
 - The tests run with `./gradlew :app:testFastDebugUnitTest`.
 
@@ -150,7 +164,7 @@ The [Carb Lookup guide](Documentation/Carb_Lookup_Guide.md) covers every screen.
 
 ## Before you rely on it
 
-Carb Lookup adds up carbs. It doesn't recommend insulin doses. The projected ratios in the clinic report are estimates to discuss with your clinic, not doses to take. Open Food Facts is written by volunteers and can be wrong or out of date, and the Common Foods values are typical figures, so check them against the label. Glycaemic values are rough estimates based on the food's name. Don't use this app to make medical decisions.
+Carb Lookup adds up carbs. It doesn't recommend insulin doses. The projected ratios in the clinic report and monthly summary are estimates to discuss with your clinic, not doses to take. Open Food Facts is written by volunteers and can be wrong or out of date, and the Common Foods values are typical figures, so check them against the label. Glycaemic values are rough estimates based on the food's name. Don't use this app to make medical decisions.
 
 Barcode scans and searches are sent to Open Food Facts and need an internet connection. Common Foods, Manual Entry, Favourites and Recipes work offline.
 

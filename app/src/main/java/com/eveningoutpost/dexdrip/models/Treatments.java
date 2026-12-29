@@ -378,6 +378,20 @@ public class Treatments extends Model {
         return treatment;
     }
 
+    /** A note that is always an entry of its own, where create_note() would add to one logged at about the same time. */
+    public static synchronized Treatments create_event(final String note, final long timestamp) {
+        final Treatments treatment = new Treatments();
+        treatment.notes = note;
+        treatment.timestamp = timestamp;
+        treatment.created_at = DateUtil.toISOString(timestamp);
+        treatment.uuid = UUID.randomUUID().toString();
+        treatment.enteredBy = XDRIP_TAG;
+        if (treatment.save() < 0) return null;
+        pushTreatmentSync(treatment);
+        UndoRedo.addUndoTreatment(treatment.uuid);
+        return treatment;
+    }
+
     /** Replaces the note of an entry, where create_note() would add to it. */
     public static synchronized boolean change_note(final String uuid, final String note) {
         final Treatments treatment = byuuid(uuid);

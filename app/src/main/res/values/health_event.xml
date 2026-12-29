@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logging exercise, illness and alcohol. The notes themselves are always in English: see HealthEvent -->
+<resources>
+    <string name="health_event_menu">Log exercise, illness or alcohol</string>
+    <string name="health_event_title">Log an event</string>
+    <string name="health_event_exercise">Exercise</string>
+    <string name="health_event_illness">Illness</string>
+    <string name="health_event_alcohol">Alcohol</string>
+    <string name="health_event_light">Light</string>
+    <string name="health_event_moderate">Moderate</string>
+    <string name="health_event_hard">Hard</string>
+    <string name="health_event_minutes">Minutes</string>
+    <string name="health_event_days">Days, from the time below. Log it again if it lasts longer</string>
+    <string name="health_event_drinks">Drinks, from the time below</string>
+    <string name="health_event_choose">Choose an amount</string>
+    <string name="health_event_logged">Logged: %1$s</string>
+    <string name="health_event_exercise_help">Glucose can drop during exercise and for a day or so after. Short, hard exercise can raise it at first.</string>
+    <string name="health_event_illness_help">Illness often raises glucose. Follow your sick day rules, check ketones, and don\'t stop your long acting insulin.</string>
+    <string name="health_event_alcohol_help">Lows are more likely for up to 24 hours after drinking, often overnight, and can be harder to notice.</string>
+    <string name="health_event_exercise_caution">Exercise: lows more likely until %1$s</string>
+    <string name="health_event_illness_caution">Illness until %1$s: glucose may run high. Check ketones</string>
+    <string name="health_event_alcohol_caution">Alcohol: lows more likely until %1$s</string>
+    <string name="health_event_around_then">%1$s around then</string>
+</resources>

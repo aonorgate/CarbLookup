@@ -16,6 +16,7 @@ import androidx.annotation.ColorRes;
 import androidx.core.content.ContextCompat;
 
 import com.eveningoutpost.dexdrip.carblookup.EntryLimits;
+import com.eveningoutpost.dexdrip.carblookup.HealthEvent;
 import com.eveningoutpost.dexdrip.carblookup.Look;
 import com.eveningoutpost.dexdrip.carblookup.TimeStepper;
 import com.eveningoutpost.dexdrip.insulin.Insulin;
@@ -94,6 +95,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
             loadDose();
         }
 
+        HealthEvent.showCautions(this, findViewById(insulinOnly() ? R.id.alreadyLoggedTextView : R.id.entryCautions));
         logButton = findViewById(R.id.entryLogButton);
         logButton.setOnClickListener(v -> onLog());
         findViewById(R.id.insulintabbutton).setOnClickListener(v -> show(firstRapid()));

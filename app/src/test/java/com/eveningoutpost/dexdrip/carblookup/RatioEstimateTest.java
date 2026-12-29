@@ -121,4 +121,23 @@ public class RatioEstimateTest {
         assertThat(RatioEstimate.insulinAbsorbed(359)).isWithin(0.001).of(1);
         assertThat(RatioEstimate.insulinAbsorbed(360)).isEqualTo(1.0);
     }
+
+    @Test
+    public void timeAffectedByEvents_isNotUsed() {
+        final MadeUpPatient patient = new MadeUpPatient(1, new MadeUpPatient.Habits());
+        // two days in every seven are affected, and glucose is far higher during them
+        patient.input.unusual = new long[26];
+        for (int week = 0; week < 13; week++) {
+            patient.input.unusual[2 * week] = MadeUpPatient.START + week * 7 * MadeUpPatient.DAY;
+            patient.input.unusual[2 * week + 1] = patient.input.unusual[2 * week] + 2 * MadeUpPatient.DAY;
+        }
+        final double before = RatioEstimate.of(patient.input).insulinEffect;
+        for (int i = 0; i < patient.input.readingTimes.length; i++) {
+            final long intoWeek = (patient.input.readingTimes[i] - MadeUpPatient.START) % (7 * MadeUpPatient.DAY);
+            if (intoWeek > MadeUpPatient.DAY / 2 && intoWeek < MadeUpPatient.DAY) patient.input.mmol[i] += 5;
+        }
+        assertThat(RatioEstimate.of(patient.input).insulinEffect).isEqualTo(before);
+        patient.input.unusual = new long[0];
+        assertThat(RatioEstimate.of(patient.input).insulinEffect).isNotEqualTo(before);
+    }
 }

@@ -17,6 +17,11 @@
         android:orderInCategory="0"
         android:showAsAction="never"/>
 
+    <item android:id="@+id/action_log_event"
+        android:title="@string/health_event_menu"
+        android:orderInCategory="0"
+        android:showAsAction="never"/>
+
     <item android:id="@+id/action_speak_treatment"
         android:title="@string/speaktreatment"
         android:orderInCategory="0"

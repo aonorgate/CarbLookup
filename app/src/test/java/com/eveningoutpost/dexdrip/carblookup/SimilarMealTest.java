@@ -82,6 +82,13 @@ public class SimilarMealTest extends RobolectricTestWithConfig {
     }
 
     @Test
+    public void namesExerciseThatCouldHaveChangedIt() {
+        porridge(lastTime);
+        HealthEvent.exercise(HealthEvent.Effort.HARD, 45, lastTime - 60 * 60_000L).save();
+        assertThat(describe(find("Porridge", 30, "breakfast"))).endsWith(". Exercise around then");
+    }
+
+    @Test
     public void usesTheChosenGlucoseUnits() {
         Pref.setString("units", "mgdl");
         porridge(lastTime);

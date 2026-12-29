@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The monthly summary: its page in the app, its notification, and the PDF -->
+<resources>
+    <!-- whether one is made each month until it is switched off or on in the app -->
+    <bool name="monthly_summary_on">true</bool>
+
+    <string name="monthly_summary">Monthly summary</string>
+    <string name="monthly_summaries">Monthly summaries</string>
+    <string name="monthly_summary_intro">Two pages on how the month went, with changes worth trying or raising with your clinic. They stay on this phone unless you share or download them.</string>
+    <string name="monthly_summary_automatic">Make one on the 1st of each month</string>
+    <string name="monthly_summary_make_now">Make one now</string>
+    <string name="monthly_summary_this_month">This month so far</string>
+    <string name="monthly_summary_last_month">Last month</string>
+    <string name="monthly_summary_kept">Summaries</string>
+    <string name="monthly_summary_none">None yet</string>
+    <string name="monthly_summary_so_far">%1$s so far</string>
+    <string name="monthly_summary_made">%1$s is ready</string>
+    <string name="monthly_summary_no_data">There are no glucose readings from that month.</string>
+    <string name="monthly_summary_failed">The summary could not be made.</string>
+    <string name="monthly_summary_open">Open</string>
+    <string name="monthly_summary_download">Download</string>
+    <string name="monthly_summary_delete">Delete</string>
+    <string name="monthly_summary_delete_question">Delete the summary for %1$s?</string>
+    <string name="monthly_summary_ready">Your %1$s summary is ready</string>
+    <string name="monthly_summary_ready_text">Tap to open it</string>
+    <string name="monthly_summary_saved">Saved to Downloads</string>
+    <string name="monthly_summary_not_saved">Not saved to Downloads</string>
+    <string name="monthly_summary_not_saved_text">Tap to find it in the app</string>
+
+    <!-- the PDF -->
+    <string name="monthly_pdf_title">%1$s summary</string>
+    <string name="monthly_pdf_period">There are readings for %1$d%% of the time.</string>
+    <string name="monthly_pdf_against">Against the month before</string>
+    <string name="monthly_pdf_hba1c">Estimated HbA1c</string>
+    <string name="monthly_pdf_variability">Variability (CV)</string>
+    <string name="monthly_pdf_lows">Lows of 15 minutes or more</string>
+    <string name="monthly_pdf_no_before">There are no readings from the month before to compare with.</string>
+    <string name="monthly_pdf_before_few">The month before has readings for only %1$d%% of the time, so compare with care.</string>
+    <string name="monthly_pdf_by_month">Month by month</string>
+    <string name="monthly_pdf_average_by_month">Average glucose, %1$s</string>
+    <string name="monthly_pdf_in_range_by_month" formatted="false">Time in range, %</string>
+
+    <string name="monthly_pdf_title_2">What to change, and meals</string>
+    <string name="monthly_pdf_advice">Worth changing</string>
+    <string name="monthly_pdf_try">You can try this</string>
+    <string name="monthly_pdf_discuss">Discuss with your clinic</string>
+    <string name="monthly_pdf_clear">Clear pattern</string>
+    <string name="monthly_pdf_possible">Possible pattern</string>
+    <string name="monthly_pdf_too_little">Too little data for recommendations. They need readings from at least %1$d days of the month.</string>
+    <string name="monthly_pdf_nothing">No pattern this month was strong enough to suggest a change.</string>
+    <string name="monthly_pdf_not_covered">Readings cover under %1$d%% of the time, so overnight glucose, ratios and dose timing were not checked.</string>
+    <string name="monthly_pdf_warning">Estimates from logged data. Missed entries make them wrong. Agree insulin changes with your clinic.</string>
+
+    <string name="monthly_advice_lows_time">Ask about less insulin around %1$s to %2$s</string>
+    <string name="monthly_advice_lows_time_why">Lows started then on %1$d days.</string>
+    <string name="monthly_advice_lows_rapid">%1$d of %2$d had rapid insulin in the 4 hours before.</string>
+    <string name="monthly_advice_lows_no_rapid">None of the %1$d with reliable dose records had rapid insulin in the 4 hours before, so ask about the long-acting dose.</string>
+    <string name="monthly_advice_lows_event">%1$d came after exercise or alcohol.</string>
+    <string name="monthly_advice_serious">Contact your clinic about lows. Don\'t wait for the next review</string>
+    <string name="monthly_advice_serious_why">Glucose was below %1$s on %2$d days, and low for %3$s%% of the time.</string>
+    <string name="monthly_advice_fall">Ask whether the long-acting dose is too high</string>
+    <string name="monthly_advice_rise">Ask about the long-acting dose. First check for overnight lows</string>
+    <string name="monthly_advice_fall_why">Glucose fell overnight on %1$d of %2$d nights without recent food or rapid insulin, by %3$s on average.</string>
+    <string name="monthly_advice_rise_why">Glucose rose overnight on %1$d of %2$d nights without recent food or rapid insulin, by %3$s on average.</string>
+    <string name="monthly_advice_since">Only nights since the dose changed on %1$s count.</string>
+    <string name="monthly_advice_ratio_less">Ask about a weaker %1$s ratio, with less insulin</string>
+    <string name="monthly_advice_ratio_more">Ask about a stronger %1$s ratio, with more insulin</string>
+    <string name="monthly_advice_ratio_agreed">Projected 1 U : %1$s g. The agreed ratio is 1 U : %2$s g.</string>
+    <string name="monthly_advice_ratio_actual">Projected 1 U : %1$s g. This month\'s doses worked out at 1 U : %2$s g.</string>
+    <string name="monthly_advice_lows_first">Sort out the lows before anything else</string>
+    <string name="monthly_advice_lows_first_why">Some highs pointed to more insulin, but there were lows on %1$d days, so no increase is suggested.</string>
+    <string name="monthly_advice_late">Take the %1$s dose earlier, by the gap agreed with your clinic</string>
+    <string name="monthly_advice_late_why">%1$d of %2$d doses were logged after eating began and followed by a rise of %3$s on average.</string>
+    <string name="monthly_advice_undosed">Log every meal\'s dose, or check whether it was missed</string>
+    <string name="monthly_advice_undosed_why">%1$d of %2$d meals over %3$d g have no dose logged.</string>
+    <string name="monthly_advice_food">Try a smaller portion of %1$s, or a swap</string>
+    <string name="monthly_advice_food_why">It was followed by a big rise %1$d of %2$d times, by %3$s on average.</string>
+
+    <string name="monthly_pdf_meals">Meals by mealtime</string>
+    <string name="monthly_pdf_agreed">Agreed ratio</string>
+    <string name="monthly_pdf_rise">Average rise</string>
+    <string name="monthly_pdf_ratio_dates">Projected ratios use %1$s to %2$s. They are estimates to discuss with the clinic, not doses to take. The rise is to the highest reading in the 3 hours after eating.</string>
+    <string name="monthly_pdf_events">Exercise, illness and alcohol</string>
+    <string name="monthly_pdf_event">When it could matter</string>
+    <string name="monthly_pdf_event_logged">Logged</string>
+    <string name="monthly_pdf_event_time">Time covered</string>
+    <string name="monthly_pdf_event_low">Time low</string>
+    <string name="monthly_pdf_event_lows">Lows</string>
+    <string name="monthly_pdf_event_rest">Rest of the month</string>
+    <string name="monthly_pdf_event_hours">%1$d h</string>
+    <string name="monthly_pdf_event_note">Counts exercise and the 24 hours after it (6 if light), alcohol and the 24 hours after it, and each day of illness. Other things differ between those times too, so this shows what happened, not the cause.</string>
+    <string name="monthly_pdf_about">About these figures</string>
+    <string name="monthly_pdf_about_rules">The suggestions come from fixed rules, not AI. Lows always mean below %1$s %2$s there. More insulin is never suggested for a time of day with lows on 2 or more days.</string>
+    <string name="monthly_pdf_about_from">Meals and doses before %1$s are left out because they were not logged reliably.</string>
+</resources>

@@ -81,6 +81,8 @@ final class RatioEstimate {
         long[] sensorStarts = new long[0];
         /** When the long acting dose changed. */
         long[] basalChanges = new long[0];
+        /** From and to, in turn, of time that exercise, illness or alcohol affected. It is not used. */
+        long[] unusual = new long[0];
         /** Meals with a dose, the days they were on, and whether carbs against units ever varied. */
         int[] dosedMeals = new int[MEALS];
         int[] dosedDays = new int[MEALS];
@@ -322,10 +324,13 @@ final class RatioEstimate {
         return false;
     }
 
-    /** No gap in the readings, no low in it or shortly before it, and no sensor still settling. */
+    /** No gap in the readings, no low in it or shortly before it, no sensor still settling, and nothing unusual. */
     private static boolean usable(final Input in, final long from, final long to) {
         for (final long started : in.sensorStarts) {
             if (from < started + SENSOR_SETTLES && to > started) return false;
+        }
+        for (int u = 0; u < in.unusual.length; u += 2) {
+            if (from < in.unusual[u + 1] && to > in.unusual[u]) return false;
         }
         int i = firstAtOrAfter(in.readingTimes, from - AFTER_LOW);
         for (; i < in.readingTimes.length && in.readingTimes[i] <= to; i++) {

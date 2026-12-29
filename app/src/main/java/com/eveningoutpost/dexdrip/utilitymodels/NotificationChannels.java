@@ -42,6 +42,7 @@ public class NotificationChannels {
     public static final String ONGOING_CHANNEL = "ongoingChannel";
     public static final String QUIET_ONGOING_CHANNEL = "quietOngoingChannel"; // used when glucose is not shown in the shade
     public static final String UNDO_LOGGED_CHANNEL = "carblookupUndoChannel";
+    public static final String MONTHLY_SUMMARY_CHANNEL = "carblookupMonthlySummaryChannel";
     public static final String GENERAL_CHANNEL = "generalChannel"; // This should be used for all existing notifications that have null for their channel.
     public static final String OTHER_ALERTS_CHANNEL = "otherAlertsChannel"; // This is the channel for all Other alerts.
 
@@ -60,6 +61,7 @@ public class NotificationChannels {
         map.put(ONGOING_CHANNEL, xdrip.getAppContext().getString(R.string.ongoing_notification));
         map.put(QUIET_ONGOING_CHANNEL, xdrip.getAppContext().getString(R.string.quiet_notification_channel));
         map.put(UNDO_LOGGED_CHANNEL, xdrip.getAppContext().getString(R.string.carblookup_undo_channel)); // listed so the clean up below keeps it
+        map.put(MONTHLY_SUMMARY_CHANNEL, xdrip.getAppContext().getString(R.string.monthly_summary)); // likewise
         map.put(GENERAL_CHANNEL, xdrip.getAppContext().getString(R.string.general_notifications));
         map.put(OTHER_ALERTS_CHANNEL, xdrip.getAppContext().getString(R.string.other_alert_notifications));
     }

@@ -234,8 +234,17 @@
             android:theme="@style/EntryWindow"
             android:windowSoftInputMode="stateHidden|adjustResize" />
 
+        <activity
+            android:name=".carblookup.HealthEventActivity"
+            android:label="@string/health_event_title"
+            android:exported="false"
+            android:theme="@style/EntryWindow" />
+
         <receiver
             android:name=".carblookup.MissedDoseReceiver"
+            android:exported="false" />
+        <receiver
+            android:name=".carblookup.MonthlySummaryReceiver"
             android:exported="false" />
         <receiver
             android:name=".carblookup.UndoLoggedReceiver"
@@ -254,6 +263,12 @@
             android:exported="false"
             android:theme="@style/LookPage"
             android:windowSoftInputMode="stateHidden|adjustResize" />
+        <activity
+            android:name=".carblookup.MonthlySummariesActivity"
+            android:label="@string/monthly_summaries"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/LookPage" />
         <activity
             android:name=".carblookup.CommonFoodsActivity"
             android:label="@string/carblookup_common_foods"

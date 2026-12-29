@@ -163,4 +163,5 @@
     <string name="clinic_pdf_about_sensor">Readings come from a sensor, not finger-prick tests. HbA1c is an estimate and can differ from a blood test.</string>
     <string name="clinic_pdf_about_episodes">Lows and highs run to %1$s and count if they lasted 15 minutes or more.</string>
     <string name="clinic_pdf_about_logged">Carbs and doses are as logged. A dose or snack that wasn\'t logged would make both ratios wrong, and a missed dose can make 1 unit look as if it covers fewer grams than it does.</string>
+    <string name="clinic_pdf_about_events">Hours affected by exercise, illness or alcohol are left out of the projected ratios. Events logged: %1$d.</string>
 </resources>

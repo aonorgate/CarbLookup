@@ -36,6 +36,11 @@
             android:textStyle="bold" />
 
         <com.eveningoutpost.dexdrip.ui.HomeLabel
+            android:id="@+id/homeEventCautions"
+            style="@style/HomeLabel"
+            android:textColor="@color/look_carbs" />
+
+        <com.eveningoutpost.dexdrip.ui.HomeLabel
             android:id="@+id/notices"
             style="@style/HomeLabel"
             android:textColor="#C30909" />
