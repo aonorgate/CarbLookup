@@ -20,7 +20,7 @@ It is a personal project, not an official xDrip release, and it isn't supported 
 
 > **You are on the `personal` branch.** It has everything on `master`, which is xDrip+ with Carb Lookup only, plus the owner's own changes. [Personal customisations](Documentation/Fork_Customisations.md) describes each change in full, and [Setting up and looking after the personal build](Documentation/Personal_Setup_and_Maintenance.md) covers installing, backing up and updating.
 
-**On this page:** [Why I made this](#why-i-made-this) · [Screenshots](#screenshots) · [What this branch changes](#what-this-branch-changes) · [Clinic report](#clinic-report) · [Monthly summary](#monthly-summary) · [Carb Lookup](#what-carb-lookup-does) · [Using it](#using-it) · [Installing](#installing) · [Original xDrip+ README](#original-xdrip-readme)
+**On this page:** [Why I made this](#why-i-made-this) · [Screenshots](#screenshots) · [What this branch changes](#what-this-branch-changes) · [Clinic report](#clinic-report) · [Monthly summary](#monthly-summary) · [Projection report](#projection-report) · [Carb Lookup](#what-carb-lookup-does) · [Using it](#using-it) · [Installing](#installing) · [Original xDrip+ README](#original-xdrip-readme)
 
 ## Screenshots
 
@@ -76,7 +76,7 @@ Everything below is on top of xDrip+ and Carb Lookup. Each name links to how it 
 |---|---|
 | [Clinic report](#clinic-report) | A two-page PDF for your diabetes team, made on the phone |
 | [Monthly summary](#monthly-summary) | How each month went, and what is worth changing, made on the 1st |
-| [Projection report](Documentation/Carb_Lookup_Guide.md#projection-report) | One page on how close the projected line came to what happened, and how well lows were predicted |
+| [Projection report](#projection-report) | One page on how close the projected line came to what happened, and how well lows were predicted |
 | [Exercise, illness and alcohol](Documentation/Carb_Lookup_Guide.md#exercise-illness-and-alcohol) | Log them in a few taps. They warn beside the chart and where a dose is entered |
 | [Daily patterns](Documentation/Fork_Customisations.md#daily-patterns) | How glucose usually runs through the day |
 | [Statistics](Documentation/Fork_Customisations.md#statistics) | Any dates, and average insulin and carbs a day |
@@ -113,6 +113,21 @@ Two pages about the month, for you and not the clinic. The phone makes one on th
 - **Private:** it stays on the phone unless you share or download it, and carries no name or patient number
 
 <img src="Documentation/images/personal/monthly-summary.png" width="600" alt="Second page of a sample monthly summary, with made-up figures">
+
+### Projection report
+
+xDrip+ draws a dashed line for where glucose is heading, based on insulin and carbs on board. This one-page report shows how far you can trust it, by comparing past projections with what happened. Open **Projection report** in the side menu and choose the last 7, 14 or 30 days.
+
+- **How close it was:** the typical miss 30, 60 and 90 minutes ahead, whether the line ran too high or too low, and whether it beat simply assuming that glucose stays level
+- **Where it went wrong:** after food, after a correction and overnight, with small charts of the biggest misses
+- **Whether a new setting helped:** if you change insulin sensitivity, the carb ratio or the NovoRapid curve, each is shown on its own row
+- **Predicting lows:** how many were predicted, how early, and how many never came. The two ways of predicting them, insulin and carbs on board or the recent trend, are side by side
+- **Fair to the line:** if food or rapid insulin was logged after a projection, it isn't counted as a miss. Anything you don't log does look like one
+- **Private, and not dosing advice:** it stays on the phone unless you share or download it. It changes no setting and suggests no dose
+
+xDrip+ keeps one projection every 15 minutes, starting when this version is installed, so give it a week or two. **Predictive Simulations** must be on. [Read more in the guide](Documentation/Carb_Lookup_Guide.md#projection-report).
+
+<img src="Documentation/images/personal/projection-report.png" width="600" alt="A sample projection report, with made-up figures">
 
 ### Longer NovoRapid curve
 
