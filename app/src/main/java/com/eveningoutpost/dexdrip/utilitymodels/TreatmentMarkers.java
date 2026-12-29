@@ -26,24 +26,25 @@ import java.util.List;
 
 /**
  * Marks when insulin and carbs were logged on the small charts: the glucose widget, the glucose
- * notification and the lock screen. They look as they do on the main chart, without the amounts.
+ * notification and the lock screen. They look as they do on the main chart, at the same height, without the amounts.
  */
 public final class TreatmentMarkers {
 
-    static final int MAX_MARKERS = 100;
     private static final float RADIUS_DP = 5;
     private static final float SMALLEST_SHARE = 1 / 14f; // of the chart's height, so a short chart isn't filled by them
-    private static final float SPACING = 2.2f; // between the centres of two that would touch, in radii
 
     public enum Kind {CARBS, INSULIN, LONG_ACTING}
 
     public static final class Marker {
         final long timestamp;
         final Kind kind;
+        /** The glucose value it is level with. */
+        final double mgdl;
 
-        Marker(final long timestamp, final Kind kind) {
+        Marker(final long timestamp, final Kind kind, final double mgdl) {
             this.timestamp = timestamp;
             this.kind = kind;
+            this.mgdl = mgdl;
         }
     }
 
@@ -52,70 +53,37 @@ public final class TreatmentMarkers {
 
     /** What was logged between the two times, oldest first. Empty while treatments are hidden on the main chart. */
     public static List<Marker> load(final long start, final long end) {
-        final List<Marker> markers = new ArrayList<>();
-        if (!ChartLayers.Layer.TREATMENTS.isShown()) return markers;
-        final List<Treatments> treatments = Treatments.latestForGraph(MAX_MARKERS, start, end);
-        if (treatments == null) return markers;
-        for (final Treatments treatment : treatments) {
-            if (treatment.carbs > 0) markers.add(new Marker(treatment.timestamp, Kind.CARBS));
-            if (treatment.insulin > 0) {
-                markers.add(new Marker(treatment.timestamp, treatment.isBasalOnly() ? Kind.LONG_ACTING : Kind.INSULIN));
-            }
-        }
+        if (!ChartLayers.Layer.TREATMENTS.isShown()) return new ArrayList<>();
+        final List<Marker> markers = new BgGraphBuilder(xdrip.getAppContext(), start, end).treatmentMarkers();
+        markers.removeIf(marker -> marker.timestamp < start || marker.timestamp > end);
         return markers;
     }
 
-    /**
-     * @param plot    where the readings are drawn, from {@code start} on its left to {@code end} on its right
-     * @param glucose the readings as drawn, from left to right, which the markers keep clear of
-     */
+    /** Where a chart draws a glucose value. */
+    public interface Scale {
+        float y(double mgdl);
+    }
+
+    /** @param plot where the readings are drawn, from {@code start} on its left to {@code end} on its right */
     public static void draw(final Canvas canvas, final RectF plot, final long start, final long end,
-                            final List<Marker> markers, final List<PointF> glucose, final float density) {
-        if (markers.isEmpty() || end <= start) return;
+                            final List<Marker> markers, final Scale scale, final float density) {
+        if (end <= start) return;
         final float radius = Math.min(RADIUS_DP * density, plot.height() * SMALLEST_SHARE);
-        final List<PointF> places = place(plot, start, end, markers, glucose, radius);
-        for (int i = 0; i < places.size(); i++) {
-            drawOne(canvas, markers.get(i).kind, places.get(i), radius);
-        }
-    }
-
-    /** Each marker's centre: as low as it can go without covering the glucose line or an earlier marker. */
-    @VisibleForTesting
-    static List<PointF> place(final RectF plot, final long start, final long end,
-                              final List<Marker> markers, final List<PointF> glucose, final float radius) {
-        final List<PointF> places = new ArrayList<>();
-        final float lowest = plot.bottom - radius * SPACING / 2;
         for (final Marker marker : markers) {
-            final float fraction = (float) ((double) (marker.timestamp - start) / (end - start));
-            // kept whole at the edges, so one logged just now can be seen
-            final float x = Math.max(plot.left + radius, Math.min(plot.right - radius, plot.left + plot.width() * fraction));
-            float y = lowest;
-            while (y > plot.top + radius && !isFree(x, y, radius, places, glucose)) y -= radius / 2;
-            places.add(new PointF(x, y > plot.top + radius ? y : lowest));
+            drawOne(canvas, marker.kind, place(plot, start, end, marker, scale, radius), radius);
         }
-        return places;
     }
 
-    private static boolean isFree(final float x, final float y, final float radius,
-                                  final List<PointF> places, final List<PointF> glucose) {
-        for (final PointF other : places) {
-            if (Math.hypot(other.x - x, other.y - y) < radius * SPACING - 0.01) return false;
-        }
-        final float reach = radius * SPACING / 2;
-        for (int i = 0; i < glucose.size(); i++) {
-            final PointF from = glucose.get(i), to = glucose.get(Math.min(i + 1, glucose.size() - 1));
-            if (to.x < x - reach || from.x > x + reach) continue;
-            final float enters = heightAt(from, to, x - reach), leaves = heightAt(from, to, x + reach);
-            if (Math.max(enters, leaves) > y - reach && Math.min(enters, leaves) < y + reach) return false;
-        }
-        return true;
+    /** The marker's centre: as high as on the main chart, or at the edge if this chart doesn't reach that far. */
+    @VisibleForTesting
+    static PointF place(final RectF plot, final long start, final long end, final Marker marker, final Scale scale, final float radius) {
+        final float fraction = (float) ((double) (marker.timestamp - start) / (end - start));
+        return new PointF(within(plot.left + plot.width() * fraction, plot.left + radius, plot.right - radius),
+                within(scale.y(marker.mgdl), plot.top + radius, plot.bottom - radius));
     }
 
-    /** Height of the line between two readings at x, or of the nearer reading when x is outside them. */
-    private static float heightAt(final PointF from, final PointF to, final float x) {
-        if (x <= from.x || to.x <= from.x) return from.y;
-        if (x >= to.x) return to.y;
-        return from.y + (to.y - from.y) * (x - from.x) / (to.x - from.x);
+    private static float within(final float value, final float least, final float most) {
+        return Math.max(least, Math.min(most, value));
     }
 
     private static void drawOne(final Canvas canvas, final Kind kind, final PointF at, final float radius) {

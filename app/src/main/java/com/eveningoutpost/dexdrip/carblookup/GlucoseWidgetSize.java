@@ -60,7 +60,7 @@ final class GlucoseWidgetSize {
     int chartHeight(final boolean reminderShown) {
         final int left = height - PADDING - HEADER - BUTTONS
                 - (hasLargeClock() ? CLOCK : 0)
-                - (reminderShown ? REMINDER : 0) - (hasAverages() ? AVERAGES : 0);
+                - (reminderShown ? REMINDER : 0) - (hasAverages() && !hasLargeClock() ? AVERAGES : 0); // beside the reading when there is a large clock
         return left >= LEAST_CHART ? left : 0;
     }
 

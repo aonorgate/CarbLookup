@@ -9,8 +9,13 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
-import android.graphics.Paint;
+import android.graphics.Typeface;
 import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.RelativeSizeSpan;
+import android.text.style.StrikethroughSpan;
+import android.text.style.StyleSpan;
 import android.os.PowerManager;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
@@ -32,6 +37,7 @@ import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.GlucoseAverages;
 import com.eveningoutpost.dexdrip.utilitymodels.Notifications;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
+import com.eveningoutpost.dexdrip.utilitymodels.Unitized;
 
 /**
  * Home screen widget: glucose, clock, next reminder, chart and the Dose, Snack and Meal buttons.
@@ -42,6 +48,7 @@ public class GlucoseWidget extends AppWidgetProvider {
     /** How see-through the background is, 0 to 100. */
     public static final String PREF_TRANSPARENCY = "glucose_widget_transparency";
 
+    private static final String NO_AVERAGE = "--";
     private static final String TAG = "GlucoseWidget";
     private static final long AGE_WARNING = 15 * Constants.MINUTE_IN_MS;
     private static final long CHART_SPAN = Notifications.NOTIFICATION_CHART_HOURS * Constants.HOUR_IN_MS;
@@ -104,13 +111,17 @@ public class GlucoseWidget extends AppWidgetProvider {
         }
 
         final String reminder = size.hasReminder() ? reminder(context, now) : null;
-        show(views, R.id.glucoseWidgetReminder, reminder);
-        if (size.hasAverages()) {
-            show(views, R.id.glucoseWidgetAverages, context.getString(R.string.glucose_widget_averages,
-                    average(graph, 7, now), average(graph, 30, now)));
-        } else {
-            show(views, R.id.glucoseWidgetAverages, null);
+        // with the large clock, the averages take the small one's place and the reminder goes under the chart
+        show(views, R.id.glucoseWidgetReminder, size.hasLargeClock() ? null : reminder);
+        show(views, R.id.glucoseWidgetReminderBelow, size.hasLargeClock() ? reminder : null);
+        views.setViewVisibility(R.id.glucoseWidgetAveragesArea, size.hasLargeClock() ? View.VISIBLE : View.GONE);
+        final String week = size.hasAverages() ? average(graph, 7, now) : null, month = size.hasAverages() ? average(graph, 30, now) : null;
+        if (size.hasLargeClock()) {
+            views.setTextViewText(R.id.glucoseWidgetAverage7, withUnit(week));
+            views.setTextViewText(R.id.glucoseWidgetAverage30, withUnit(month));
         }
+        show(views, R.id.glucoseWidgetAverages, size.hasAverages() && !size.hasLargeClock()
+                ? context.getString(R.string.glucose_widget_averages, week, month) : null);
 
         final Bitmap chart = chart(context, graph, size.chartWidth(), size.chartHeight(reminder != null), now);
         views.setImageViewBitmap(R.id.glucoseWidgetChart, chart);
@@ -134,9 +145,7 @@ public class GlucoseWidget extends AppWidgetProvider {
         final boolean stale = age > Home.stale_data_millis();
         final int colour = stale ? context.getColor(R.color.look_disabled_text) : rangeColour(graph, best.mgdl);
 
-        views.setTextViewText(R.id.glucoseWidgetValue, graph.unitized_string(best.mgdl));
-        views.setInt(R.id.glucoseWidgetValue, "setPaintFlags",
-                Paint.ANTI_ALIAS_FLAG | (stale ? Paint.STRIKE_THRU_TEXT_FLAG : 0));
+        views.setTextViewText(R.id.glucoseWidgetValue, value(graph.unitized_string(best.mgdl), stale));
         views.setTextColor(R.id.glucoseWidgetValue, colour);
         views.setTextViewText(R.id.glucoseWidgetArrow, stale || last.hide_slope || best.warning > 1 ? "--" : best.delta_arrow);
         views.setTextColor(R.id.glucoseWidgetArrow, colour);
@@ -146,13 +155,20 @@ public class GlucoseWidget extends AppWidgetProvider {
     }
 
     private static void showNoReading(final Context context, final RemoteViews views) {
-        views.setTextViewText(R.id.glucoseWidgetValue, "--");
-        views.setInt(R.id.glucoseWidgetValue, "setPaintFlags", Paint.ANTI_ALIAS_FLAG);
+        views.setTextViewText(R.id.glucoseWidgetValue, value("--", false));
         views.setTextColor(R.id.glucoseWidgetValue, context.getColor(R.color.look_disabled_text));
         views.setTextViewText(R.id.glucoseWidgetArrow, "");
         views.setTextViewText(R.id.glucoseWidgetAge, context.getString(R.string.glucose_widget_no_reading));
         views.setTextColor(R.id.glucoseWidgetAge, context.getColor(R.color.look_carbs));
         views.setTextViewText(R.id.glucoseWidgetChange, "");
+    }
+
+    /** Styled in the text itself: setting paint flags, for the line through it, can take the bold away. */
+    private static CharSequence value(final String text, final boolean stale) {
+        final SpannableString value = new SpannableString(text);
+        value.setSpan(new StyleSpan(Typeface.BOLD), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        if (stale) value.setSpan(new StrikethroughSpan(), 0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return value;
     }
 
     private static int rangeColour(final BgGraphBuilder graph, final double mgdl) {
@@ -172,7 +188,15 @@ public class GlucoseWidget extends AppWidgetProvider {
 
     private static String average(final BgGraphBuilder graph, final int days, final long now) {
         final double average = GlucoseAverages.lastDays(days, now);
-        return average > 0 ? graph.unitized_string(average) : "--";
+        return average > 0 ? graph.unitized_string(average) : NO_AVERAGE;
+    }
+
+    /** The unit is small, after the figure, and left out while there is none. */
+    private static CharSequence withUnit(final String figure) {
+        if (figure.equals(NO_AVERAGE)) return figure;
+        final SpannableString text = new SpannableString(figure + " " + (Unitized.usingMgDl() ? "mg/dL" : "mmol/L"));
+        text.setSpan(new RelativeSizeSpan(0.55f), figure.length(), text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return text;
     }
 
     /** @return null if there is no room for it or it could not be drawn */

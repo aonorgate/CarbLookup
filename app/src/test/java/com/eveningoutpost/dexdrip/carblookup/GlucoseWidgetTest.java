@@ -5,9 +5,11 @@ import static com.google.common.truth.Truth.assertThat;
 import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Paint;
 import android.os.Bundle;
+import android.text.Spanned;
 import android.text.format.DateFormat;
+import android.text.style.StrikethroughSpan;
+import android.text.style.StyleSpan;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -36,6 +38,9 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.android.controller.ServiceController;
 import org.robolectric.shadows.ShadowApplication;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class GlucoseWidgetTest extends RobolectricTestWithConfig {
 
@@ -96,6 +101,7 @@ public class GlucoseWidgetTest extends RobolectricTestWithConfig {
         reading(now - 2 * MINUTE, 60);
         final TextView value = widget(DEFAULT).findViewById(R.id.glucoseWidgetValue);
         assertThat(value.getTypeface().getStyle()).isEqualTo(android.graphics.Typeface.BOLD);
+        assertThat(spans(widget(DEFAULT), StyleSpan.class)).isEqualTo(1);
         assertThat(value.getCurrentTextColor()).isEqualTo(ColorCache.getCol(ColorCache.X.color_low_bg_values));
     }
 
@@ -140,6 +146,16 @@ public class GlucoseWidgetTest extends RobolectricTestWithConfig {
     }
 
     @Test
+    public void reminder_withADose_saysHowMuch() {
+        reminder("Semglee", now - MINUTE, 0);
+        final Reminder reminder = Reminder.getNextUpcoming();
+        reminder.dose_units = 12;
+        reminder.dose_insulin = "Semglee";
+        reminder.save();
+        assertThat(NextReminder.text(context, now)).isEqualTo("Semglee 12 U due now");
+    }
+
+    @Test
     public void reminder_dueNow_andNoneWhenAllAreOff() {
         reminder("Semglee", now - MINUTE, 0);
         assertThat(NextReminder.text(context, now)).isEqualTo("Semglee due now");
@@ -178,7 +194,8 @@ public class GlucoseWidgetTest extends RobolectricTestWithConfig {
     public void tallest_hasEverything_andTheChartTakesTheSpareRoom() {
         final GlucoseWidgetSize size = new GlucoseWidgetSize(360, 400);
         assertThat(size.hasAverages()).isTrue();
-        assertThat(size.chartHeight(true)).isEqualTo(400 - 16 - 112 - 48 - 20 - 22 - 54);
+        assertThat(size.chartHeight(true)).isEqualTo(400 - 16 - 112 - 48 - 20 - 54); // the averages are beside the reading
+        assertThat(new GlucoseWidgetSize(360, 350).chartHeight(true)).isEqualTo(350 - 16 - 48 - 20 - 22 - 54);
     }
 
     @Test
@@ -192,6 +209,25 @@ public class GlucoseWidgetTest extends RobolectricTestWithConfig {
         final TextClock clock = four.findViewById(R.id.glucoseWidgetLargeClock);
         assertThat(clock.getFormat12Hour().toString()).isEqualTo("HH:mm");
         assertThat(clock.getFormat24Hour().toString()).isEqualTo("HH:mm");
+    }
+
+    @Test
+    public void withTheLargeClock_averagesAreBesideTheReading_andTheReminderIsBelow() {
+        reminder("Semglee", now + Constants.HOUR_IN_MS, 0);
+        final View four = widget(new GlucoseWidgetSize(430, 440)), three = widget(new GlucoseWidgetSize(430, 353));
+        assertThat(shown(four)).containsExactly(R.id.glucoseWidgetAveragesArea, R.id.glucoseWidgetReminderBelow);
+        assertThat(shown(three)).containsExactly(R.id.glucoseWidgetAverages, R.id.glucoseWidgetReminder);
+        assertThat(text(four, R.id.glucoseWidgetAverage7)).isEqualTo("--");
+        for (int day = 1; day < 7; day++) reading(now - day * Constants.DAY_IN_MS, 150);
+        assertThat(text(widget(new GlucoseWidgetSize(430, 440)), R.id.glucoseWidgetAverage7)).isEqualTo("150 mg/dL");
+    }
+
+    private static List<Integer> shown(final View widget) {
+        final List<Integer> shown = new ArrayList<>();
+        for (final int id : new int[]{R.id.glucoseWidgetAverages, R.id.glucoseWidgetAveragesArea, R.id.glucoseWidgetReminder, R.id.glucoseWidgetReminderBelow}) {
+            if (widget.findViewById(id).getVisibility() == View.VISIBLE) shown.add(id);
+        }
+        return shown;
     }
 
     @Test
@@ -248,7 +284,12 @@ public class GlucoseWidgetTest extends RobolectricTestWithConfig {
     }
 
     private static boolean struckThrough(final View widget) {
-        return (((TextView) widget.findViewById(R.id.glucoseWidgetValue)).getPaintFlags() & Paint.STRIKE_THRU_TEXT_FLAG) != 0;
+        return spans(widget, StrikethroughSpan.class) > 0;
+    }
+
+    private static int spans(final View widget, final Class<?> kind) {
+        final Spanned value = (Spanned) ((TextView) widget.findViewById(R.id.glucoseWidgetValue)).getText();
+        return value.getSpans(0, value.length(), kind).length;
     }
 
     private String opened(final View widget, final int id) {

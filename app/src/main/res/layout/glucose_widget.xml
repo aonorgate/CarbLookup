@@ -111,6 +111,71 @@
                     android:textSize="12dp" />
             </LinearLayout>
 
+            <!-- in place of the small clock when there is a large one -->
+            <LinearLayout
+                android:id="@+id/glucoseWidgetAveragesArea"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/GlucoseWidgetText"
+                        android:id="@+id/glucoseWidgetAverage7"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:textColor="@android:color/white"
+                        android:textSize="19dp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        style="@style/GlucoseWidgetText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:text="@string/glucose_widget_average_7"
+                        android:textColor="@color/look_muted"
+                        android:textSize="11dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/GlucoseWidgetText"
+                        android:id="@+id/glucoseWidgetAverage30"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:textColor="@android:color/white"
+                        android:textSize="19dp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        style="@style/GlucoseWidgetText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:text="@string/glucose_widget_average_30"
+                        android:textColor="@color/look_muted"
+                        android:textSize="11dp" />
+                </LinearLayout>
+            </LinearLayout>
+
             <LinearLayout
                 android:id="@+id/glucoseWidgetClockArea"
                 android:layout_width="wrap_content"
@@ -168,6 +233,22 @@
             android:layout_weight="1"
             android:contentDescription="@string/glucose_widget_chart"
             android:scaleType="fitXY" />
+
+        <!-- here instead of above the chart when there is a large clock -->
+        <TextView
+            style="@style/GlucoseWidgetText"
+            android:id="@+id/glucoseWidgetReminderBelow"
+            android:layout_width="wrap_content"
+            android:layout_height="20dp"
+            android:layout_gravity="center_horizontal"
+            android:drawableStart="@drawable/glucose_widget_bell"
+            android:drawablePadding="6dp"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:textColor="@color/look_muted"
+            android:textSize="13dp"
+            android:visibility="gone" />
 
         <TextView
             style="@style/GlucoseWidgetText"

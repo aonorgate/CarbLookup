@@ -23,6 +23,8 @@
     <string name="glucose_widget_chart">Glucose chart</string>
     <string name="glucose_widget_no_reading">No reading</string>
     <string name="glucose_widget_averages">7 day average %1$s   ·   30 day average %2$s</string>
+    <string name="glucose_widget_average_7">7 day avg</string>
+    <string name="glucose_widget_average_30">30 day avg</string>
     <string name="glucose_widget_reminder">%1$s in %2$s (%3$s)</string>
     <string name="glucose_widget_reminder_due">%s due now</string>
     <string name="glucose_widget_minutes">%d min</string>

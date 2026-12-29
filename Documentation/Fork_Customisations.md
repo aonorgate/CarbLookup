@@ -111,7 +111,7 @@ These are changes to xDrip's existing number wall feature, found under Settings 
 
 The lock screen chart, the glucose widget and the chart in xDrip's notification mark when insulin and carbs were logged. The markers match the main chart, without the amounts:
 - A blue dot for rapid insulin, a green diamond for carbs and a syringe for long-acting insulin.
-- They sit along the bottom, and move up where they would cover the glucose line or each other. Their height means nothing.
+- They are level with their points on the main chart: carbs at a fixed height, and a dose at the top of its rise in the insulin line. Where a small chart doesn't reach that far, such as for a small dose, they sit at its edge.
 - Notes, exercise, illness and alcohol are not marked.
 - Turning **Treatments and notes** off with the chart's layers icon hides them here too.
 - Logging, changing or deleting an entry from the last 3 hours redraws these charts within a few seconds.
@@ -256,9 +256,9 @@ A home screen widget called **xDrip glucose and quick add**. To add it, use Sett
 
 - Glucose, trend arrow, change and age. An old reading is struck through in grey, and its age turns amber after 15 minutes.
 - A 24 hour clock with the date. It keeps time by itself.
-- The next reminder, how long there is to go and its clock time. Snoozed reminders count from the end of the snooze.
+- The next reminder, its dose if it has one, how long there is to go and its clock time. Snoozed reminders count from the end of the snooze.
 - The last three hours, always drawn as a line in the main chart's colours, with [markers](#treatment-markers) for insulin and carbs.
-- 7 and 30 day averages, when the widget is tall enough. They show `--` until there are readings from at least half of the days.
+- 7 and 30 day average glucose, when the widget is tall enough. With the large clock they are opposite the reading, and the reminder is under the chart. They show `--` until there are readings from at least half of the days.
 - **Dose**, **Snack** and **Meal** open the same windows as elsewhere. The widget itself never logs anything.
 
 At the smallest size only the reading, clock and buttons are left. It replaces xDrip's extended widget, which is hidden: a copy already on the home screen disappears.
@@ -508,3 +508,4 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 29 Dec 2026 | see git log | Insulin and carb markers on the widget, notification and lock screen charts |
 | 29 Dec 2026 | see git log | Option to predict lows, and highs, from insulin and carbs on board (`predict_lows_from_projection`) |
 | 29 Dec 2026 | see git log | Projection report: how close the projected line came to what happened, from one projection kept every 15 minutes |
+| 29 Dec 2026 | see git log | Widget: averages opposite the reading and the reminder under the chart when the large clock shows, and the dose in the reminder. Treatment markers on the small charts are level with the main chart |

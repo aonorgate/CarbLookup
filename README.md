@@ -37,8 +37,8 @@ All readings, meals and names in these pictures are made up.
 
 | Chart | Home screen widget | Building a meal |
 |:---:|:---:|:---:|
-| <img src="Documentation/images/personal/chart.png" width="250" alt="Glucose chart with a dose of 8 units on the insulin line and 93 g of carbs labelled separately"> | <img src="Documentation/images/personal/widget.png" width="250" alt="Widget with a large clock, glucose, next reminder, chart and quick log buttons"> | <img src="Documentation/images/personal/meal.png" width="250" alt="Meal page with two foods, a total of 45.5 g of carbs and a Log button"> |
-| A dose sits on the insulin line, with its carbs labelled separately | Clock, glucose, next reminder and quick log buttons | Foods, running total, and what happened after a similar snack |
+| <img src="Documentation/images/personal/chart.png" width="250" alt="Glucose chart with a dose of 8 units on the insulin line and 93 g of carbs labelled separately"> | <img src="Documentation/images/personal/widget.png" width="250" alt="Widget with a large clock, glucose, 7 and 30 day averages, chart, next reminder and quick log buttons"> | <img src="Documentation/images/personal/meal.png" width="250" alt="Meal page with two foods, a total of 45.5 g of carbs and a Log button"> |
+| A dose sits on the insulin line, with its carbs labelled separately | Clock, glucose, averages, next reminder and quick log buttons | Foods, running total, and what happened after a similar snack |
 
 | Favourites | Daily patterns |
 |:---:|:---:|

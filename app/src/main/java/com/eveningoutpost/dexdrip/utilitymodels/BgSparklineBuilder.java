@@ -5,7 +5,6 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Matrix;
-import android.graphics.PointF;
 import android.graphics.RectF;
 import android.view.View;
 
@@ -13,7 +12,6 @@ import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError.Log;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
@@ -21,7 +19,6 @@ import lecho.lib.hellocharts.computator.ChartComputator;
 import lecho.lib.hellocharts.model.Axis;
 import lecho.lib.hellocharts.model.Line;
 import lecho.lib.hellocharts.model.LineChartData;
-import lecho.lib.hellocharts.model.PointValue;
 import lecho.lib.hellocharts.model.Viewport;
 import lecho.lib.hellocharts.view.LineChartView;
 
@@ -235,8 +232,6 @@ public class BgSparklineBuilder {
             lines.add(bgGraphBuilder.highValuesLine());
         }
 
-        final List<Line> glucose = new ArrayList<>(lines);
-
         if (showFiltered && !glucoseAsLine) {
             for (Line line : bgGraphBuilder.filteredLines()) {
                 line.setHasPoints(false);
@@ -320,7 +315,7 @@ public class BgSparklineBuilder {
             final Bitmap bitmap = getViewBitmap(chart);
             if (showTreatments && bitmap != null) {
                 try {
-                    addTreatments(bitmap, glucose);
+                    addTreatments(bitmap);
                 } catch (RuntimeException e) {
                     Log.e(TAG, "Could not mark treatments: " + e); // the notification needs its chart either way
                 }
@@ -331,19 +326,13 @@ public class BgSparklineBuilder {
         }
     }
 
-    private void addTreatments(final Bitmap bitmap, final List<Line> glucose) {
+    private void addTreatments(final Bitmap bitmap) {
         final ChartComputator computator = chart.getChartComputator();
-        final List<PointF> readings = new ArrayList<>();
-        for (final Line line : glucose) {
-            for (final PointValue point : line.getValues()) {
-                readings.add(new PointF((float) computator.computeRawX(point.getX()), (float) computator.computeRawY(point.getY())));
-            }
-        }
-        Collections.sort(readings, (a, b) -> Float.compare(a.x, b.x));
         final long from = start * BgGraphBuilder.FUZZER, to = end * BgGraphBuilder.FUZZER;
         TreatmentMarkers.draw(new Canvas(bitmap), new RectF(computator.getContentRectMinusAllMargins()), from, to,
                 // the end is rounded down, which would leave out one logged in the last half minute
-                TreatmentMarkers.load(from, to + BgGraphBuilder.FUZZER), readings, mContext.getResources().getDisplayMetrics().density);
+                TreatmentMarkers.load(from, to + BgGraphBuilder.FUZZER),
+                mgdl -> (float) computator.computeRawY((float) bgGraphBuilder.unitized(mgdl)), mContext.getResources().getDisplayMetrics().density);
     }
 
     protected Bitmap getResizedBitmap(Bitmap bm, int newWidth, int newHeight) {

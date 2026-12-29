@@ -7,7 +7,6 @@ import android.graphics.CornerPathEffect;
 import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.PointF;
 import android.graphics.RectF;
 
 import com.eveningoutpost.dexdrip.models.BgReading;
@@ -255,12 +254,8 @@ public class LockScreenChart {
         }
 
         // when insulin and carbs were logged
-        final List<PointF> readings = new ArrayList<>();
-        for (final Point p : points) {
-            readings.add(new PointF(xFor(p.timestamp, start, end, plotLeft, plotRight),
-                    yFor(p.mgdl, range[0], range[1], plotTop, plotBottom)));
-        }
-        TreatmentMarkers.draw(canvas, new RectF(plotLeft, plotTop, plotRight, plotBottom), start, end, markers, readings, density);
+        TreatmentMarkers.draw(canvas, new RectF(plotLeft, plotTop, plotRight, plotBottom), start, end, markers,
+                mgdl -> yFor(mgdl, range[0], range[1], plotTop, plotBottom), density);
 
         // readings
         final Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
