@@ -339,6 +339,7 @@ public class Notifications extends IntentService {
         if (bg_ongoing && !QuietNotification.isOn()) { // re-posting the quiet line would bring it back after a swipe
             bgOngoingNotification(bgGraphBuilder);
         }
+        ProjectionLog.update(); // also while alerts are disabled
         if (prefs.getLong("alerts_disabled_until", 0) > new Date().getTime()) {
             Log.d(TAG, "Notifications are currently disabled!!");
             return false;

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/projection_report_intro"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/projectionSince"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:textSize="15sp" />
+
+        <TextView
+            style="@style/LookHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/projection_report_make" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/look_touch"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/projection7"
+                style="@style/LookRowButton" />
+
+            <Button
+                android:id="@+id/projection14"
+                style="@style/LookRowButton"
+                android:layout_marginStart="@dimen/look_gap" />
+
+            <Button
+                android:id="@+id/projection30"
+                style="@style/LookRowButton"
+                android:layout_marginStart="@dimen/look_gap" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/projectionMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:textSize="15sp" />
+
+        <LinearLayout
+            android:id="@+id/projectionActions"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/look_touch"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/projectionOpen"
+                style="@style/LookRowButton"
+                android:text="@string/monthly_summary_open" />
+
+            <Button
+                android:id="@+id/projectionDownload"
+                style="@style/LookRowButton"
+                android:layout_marginStart="@dimen/look_gap"
+                android:text="@string/monthly_summary_download" />
+
+            <Button
+                android:id="@+id/projectionShare"
+                style="@style/LookRowButton"
+                android:layout_marginStart="@dimen/look_gap"
+                android:text="@string/clinic_report_share" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

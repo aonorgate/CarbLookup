@@ -153,6 +153,7 @@ public final class TreatmentMarkers {
         if (treatment.insulin <= 0 && treatment.carbs <= 0) return;
         if (JoH.msSince(treatment.timestamp) > Notifications.NOTIFICATION_CHART_HOURS * Constants.HOUR_IN_MS) return;
         Inevitable.task("redraw-small-charts", 1000, () -> {
+            ProjectionLog.entryChanged();
             WidgetUpdateService.staticRefreshWidgets();
             BgGraphBuilder.forgetLowOccursAt();
             Notifications.staticUpdateNotification();

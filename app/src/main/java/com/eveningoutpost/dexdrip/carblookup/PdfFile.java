@@ -40,10 +40,32 @@ final class PdfFile {
         try (FileOutputStream out = new FileOutputStream(draft)) {
             sheet.write(out);
         }
-        if (!sheet.fits()) UserError.Log.e(TAG, "The second page is too full");
+        if (!sheet.fits()) UserError.Log.e(TAG, "The last page is too full");
         final File file = new File(folder, name);
         if (!draft.renameTo(file)) throw new IOException("Not renamed");
         return file;
+    }
+
+    /** The same, but it is then the only one in the folder. */
+    static File saveOnly(final ReportSheet sheet, final File folder, final String name) throws IOException {
+        final File file = save(sheet, folder, name);
+        deleteAll(folder, file);
+        return file;
+    }
+
+    /** @param except to keep, or null */
+    static void deleteAll(final File folder, final File except) {
+        final File[] files = folder.listFiles();
+        if (files == null) return;
+        for (final File file : files) {
+            if (!file.equals(except)) file.delete();
+        }
+    }
+
+    /** The one in a folder that only keeps one, or null. */
+    static File only(final File folder) {
+        final File[] files = folder.listFiles((parent, name) -> name.endsWith(".pdf"));
+        return files == null || files.length == 0 ? null : files[0];
     }
 
     /** In another app, which may then read this one file. */
@@ -74,6 +96,11 @@ final class PdfFile {
             UserError.Log.e(TAG, "Could not save to Downloads: " + e.getClass().getSimpleName()); // no details in the log
             return false;
         }
+    }
+
+    /** The same, with a message that says how it went. */
+    static void downloadAndSay(final Context context, final File file) {
+        JoH.static_toast_long(context.getString(download(context, file) ? R.string.monthly_summary_saved : R.string.monthly_summary_not_saved));
     }
 
     private static void copyToDownloads(final Context context, final File file) throws IOException {

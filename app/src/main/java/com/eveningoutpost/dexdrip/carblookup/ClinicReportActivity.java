@@ -231,23 +231,15 @@ public class ClinicReportActivity extends AppCompatActivity {
         final ClinicReport report = ClinicReport.from(ClinicReportLoader.load(context, details, now));
         if (report == null) return null;
         final ClinicReportPdf pdf = new ClinicReportPdf(context, report, details, Unitized.usingMgDl(), now, TimeZone.getDefault());
-        final File file = PdfFile.save(pdf, new File(context.getFilesDir(), FOLDER),
-                "Clinic report " + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(now)) + ".pdf");
-        deleteReports(context, file);
-        return file;
+        return PdfFile.saveOnly(pdf, folder(context), "Clinic report " + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(now)) + ".pdf");
     }
 
-    private static void deleteReports(final Context context, final File except) {
-        final File[] files = new File(context.getFilesDir(), FOLDER).listFiles();
-        if (files == null) return;
-        for (final File file : files) {
-            if (!file.equals(except)) file.delete();
-        }
+    private static File folder(final Context context) {
+        return new File(context.getFilesDir(), FOLDER);
     }
 
     static File last(final Context context) {
-        final File[] files = new File(context.getFilesDir(), FOLDER).listFiles((folder, name) -> name.endsWith(".pdf"));
-        return files == null || files.length == 0 ? null : files[0];
+        return PdfFile.only(folder(context));
     }
 
     private void showLast() {
@@ -267,7 +259,7 @@ public class ClinicReportActivity extends AppCompatActivity {
                 .setMessage(R.string.clinic_report_clear_question)
                 .setPositiveButton(R.string.clinic_report_clear, (dialog, which) -> {
                     ClinicDetails.clear(this);
-                    deleteReports(this, null);
+                    PdfFile.deleteAll(folder(this), null);
                     show(ClinicDetails.load(this, usualDosesFrom(this)));
                     showLast();
                     message.setText(R.string.clinic_report_cleared);

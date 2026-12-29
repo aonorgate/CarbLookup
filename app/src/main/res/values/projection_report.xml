@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The projection report: its page in the app, and the PDF -->
+<resources>
+    <string name="projection_report">Projection report</string>
+    <string name="projection_report_intro">One page on how close the projected glucose line came to what happened, and how well lows were predicted. It stays on this phone unless you share or download it.</string>
+    <string name="projection_report_make">Make one for the last</string>
+    <string name="projection_report_days">%1$d days</string>
+    <string name="projection_report_since">Projections have been kept since %1$s. A week or two of them says more than a few days.</string>
+    <string name="projection_report_none">No projections have been kept yet. One is kept every 15 minutes while there are readings and Predictive Simulations is on.</string>
+    <string name="projection_report_made">The report is ready</string>
+
+    <!-- the PDF -->
+    <string name="projection_pdf_title">How good were the projections?</string>
+    <string name="projection_pdf_period">Based on %1$d projections, one every 15 minutes.</string>
+    <string name="projection_pdf_early">This is under a week, so treat it as a first look.</string>
+    <string name="projection_pdf_minutes">%1$d min</string>
+    <string name="projection_pdf_close">How close they were</string>
+    <string name="projection_pdf_ahead">Looking ahead</string>
+    <string name="projection_pdf_typical">Typical miss</string>
+    <string name="projection_pdf_nine">9 in 10 within</string>
+    <string name="projection_pdf_direction">Usually</string>
+    <string name="projection_pdf_level">A level line would miss by</string>
+    <string name="projection_pdf_too_high">%1$s too high</string>
+    <string name="projection_pdf_too_low">%1$s too low</string>
+    <string name="projection_pdf_neither">Neither way</string>
+    <string name="projection_pdf_close_help">The number of projections is in brackets. A level line is a guess that glucose stays where it is, so the projection is only useful where it misses by less.</string>
+    <string name="projection_pdf_where">Where they went wrong, 60 minutes ahead</string>
+    <string name="projection_pdf_when">When</string>
+    <string name="projection_pdf_food">Within 3 hours of food</string>
+    <string name="projection_pdf_correction">After a correction</string>
+    <string name="projection_pdf_night">Midnight to 06:00</string>
+    <string name="projection_pdf_where_help">A correction is rapid insulin in the last 3 hours with no food in the last 4. If the line is usually too low then, the sensitivity number may be too high, and the other way round. Long-acting insulin, missed entries and exercise can look the same.</string>
+    <string name="projection_pdf_settings">By the settings in use, 60 minutes ahead</string>
+    <string name="projection_pdf_from">From</string>
+    <string name="projection_pdf_sensitivity">Insulin sensitivity</string>
+    <string name="projection_pdf_ratio">Carb ratio</string>
+    <string name="projection_pdf_curve">NovoRapid</string>
+    <string name="projection_pdf_per_unit">%1$s %2$s per unit</string>
+    <string name="projection_pdf_long">Longer</string>
+    <string name="projection_pdf_standard">Standard</string>
+    <string name="projection_pdf_settings_help">The days differ too, so a small difference may not come from the settings.</string>
+    <string name="projection_pdf_lows">Predicting lows</string>
+    <string name="projection_pdf_no_lows">There were no lows of 15 minutes or more in this time.</string>
+    <string name="projection_pdf_on_board">On board</string>
+    <string name="projection_pdf_trend">Recent trend</string>
+    <string name="projection_pdf_predicted">Lows that were predicted</string>
+    <string name="projection_pdf_of">%1$d of %2$d</string>
+    <string name="projection_pdf_warned">Typical warning before them</string>
+    <string name="projection_pdf_never">Predicted lows that never came</string>
+    <string name="projection_pdf_eaten">Predicted, but food was logged and no low came</string>
+    <string name="projection_pdf_lows_help">A low is 15 minutes or more below %1$s %2$s. On board uses insulin and carbs on board, and the trend where the line has ended. Both are checked whichever one xDrip is set to use.</string>
+    <string name="projection_pdf_examples">The biggest misses, 60 minutes ahead</string>
+    <string name="projection_pdf_key_actual">What happened</string>
+    <string name="projection_pdf_key_projected">Projected</string>
+    <string name="projection_pdf_about_entries">Where food or rapid insulin was logged after a projection, it is not counted, as it could not have known. That left out %1$d of them 60 minutes ahead.</string>
+    <string name="projection_pdf_about_late">Anything eaten but not logged, or logged late, looks like a miss.</string>
+    <string name="projection_pdf_about_line">The line ends when no rapid insulin or carbs are left. This report changes no setting and suggests no dose.</string>
+</resources>

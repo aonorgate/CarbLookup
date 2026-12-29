@@ -16,6 +16,7 @@ import com.eveningoutpost.dexdrip.tables.BgReadingTable;
 import com.eveningoutpost.dexdrip.tables.CalibrationDataTable;
 import com.eveningoutpost.dexdrip.carblookup.ClinicReportActivity;
 import com.eveningoutpost.dexdrip.carblookup.MonthlySummariesActivity;
+import com.eveningoutpost.dexdrip.carblookup.ProjectionReportActivity;
 import com.eveningoutpost.dexdrip.utilitymodels.CollectionServiceStarter;
 import com.eveningoutpost.dexdrip.utilitymodels.Experience;
 import com.eveningoutpost.dexdrip.stats.DailyPatternsActivity;
@@ -155,6 +156,9 @@ public class NavDrawerBuilder {
 
             this.nav_drawer_options.add(context.getString(R.string.monthly_summaries));
             this.nav_drawer_intents.add(new Intent(context, MonthlySummariesActivity.class));
+
+            this.nav_drawer_options.add(context.getString(R.string.projection_report));
+            this.nav_drawer_intents.add(new Intent(context, ProjectionReportActivity.class));
 
             this.nav_drawer_options.add(context.getString(R.string.history));
             this.nav_drawer_intents.add(new Intent(context, BGHistory.class));

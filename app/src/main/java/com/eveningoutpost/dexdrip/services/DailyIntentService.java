@@ -17,11 +17,13 @@ import com.eveningoutpost.dexdrip.models.StepCounter;
 import com.eveningoutpost.dexdrip.models.Treatments;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.models.UserError.Log;
+import com.eveningoutpost.dexdrip.models.ProjectionRecord;
 import com.eveningoutpost.dexdrip.utilitymodels.BgSendQueue;
 import com.eveningoutpost.dexdrip.utilitymodels.CalibrationSendQueue;
 import com.eveningoutpost.dexdrip.utilitymodels.IncompatibleApps;
 import com.eveningoutpost.dexdrip.utilitymodels.NightscoutUploader;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
+import com.eveningoutpost.dexdrip.utilitymodels.ProjectionLog;
 import com.eveningoutpost.dexdrip.utilitymodels.UploaderQueue;
 import com.eveningoutpost.dexdrip.cloud.backup.Backup;
 import com.eveningoutpost.dexdrip.utils.DatabaseUtil;
@@ -133,6 +135,12 @@ public class DailyIntentService extends IntentService {
                     }
                 } catch (Exception e) {
                     Log.e(TAG, "DailyIntentService exception on BgReadings cleanup ", e);
+                }
+
+                try {
+                    ProjectionRecord.cleanup(ProjectionLog.KEPT_DAYS);
+                } catch (Exception e) {
+                    Log.e(TAG, "DailyIntentService exception on ProjectionRecord ", e);
                 }
 
                 try {

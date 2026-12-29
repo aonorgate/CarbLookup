@@ -76,6 +76,7 @@ Everything below is on top of xDrip+ and Carb Lookup. Each name links to how it 
 |---|---|
 | [Clinic report](#clinic-report) | A two-page PDF for your diabetes team, made on the phone |
 | [Monthly summary](#monthly-summary) | How each month went, and what is worth changing, made on the 1st |
+| [Projection report](Documentation/Carb_Lookup_Guide.md#projection-report) | One page on how close the projected line came to what happened, and how well lows were predicted |
 | [Exercise, illness and alcohol](Documentation/Carb_Lookup_Guide.md#exercise-illness-and-alcohol) | Log them in a few taps. They warn beside the chart and where a dose is entered |
 | [Daily patterns](Documentation/Fork_Customisations.md#daily-patterns) | How glucose usually runs through the day |
 | [Statistics](Documentation/Fork_Customisations.md#statistics) | Any dates, and average insulin and carbs a day |

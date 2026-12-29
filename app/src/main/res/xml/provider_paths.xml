@@ -3,4 +3,5 @@
     <external-path name="external_files" path="."/>
     <files-path name="clinic_report" path="clinic_report/"/>
     <files-path name="monthly_summary" path="monthly_summary/"/>
+    <files-path name="projection_report" path="projection_report/"/>
 </paths>

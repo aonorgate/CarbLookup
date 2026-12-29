@@ -119,10 +119,7 @@ public class MonthlySummariesActivity extends AppCompatActivity {
 
     private void download(final File file) {
         final Context app = getApplicationContext();
-        Background.run(() -> {
-            final boolean saved = PdfFile.download(app, file);
-            JoH.static_toast_long(app.getString(saved ? R.string.monthly_summary_saved : R.string.monthly_summary_not_saved));
-        });
+        Background.run(() -> PdfFile.downloadAndSay(app, file));
     }
 
     private void askToDelete(final File file, final String title) {

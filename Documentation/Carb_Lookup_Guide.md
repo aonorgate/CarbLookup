@@ -18,6 +18,7 @@ Carb Lookup works out the carbs in a meal and logs them in xDrip. For how it is 
 - [Exercise, illness and alcohol](#exercise-illness-and-alcohol)
 - [Clinic report](#clinic-report)
 - [Monthly summary](#monthly-summary)
+- [Projection report](#projection-report)
 - [Backups](#backups)
 - [Accuracy and privacy](#accuracy-and-privacy)
 
@@ -271,6 +272,20 @@ At most three suggestions, the most important first, worked out by fixed rules o
 | A food followed by a big rise | 3 times, and at least half of the times it was eaten |
 
 It never gives a dose. It doesn't suggest more insulin for a time of day with lows on 2 days or more, or at any time after serious lows. Lows always mean below 3.9 mmol/L here, whatever ranges you chose. With readings on fewer than 14 days it makes no suggestions. **Agree any insulin change with your clinic.**
+
+## Projection report
+
+**Projection report** in xDrip's side menu makes one page for the last 7, 14 or 30 days that compares the projected glucose line with what happened. **Open**, **Download** and **Share** work as for the other reports, and only the newest is kept.
+
+xDrip keeps one projection every 15 minutes, plus one when a low is first predicted and one after insulin or carbs are logged. It starts when this version is installed and can't go back further. **Predictive Simulations** must be on. A week or two gives a fair picture.
+
+- **How close they were:** the typical miss 30, 60 and 90 minutes ahead, whether the line ran too high or too low, and how far out a level line would have been.
+- **Where they went wrong:** after food, after a correction, and overnight.
+- **By the settings in use:** a comparison, if you changed insulin sensitivity, the carb ratio or the NovoRapid curve.
+- **Predicting lows:** how many were predicted, how early, and how many never came. Insulin and carbs on board is shown beside the recent trend, whichever one xDrip is set to use.
+- **The biggest misses:** up to three small charts.
+
+Where food or rapid insulin was logged after a projection, it isn't counted as a miss, because the projection couldn't have known. Anything not logged does look like a miss. The report changes no setting and suggests no dose.
 
 ## Backups
 

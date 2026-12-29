@@ -116,7 +116,7 @@ public class DailyPattern {
         return top;
     }
 
-    static double percentile(final List<Double> sorted, final double fraction) {
+    public static double percentile(final List<Double> sorted, final double fraction) {
         final double place = (sorted.size() - 1) * fraction;
         final int below = (int) place;
         final int above = Math.min(below + 1, sorted.size() - 1);

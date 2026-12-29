@@ -31,6 +31,21 @@ public final class GlucoseProjection {
         return Pref.getBooleanDefaultFalse(PREF_ENABLED);
     }
 
+    long startsAt() {
+        return now;
+    }
+
+    /** NaN beyond the end of the line. */
+    double valueAt(final long time) {
+        if (time == now) return values.get(0);
+        for (int i = 1; i < times.size(); i++) {
+            if (time > times.get(i)) continue;
+            final double part = (double) (time - times.get(i - 1)) / (times.get(i) - times.get(i - 1));
+            return values.get(i - 1) + part * (values.get(i) - values.get(i - 1));
+        }
+        return Double.NaN;
+    }
+
     /** The next point of the line. Those already past, or out of order, are left out. */
     void add(final long timestamp, final double value) {
         if (timestamp > lastTime()) {

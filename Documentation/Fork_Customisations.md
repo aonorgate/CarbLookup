@@ -315,6 +315,8 @@ xDrip normally forecasts a low by carrying on the trend of the last few readings
 
 **Code:** `utilitymodels/GlucoseProjection.java`, used by `BgGraphBuilder`. The high label is in `Home.java`.
 
+The [projection report](Carb_Lookup_Guide.md#projection-report) shows how well both ways did. `utilitymodels/ProjectionLog.java` keeps the projections, on the phone only and for 180 days, in the table of `models/ProjectionRecord.java`. It works while xDrip's own alerts are off. The sums are in `carblookup/ProjectionReport.java` and the page in `ProjectionReportPdf.java`.
+
 ---
 
 ## Delete a treatment from the chart
@@ -505,3 +507,4 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 29 Dec 2026 | see git log | Monthly summary as a PDF on the 1st, with up to three suggestions (`monthly_summary_on`) |
 | 29 Dec 2026 | see git log | Insulin and carb markers on the widget, notification and lock screen charts |
 | 29 Dec 2026 | see git log | Option to predict lows, and highs, from insulin and carbs on board (`predict_lows_from_projection`) |
+| 29 Dec 2026 | see git log | Projection report: how close the projected line came to what happened, from one projection kept every 15 minutes |

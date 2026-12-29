@@ -2092,10 +2092,13 @@ public class BgGraphBuilder {
                         if (d) Log.i(TAG, "iobinfo was null");
                     }
 
+                    final double trendLow = low_occurs_at, projectionLowMark = forecastLowMark + vehicleModeOffset();
+                    if (simulation_enabled && prediction_enabled && mylastbg != null && end_time * FUZZER >= JoH.tsl() - FUZZER) {
+                        ProjectionLog.note(projection, mylastbg.timestamp, projectionLowMark, predict_lows ? trendLow : Double.NaN,
+                                doMgdl ? 1 : Constants.MMOLL_TO_MGDL);
+                    }
                     if (lowsFromProjection && prediction_enabled && mylastbg != null) {
-                        final double trendLow = low_occurs_at;
-                        final double offset = vehicleModeOffset();
-                        low_occurs_at = projection.lowAt(forecastLowMark + offset, trendLow);
+                        low_occurs_at = projection.lowAt(projectionLowMark, trendLow);
                         high_occurs_at = projection.highAt(highMark);
                         if (low_occurs_at > 0 && low_occurs_at == trendLow) polyBgValues.addAll(trendLowValues);
                     }

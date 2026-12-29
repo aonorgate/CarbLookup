@@ -20,7 +20,7 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.TimeZone;
 
-/** What the clinic report and the monthly summary share: two pages, the glucose charts, and how figures are written. */
+/** What the clinic report, the monthly summary and the projection report share: their pages, the glucose charts, and how figures are written. */
 abstract class ReportSheet extends PdfSheet {
 
     // points: 72 to the inch
@@ -32,7 +32,7 @@ abstract class ReportSheet extends PdfSheet {
     final GlucoseLimits limits;
     final boolean mgdl;
     final TimeZone zone;
-    /** Where the second page's text ended, to check that it fits. */
+    /** Where the last page's text ended, to check that it fits. */
     float bottom;
 
     ReportSheet(final Context context, final GlucoseLimits limits, final boolean mgdl, final TimeZone zone) {
@@ -44,7 +44,13 @@ abstract class ReportSheet extends PdfSheet {
 
     abstract void firstPage();
 
-    abstract void secondPage();
+    /** Only for those that have one. */
+    void secondPage() {
+    }
+
+    int pages() {
+        return 2;
+    }
 
     boolean fits() {
         return bottom <= FOOT - 12;
@@ -54,7 +60,7 @@ abstract class ReportSheet extends PdfSheet {
         final PdfDocument document = new PdfDocument();
         try {
             page(document, 1, this::firstPage);
-            page(document, 2, this::secondPage);
+            if (pages() > 1) page(document, 2, this::secondPage);
             document.writeTo(out);
         } finally {
             document.close();
@@ -233,7 +239,7 @@ abstract class ReportSheet extends PdfSheet {
 
     void footer(final int page) {
         put(text(R.string.clinic_pdf_source), LEFT, FOOT, 8, MUTED, false, Paint.Align.LEFT);
-        put(text(R.string.clinic_pdf_page, page), RIGHT, FOOT, 8, MUTED, false, Paint.Align.RIGHT);
+        if (pages() > 1) put(text(R.string.clinic_pdf_page, page), RIGHT, FOOT, 8, MUTED, false, Paint.Align.RIGHT);
     }
 
     String text(@StringRes final int id, final Object... values) {

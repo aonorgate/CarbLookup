@@ -21,6 +21,7 @@ import com.eveningoutpost.dexdrip.models.LibreBlock;
 import com.eveningoutpost.dexdrip.models.LibreData;
 import com.eveningoutpost.dexdrip.models.PenData;
 import com.eveningoutpost.dexdrip.models.Prediction;
+import com.eveningoutpost.dexdrip.models.ProjectionRecord;
 import com.eveningoutpost.dexdrip.models.UserNotification;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.SnoozeActivity;
@@ -60,6 +61,7 @@ public class IdempotentMigrations {
         LibreData.updateDB();
         APStatus.updateDB();
         Prediction.updateDB();
+        ProjectionRecord.updateDB();
         DesertSync.updateDB();
         PenData.updateDB();
         Libre2RawValue.updateDB();
