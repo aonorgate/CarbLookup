@@ -88,7 +88,7 @@
     <string name="monthly_pdf_event_lows">Lows</string>
     <string name="monthly_pdf_event_rest">Rest of the month</string>
     <string name="monthly_pdf_event_hours">%1$d h</string>
-    <string name="monthly_pdf_event_note">Counts exercise and the 24 hours after it (6 if light), alcohol and the 24 hours after it, and each day of illness. Other things differ between those times too, so this shows what happened, not the cause.</string>
+    <string name="monthly_pdf_event_note">Counts exercise and the 24 hours after it (12 if moderate, 6 if light), alcohol and the 24 hours after it, and each day of illness. Other things differ between those times too, so this shows what happened, not the cause.</string>
     <string name="monthly_pdf_about">About these figures</string>
     <string name="monthly_pdf_about_rules">The suggestions come from fixed rules, not AI. Lows always mean below %1$s %2$s there. More insulin is never suggested for a time of day with lows on 2 or more days.</string>
     <string name="monthly_pdf_about_from">Meals and doses before %1$s are left out because they were not logged reliably.</string>

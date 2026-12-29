@@ -45,11 +45,18 @@ public final class HealthEvent {
         }
     }
 
-    enum Effort {LIGHT, MODERATE, HARD}
+    enum Effort {
+        LIGHT(6), MODERATE(12), HARD(24);
 
-    /** Lows are more likely for about this long after exercise or alcohol. */
-    static final long AFTER_MS = 24 * Constants.HOUR_IN_MS;
-    static final long AFTER_LIGHT_EXERCISE_MS = 6 * Constants.HOUR_IN_MS;
+        /** Lows are taken to be more likely for this long after it ends. */
+        final long afterMs;
+
+        Effort(final int hoursAfter) {
+            afterMs = hoursAfter * Constants.HOUR_IN_MS;
+        }
+    }
+
+    private static final long AFTER_ALCOHOL_MS = 24 * Constants.HOUR_IN_MS;
     static final int MOST_MINUTES = 600, MOST_DAYS = 14, MOST_DRINKS = 30;
     /** The longest any event can matter for, to know how far back to look. */
     private static final long LONGEST_MS = MOST_DAYS * Constants.DAY_IN_MS;
@@ -111,11 +118,11 @@ public final class HealthEvent {
     long affectsUntil() {
         switch (type) {
             case EXERCISE:
-                return start + amount * Constants.MINUTE_IN_MS + (effort == Effort.LIGHT ? AFTER_LIGHT_EXERCISE_MS : AFTER_MS);
+                return start + amount * Constants.MINUTE_IN_MS + effort.afterMs;
             case ILLNESS:
                 return start + amount * Constants.DAY_IN_MS;
             default:
-                return Math.min(start + amount * Constants.HOUR_IN_MS + AFTER_MS, start + LONGEST_MS);
+                return Math.min(start + amount * Constants.HOUR_IN_MS + AFTER_ALCOHOL_MS, start + LONGEST_MS);
         }
     }
 

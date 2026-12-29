@@ -66,7 +66,8 @@ public class HealthEventTest extends RobolectricTestWithConfig {
 
     @Test
     public void effects_lastLongerThanTheEvent() {
-        assertThat(HealthEvent.exercise(Effort.MODERATE, 60, now).affectsUntil()).isEqualTo(now + 25 * HOUR);
+        assertThat(HealthEvent.exercise(Effort.HARD, 60, now).affectsUntil()).isEqualTo(now + 25 * HOUR);
+        assertThat(HealthEvent.exercise(Effort.MODERATE, 60, now).affectsUntil()).isEqualTo(now + 13 * HOUR);
         assertThat(HealthEvent.exercise(Effort.LIGHT, 60, now).affectsUntil()).isEqualTo(now + 7 * HOUR);
         assertThat(HealthEvent.alcohol(2, now).affectsUntil()).isEqualTo(now + 26 * HOUR);
         assertThat(HealthEvent.illness(2, now).affectsUntil()).isEqualTo(now + 2 * DAY);

@@ -215,7 +215,8 @@ While one could still matter, a line beside the chart and on the pages where a d
 
 | Event | How long it is taken to matter |
 |---|---|
-| Moderate or hard exercise | Until 24 hours after it ends |
+| Hard exercise | Until 24 hours after it ends |
+| Moderate exercise | Until 12 hours after it ends |
 | Light exercise | Until 6 hours after it ends |
 | Alcohol | An hour for each drink, then 24 hours |
 | Illness | The number of days you chose |
