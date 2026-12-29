@@ -20,7 +20,6 @@ import com.eveningoutpost.dexdrip.utilitymodels.Unitized;
 import com.eveningoutpost.dexdrip.insulin.reminder.ReminderDoseLogger;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.text.DateFormat;
 import java.text.ParseException;
@@ -231,17 +230,10 @@ public class ClinicReportActivity extends AppCompatActivity {
     static File make(final Context context, final ClinicDetails details, final long now) throws IOException {
         final ClinicReport report = ClinicReport.from(ClinicReportLoader.load(context, details, now));
         if (report == null) return null;
-        final File folder = new File(context.getFilesDir(), FOLDER);
-        if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("No folder");
-        final File draft = new File(folder, "draft");
         final ClinicReportPdf pdf = new ClinicReportPdf(context, report, details, Unitized.usingMgDl(), now, TimeZone.getDefault());
-        try (FileOutputStream out = new FileOutputStream(draft)) {
-            pdf.write(out);
-        }
-        if (!pdf.fits()) UserError.Log.e("ClinicReport", "The second page is too full");
-        deleteReports(context, draft);
-        final File file = new File(folder, "Clinic report " + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(now)) + ".pdf");
-        if (!draft.renameTo(file)) throw new IOException("Not renamed");
+        final File file = PdfFile.save(pdf, new File(context.getFilesDir(), FOLDER),
+                "Clinic report " + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(now)) + ".pdf");
+        deleteReports(context, file);
         return file;
     }
 

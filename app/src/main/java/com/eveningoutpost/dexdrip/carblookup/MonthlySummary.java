@@ -101,21 +101,16 @@ final class MonthlySummary {
     /** From the time that one of these affected, or that none of them did. */
     private Affected fill(final Affected row, final List<HealthEvent> of, final boolean affected) {
         for (int i = 0; i < month.times.length; i++) {
-            if (isAffected(of, month.times[i]) != affected) continue;
+            if (HealthEvent.anyAffects(of, month.times[i], month.times[i] + 1) != affected) continue;
             row.readings++;
             row.average += month.mmol[i];
             if (month.mmol[i] < month.limits.low) row.timeLow++;
         }
-        for (final long low : month.lowStarts) if (isAffected(of, low) == affected) row.lows++;
+        for (final long low : month.lowStarts) if (HealthEvent.anyAffects(of, low, low + 1) == affected) row.lows++;
         if (row.readings > 0) {
             row.average /= row.readings;
             row.timeLow *= 100d / row.readings;
         }
         return row;
-    }
-
-    private static boolean isAffected(final List<HealthEvent> events, final long time) {
-        for (final HealthEvent event : events) if (event.affects(time, time + 1)) return true;
-        return false;
     }
 }

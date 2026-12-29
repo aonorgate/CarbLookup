@@ -2,7 +2,6 @@ package com.eveningoutpost.dexdrip.carblookup;
 
 import android.app.Activity;
 import android.content.Context;
-import android.view.View;
 import android.widget.TextView;
 
 import androidx.annotation.StringRes;
@@ -130,6 +129,11 @@ public final class HealthEvent {
         return start < to && affectsUntil() > from;
     }
 
+    static boolean anyAffects(final List<HealthEvent> events, final long from, final long to) {
+        for (final HealthEvent event : events) if (event.affects(from, to)) return true;
+        return false;
+    }
+
     /** Its own entry, or null if it could not be saved. */
     Treatments save() {
         return Treatments.create_event(note(), start);
@@ -155,10 +159,7 @@ public final class HealthEvent {
     public static void showCautions(final Activity activity, final TextView view) {
         Background.run(() -> {
             final String cautions = cautions(activity, JoH.tsl());
-            activity.runOnUiThread(() -> {
-                view.setText(cautions);
-                view.setVisibility(cautions.isEmpty() ? View.GONE : View.VISIBLE);
-            });
+            activity.runOnUiThread(() -> Look.showOrHide(view, cautions));
         });
     }
 

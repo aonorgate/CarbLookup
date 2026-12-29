@@ -22,7 +22,6 @@ import com.eveningoutpost.dexdrip.utilitymodels.XdripNotificationCompat;
 import com.eveningoutpost.dexdrip.xdrip;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.time.Instant;
 import java.time.YearMonth;
@@ -72,14 +71,12 @@ public final class MonthlySummaryMaker {
 
     /** Makes last month's summary if it is time to and it hasn't been made. Not for the main thread. */
     static synchronized void check(final Context context, final long now) {
-        if (isEnabled() && now >= due(now)) {
-            final YearMonth month = lastAnnounced(now).isBefore(month(now).minusMonths(1)) ? month(now).minusMonths(1) : null;
+        final YearMonth month = month(now).minusMonths(1);
+        if (isEnabled() && now >= due(month) && lastAnnounced(now).isBefore(month)) {
             try {
-                if (month != null) {
-                    final File file = make(context, month, now);
-                    PersistentStore.setString(STORE_LAST, month.toString());
-                    if (file != null) announce(context, file, month);
-                }
+                final File file = make(context, month, now);
+                PersistentStore.setString(STORE_LAST, month.toString());
+                if (file != null) announce(context, file, month);
             } catch (IOException | RuntimeException e) {
                 UserError.Log.e(TAG, "Could not make the summary: " + e.getClass().getSimpleName()); // no details in the log
                 setAlarm(now + TRY_AGAIN_MS);
@@ -93,9 +90,9 @@ public final class MonthlySummaryMaker {
         return YearMonth.from(Instant.ofEpochMilli(time).atZone(ZoneId.systemDefault()));
     }
 
-    /** When the summary of the month before this one is due. */
-    private static long due(final long now) {
-        return month(now).atDay(1).atTime(HOUR, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
+    /** When a month's summary is due: early on the next one's first day. */
+    private static long due(final YearMonth month) {
+        return month.plusMonths(1).atDay(1).atTime(HOUR, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli();
     }
 
     /** On a new phone, or if the clock was wrong when it was kept, last month counts as done. */
@@ -120,9 +117,9 @@ public final class MonthlySummaryMaker {
             alarms(context).cancel(checkIntent(context));
             return;
         }
-        final boolean done = !lastAnnounced(now).isBefore(month(now).minusMonths(1));
-        final long due = done ? month(now).plusMonths(1).atDay(1).atTime(HOUR, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() : due(now);
-        setAlarm(Math.max(due, now + Constants.MINUTE_IN_MS));
+        final YearMonth newest = month(now).minusMonths(1);
+        final YearMonth next = lastAnnounced(now).isBefore(newest) ? newest : newest.plusMonths(1);
+        setAlarm(Math.max(due(next), now + Constants.MINUTE_IN_MS));
     }
 
     /** A few minutes late doesn't matter, so this isn't an exact one, which some phones show as an alarm clock. */
@@ -149,18 +146,10 @@ public final class MonthlySummaryMaker {
         final MonthlySummary summary = MonthlySummary.from(ClinicReportLoader.load(context, details, end), start, details.agreedRatios,
                 ClinicReportLoader.months(details.limits(), month, MONTHS_IN_CHART, end));
         if (summary == null) return null;
-        final File folder = folder(context);
-        if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("No folder");
-        final File draft = new File(folder, "draft");
         final boolean soFar = end == now;
         final MonthlySummaryPdf pdf = new MonthlySummaryPdf(context, summary, details, name(month), soFar, Unitized.usingMgDl(), TimeZone.getDefault());
-        try (FileOutputStream out = new FileOutputStream(draft)) {
-            pdf.write(out);
-        }
-        if (!pdf.fits()) UserError.Log.e(TAG, "The second page is too full");
-        final File file = new File(folder, PREFIX + month + (soFar ? SO_FAR : "") + PDF);
-        if (!draft.renameTo(file)) throw new IOException("Not renamed");
-        if (!soFar) new File(folder, PREFIX + month + SO_FAR + PDF).delete();
+        final File file = PdfFile.save(pdf, folder(context), PREFIX + month + (soFar ? SO_FAR : "") + PDF);
+        if (!soFar) new File(folder(context), PREFIX + month + SO_FAR + PDF).delete();
         return file;
     }
 
@@ -216,15 +205,7 @@ public final class MonthlySummaryMaker {
     /** From the notification's Download: the notification then says how it went. */
     static void download(final Context context, final String name) {
         final File file = find(context, name);
-        boolean saved = false;
-        try {
-            if (file != null) {
-                PdfFile.download(context, file);
-                saved = true;
-            }
-        } catch (IOException | RuntimeException e) {
-            UserError.Log.e(TAG, "Could not save to Downloads: " + e.getClass().getSimpleName());
-        }
+        final boolean saved = file != null && PdfFile.download(context, file);
         final PendingIntent page = PendingIntent.getActivity(context, Constants.MONTHLY_SUMMARY_OPEN_ID,
                 MonthlySummariesActivity.open(context, saved ? file : null), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         final String result = context.getString(saved ? R.string.monthly_summary_saved : R.string.monthly_summary_not_saved);

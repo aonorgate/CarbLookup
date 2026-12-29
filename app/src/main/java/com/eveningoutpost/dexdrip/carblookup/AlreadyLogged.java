@@ -1,7 +1,6 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
 import android.app.Activity;
-import android.view.View;
 import android.widget.TextView;
 
 import com.eveningoutpost.dexdrip.R;
@@ -33,10 +32,7 @@ final class AlreadyLogged {
             final String cautions = HealthEvent.cautions(activity, now);
             final String logged = text.length() == 0 ? "" : activity.getString(R.string.carblookup_already_logged_format, text);
             final String lines = logged + (logged.isEmpty() || cautions.isEmpty() ? "" : "\n") + cautions;
-            activity.runOnUiThread(() -> {
-                view.setText(lines);
-                view.setVisibility(lines.isEmpty() ? View.GONE : View.VISIBLE);
-            });
+            activity.runOnUiThread(() -> Look.showOrHide(view, lines));
         });
     }
 

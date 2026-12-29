@@ -120,13 +120,7 @@ public class MonthlySummariesActivity extends AppCompatActivity {
     private void download(final File file) {
         final Context app = getApplicationContext();
         Background.run(() -> {
-            boolean saved = false;
-            try {
-                PdfFile.download(app, file);
-                saved = true;
-            } catch (IOException | RuntimeException e) {
-                UserError.Log.e("MonthlySummary", "Could not save to Downloads: " + e.getClass().getSimpleName());
-            }
+            final boolean saved = PdfFile.download(app, file);
             JoH.static_toast_long(app.getString(saved ? R.string.monthly_summary_saved : R.string.monthly_summary_not_saved));
         });
     }

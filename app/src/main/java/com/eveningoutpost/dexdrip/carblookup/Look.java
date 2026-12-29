@@ -50,6 +50,12 @@ public final class Look {
         return amount;
     }
 
+    /** Takes no space while there is nothing to say. */
+    static void showOrHide(final TextView view, final String text) {
+        view.setText(text);
+        view.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
     /** The text with one part of it larger. */
     static CharSequence larger(final String text, final String part) {
         final SpannableString spanned = new SpannableString(text);

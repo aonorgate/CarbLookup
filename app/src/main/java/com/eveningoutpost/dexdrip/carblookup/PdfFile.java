@@ -16,19 +16,34 @@ import androidx.core.content.FileProvider;
 
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.models.JoH;
+import com.eveningoutpost.dexdrip.models.UserError;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 
-/** What can be done with a PDF that is kept in the app's private storage. */
+/** A PDF that is kept in the app's private storage, and what can be done with it. */
 final class PdfFile {
 
-    private static final String TYPE = "application/pdf";
+    private static final String TYPE = "application/pdf", TAG = "PdfFile";
 
     private PdfFile() {
+    }
+
+    /** Writes it whole, and only then takes the place of an earlier one with the same name. */
+    static File save(final ReportSheet sheet, final File folder, final String name) throws IOException {
+        if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("No folder");
+        final File draft = new File(folder, "draft");
+        try (FileOutputStream out = new FileOutputStream(draft)) {
+            sheet.write(out);
+        }
+        if (!sheet.fits()) UserError.Log.e(TAG, "The second page is too full");
+        final File file = new File(folder, name);
+        if (!draft.renameTo(file)) throw new IOException("Not renamed");
+        return file;
     }
 
     /** In another app, which may then read this one file. */
@@ -50,8 +65,18 @@ final class PdfFile {
         }
     }
 
-    /** Copies it to the phone's Downloads folder. */
-    static void download(final Context context, final File file) throws IOException {
+    /** Copies it to the phone's Downloads folder. False if it could not be. */
+    static boolean download(final Context context, final File file) {
+        try {
+            copyToDownloads(context, file);
+            return true;
+        } catch (IOException | RuntimeException e) {
+            UserError.Log.e(TAG, "Could not save to Downloads: " + e.getClass().getSimpleName()); // no details in the log
+            return false;
+        }
+    }
+
+    private static void copyToDownloads(final Context context, final File file) throws IOException {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             final File folder = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
             if (!folder.isDirectory() && !folder.mkdirs()) throw new IOException("No Downloads folder");

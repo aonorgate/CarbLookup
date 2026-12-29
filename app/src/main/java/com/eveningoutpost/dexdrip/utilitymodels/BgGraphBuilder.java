@@ -1719,7 +1719,7 @@ public class BgGraphBuilder {
                 final List<PointValue> trendLowValues = new ArrayList<>(); // the dots leading down to it
                 try {
                     if ((predict_lows) && (prediction_enabled) && (poly != null)) {
-                        final double offset = ActivityRecognizedService.raise_limit_due_to_vehicle_mode() ? unitized(ActivityRecognizedService.getVehicle_mode_adjust_mgdl()) : 0;
+                        final double offset = vehicleModeOffset();
                         final double plow_now = JoH.ts();
                         double plow_timestamp = plow_now + (1000 * 60 * 99); // max look-ahead
                         double polyPredicty = poly.predict(plow_timestamp);
@@ -2094,7 +2094,7 @@ public class BgGraphBuilder {
 
                     if (lowsFromProjection && prediction_enabled && mylastbg != null) {
                         final double trendLow = low_occurs_at;
-                        final double offset = ActivityRecognizedService.raise_limit_due_to_vehicle_mode() ? unitized(ActivityRecognizedService.getVehicle_mode_adjust_mgdl()) : 0;
+                        final double offset = vehicleModeOffset();
                         low_occurs_at = projection.lowAt(forecastLowMark + offset, trendLow);
                         high_occurs_at = projection.highAt(highMark);
                         if (low_occurs_at > 0 && low_occurs_at == trendLow) polyBgValues.addAll(trendLowValues);
@@ -2144,6 +2144,11 @@ public class BgGraphBuilder {
         } finally {
             readings_lock.unlock();
         }
+    }
+
+    /** Raises the low mark while driving, if that is chosen. */
+    private double vehicleModeOffset() {
+        return ActivityRecognizedService.raise_limit_due_to_vehicle_mode() ? unitized(ActivityRecognizedService.getVehicle_mode_adjust_mgdl()) : 0;
     }
 
     /** A dose or carbs logged since the last reading changes the projection, so it is worked out again. (fork) */

@@ -320,8 +320,7 @@ final class MonthlyAdvice {
     // ---- looking things up
 
     private boolean affectedByEvent(final long from, final long to) {
-        for (final HealthEvent event : data.events) if (event.affects(from, to)) return true;
-        return false;
+        return HealthEvent.anyAffects(data.events, from, to);
     }
 
     private boolean rapidBetween(final long from, final long to) {
