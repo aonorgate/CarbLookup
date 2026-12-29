@@ -1,5 +1,7 @@
 # xDrip+ with Carb Lookup
 
+> **Work in progress.** These changes are new and still being tested in real day to day use. Expect faults and further changes. Don't rely on this version alone for alarms or treatment decisions: check anything that looks wrong with your usual meter or app.
+
 ## Why I made this
 
 Managing diabetes takes effort every day, and the app I use for it shouldn't add to that. I made these changes to improve the user experience, so that logging and tracking my diabetes management is easy and the interface is never an impediment or a frustration in day to day use.
@@ -10,7 +12,14 @@ In practice that means:
 - **Less working out:** carbs are added up for you, and usual foods are saved
 - **Easy to read:** a clearer chart, and the current reading in bold on the chart screen, widget and lock screen
 - **Easy to put right:** fewer "are you sure?" questions, with Undo and Edit instead
-- **Easy to look back on:** daily patterns, statistics and a report to take to the clinic
+
+I have also added analytics and reports, because the data xDrip+ already collects can do more than show the current reading. They are there to:
+
+- **Support clinical teams:** the [clinic report](#clinic-report) puts glucose, meals, doses and trends on two pages, so an appointment can start from clear figures
+- **Help you understand your own diabetes:** [daily patterns](Documentation/Fork_Customisations.md#daily-patterns) and the [monthly summary](#monthly-summary) show what is changing, when lows and highs happen, and what may be worth changing
+- **Show how far to trust the predictions:** the [projection report](#projection-report) compares them with what really happened
+
+The aim is to help you improve how you manage your diabetes. The reports support a conversation with your clinical team and don't replace their advice.
 
 ## What it is
 
@@ -137,7 +146,7 @@ xDrip+ normally stops counting NovoRapid after 3 hours. With this setting on, it
 
 ## If you want to pick this up
 
-- It was made for one person and one phone, and it has not been reviewed by the xDrip project. Try it on a spare phone first, next to whatever you use now.
+- It is a work in progress, made for one person and one phone, and it has not been reviewed by the xDrip project. Try it on a spare phone first, next to whatever you use now.
 - For Carb Lookup without the rest, use `master`.
 - Read [Installing](#installing) first. Moving from another xDrip+ build means uninstalling it, which deletes its data.
 - The clinic report counts meals and doses from 25 December 2026 unless you choose another day. To change that, edit `clinic_report_doses_from_default` in `app/src/main/res/values`.
