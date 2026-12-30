@@ -740,7 +740,7 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
     private static void refreshProfileRatios() {
         profile_carb_ratio_default.setTitle(format_carb_ratio(profile_carb_ratio_default.getTitle().toString(), ProfileEditor.minMaxCarbs(ProfileEditor.loadData(false))));
         profile_insulin_sensitivity_default.setTitle(format_insulin_sensitivity(profile_insulin_sensitivity_default.getTitle().toString(), ProfileEditor.minMaxSens(ProfileEditor.loadData(false))));
-        profile_carb_absorption_default.setTitle(format_carb_absorption_rate(profile_carb_absorption_default.getTitle().toString(), absorptionRates(Pref.getString("profile_carb_absorption_default", ""))));
+        profile_carb_absorption_default.setTitle(format_carb_absorption_rate(profile_carb_absorption_default.getTitle().toString(), absorptionRates(Pref.getString("profile_carb_absorption_default", "35"))));
     }
 
     private static void restartPebble() {
@@ -1213,6 +1213,7 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
 
             profile_insulin_sensitivity_default = findPreference("profile_insulin_sensitivity_default");
             profile_carb_ratio_default = findPreference("profile_carb_ratio_default");
+            profile_carb_absorption_default = findPreference("profile_carb_absorption_default");
             bindPreferenceSummaryToValue(findPreference("carblookup_food_db_source"));
             setUpNotificationAndWidget();
             refreshProfileRatios();
@@ -1334,7 +1335,6 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
             }
 
 
-            profile_carb_absorption_default = findPreference("profile_carb_absorption_default");
             profile_carb_absorption_default.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
                 @Override
                 public boolean onPreferenceChange(Preference preference, Object newValue) {
@@ -1348,7 +1348,6 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
                 }
             });
 
-            profile_carb_absorption_default.setTitle(format_carb_absorption_rate(profile_carb_absorption_default.getTitle().toString(), absorptionRates(this.prefs.getString("profile_carb_absorption_default", ""))));
 
 
             final Preference crash_reports = findPreference("enable_crashlytics");
