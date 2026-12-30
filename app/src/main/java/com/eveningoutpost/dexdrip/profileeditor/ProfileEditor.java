@@ -68,6 +68,7 @@ public class ProfileEditor extends BaseAppCompatActivity {
 
     private static boolean doMgdl;
     private boolean dataChanged = false;
+    private boolean typedChanges = false; // typed in a field that is still being edited
 
     private static double adjustmentFactor = 1;
 
@@ -123,7 +124,7 @@ public class ProfileEditor extends BaseAppCompatActivity {
 
         recyclerView = (RecyclerView) findViewById(R.id.profile_recycler_view);
 
-        mAdapter = new ProfileAdapter(this, profileItemList, doMgdl);
+        mAdapter = new ProfileAdapter(this, profileItemList, doMgdl, this::onTyped);
         RecyclerView.LayoutManager mLayoutManager = new LinearLayoutManager(getApplicationContext());
         recyclerView.setLayoutManager(mLayoutManager);
         recyclerView.setItemAnimator(new DefaultItemAnimator());
@@ -204,10 +205,10 @@ public class ProfileEditor extends BaseAppCompatActivity {
                                     ProfileItem new_item;
                                     if (old_item.start_min < old_item.end_min) {
                                         // no wrapping time
-                                        new_item = new ProfileItem(old_item.end_min - (old_item.end_min - old_item.start_min) / 2, old_item.end_min, old_item.carb_ratio, old_item.sensitivity);
+                                        new_item = new ProfileItem(old_item.end_min - (old_item.end_min - old_item.start_min) / 2, old_item.end_min, old_item.carb_ratio, old_item.sensitivity, old_item.absorption_rate);
                                     } else {
                                         // wraps around
-                                        new_item = new ProfileItem(old_item.end_min - ((old_item.end_min - MINS_PER_DAY) - old_item.start_min) / 2, old_item.end_min, old_item.carb_ratio, old_item.sensitivity);
+                                        new_item = new ProfileItem(old_item.end_min - ((old_item.end_min - MINS_PER_DAY) - old_item.start_min) / 2, old_item.end_min, old_item.carb_ratio, old_item.sensitivity, old_item.absorption_rate);
 
                                     }
                                     old_item.end_min = new_item.start_min - 1;
@@ -273,6 +274,8 @@ public class ProfileEditor extends BaseAppCompatActivity {
     public void onPause() {
         super.onPause();
 
+        if (typedChanges) saveData(false); // kept as unsaved changes, like any other here
+
         if (dataChanged) {
             Profile.reloadPreferences();
             Intent intent = new Intent(ProfileEditor.this, Preferences.class);
@@ -291,7 +294,15 @@ public class ProfileEditor extends BaseAppCompatActivity {
 
     }
 
+    /** A value was typed. It is in the list already, and only needs a way to save it. */
+    void onTyped() {
+        typedChanges = true;
+        saveBtn.setVisibility(View.VISIBLE);
+        undoBtn.setVisibility(View.VISIBLE);
+    }
+
     private void saveData(boolean for_real) {
+        typedChanges = false;
         final Gson gson = new GsonBuilder()
                 .excludeFieldsWithoutExposeAnnotation()
                 //.registerTypeAdapter(Date.class, new DateTypeAdapter())
@@ -320,6 +331,7 @@ public class ProfileEditor extends BaseAppCompatActivity {
             for (ProfileItem item : profileItemListTmp) {
                 item.carb_ratio = (double) (Math.round(item.carb_ratio * 10)) / 10; // round to nearest .1g
                 item.sensitivity = (double) (Math.round(item.sensitivity * 10)) / 10;
+                item.absorption_rate = Math.round(item.absorption_rate * 10) / 10d;
             }
         }
 
@@ -347,6 +359,7 @@ public class ProfileEditor extends BaseAppCompatActivity {
     }
 
     private void clearWorkingData() {
+        typedChanges = false;
         Pref.setString("saved_profile_list_json_working", "");
     }
 
@@ -456,6 +469,17 @@ public class ProfileEditor extends BaseAppCompatActivity {
         return JoH.qs(sensmin, -1) + " - " + JoH.qs(sensmax, -1);
     }
 
+
+    /** e.g. "35", or "20 - 35" when it differs through the day. */
+    public static String minMaxAbsorption(final List<ProfileItem> items, final double allDay) {
+        double min = Double.MAX_VALUE, max = 0;
+        for (final ProfileItem item : items) {
+            min = Math.min(min, item.absorptionRate(allDay));
+            max = Math.max(max, item.absorptionRate(allDay));
+        }
+        if (items.isEmpty() || min == max) return JoH.qs(items.isEmpty() ? allDay : min, -1);
+        return JoH.qs(min, -1) + " - " + JoH.qs(max, -1);
+    }
 
     private void forceRefresh() {
         forceRefresh(true);

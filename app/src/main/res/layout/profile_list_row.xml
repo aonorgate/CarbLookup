@@ -105,6 +105,28 @@
 
         android:textSize="14sp" />
 
+    <TextView
+        android:id="@+id/absorptionLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignBaseline="@+id/profileAbsorptionText"
+        android:layout_alignParentStart="true"
+        android:layout_toStartOf="@+id/profileAbsorptionText"
+        android:labelFor="@+id/profileAbsorptionText"
+        android:text="@string/carbs_absorbed_per_hour" />
+
+    <EditText
+        android:id="@+id/profileAbsorptionText"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentEnd="true"
+        android:layout_below="@+id/sensitivitySeekBar"
+        android:minWidth="48dp"
+        android:imeOptions="actionDone"
+        android:inputType="numberDecimal"
+        android:singleLine="true"
+        android:textColor="@color/year"
+        android:textSize="14sp" />
 
     <TextView
         android:id="@+id/textView16"

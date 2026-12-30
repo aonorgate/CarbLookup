@@ -22,6 +22,7 @@ public class ProfileItem implements Comparable<ProfileItem>{
     private String title;
     @Expose
     public int day_of_week, start_min, end_min;
+    /** absorption_rate is in grams of carbs an hour, or 0 to use the all-day setting. */
     @Expose
     public double carb_ratio, sensitivity, absorption_rate;
 
@@ -32,6 +33,24 @@ public class ProfileItem implements Comparable<ProfileItem>{
         this.end_min = end_min;
         this.carb_ratio = carb_ratio;
         this.sensitivity = sensitivity;
+    }
+
+    public ProfileItem(final int start_min, final int end_min, final double carb_ratio, final double sensitivity,
+                       final double absorption_rate) {
+        this(start_min, end_min, carb_ratio, sensitivity);
+        this.absorption_rate = absorption_rate;
+    }
+
+    /** Whether a minute of the day falls in this block, which may run past midnight. */
+    public boolean includes(final int minute) {
+        return start_min < end_min
+                ? start_min <= minute && end_min >= minute
+                : minute >= start_min || minute <= end_min;
+    }
+
+    /** Grams of carbs absorbed an hour in this block. */
+    public double absorptionRate(final double allDay) {
+        return absorption_rate > 0 ? absorption_rate : allDay;
     }
 
     public String getTimePeriod() {
@@ -68,7 +87,7 @@ public class ProfileItem implements Comparable<ProfileItem>{
 
     public ProfileItem clone()
     {
-        return new ProfileItem(this.start_min, this.end_min, this.carb_ratio, this.sensitivity);
+        return new ProfileItem(this.start_min, this.end_min, this.carb_ratio, this.sensitivity, this.absorption_rate);
     }
 
     public String toJson() {

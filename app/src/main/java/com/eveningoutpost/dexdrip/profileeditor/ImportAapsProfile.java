@@ -12,6 +12,7 @@ import com.google.gson.GsonBuilder;
 
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 
 import lombok.val;
 
@@ -54,11 +55,25 @@ public class ImportAapsProfile {
         return null;
     }
 
+    /** AAPS has no carb absorption rate, so the ones already set here for each time are carried over. */
+    static void keepAbsorptionRates(final List<ProfileItem> imported, final List<ProfileItem> current) {
+        if (imported == null) return;
+        for (val item : imported) {
+            for (val block : current) {
+                if (block.includes(item.start_min)) {
+                    item.absorption_rate = block.absorption_rate;
+                    break;
+                }
+            }
+        }
+    }
+
     public static void importAndSaveFromMap(final HashMap<String, Object> tmap) {
         val pjo = importFromMap(tmap);
         if (pjo != null && pjo.looksReasonable()) {
             BasalProfile.save(BasalProfile.getActiveRateName(), consolidate(pjo.getBasalByMinute(), 24));
             if (pjo.usingMgdl() == Unitized.usingMgDl()) {
+                keepAbsorptionRates(pjo.getProfileItemByMinute(), ProfileEditor.loadData(false));
                 val profile = pjo.getXdripMergedProfileList();
                 if (profile.size() > 0) {
                     ProfileEditor.saveProfileJson(JoH.defaultGsonInstance().toJson(profile));

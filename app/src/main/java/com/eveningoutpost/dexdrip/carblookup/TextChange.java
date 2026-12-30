@@ -5,12 +5,12 @@ import android.text.TextWatcher;
 import android.widget.EditText;
 
 /** Does something each time the text in a box changes. */
-final class TextChange {
+public final class TextChange {
 
     private TextChange() {
     }
 
-    static void listen(final EditText box, final Runnable action) {
+    public static void listen(final EditText box, final Runnable action) {
         box.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(final CharSequence s, final int start, final int count, final int after) {

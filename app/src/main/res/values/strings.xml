@@ -257,7 +257,7 @@
     <string name="display_customisations">Display customizations</string>
     <string name="insulin_carb_ratios_etc_for_models">Insulin, Carb ratios etc. for models</string>
     <string name="grams_of_carbohydrate_one_unit_covers">Grams of Carbohydrate 1 Unit covers</string>
-    <string name="linear_model_carbs_absorbed_per_hour">Linear model carbs absorbed per hour</string>
+    <string name="linear_model_carbs_absorbed_per_hour">Linear model carbs absorbed per hour. Time blocks can have their own rate, on the carb ratio page</string>
     <string name="carb_absorption_rate">Carb Absorption rate</string>
     <string name="calculate_including_glucose_trend">Calculate including glucose trend</string>
     <string name="use_trend_momentum">Use trend momentum</string>
@@ -352,6 +352,7 @@
     <string name="xdrip_plus_extra_settings">Extra settings</string>
     <string name="example_chart">Example graph</string>
     <string name="treatments_prediction_curves">Treatments / Prediction Curves</string>
+    <string name="carbs_absorbed_per_hour">Carbs absorbed: grams per hour</string>
     <string name="carbs_per_unit">Carbs per Unit</string>
     <string name="everyday">Everyday</string>
     <string name="insulin_sensitivity_glucose_drop_per_unit">Insulin Sensitivity: glucose drop per Unit</string>

@@ -59,8 +59,13 @@ public class Profile {
         stored_default_insulin_action_time = value;
     }
 
-    static double getCarbAbsorptionRate(long when) {
-        return stored_default_absorption_rate; // carbs per hour
+    /** Grams of carbs an hour: the time block's own rate, or the all-day setting if it has none. */
+    public static double getCarbAbsorptionRate(long when) {
+        return findItemListElementForTime(when).absorptionRate(stored_default_absorption_rate);
+    }
+
+    public static double getCarbAbsorptionDefault() {
+        return stored_default_absorption_rate;
     }
 
     public static void setCarbAbsorptionDefault(double value) {
@@ -108,19 +113,7 @@ public class Profile {
         final int min = ProfileItem.timeStampToMin(when);
         // find element
         for (ProfileItem item : profileItemList) {
-            if (item.start_min < item.end_min) {
-                // regular
-                if ((item.start_min <= min) && (item.end_min >= min)) {
-                    // Log.d(TAG, "Match on item " + item.getTimePeriod() + " " + profileItemList.indexOf(item));
-                    return item;
-                }
-            } else {
-                // item spans midnight
-                if ((min >= item.start_min) || (min <= item.end_min)) {
-                    //  Log.d(TAG, "midnight span Match on item " + item.getTimePeriod() + " " + profileItemList.indexOf(item));
-                    return item;
-                }
-            }
+            if (item.includes(min)) return item;
         }
         Log.wtf(TAG, "Null return from findItemListElementForTime");
         return null; // should be impossible

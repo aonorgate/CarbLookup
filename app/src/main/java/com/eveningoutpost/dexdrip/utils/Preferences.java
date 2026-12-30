@@ -191,6 +191,7 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
     private static String static_units;
     private static Preference profile_insulin_sensitivity_default;
     private static Preference profile_carb_ratio_default;
+    private static Preference profile_carb_absorption_default;
 
     private static ListPreference locale_choice;
     private static Preference force_english;
@@ -739,6 +740,7 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
     private static void refreshProfileRatios() {
         profile_carb_ratio_default.setTitle(format_carb_ratio(profile_carb_ratio_default.getTitle().toString(), ProfileEditor.minMaxCarbs(ProfileEditor.loadData(false))));
         profile_insulin_sensitivity_default.setTitle(format_insulin_sensitivity(profile_insulin_sensitivity_default.getTitle().toString(), ProfileEditor.minMaxSens(ProfileEditor.loadData(false))));
+        profile_carb_absorption_default.setTitle(format_carb_absorption_rate(profile_carb_absorption_default.getTitle().toString(), absorptionRates(Pref.getString("profile_carb_absorption_default", ""))));
     }
 
     private static void restartPebble() {
@@ -880,6 +882,11 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
 
     private static String format_carb_absorption_rate(String oldValue, String newValue) {
         return oldValue.replaceAll(" \\(.*\\)$", "") + "  (" + newValue + "g per hour)";
+    }
+
+    /** The all-day rate, or the lowest and highest when a time block has its own. */
+    private static String absorptionRates(final String allDay) {
+        return ProfileEditor.minMaxAbsorption(ProfileEditor.loadData(false), JoH.tolerantParseDouble(allDay, 0));
     }
 
     private static String format_insulin_sensitivity(String oldValue, String newValue) {
@@ -1327,21 +1334,21 @@ public class Preferences extends BasePreferenceActivity implements SearchPrefere
             }
 
 
-            final Preference profile_carb_absorption_default = findPreference("profile_carb_absorption_default");
+            profile_carb_absorption_default = findPreference("profile_carb_absorption_default");
             profile_carb_absorption_default.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
                 @Override
                 public boolean onPreferenceChange(Preference preference, Object newValue) {
                     if (!isNumeric(newValue.toString())) {
                         return false;
                     }
-                    preference.setTitle(format_carb_absorption_rate(preference.getTitle().toString(), newValue.toString()));
+                    preference.setTitle(format_carb_absorption_rate(preference.getTitle().toString(), absorptionRates(newValue.toString())));
                     Profile.reloadPreferences(AllPrefsFragment.this.prefs);
                     Home.staticRefreshBGCharts();
                     return true;
                 }
             });
 
-            profile_carb_absorption_default.setTitle(format_carb_absorption_rate(profile_carb_absorption_default.getTitle().toString(), this.prefs.getString("profile_carb_absorption_default", "")));
+            profile_carb_absorption_default.setTitle(format_carb_absorption_rate(profile_carb_absorption_default.getTitle().toString(), absorptionRates(this.prefs.getString("profile_carb_absorption_default", ""))));
 
 
             final Preference crash_reports = findPreference("enable_crashlytics");

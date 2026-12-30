@@ -5,7 +5,6 @@ import android.app.Activity;
 import android.content.Context;
 
 import android.util.Log;
-import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,10 +16,13 @@ import android.widget.TextView;
 
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.eveningoutpost.dexdrip.carblookup.TextChange;
 import com.eveningoutpost.dexdrip.models.JoH;
+import com.eveningoutpost.dexdrip.models.Profile;
 import com.eveningoutpost.dexdrip.R;
 
 import java.util.List;
+import java.util.function.BiConsumer;
 
 /**
  * Created by jamorham on 21/06/2016.
@@ -39,6 +41,7 @@ public class ProfileAdapter extends RecyclerView.Adapter<ProfileAdapter.MyViewHo
     int first_run = 0;
     public int max_position = -1;
     private boolean doMgdl;
+    private final Runnable onTyped;
 
     public interface TimePickerCallbacks {
         void onTimeUpdated(int newmins);
@@ -48,7 +51,8 @@ public class ProfileAdapter extends RecyclerView.Adapter<ProfileAdapter.MyViewHo
     }
 
 
-    ProfileAdapter(Context ctx, List<ProfileItem> profileList, boolean doMgdl) {
+    ProfileAdapter(Context ctx, List<ProfileItem> profileList, boolean doMgdl, final Runnable onTyped) {
+        this.onTyped = onTyped;
         this.profileList = profileList;
         this.context = ctx;
         this.doMgdl = doMgdl;
@@ -87,7 +91,9 @@ public class ProfileAdapter extends RecyclerView.Adapter<ProfileAdapter.MyViewHo
         TextView startTime, endTime;
         RelativeLayout wholeBlock;
         int value;
-        TextView result, carbsresult, sensresult;
+        TextView result;
+        EditText carbsresult, sensresult, absorptionresult;
+        boolean binding; // the fields are being filled in, not typed in
         int sensitivity_scaling = 1;
         int carbs_scaling = 1;
         int position = -1;
@@ -100,8 +106,9 @@ public class ProfileAdapter extends RecyclerView.Adapter<ProfileAdapter.MyViewHo
             carbsSeekBar = (SeekBar) view.findViewById(R.id.carbsSeekBar);
             sensSeekBar = (SeekBar) view.findViewById(R.id.sensitivitySeekBar);
 
-            carbsresult = (EditText) view.findViewById(R.id.profileCarbsText);
-            sensresult = (EditText) view.findViewById(R.id.profileSensText);
+            carbsresult = view.findViewById(R.id.profileCarbsText);
+            sensresult = view.findViewById(R.id.profileSensText);
+            absorptionresult = view.findViewById(R.id.profileAbsorptionText);
 
             startTime = (TextView) view.findViewById(R.id.profileTextClockStart);
             endTime = (TextView) view.findViewById(R.id.profileTextClockEnd);
@@ -132,34 +139,9 @@ public class ProfileAdapter extends RecyclerView.Adapter<ProfileAdapter.MyViewHo
             }
         });
 
-        holder.carbsresult.setOnEditorActionListener(new EditText.OnEditorActionListener() {
-            @Override
-            public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
-                boolean handled = false;
-                if (actionId == EditorInfo.IME_ACTION_DONE) {
-                    if (v.getText().length() > 0) {
-                        profileList.get(holder.position).carb_ratio = JoH.tolerantParseDouble(v.getText().toString());
-                    }
-                    ProfileAdapter.this.notifyItemChanged(holder.position, "carb edittext payload ime " + v.getText().toString());
-                    //handled = true;
-                }
-                return handled;
-            }
-        });
-        holder.sensresult.setOnEditorActionListener(new EditText.OnEditorActionListener() {
-            @Override
-            public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
-                boolean handled = false;
-                if (actionId == EditorInfo.IME_ACTION_DONE) {
-                    if (v.getText().length() > 0) {
-                        profileList.get(holder.position).sensitivity = JoH.tolerantParseDouble(v.getText().toString());
-                    }
-                    ProfileAdapter.this.notifyItemChanged(holder.position, "sens edittext payload ime " + v.getText().toString());
-                }
-                return handled;
-            }
-        });
-
+        listenForTyping(holder, holder.carbsresult, false, (item, value) -> item.carb_ratio = value);
+        listenForTyping(holder, holder.sensresult, false, (item, value) -> item.sensitivity = value);
+        listenForTyping(holder, holder.absorptionresult, true, (item, value) -> item.absorption_rate = value);
 
 // carbs seek bar
         holder.carbsSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -224,8 +206,37 @@ public class ProfileAdapter extends RecyclerView.Adapter<ProfileAdapter.MyViewHo
     }
 
 
+    /**
+     * Takes a value as it is typed, so that it isn't lost when Done is not pressed.
+     *
+     * @param canBeBlank when leaving it blank means something, and is kept as 0
+     */
+    private void listenForTyping(final MyViewHolder holder, final EditText field, final boolean canBeBlank,
+                                 final BiConsumer<ProfileItem, Double> keep) {
+        TextChange.listen(field, () -> {
+            if (holder.binding || !field.hasFocus()) return;
+            final String text = field.getText().toString().trim();
+            final double value = JoH.tolerantParseDouble(text, 0);
+            if (value <= 0 && !(canBeBlank && text.isEmpty())) return;
+            keep.accept(profileList.get(holder.position), value);
+            onTyped.run();
+        });
+        field.setOnEditorActionListener((view, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                notifyItemChanged(holder.position, "edittext payload ime " + view.getText());
+            }
+            return false;
+        });
+    }
+
     @Override
     public void onBindViewHolder(final MyViewHolder holder, int position) {
+        holder.binding = true;
+        bind(holder, position);
+        holder.binding = false;
+    }
+
+    private void bind(final MyViewHolder holder, final int position) {
         final ProfileItem profileItem = profileList.get(position);
         holder.position = position;
 
@@ -254,7 +265,8 @@ public class ProfileAdapter extends RecyclerView.Adapter<ProfileAdapter.MyViewHo
         holder.carbsresult.setText(JoH.qs(profileItem.carb_ratio, 1));
         holder.sensSeekBar.setProgress((int) (profileItem.sensitivity) * holder.sensitivity_scaling);
         holder.sensresult.setText(JoH.qs(profileItem.sensitivity, 1));
-
+        holder.absorptionresult.setHint(JoH.qs(Profile.getCarbAbsorptionDefault(), 1)); // used while it is blank
+        holder.absorptionresult.setText(profileItem.absorption_rate > 0 ? JoH.qs(profileItem.absorption_rate, 1) : "");
 
         if (profileList.size()>1) {
             holder.startTime.setText(profileItem.getTimeStart());
