@@ -32,8 +32,21 @@ public class ReminderReceiver extends BroadcastReceiver {
                 // notification buttons do not dismiss the notification by themselves
                 Reminders.cancelAlert();
             }
+            if (bundle != null && isAlreadyDealtWith(bundle)) return;
             new Reminders().processIncomingBundle(bundle);
         }
+    }
+
+    /**
+     * True when the notification's reminder has already moved on, as it does once a dose is logged
+     * automatically. Dismissing the notification must then not postpone or skip the next one.
+     */
+    private static boolean isAlreadyDealtWith(final Bundle bundle) {
+        if (bundle.getString("snooze") == null && bundle.getString("cancel") == null) return false;
+        final Reminder reminder = Reminder.byid(bundle.getLong("snooze_id"));
+        if (reminder == null || reminder.isDue()) return false;
+        UserError.Log.uel(TAG, "Notification dismissed, nothing to snooze for " + reminder.getTitle());
+        return true;
     }
 
     private static boolean handleDoseAction(final Bundle bundle) {

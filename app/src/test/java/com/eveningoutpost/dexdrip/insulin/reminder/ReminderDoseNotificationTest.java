@@ -94,6 +94,12 @@ public class ReminderDoseNotificationTest extends RobolectricTestWithConfig {
         throw new AssertionError("No button starting with " + titlePrefix + " in " + buttons(notification));
     }
 
+    /** Delivers the broadcast Android sends when the notification is swiped away. */
+    private static void swipeAway(final Notification notification) {
+        new ReminderReceiver().onReceive(xdrip.getAppContext(), shadowOf(notification.deleteIntent).getSavedIntent());
+        ShadowLooper.idleMainLooper(1, TimeUnit.SECONDS);
+    }
+
     private static List<Treatments> allTreatments() {
         return new Select().from(Treatments.class).execute();
     }
@@ -217,5 +223,39 @@ public class ReminderDoseNotificationTest extends RobolectricTestWithConfig {
         assertThat(buttons(notification)).containsExactly("Taken: 14 U Lantus", "Snooze").inOrder();
         assertThat(allTreatments()).isEmpty();
         assertThat(Reminder.byid(reminder.getId()).next_due).isEqualTo(due);
+    }
+
+    @Test
+    public void autoMode_swipingAway_leavesTheNextReminderOnTime() {
+        final Reminder reminder = dueReminder(14, Reminder.DOSE_MODE_AUTO);
+        final long next = reminder.next_due + DAY_IN_MS;
+
+        swipeAway(alert(reminder));
+
+        assertThat(Reminder.byid(reminder.getId()).nextAlertTime()).isEqualTo(next);
+    }
+
+    @Test
+    public void autoMode_swipingAwayToCancel_doesNotSkipTheNextReminder() {
+        Pref.setBoolean(Reminder.REMINDERS_CANCEL_DEFAULT, true);
+        try {
+            final Reminder reminder = dueReminder(14, Reminder.DOSE_MODE_AUTO);
+            final long next = reminder.next_due + DAY_IN_MS;
+
+            swipeAway(alert(reminder));
+
+            assertThat(Reminder.byid(reminder.getId()).nextAlertTime()).isEqualTo(next);
+        } finally {
+            Pref.setBoolean(Reminder.REMINDERS_CANCEL_DEFAULT, false);
+        }
+    }
+
+    @Test
+    public void confirmMode_swipingAway_stillSnoozes() {
+        final Reminder reminder = dueReminder(14, Reminder.DOSE_MODE_CONFIRM);
+
+        swipeAway(alert(reminder));
+
+        assertThat(Reminder.byid(reminder.getId()).isSnoozed()).isTrue();
     }
 }

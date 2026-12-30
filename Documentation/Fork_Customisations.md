@@ -509,3 +509,4 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 29 Dec 2026 | see git log | Option to predict lows, and highs, from insulin and carbs on board (`predict_lows_from_projection`) |
 | 29 Dec 2026 | see git log | Projection report: how close the projected line came to what happened, from one projection kept every 15 minutes |
 | 29 Dec 2026 | see git log | Widget: averages opposite the reading and the reminder under the chart when the large clock shows, and the dose in the reminder. Treatment markers on the small charts are level with the main chart |
+| 29 Dec 2026 | see git log | Swiping away a reminder that has already logged its dose no longer moves the next one back 30 minutes, or skips it |
