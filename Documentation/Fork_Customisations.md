@@ -313,6 +313,8 @@ xDrip normally forecasts a low by carrying on the trend of the last few readings
 
 **It is only as good as what it is given.** It needs your own insulin sensitivity and carb ratio, in the units you use, and every dose and meal logged. Something not logged, or carbs absorbed more slowly than expected, can hide a real low. Don't rely on it as your only low alarm.
 
+**Carb absorption by time of day.** The rate can be set for each time block on the page that holds your carb ratios and insulin sensitivity, for carbs that are slower at some times, such as overnight. A block left blank uses the all-day setting, shown in grey. The projected line uses the rate for the time the carbs were logged.
+
 **Code:** `utilitymodels/GlucoseProjection.java`, used by `BgGraphBuilder`. The high label is in `Home.java`.
 
 The [projection report](Carb_Lookup_Guide.md#projection-report) shows how well both ways did. `utilitymodels/ProjectionLog.java` keeps the projections, on the phone only and for 180 days, in the table of `models/ProjectionRecord.java`. It works while xDrip's own alerts are off. The sums are in `carblookup/ProjectionReport.java` and the page in `ProjectionReportPdf.java`.
