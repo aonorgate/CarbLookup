@@ -25,7 +25,7 @@ public class DoseLogActivity extends PhoneKeypadInputActivity {
     protected void onCreate(final Bundle state) {
         super.onCreate(state);
         if (state == null && mealTime() > 0) time.set(mealTime());
-        AlreadyLogged.show(this, findViewById(R.id.alreadyLoggedTextView), mealTime());
+        AlreadyLogged.show(this, findViewById(R.id.entryCautions), mealTime());
     }
 
     private long mealTime() {

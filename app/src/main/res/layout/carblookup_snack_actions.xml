@@ -1,36 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Laid out as on the meal page: Log in the middle, the ways to add food each side of it -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:layout_marginTop="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/snackTotal"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:autoSizeMaxTextSize="38sp"
-            android:autoSizeMinTextSize="16sp"
-            android:autoSizeTextType="uniform"
-            android:gravity="center_vertical"
-            android:maxLines="1"
-            android:textColor="@color/look_carbs"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/snackInsulinButton"
-            style="@style/LookFixedButton"
-            android:layout_width="0dp"
-            android:layout_height="@dimen/look_touch"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:text="@string/carblookup_add_insulin" />
-
-    </LinearLayout>
 
     <TextView
         android:id="@+id/alreadyLoggedTextView"
@@ -43,17 +13,86 @@
         android:textSize="15sp"
         android:visibility="gone" />
 
-    <include
-        layout="@layout/carblookup_time_stepper"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp" />
+        android:layout_marginTop="8dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
 
-    <Button
-        android:id="@+id/snackLogButton"
-        style="@style/LookLogButton"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/look_log_height"
-        android:layout_marginTop="8dp" />
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <Button
+                android:id="@+id/snackOtherButton"
+                style="@style/MealButton"
+                android:layout_width="match_parent"
+                android:maxLines="2"
+                android:text="@string/carblookup_other_amount" />
+
+            <Button
+                android:id="@+id/estimatedButton"
+                style="@style/MealButton"
+                android:layout_width="match_parent"
+                android:layout_marginTop="@dimen/look_gap"
+                android:maxLines="2"
+                android:text="@string/carblookup_estimated" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/look_gap"
+            android:layout_marginEnd="@dimen/look_gap"
+            android:layout_weight="2"
+            android:orientation="vertical">
+
+            <Button
+                android:id="@+id/snackLogButton"
+                style="@style/LookLogButton"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/meal_button_height"
+                android:minHeight="0dp" />
+
+            <Button
+                android:id="@+id/snackInsulinButton"
+                style="@style/LookFixedButton"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/meal_button_height"
+                android:layout_marginTop="@dimen/look_gap"
+                android:text="@string/carblookup_add_insulin" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <Button
+                android:id="@+id/snackScanButton"
+                style="@style/MealButton"
+                android:layout_width="match_parent"
+                android:contentDescription="@string/carblookup_scan_barcode"
+                android:drawableTop="@drawable/look_ic_scan"
+                android:text="@string/carblookup_scan" />
+
+            <Button
+                android:id="@+id/snackSearchButton"
+                style="@style/MealButton"
+                android:layout_width="match_parent"
+                android:layout_marginTop="@dimen/look_gap"
+                android:contentDescription="@string/carblookup_item_search"
+                android:drawableTop="@drawable/look_ic_search"
+                android:text="@string/carblookup_search" />
+
+        </LinearLayout>
+
+    </LinearLayout>
 
 </merge>

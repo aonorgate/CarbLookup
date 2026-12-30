@@ -221,7 +221,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
             return;
         }
 
-        MealLogging.confirm(this, carbs, null, null, this::logMeal);
+        MealLogging.confirm(this, carbs, false, null, null, this::logMeal);
     }
 
     private void logMeal() {

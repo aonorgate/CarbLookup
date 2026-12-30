@@ -18,7 +18,7 @@ import androidx.core.content.ContextCompat;
 import com.eveningoutpost.dexdrip.carblookup.EntryLimits;
 import com.eveningoutpost.dexdrip.carblookup.HealthEvent;
 import com.eveningoutpost.dexdrip.carblookup.Look;
-import com.eveningoutpost.dexdrip.carblookup.TimeStepper;
+import com.eveningoutpost.dexdrip.carblookup.TimeButton;
 import com.eveningoutpost.dexdrip.insulin.Insulin;
 import com.eveningoutpost.dexdrip.insulin.InsulinManager;
 import com.eveningoutpost.dexdrip.insulin.MultipleInsulins;
@@ -75,14 +75,14 @@ public class PhoneKeypadInputActivity extends BaseActivity {
     private final Button[] amountButtons = new Button[RAPID_AMOUNTS.length];
     private Button otherAmount;
     private Button logButton;
-    protected TimeStepper time;
+    protected TimeButton time;
 
     @Override
     @SuppressWarnings("unchecked")
     protected void onCreate(final Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.entry_window);
-        Look.placeWindow(this, hasTime() ? 660 : 540);
+        Look.placeWindow(this, insulinOnly() ? 540 : 600);
 
         final int count = MultipleInsulins.isEnabled() ? MAX_INSULINS : 1;
         for (int i = 0; i < count; i++) insulins[i] = InsulinManager.getProfile(i);
@@ -95,7 +95,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
             loadDose();
         }
 
-        HealthEvent.showCautions(this, findViewById(insulinOnly() ? R.id.alreadyLoggedTextView : R.id.entryCautions));
+        HealthEvent.showCautions(this, findViewById(R.id.entryCautions));
         logButton = findViewById(R.id.entryLogButton);
         logButton.setOnClickListener(v -> onLog());
         findViewById(R.id.insulintabbutton).setOnClickListener(v -> show(firstRapid()));
@@ -129,17 +129,15 @@ public class PhoneKeypadInputActivity extends BaseActivity {
         if (insulinOnly()) {
             speak.setVisibility(View.GONE);
             findViewById(R.id.entryTabs).setVisibility(View.GONE);
-            findViewById(R.id.entryHeading).setVisibility(View.VISIBLE);
-            ((TextView) findViewById(R.id.entryTitle)).setText(heading());
         }
-        time = new TimeStepper(this, state, this::update);
-        if (!hasTime()) findViewById(R.id.timeStepper).setVisibility(View.GONE);
+        time = TimeButton.inHeader(this, heading(), this::finish, state, this::update);
+        if (!hasTime()) time.hide();
         update();
     }
 
     // what differs between the window's uses
 
-    /** Only insulin, with a heading in place of the three buttons. */
+    /** Only insulin, without the three buttons. */
     protected boolean insulinOnly() {
         return getIntent().getBooleanExtra(EXTRA_DOSE_ONLY, false);
     }
@@ -149,7 +147,7 @@ public class PhoneKeypadInputActivity extends BaseActivity {
     }
 
     protected String heading() {
-        return getString(R.string.carblookup_insulin_with_meal);
+        return getString(insulinOnly() ? R.string.carblookup_insulin_with_meal : R.string.carblookup_log_entry);
     }
 
     /** What the button at the bottom will do with these amounts. */

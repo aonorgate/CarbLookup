@@ -26,7 +26,7 @@
         android:layout_marginStart="12dp"
         android:orientation="vertical">
 
-        <include layout="@layout/carblookup_snack_header" />
+        <include layout="@layout/carblookup_window_header" />
         <Space
             android:layout_width="match_parent"
             android:layout_height="0dp"

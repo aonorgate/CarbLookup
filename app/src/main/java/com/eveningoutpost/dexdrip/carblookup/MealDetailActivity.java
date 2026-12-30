@@ -100,7 +100,7 @@ public class MealDetailActivity extends AppCompatActivity {
                 + DateFormat.getDateInstance(DateFormat.MEDIUM).format(meal.savedAt) + " " + ClockTime.format(meal.savedAt);
         carbsView.setText(when + "\n" + String.format(Locale.getDefault(),
                 getString(R.string.carblookup_meal_detail_carbs_items_format),
-                meal.totalCarbs,
+                meal.carbsText(),
                 getResources().getQuantityString(R.plurals.carblookup_items, meal.itemCount, meal.itemCount)));
     }
 

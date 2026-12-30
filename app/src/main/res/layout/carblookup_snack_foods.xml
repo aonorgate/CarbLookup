@@ -4,6 +4,7 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginTop="4dp"
         android:layout_weight="1">
 
         <LinearLayout
@@ -11,61 +12,77 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <!-- searched for, scanned or typed here -->
             <LinearLayout
-                android:id="@+id/snackChoices"
+                android:id="@+id/snackAdded"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
             <LinearLayout
+                android:id="@+id/snackOtherCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/look_gap"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
+                android:background="@drawable/look_card_outlined"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:visibility="gone">
 
-                <Button
-                    android:id="@+id/snackSearchButton"
-                    style="@style/MealButton"
-                    android:contentDescription="@string/carblookup_item_search"
-                    android:drawableTop="@drawable/look_ic_search"
-                    android:text="@string/carblookup_search" />
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/carblookup_other_carbs"
+                    android:textColor="@android:color/white"
+                    android:textSize="16sp" />
 
-                <Button
-                    android:id="@+id/snackScanButton"
-                    style="@style/MealButton"
-                    android:layout_marginStart="@dimen/look_gap"
-                    android:contentDescription="@string/carblookup_scan_barcode"
-                    android:drawableTop="@drawable/look_ic_scan"
-                    android:text="@string/carblookup_scan" />
+                <EditText
+                    android:id="@+id/snackCarbsEditText"
+                    android:layout_width="76dp"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/carblookup_other_carbs"
+                    android:gravity="center"
+                    android:imeOptions="actionDone"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal"
+                    android:maxLength="6"
+                    android:minHeight="@dimen/look_touch"
+                    android:singleLine="true"
+                    android:textSize="16sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/carblookup_grams_of_carbs"
+                    android:textColor="@color/look_muted"
+                    android:textSize="14sp" />
+
+                <ImageButton
+                    android:id="@+id/snackOtherRemove"
+                    android:layout_width="@dimen/look_touch"
+                    android:layout_height="@dimen/look_touch"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/carblookup_remove_other_carbs"
+                    android:src="@drawable/look_ic_close" />
 
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/snackItems"
+                android:id="@+id/snackEarlier"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
-            <Button
-                android:id="@+id/snackOtherButton"
-                style="@style/LookButton"
+            <TextView
+                android:id="@+id/snackNoneYet"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/carblookup_other_amount" />
-
-            <EditText
-                android:id="@+id/snackCarbsEditText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:hint="@string/carblookup_snack_carbs_hint"
-                android:imeOptions="actionDone"
-                android:importantForAutofill="no"
-                android:inputType="numberDecimal"
-                android:maxLength="6"
-                android:minHeight="@dimen/look_touch"
-                android:singleLine="true"
-                android:textSize="18sp"
+                android:padding="4dp"
+                android:text="@string/carblookup_no_snacks_yet"
+                android:textColor="@color/look_muted"
+                android:textSize="15sp"
                 android:visibility="gone" />
 
         </LinearLayout>

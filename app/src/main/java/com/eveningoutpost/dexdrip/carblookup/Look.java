@@ -40,16 +40,6 @@ public final class Look {
         view.setSelected(chosen);
     }
 
-    /** e.g. "60 g carbs", with the number standing out. */
-    public static CharSequence amount(final String text) {
-        final SpannableString amount = new SpannableString(text);
-        final int unit = text.indexOf(' ');
-        if (unit > 0) {
-            amount.setSpan(new RelativeSizeSpan(0.45f), unit, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-        return amount;
-    }
-
     /** Takes no space while there is nothing to say. */
     static void showOrHide(final TextView view, final String text) {
         view.setText(text);

@@ -68,6 +68,7 @@ import android.widget.Toast;
 import com.activeandroid.ActiveAndroid;
 import com.eveningoutpost.dexdrip.BuildConfig;
 import com.eveningoutpost.dexdrip.Home;
+import com.eveningoutpost.dexdrip.NavigationDrawerFragment;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.Reminders;
 import com.eveningoutpost.dexdrip.utilitymodels.AlertPlayer;
@@ -735,8 +736,13 @@ public class JoH {
 
     public static void fixActionBar(AppCompatActivity context) {
         try {
-            context.getSupportActionBar().setDisplayShowHomeEnabled(true);
-            context.getSupportActionBar().setIcon(R.drawable.ic_launcher);
+            // an arrow back beside the title, in place of the app's icon (fork)
+            if (context instanceof NavigationDrawerFragment.NavigationDrawerCallbacks) return; // opens the menu there
+            context.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+            final View bar = context.findViewById(androidx.appcompat.R.id.action_bar);
+            if (bar instanceof androidx.appcompat.widget.Toolbar) {
+                ((androidx.appcompat.widget.Toolbar) bar).setNavigationOnClickListener(v -> context.onBackPressed());
+            }
         } catch (Exception e) {
             Log.e(TAG, "Got exception with supportactionbar: " + e.toString());
 

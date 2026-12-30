@@ -9,7 +9,7 @@
     android:orientation="vertical"
     android:padding="12dp">
 
-    <include layout="@layout/carblookup_snack_header" />
+    <include layout="@layout/carblookup_window_header" />
 
     <include layout="@layout/carblookup_snack_foods" />
 

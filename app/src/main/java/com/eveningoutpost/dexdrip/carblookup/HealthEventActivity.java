@@ -27,7 +27,7 @@ public class HealthEventActivity extends AppCompatActivity {
     private static final int[] AMOUNT_NAMES = {R.string.health_event_minutes, R.string.health_event_days, R.string.health_event_drinks};
     private static final int[] HELP = {R.string.health_event_exercise_help, R.string.health_event_illness_help, R.string.health_event_alcohol_help};
 
-    private TimeStepper time;
+    private TimeButton time;
     private Button logButton;
     private int type, effort = 1, amount = -1; // places in the lists above
     private boolean logged;
@@ -36,7 +36,7 @@ public class HealthEventActivity extends AppCompatActivity {
     protected void onCreate(final Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_health_event);
-        Look.placeWindow(this, 560);
+        Look.placeWindow(this, 460);
         if (savedInstanceState != null) {
             type = savedInstanceState.getInt(STATE_TYPE);
             effort = savedInstanceState.getInt(STATE_EFFORT);
@@ -65,9 +65,8 @@ public class HealthEventActivity extends AppCompatActivity {
                 show();
             });
         }
-        findViewById(R.id.eventCancelButton).setOnClickListener(v -> finish());
         logButton.setOnClickListener(v -> log());
-        time = new TimeStepper(this, savedInstanceState, this::show);
+        time = TimeButton.inHeader(this, R.string.health_event_title, this::finish, savedInstanceState, () -> { });
         show();
     }
 
@@ -83,12 +82,12 @@ public class HealthEventActivity extends AppCompatActivity {
     private void show() {
         for (int i = 0; i < TYPES.length; i++) Look.outline(findViewById(TYPES[i]), i == type, R.color.look_carbs);
         findViewById(R.id.eventEfforts).setVisibility(type == Type.EXERCISE.ordinal() ? View.VISIBLE : View.GONE);
-        for (int i = 0; i < EFFORTS.length; i++) Look.fill(findViewById(EFFORTS[i]), i == effort, R.color.look_time_selected);
+        for (int i = 0; i < EFFORTS.length; i++) Look.outline(findViewById(EFFORTS[i]), i == effort, R.color.look_carbs);
         ((TextView) findViewById(R.id.eventAmountName)).setText(AMOUNT_NAMES[type]);
         for (int i = 0; i < AMOUNTS.length; i++) {
             final Button button = findViewById(AMOUNTS[i]);
             button.setText(String.valueOf(OFFERED[type][i]));
-            Look.fill(button, i == amount, R.color.look_time_selected);
+            Look.fill(button, i == amount, R.color.look_carbs);
         }
         ((TextView) findViewById(R.id.eventHelp)).setText(HELP[type]);
         logButton.setEnabled(amount >= 0);

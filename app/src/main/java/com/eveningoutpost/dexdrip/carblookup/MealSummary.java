@@ -13,8 +13,15 @@ public class MealSummary {
     public String treatmentUuid;
     public String notes;
     public String mealTime = "any";
+    /** The carbs were a guess, see {@link Estimated}. */
+    public boolean estimated;
     public int itemCount;
     public List<MealItem> items;
+
+    /** e.g. "35.7" or "~35.7". */
+    String carbsText() {
+        return Estimated.mark(estimated) + FavoriteQuickLog.number(totalCarbs);
+    }
 
     public MealSummary() {
         this.items = new ArrayList<>();

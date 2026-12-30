@@ -121,6 +121,7 @@
     <string name="clinic_pdf_dose_note">†%1$s from 45 minutes before the meal to 60 minutes after. The actual ratio is total carbs divided by total units for those meals. It can include units taken to bring a high down.</string>
     <string name="clinic_pdf_mislead_note">‡Fewer than 5 meals with a dose, or one that started above %1$s, so this may mislead.</string>
     <string name="clinic_pdf_correction_note">§What the readings suggest one unit does differs by more than 30%% from the agreed correction factor, so no ratios are projected.</string>
+    <string name="clinic_pdf_estimated_note">Meals marked as estimated, %1$d here, are left out of both ratios.</string>
     <string name="clinic_pdf_placed_note">%1$d of the meals had no meal type and were placed by the time of day.</string>
     <string name="clinic_pdf_actual_bold">Actual ratio:</string>
     <string name="clinic_pdf_actual_means">what was taken.</string>

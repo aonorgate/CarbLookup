@@ -91,7 +91,7 @@ public class MealEditTest extends RobolectricTestWithConfig {
 
     /** Pasta and garlic bread, 80 g, logged as the meal page does it. */
     private MealSummary logMeal(final long time, final MealDose dose) {
-        final MealSummary meal = service.logMeal(MealTitle.clockName(context, "dinner", time), "Date night", 80,
+        final MealSummary meal = service.logMeal(MealTitle.clockName(context, "dinner", time), "Date night", 80, false,
                 Arrays.asList(item("Pasta", 60), item("Garlic bread", 20)), "with wine", "dinner", time);
         MealLogging.finish(context, service, null, meal, 80, dose, time, "");
         return meal;
@@ -119,6 +119,26 @@ public class MealEditTest extends RobolectricTestWithConfig {
         page.onActivityResult(CarbLookupActivity.REQUEST_INSULIN_DOSE, Activity.RESULT_OK, new Intent()
                 .putExtra(PhoneKeypadInputActivity.EXTRA_DOSE_INSULINS, new String[]{RAPID})
                 .putExtra(PhoneKeypadInputActivity.EXTRA_DOSE_UNITS, new double[]{units}));
+    }
+
+    @Test
+    public void estimatedCanBeAddedAndTakenOffLater() {
+        final MealSummary meal = logMeal(at, null);
+        final CarbLookupActivity page = open(meal).get();
+        page.findViewById(R.id.estimatedButton).performClick();
+        assertThat(text(page, R.id.logMealButton)).contains("~80 g");
+        save(page);
+        final MealSummary marked = repository.getAllMeals().get(0);
+        assertThat(marked.estimated).isTrue();
+        assertThat(treatments()).hasSize(1);
+        assertThat(Estimated.in(treatments().get(0).notes)).isTrue();
+
+        final CarbLookupActivity again = open(marked).get();
+        assertThat(text(again, R.id.logMealButton)).contains("~80 g");
+        again.findViewById(R.id.estimatedButton).performClick();
+        save(again);
+        assertThat(repository.getAllMeals().get(0).estimated).isFalse();
+        assertThat(Estimated.in(treatments().get(0).notes)).isFalse();
     }
 
     @Test

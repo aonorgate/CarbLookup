@@ -43,6 +43,8 @@ final class RatioEstimate {
     /** A meal this big without a dose may have had one that wasn't logged, so the hours after it don't count. */
     private static final double UNDOSED_GRAMS = 25;
     private static final long UNDOSED_HOURS = 5;
+    /** As long after carbs that were a guess. */
+    static final long UNSURE_CARBS = UNDOSED_HOURS * 60 * MINUTE;
     static final long DOSE_BEFORE = 45 * MINUTE, DOSE_AFTER = 60 * MINUTE;
     private static final int DAY_PARTS = 6;
     private static final int RESAMPLES = 400;
@@ -81,7 +83,7 @@ final class RatioEstimate {
         long[] sensorStarts = new long[0];
         /** When the long acting dose changed. */
         long[] basalChanges = new long[0];
-        /** From and to, in turn, of time that exercise, illness or alcohol affected. It is not used. */
+        /** From and to, in turn, of time that exercise, illness, alcohol or guessed carbs affected. It is not used. */
         long[] unusual = new long[0];
         /** Meals with a dose, the days they were on, and whether carbs against units ever varied. */
         int[] dosedMeals = new int[MEALS];

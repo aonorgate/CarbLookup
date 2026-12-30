@@ -249,7 +249,7 @@ final class MonthlyAdvice {
                 }
                 if (difference <= gap) continue;
                 gap = difference;
-                biggest = new Item(Rule.RATIO, compared < projected.low || compared > projected.high, month.mealtimes[m].dosed, month.mealtimes[m].meals);
+                biggest = new Item(Rule.RATIO, compared < projected.low || compared > projected.high, month.mealtimes[m].rated, month.mealtimes[m].meals);
                 biggest.meal = m;
                 biggest.value = projected.gramsPerUnit;
                 biggest.compared = compared;

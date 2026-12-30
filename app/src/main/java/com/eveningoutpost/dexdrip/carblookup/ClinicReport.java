@@ -85,6 +85,7 @@ final class ClinicReport {
         final int meal;
         /** The food that is most of it, or null. */
         final String food;
+        boolean estimated;
 
         Carbs(final long time, final double grams, final int meal) {
             this(time, grams, meal, null);
@@ -159,6 +160,8 @@ final class ClinicReport {
         double averageCarbs, averageDose;
         /** Grams of carbs for each unit taken, or 0. */
         double actualRatio;
+        /** Dosed meals whose carbs were not a guess: the ones the ratios come from. */
+        int rated;
         boolean mayMislead;
     }
 
@@ -167,6 +170,7 @@ final class ClinicReport {
         long time;
         double grams, units;
         int type;
+        boolean estimated;
         /** The first dose, or 0. */
         long dosed;
         /** Glucose as it began, or 0, and how far it then rose, or NaN without enough readings. */
@@ -212,7 +216,7 @@ final class ClinicReport {
     boolean earlierLeftOut;
     final List<Meal> meals = new ArrayList<>();
     final Mealtime[] mealtimes = new Mealtime[RatioEstimate.MEALS];
-    int placedByTime;
+    int placedByTime, estimatedMeals;
     /** Null if it was not asked for. */
     RatioEstimate estimate;
     List<BasalPeriod> basal = new ArrayList<>();
@@ -380,6 +384,7 @@ final class ClinicReport {
                 biggest = 0;
             }
             meal.grams += carbs.grams;
+            meal.estimated |= carbs.estimated;
             if (carbs.grams > biggest) {
                 biggest = carbs.grams;
                 meal.food = carbs.food;
@@ -397,6 +402,7 @@ final class ClinicReport {
                 m.type = MealType.indexForHour(calendar.get(Calendar.HOUR_OF_DAY)) - 1;
             }
             meals.add(m);
+            if (m.estimated) estimatedMeals++;
         }
         for (final Carbs carbs : counted) {
             int type = carbs.meal;
@@ -434,7 +440,7 @@ final class ClinicReport {
         final RatioEstimate.Input in = new RatioEstimate.Input();
         for (int type = 0; type < RatioEstimate.MEALS; type++) {
             final Mealtime row = mealtimes[type] = new Mealtime();
-            double grams = 0, dosedGrams = 0, units = 0, least = Double.MAX_VALUE, most = 0;
+            double grams = 0, units = 0, ratedGrams = 0, ratedUnits = 0, least = Double.MAX_VALUE, most = 0;
             boolean startedHigh = false;
             final Set<Long> dosedDays = new HashSet<>();
             for (final Meal m : meals) {
@@ -443,8 +449,11 @@ final class ClinicReport {
                 grams += m.grams;
                 if (m.units <= 0) continue;
                 row.dosed++;
-                dosedGrams += m.grams;
                 units += m.units;
+                if (m.estimated) continue;
+                row.rated++;
+                ratedGrams += m.grams;
+                ratedUnits += m.units;
                 least = Math.min(least, m.grams / m.units);
                 most = Math.max(most, m.grams / m.units);
                 dosedDays.add(startOfDay(m.time));
@@ -453,10 +462,12 @@ final class ClinicReport {
             if (row.meals > 0) row.averageCarbs = grams / row.meals;
             if (row.dosed > 0) {
                 row.averageDose = units / row.dosed;
-                row.actualRatio = dosedGrams / units;
-                row.mayMislead = startedHigh || row.dosed < DOSED_MEALS_TO_TRUST;
             }
-            in.dosedMeals[type] = row.dosed;
+            if (row.rated > 0) {
+                row.actualRatio = ratedGrams / ratedUnits;
+                row.mayMislead = startedHigh || row.rated < DOSED_MEALS_TO_TRUST;
+            }
+            in.dosedMeals[type] = row.rated;
             in.dosedDays[type] = dosedDays.size();
             in.varied[type] = most > 1.1 * least; // the same meal and dose every time shows nothing
         }
@@ -479,12 +490,18 @@ final class ClinicReport {
         in.doses = doseEntries;
         in.start = mealsFrom;
         in.sensorStarts = data.sensorStarts;
-        in.unusual = new long[data.events.size() * 2];
-        for (int i = 0; i < data.events.size(); i++) {
-            in.unusual[2 * i] = data.events.get(i).start;
-            in.unusual[2 * i + 1] = data.events.get(i).affectsUntil();
-            if (in.unusual[2 * i + 1] > mealsFrom && in.unusual[2 * i] <= data.now) eventCount++;
+        final List<Long> unusual = new ArrayList<>();
+        for (final HealthEvent event : data.events) {
+            unusual.add(event.start);
+            unusual.add(event.affectsUntil());
+            if (event.affectsUntil() > mealsFrom && event.start <= data.now) eventCount++;
         }
+        for (final Carbs carbs : counted) {
+            if (!carbs.estimated) continue;
+            unusual.add(carbs.time);
+            unusual.add(carbs.time + RatioEstimate.UNSURE_CARBS);
+        }
+        in.unusual = unusual.stream().mapToLong(Long::longValue).toArray();
         in.agreedCorrection = data.agreedCorrection;
         in.zone = data.zone;
         in.basalChanges = new long[Math.max(0, basal.size() - 1)];

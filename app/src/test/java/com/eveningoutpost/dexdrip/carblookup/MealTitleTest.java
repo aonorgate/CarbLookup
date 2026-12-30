@@ -121,8 +121,8 @@ public class MealTitleTest extends RobolectricTestWithConfig {
     public void nightscoutNoteStartsWithTypeAndTime_withTheTypedTitleAfterThem() {
         final MealLogService service = new MealLogService(repository);
         final List<MealItem> items = Collections.singletonList(item("Pasta", 60));
-        final MealSummary plain = service.logMeal("Dinner 17:15", " ", 60, items, null, "dinner", AT);
-        final MealSummary titled = service.logMeal("Dinner 17:15", " Leftovers | cold ", 60, items, null, "dinner", AT + 1000);
+        final MealSummary plain = service.logMeal("Dinner 17:15", " ", 60, false, items, null, "dinner", AT);
+        final MealSummary titled = service.logMeal("Dinner 17:15", " Leftovers | cold ", 60, false, items, null, "dinner", AT + 1000);
 
         assertThat(Treatments.byuuid(plain.treatmentUuid).notes).isEqualTo("Meal: Dinner 17:15 | Pasta 120g 60C");
         assertThat(Treatments.byuuid(titled.treatmentUuid).notes)

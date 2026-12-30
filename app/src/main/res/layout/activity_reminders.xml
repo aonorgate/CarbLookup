@@ -5,7 +5,10 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/look_background"
-    android:fitsSystemWindows="true">
+    android:descendantFocusability="beforeDescendants"
+    android:fitsSystemWindows="true"
+    android:focusable="true"
+    android:focusableInTouchMode="true">
 
 
     <androidx.recyclerview.widget.RecyclerView
@@ -61,7 +64,7 @@
         android:layout_marginBottom="10dp"
         android:onClick="newReminder"
         android:src="@drawable/ic_add_black_36dp"
-        app:backgroundTint="@color/look_insulin"
+        app:backgroundTint="@color/look_carbs"
         app:borderWidth="0dp" />
 
     <androidx.cardview.widget.CardView

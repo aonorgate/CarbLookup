@@ -513,3 +513,6 @@ Test and push `master` before merging it into `personal`, then test `personal` t
 | 29 Dec 2026 | see git log | Widget: averages opposite the reading and the reminder under the chart when the large clock shows, and the dose in the reminder. Treatment markers on the small charts are level with the main chart |
 | 29 Dec 2026 | see git log | Swiping away a reminder that has already logged its dose no longer moves the next one back 30 minutes, or skips it |
 | 30 Dec 2026 | see git log | Carb absorption can be set for each time block, beside carb ratio and sensitivity. A block left blank uses the all-day setting. Values typed on that page are kept without pressing Done |
+| 30 Dec 2026 | see git log | Snack page: earlier snacks in a list to pick from, each opening to change how many and the grams, with the buttons laid out as on the meal page |
+| 30 Dec 2026 | see git log | Carbs can be marked as estimated. They count for carbs on board and the projected line, and are left out of both insulin ratios (Carb Lookup database version 13) |
+| 30 Dec 2026 | see git log | One look for every screen: the same heading, time button and orange highlights in the logging windows, and a back arrow and matching colours on xDrip's own pages, with the reminder pages laid out again |

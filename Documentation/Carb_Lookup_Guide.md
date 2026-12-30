@@ -6,9 +6,11 @@ Carb Lookup works out the carbs in a meal and logs them in xDrip. For how it is 
 - [Adding foods](#adding-foods)
 - [Logging the meal](#logging-the-meal)
 - [Adding an insulin dose](#adding-an-insulin-dose)
+- [When you're not sure of the carbs](#when-youre-not-sure-of-the-carbs)
 - [Last time you ate this](#last-time-you-ate-this)
 - [Missed insulin reminder](#missed-insulin-reminder)
 - [Quick log buttons](#quick-log-buttons)
+- [Snacks](#snacks)
 - [Favourites](#favourites)
 - [Recipes](#recipes)
 - [Meal history](#meal-history)
@@ -97,6 +99,14 @@ The dose is a separate treatment. Deleting the meal later doesn't delete the dos
 
 Carb Lookup never suggests a dose. It only records the one you enter.
 
+## When you're not sure of the carbs
+
+Tap **Estimated** on the meal or snack page when the carbs are a guess, such as a restaurant meal. The amount is then shown with a `~`, for example `~45 g`, on the button, the chart and in Meal History, and the note sent to Nightscout says `Estimated`.
+
+- Estimated carbs still count in full for carbs on board and the projected line.
+- The clinic report and monthly summary leave those meals out of both insulin ratios, and say how many there were.
+- To mark a meal afterwards, or take the mark off, use [Edit](#correcting-a-logged-meal). That is also the way for a favourite or recipe you logged in one tap. Carbs typed in the **Dose** window can't be marked.
+
 ## Last time you ate this
 
 When the meal you're building is like one you've logged before, a line above the buttons shows what happened then:
@@ -126,14 +136,25 @@ A dose up to an hour before the meal counts. Long-acting insulin doesn't. Snacks
 The home screen widget has three buttons, and so does xDrip's ongoing glucose notification when you expand it. If you've turned glucose off in the notification shade, use the widget.
 
 - **Dose:** the insulin window. Tap an amount, or **Other** for the keypad, check the time, then tap the button at the bottom.
-- **Snack:** a small box with your usual snacks. **Search** finds common foods and packaged ones, **Scan** adds a packaged one, or just type the grams of carbs. Change how many or the grams in the list, and take an added food off with its cross. Insulin is optional. It's saved as a snack in Meal History.
+- **Snack:** a list of snacks you've logged before, to scroll and pick from. See [Snacks](#snacks).
 - **Meal:** the full meal page. If you're part way through a meal, it takes you back to it.
 
-The insulin window always opens empty, on rapid insulin and at the current time. It never suggests an amount. Change the time with the minus and plus buttons, or tap the time to choose one. It tells you if rapid insulin was logged in the last 30 minutes.
+The insulin window always opens empty, on rapid insulin and at the current time. It never suggests an amount. To change the time, tap it at the top right. It's outlined in orange when it isn't now. It tells you if rapid insulin was logged in the last 30 minutes.
 
 Nothing is saved until you tap **Log**. Then you're back in the app you were using, with **Undo** offered for ten minutes. You're asked first if the dose is over your large dose limit, the carbs are over 150 g, or the time was yesterday.
 
 On the lock screen, you have to unlock the phone first.
+
+## Snacks
+
+The snacks you often have at this time of day are first, then the rest from the last six months, newest first.
+
+- **To pick one,** tap it. It opens to show how many and the grams, which you can change. Tap it again to take it off. You can pick several.
+- **For something new,** use **Search** for common and packaged foods, **Scan** for a barcode, or **Other amount** to type the grams of carbs.
+- **If the carbs are a guess,** tap [**Estimated**](#when-youre-not-sure-of-the-carbs).
+- **If you ate it earlier,** tap the time at the top right.
+
+The green **Log** button shows the total. **Add insulin** is optional. It's saved as a snack in Meal History.
 
 ## Favourites
 
@@ -171,7 +192,7 @@ Meal: Breakfast 09:15 | Weetabix 38g 25.7C; Semi-skimmed milk 150g 7.2C | GL 12 
 
 If you typed a title, it comes after the time, as in `Meal: Dinner 17:15 Date night | ...`. An automatic title isn't added, as the foods are already there.
 
-The foods are listed with their portion and carbs, most carbs first, then the estimated glycaemic load if known, then your own notes. The note is kept to 250 characters, and longer meals end with `+N more`.
+The foods are listed with their portion and carbs, most carbs first, then the estimated glycaemic load if known, `Estimated` if you marked the carbs as a guess, then your own notes. The note is kept to 250 characters, and longer meals end with `+N more`.
 
 If xDrip is set to upload treatments to Nightscout, the carbs and the note go there together. If Nightscout can't be reached, xDrip keeps them and tries again. A meal or dose you delete or undo is removed from Nightscout too.
 
@@ -245,6 +266,8 @@ Tap **Create report**, then **View** or **Share**. It works offline. Each new re
 - **Projected ratio** is an estimate, from your past readings, meals and doses, of the ratio that would have brought glucose back to where it started. **It is something to discuss with your clinic, not a dose to take.** It appears only in the PDFs.
 
 A mealtime shows "Not enough data yet" until the estimate passes several checks. It needs at least 21 usable days, 5 meals with a dose on 5 different days, and carbs per unit that varied. The answer also has to stay much the same when single days are left out and when food is assumed to act faster or slower.
+
+Meals marked **Estimated** are left out of both.
 
 Both ratios depend on complete logging. A dose or snack that wasn't logged makes them wrong.
 

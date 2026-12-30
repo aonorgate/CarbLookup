@@ -1,245 +1,156 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:padding="10dp"
-    android:orientation="vertical"
-    android:weightSum="1">
+    android:layout_height="wrap_content">
 
-    <RelativeLayout
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="20dp">
 
-
-        <EditText
-            android:id="@+id/reminder_edit_alt_title"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/reminder_alternate_title"
-            android:inputType="text|textCapWords"
-            android:lines="4"
-            android:linksClickable="false"
-            android:maxLines="5"
-            android:minLines="2"
-            android:visibility="visible" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/reminder_edit_alt_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="@string/reminder_alternate_title"
+                android:importantForAutofill="no"
+                android:inputType="text|textCapWords"
+                android:minHeight="@dimen/look_touch" />
+
+            <ImageButton
+                android:id="@+id/reminderSwapButton"
+                android:layout_width="@dimen/look_touch"
+                android:layout_height="@dimen/look_touch"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/reminder_swap_titles"
+                android:src="@drawable/ic_swap_vert_white_24dp" />
+        </LinearLayout>
 
         <EditText
             android:id="@+id/reminder_edit_new"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="@string/reminder_title"
-            android:layout_below="@+id/reminder_edit_alt_title"
+            android:importantForAutofill="no"
             android:inputType="text|textCapWords"
-            android:lines="4"
-            android:linksClickable="false"
-            android:maxLines="5"
-            android:minLines="2" />
+            android:minHeight="@dimen/look_touch" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <CheckBox
+                android:id="@+id/reminderRepeatcheckBox"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/look_touch"
+                android:layout_weight="1"
+                android:checked="true"
+                android:text="@string/repeat" />
+
+            <Button
+                android:id="@+id/reminderDownButton"
+                style="@style/LookButton"
+                android:layout_width="@dimen/look_touch"
+                android:layout_height="@dimen/look_touch"
+                android:contentDescription="@string/carblookup_fewer"
+                android:onClick="reminderDownButton"
+                android:text="@string/carblookup_minus"
+                android:textSize="22sp" />
+
+            <EditText
+                android:id="@+id/reminderRepeatDays"
+                android:layout_width="56dp"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/carblookup_how_many"
+                android:gravity="center"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="3"
+                android:minHeight="@dimen/look_touch"
+                android:selectAllOnFocus="true"
+                android:singleLine="true"
+                tools:text="1" />
+
+            <Button
+                android:id="@+id/reminderUpButton"
+                style="@style/LookButton"
+                android:layout_width="@dimen/look_touch"
+                android:layout_height="@dimen/look_touch"
+                android:contentDescription="@string/carblookup_more_portions"
+                android:onClick="reminderUpButton"
+                android:text="@string/carblookup_plus"
+                android:textSize="22sp" />
+        </LinearLayout>
 
         <RadioGroup
             android:id="@+id/radioGroup"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true"
-            android:layout_below="@+id/reminder_edit_new"
-            android:layout_marginEnd="11dp">
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/look_touch"
+            android:layout_marginTop="@dimen/look_gap"
+            android:orientation="horizontal">
 
             <RadioButton
                 android:id="@+id/reminderHourButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-
-                android:layout_weight="1"
+                style="@style/LookChoice"
                 android:text="@string/hours" />
 
             <RadioButton
                 android:id="@+id/reminderDayButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-
-                android:layout_weight="1"
-                android:checked="false"
+                style="@style/LookChoice"
+                android:layout_marginStart="@dimen/look_gap"
+                android:layout_marginEnd="@dimen/look_gap"
                 android:text="@string/days" />
 
             <RadioButton
                 android:id="@+id/reminderWeekButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_centerVertical="true"
-
-                android:layout_weight="1"
+                style="@style/LookChoice"
                 android:text="@string/weeks" />
-
         </RadioGroup>
 
-        <EditText
-            android:id="@+id/reminderRepeatDays"
-            android:layout_width="20dp"
-            android:layout_height="wrap_content"
-            android:layout_alignEnd="@+id/reminderUpButton"
-            android:layout_below="@+id/reminder_edit_new"
-            android:layout_marginTop="26dp"
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/look_touch"
+            android:layout_marginTop="@dimen/look_gap"
+            android:orientation="horizontal">
 
-            android:layout_toEndOf="@+id/reminderRepeatcheckBox"
-            android:ems="10"
-            android:gravity="center_vertical|center_horizontal"
-            android:inputType="number"
-            android:maxLength="3"
-            android:maxLines="1"
-            android:text="5"
-            android:textAlignment="center" />
+            <CheckBox
+                android:id="@+id/weekDaysCheckbox"
+                style="@style/LookChoice"
+                android:layout_marginEnd="@dimen/look_gap"
+                android:checked="true"
+                android:text="@string/weekdays" />
 
-        <ImageButton
-            android:id="@+id/reminderUpButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/reminder_edit_new"
-            android:layout_marginEnd="7dp"
-            android:layout_toStartOf="@+id/radioGroup"
-            android:onClick="reminderUpButton"
-            app:srcCompat="@android:drawable/arrow_up_float" />
-
-        <ImageButton
-            android:id="@+id/reminderDownButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignBottom="@+id/radioGroup"
-            android:layout_alignStart="@+id/reminderUpButton"
-            android:onClick="reminderDownButton"
-            app:srcCompat="@android:drawable/arrow_down_float" />
-
-        <CheckBox
-            android:id="@+id/reminderRepeatcheckBox"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignBottom="@+id/reminderDownButton"
-            android:layout_marginEnd="13dp"
-            android:layout_toStartOf="@+id/reminderDownButton"
-            android:checked="true"
-            android:text="@string/repeat" />
-
-        <CheckBox
-            android:id="@+id/chimeonlycheckbox"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/chime_only"
-            android:layout_marginStart="8dp"
-            android:layout_below="@+id/reminderUpButton"
-            android:layout_alignParentStart="true" />
-
-        <CheckBox
-            android:id="@+id/alternatingcheckbox"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/alternating"
-            android:layout_below="@+id/reminder_edit_new"
-            android:layout_alignStart="@+id/chimeonlycheckbox" />
-
-        <ImageButton
-            android:id="@+id/reminderSoundButton"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_below="@+id/reminder_edit_new"
-            android:layout_marginRight="5dp"
-            android:layout_toStartOf="@+id/reminderRepeatDays"
-            android:onClick="chooseReminderSound"
-            app:srcCompat="@drawable/ic_music_note_white_24dp" />
-
-        <ImageButton
-            android:id="@+id/reminderSwapButton"
-            android:layout_width="30dp"
-            android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true"
-            android:layout_alignParentTop="true"
-            android:layout_marginTop="6dp"
-            android:background="@android:color/transparent"
-            android:paddingBottom="2dp"
-            android:paddingLeft="2dp"
-            android:paddingTop="2dp"
-            app:srcCompat="@drawable/ic_swap_vert_white_24dp" />
-
-
-        <CheckBox
-            android:id="@+id/weekDaysCheckbox"
-            android:layout_marginLeft="10dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/reminderRepeatcheckBox"
-            android:checked="true"
-            android:text="@string/weekdays" />
-
-        <CheckBox
-            android:id="@+id/weekEndsCheckbox"
-            android:layout_marginLeft="10dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/reminderRepeatcheckBox"
-            android:layout_toEndOf="@+id/weekDaysCheckbox"
-            android:checked="true"
-            android:text="@string/weekends" />
-
-
-
-
-
-        <CheckBox
-            android:id="@+id/GraphIconCheckbox"
-            android:layout_marginLeft="10dp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/weekEndsCheckbox"
-            android:layout_alignParentStart="true"
-            android:checked="false"
-            android:text="@string/graph_note"/>
-
-        <CheckBox
-            android:id="@+id/speakCheckbox"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/weekEndsCheckbox"
-            android:layout_marginLeft="10dp"
-            android:layout_toRightOf="@+id/GraphIconCheckbox"
-            android:checked="false"
-            android:text="@string/speak" />
-
-        <CheckBox
-            android:id="@+id/homeOnlyCheckbox"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/GraphIconCheckbox"
-            android:layout_marginLeft="10dp"
-            android:layout_marginTop="3dp"
-            android:checked="false"
-            android:text="@string/at_home_only" />
-
-        <CheckBox
-            android:id="@+id/highPriorityCheckbox"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginLeft="10dp"
-            android:layout_below="@+id/GraphIconCheckbox"
-            android:layout_toEndOf="@+id/homeOnlyCheckbox"
-            android:checked="false"
-            android:text="@string/mega_priority" />
+            <CheckBox
+                android:id="@+id/weekEndsCheckbox"
+                style="@style/LookChoice"
+                android:checked="true"
+                android:text="@string/weekends" />
+        </LinearLayout>
 
         <CheckBox
             android:id="@+id/reminderDoseCheckbox"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/homeOnlyCheckbox"
-            android:layout_marginLeft="10dp"
-            android:layout_marginTop="3dp"
-            android:checked="false"
+            style="@style/LookCheck"
+            android:layout_marginTop="4dp"
             android:text="@string/reminder_dose_checkbox" />
 
         <LinearLayout
             android:id="@+id/reminderDoseSection"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/reminderDoseCheckbox"
-            android:layout_marginLeft="10dp"
             android:orientation="vertical"
             android:visibility="gone">
 
@@ -254,25 +165,77 @@
                     android:layout_width="80dp"
                     android:layout_height="wrap_content"
                     android:hint="@string/reminder_dose_units_hint"
-                    android:inputType="numberDecimal" />
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal"
+                    android:minHeight="@dimen/look_touch" />
 
                 <Spinner
                     android:id="@+id/reminderDoseInsulin"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1" />
+                    android:layout_weight="1"
+                    android:minHeight="@dimen/look_touch" />
             </LinearLayout>
 
             <CheckBox
                 android:id="@+id/reminderDoseAutoCheckbox"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checked="false"
+                style="@style/LookCheck"
                 android:text="@string/reminder_dose_auto_checkbox" />
         </LinearLayout>
-    </RelativeLayout>
 
+        <Button
+            android:id="@+id/reminderMoreButton"
+            style="@style/LookButton"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/look_touch"
+            android:layout_marginTop="4dp"
+            android:text="@string/reminder_more_options" />
 
+        <LinearLayout
+            android:id="@+id/reminderMoreSection"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
 
+            <Button
+                android:id="@+id/reminderSoundButton"
+                style="@style/LookButton"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/look_touch"
+                android:onClick="chooseReminderSound"
+                android:text="@string/select_new_sound_source" />
 
-</LinearLayout>
+            <CheckBox
+                android:id="@+id/chimeonlycheckbox"
+                style="@style/LookCheck"
+                android:text="@string/chime_only" />
+
+            <CheckBox
+                android:id="@+id/alternatingcheckbox"
+                style="@style/LookCheck"
+                android:text="@string/alternating" />
+
+            <CheckBox
+                android:id="@+id/speakCheckbox"
+                style="@style/LookCheck"
+                android:text="@string/speak" />
+
+            <CheckBox
+                android:id="@+id/GraphIconCheckbox"
+                style="@style/LookCheck"
+                android:text="@string/graph_note" />
+
+            <CheckBox
+                android:id="@+id/homeOnlyCheckbox"
+                style="@style/LookCheck"
+                android:text="@string/at_home_only" />
+
+            <CheckBox
+                android:id="@+id/highPriorityCheckbox"
+                style="@style/LookCheck"
+                android:text="@string/mega_priority" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

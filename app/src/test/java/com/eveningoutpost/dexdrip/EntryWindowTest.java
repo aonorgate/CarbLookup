@@ -11,6 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import com.eveningoutpost.dexdrip.carblookup.TimeButtonFixture;
 import com.eveningoutpost.dexdrip.insulin.Insulin;
 import com.eveningoutpost.dexdrip.insulin.InsulinManager;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
@@ -255,7 +256,7 @@ public class EntryWindowTest extends RobolectricTestWithConfig {
     public void aChangedTimeIsSentWithTheAmounts() {
         final PhoneKeypadInputActivity activity = open();
         tapAmount(activity, "5");
-        tap(activity, R.id.timeStepperBack, R.id.timeStepperBack);
+        TimeButtonFixture.step(activity, R.id.timeStepperBack, R.id.timeStepperBack);
         final long expected = System.currentTimeMillis() - 10 * 60_000;
         tap(activity, R.id.entryLogButton);
         if (ShadowAlertDialog.getLatestAlertDialog() != null) answer(AlertDialog.BUTTON_POSITIVE); // just after midnight
@@ -268,13 +269,16 @@ public class EntryWindowTest extends RobolectricTestWithConfig {
         final ActivityController<PhoneKeypadInputActivity> first =
                 Robolectric.buildActivity(PhoneKeypadInputActivity.class).setup();
         tapAmount(first.get(), "Other amount");
-        tap(first.get(), R.id.seven_button, R.id.timeStepperBackHour);
+        tap(first.get(), R.id.seven_button);
+        TimeButtonFixture.step(first.get(), R.id.timeStepperBackHour);
+        final String time = ((TextView) first.get().findViewById(R.id.windowTimeButton)).getText().toString();
         final Bundle state = new Bundle();
         first.saveInstanceState(state);
         final PhoneKeypadInputActivity activity =
                 Robolectric.buildActivity(PhoneKeypadInputActivity.class).setup(state).get();
         assertThat(showsKeypad(activity)).isTrue();
         assertThat(logText(activity)).isEqualTo(BUTTON + "7 U " + RAPID);
-        assertThat(((TextView) activity.findViewById(R.id.timeStepperValue)).getText().toString()).contains("1 h ago");
+        assertThat(time).isNotEqualTo("Now");
+        assertThat(((TextView) activity.findViewById(R.id.windowTimeButton)).getText().toString()).isEqualTo(time);
     }
 }

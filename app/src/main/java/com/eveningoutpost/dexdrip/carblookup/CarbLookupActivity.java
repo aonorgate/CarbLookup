@@ -45,6 +45,7 @@ public class CarbLookupActivity extends AppCompatActivity {
     static final int REQUEST_ITEM_SEARCH = 1006;
     static final int REQUEST_INSULIN_DOSE = 1007;
     private static final String STATE_MEAL_TIME = "meal_time_index";
+    private static final String STATE_ESTIMATED = "meal_estimated";
     private static final String STATE_TIMESTAMP = "meal_timestamp";
 
     private EditText mealTitleEditText;
@@ -55,6 +56,7 @@ public class CarbLookupActivity extends AppCompatActivity {
     private int mealTimeIndex; // in MealType.KEYS
     private long mealTimestamp;
     private double totalCarbs = 0.0;
+    private boolean estimated;
     private MealRepository mealRepository;
     private RecipeRepository templateRepository;
     private FavoriteItemRepository favoriteRepository;
@@ -114,10 +116,12 @@ public class CarbLookupActivity extends AppCompatActivity {
             ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE))
                     .showSoftInput(mealNotesEditText, InputMethodManager.SHOW_IMPLICIT);
         });
+        findViewById(R.id.estimatedButton).setOnClickListener(v -> setEstimated(!estimated));
         logMealButton.setOnClickListener(v -> confirmAndSaveMeal());
         insulinDoseButton = findViewById(R.id.insulinDoseButton);
         insulinDoseButton.setOnClickListener(v -> onInsulinDoseButton());
         setPendingDose(null);
+        setEstimated(false);
 
         long editMealId = getIntent().getLongExtra(EXTRA_EDIT_MEAL_ID, 0L);
         if (editMealId != 0L && !beginEdit(editMealId, savedInstanceState == null)) {
@@ -147,6 +151,7 @@ public class CarbLookupActivity extends AppCompatActivity {
             mealTimestamp = meal.savedAt;
             currentMeal.addAll(mealItemFactory.copyMealItems(meal.items));
             setPendingDose(editing.dose);
+            setEstimated(meal.estimated);
         }
         return true;
     }
@@ -222,9 +227,7 @@ public class CarbLookupActivity extends AppCompatActivity {
             logMealButton.setText(R.string.carblookup_add_some_food);
             return;
         }
-        String carbs = getString(R.string.carblookup_grams_spaced_format, FavoriteQuickLog.number(totalCarbs));
-        String amount = pendingDose == null ? carbs
-                : getString(R.string.carblookup_and_dose_format, carbs, pendingDose.describeUnits());
+        String amount = MealLogService.amounts(this, totalCarbs, estimated, pendingDose);
         logMealButton.setText(Look.larger(getString(R.string.carblookup_log_meal_format,
                 getString(editing != null ? R.string.carblookup_save : R.string.carblookup_log), amount, mealClock()), amount));
     }
@@ -244,6 +247,7 @@ public class CarbLookupActivity extends AppCompatActivity {
         super.onSaveInstanceState(outState);
         outState.putString(STATE_MEAL_ITEMS, new Gson().toJson(currentMeal.getItems().toArray(new MealItem[0])));
         outState.putInt(STATE_EDITING_INDEX, currentMeal.editingItemIndex());
+        outState.putBoolean(STATE_ESTIMATED, estimated);
         outState.putInt(STATE_MEAL_TIME, mealTimeIndex);
         outState.putLong(STATE_TIMESTAMP, mealTimestamp);
         if (pendingDose != null) {
@@ -254,6 +258,7 @@ public class CarbLookupActivity extends AppCompatActivity {
 
     private void restoreCurrentMeal(Bundle state) {
         if (state != null) {
+            setEstimated(state.getBoolean(STATE_ESTIMATED));
             mealTimeIndex = state.getInt(STATE_MEAL_TIME, mealTimeIndex);
             mealTimestamp = state.getLong(STATE_TIMESTAMP, mealTimestamp);
             MealDose dose = MealDose.fromArrays(state.getStringArray(STATE_DOSE_INSULINS),
@@ -383,6 +388,12 @@ public class CarbLookupActivity extends AppCompatActivity {
         showLogButton();
     }
 
+    private void setEstimated(boolean on) {
+        estimated = on;
+        Estimated.show(findViewById(R.id.estimatedButton), on);
+        showLogButton();
+    }
+
     private void confirmAndSaveMeal() {
         if (currentMeal.isEmpty()) {
             Toast.makeText(this, R.string.carblookup_no_items_added, Toast.LENGTH_SHORT).show();
@@ -392,7 +403,8 @@ public class CarbLookupActivity extends AppCompatActivity {
             return;
         }
         final boolean yesterday = editing == null && mealTimestamp < getCurrentTimeMillis() && !isToday(mealTimestamp);
-        MealLogging.confirm(this, totalCarbs, pendingDose, yesterday ? ClockTime.format(mealTimestamp) : null, this::saveMeal);
+        MealLogging.confirm(this, totalCarbs, estimated, pendingDose,
+                yesterday ? ClockTime.format(mealTimestamp) : null, this::saveMeal);
     }
 
     private void saveMeal() {
@@ -410,7 +422,7 @@ public class CarbLookupActivity extends AppCompatActivity {
         }
         String mealName = MealTitle.clockName(this, selectedMealTimeKey(), mealTimestamp);
         String notes = mealNotesEditText.getText().toString().trim();
-        MealSummary logged = mealLogService.logMeal(mealName, typedTitle(), totalCarbs, currentMeal.getItems(),
+        MealSummary logged = mealLogService.logMeal(mealName, typedTitle(), totalCarbs, estimated, currentMeal.getItems(),
                 notes.isEmpty() ? null : notes, selectedMealTimeKey(), mealTimestamp);
         if (logged == null) {
             // keep the meal on screen so it can be corrected and logged again
@@ -420,6 +432,7 @@ public class CarbLookupActivity extends AppCompatActivity {
 
         MealDose dose = pendingDose;
         setPendingDose(null);
+        setEstimated(false);
         String saved = MealLogging.finish(this, mealLogService, editing, logged, totalCarbs, dose, mealTimestamp,
                 getString(editing != null ? R.string.carblookup_meal_changed_format : R.string.carblookup_meal_saved_format,
                         MealTitle.of(this, logged)));
@@ -500,6 +513,7 @@ public class CarbLookupActivity extends AppCompatActivity {
     private void clearCurrentMeal() {
         currentMeal.clear();
         setPendingDose(null);
+        setEstimated(false);
         mealTitleEditText.setText("");
         clearNotes();
         resetMealTimeToNow();

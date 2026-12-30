@@ -126,7 +126,7 @@ public class HealthEventTest extends RobolectricTestWithConfig {
         assertThat(main.getVisibility()).isEqualTo(View.VISIBLE);
         assertThat(main.getText().toString()).startsWith("Exercise: lows more likely until");
         final Intent doseOnly = new Intent().putExtra(PhoneKeypadInputActivity.EXTRA_DOSE_ONLY, true);
-        final TextView forMeal = Robolectric.buildActivity(PhoneKeypadInputActivity.class, doseOnly).setup().get().findViewById(R.id.alreadyLoggedTextView);
+        final TextView forMeal = Robolectric.buildActivity(PhoneKeypadInputActivity.class, doseOnly).setup().get().findViewById(R.id.entryCautions);
         assertThat(forMeal.getText().toString()).startsWith("Exercise: lows more likely until");
     }
 

@@ -212,14 +212,14 @@ final class ClinicReportPdf extends ReportSheet {
         for (int m = 0; m < report.mealtimes.length; m++) {
             final ClinicReport.Mealtime meal = report.mealtimes[m];
             put(text(MEAL_NAMES[m]), at[0], y + 11, TEXT, INK, true, l);
-            final String actual = meal.dosed == 0 ? "–" : text(R.string.clinic_pdf_ratio, one(meal.actualRatio));
+            final String actual = meal.rated == 0 ? "–" : text(R.string.clinic_pdf_ratio, one(meal.actualRatio));
             put(actual, at[5], y + 11, TEXT, INK, true, r);
             if (meal.mayMislead) put("‡", at[5] + 1, y + 11, TEXT, INK, false, l);
             final RatioEstimate.Ratio ratio = report.estimate.ratios[m];
             final String shown = text(report.estimate.disagreesWithCorrection ? R.string.clinic_pdf_not_shown : R.string.clinic_pdf_not_enough);
             if (ratio != null) {
                 put(text(R.string.clinic_pdf_ratio, Math.round(ratio.gramsPerUnit)), at[6], y + 11, TEXT, INK, true, l);
-                put(text(R.string.clinic_pdf_ratio_range, String.valueOf(Math.round(ratio.low)), String.valueOf(Math.round(ratio.high)), meal.dosed),
+                put(text(R.string.clinic_pdf_ratio_range, String.valueOf(Math.round(ratio.low)), String.valueOf(Math.round(ratio.high)), meal.rated),
                         at[6] + 47, y + 11, 7.2f, MUTED, false, l);
             }
             row(at, align, false, "", String.valueOf(meal.meals), meal.meals == 0 ? "–" : text(R.string.clinic_pdf_grams, whole(meal.averageCarbs)),
@@ -230,6 +230,7 @@ final class ClinicReportPdf extends ReportSheet {
         final StringBuilder notes = new StringBuilder(text(R.string.clinic_pdf_dose_note, rapidName()));
         if (mayMislead) notes.append(' ').append(text(R.string.clinic_pdf_mislead_note, glucose(limits.high)));
         if (report.estimate.disagreesWithCorrection) notes.append(' ').append(text(R.string.clinic_pdf_correction_note));
+        if (report.estimatedMeals > 0) notes.append(' ').append(text(R.string.clinic_pdf_estimated_note, report.estimatedMeals));
         if (report.placedByTime > 0) notes.append(' ').append(text(R.string.clinic_pdf_placed_note, report.placedByTime));
         paragraph(notes, SMALL, MUTED);
         y += 5;

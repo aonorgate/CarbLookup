@@ -2200,15 +2200,15 @@
 
     <!-- CarbLookup module strings -->
     <string name="carblookup_title">Carb Lookup</string>
-    <string name="carblookup_title_product_details">Carb Lookup - Product Details</string>
-    <string name="carblookup_title_meal_history">Carb Lookup - Meal History</string>
-    <string name="carblookup_title_meal_details">Carb Lookup - Meal Details</string>
-    <string name="carblookup_title_favorites">Carb Lookup - Favourites</string>
-    <string name="carblookup_title_saved_templates">Carb Lookup - Saved Recipes</string>
-    <string name="carblookup_title_new_template">Carb Lookup - New Recipe</string>
-    <string name="carblookup_title_edit_template">Carb Lookup - Edit Recipe</string>
-    <string name="carblookup_title_template">Carb Lookup - Recipe</string>
-    <string name="carblookup_title_item_search">Carb Lookup - Item Search</string>
+    <string name="carblookup_title_product_details">Product Details</string>
+    <string name="carblookup_title_meal_history">Meal History</string>
+    <string name="carblookup_title_meal_details">Meal Details</string>
+    <string name="carblookup_title_favorites">Favourites</string>
+    <string name="carblookup_title_saved_templates">Saved Recipes</string>
+    <string name="carblookup_title_new_template">New Recipe</string>
+    <string name="carblookup_title_edit_template">Edit Recipe</string>
+    <string name="carblookup_title_template">Recipe</string>
+    <string name="carblookup_title_item_search">Item Search</string>
     <string name="carblookup_scan_barcode">Scan Barcode</string>
     <string name="carblookup_item_search">Item Search</string>
     <string name="carblookup_common_foods">Common Foods</string>
@@ -2308,7 +2308,7 @@
     <string name="carblookup_history_retention_30_days">30 days</string>
     <string name="carblookup_history_retention_90_days">90 days</string>
     <string name="carblookup_history_retention_180_days">180 days</string>
-    <string name="carblookup_meal_detail_carbs_items_format">%1$.1fg carbs · %2$s</string>
+    <string name="carblookup_meal_detail_carbs_items_format">%1$s g carbs · %2$s</string>
     <string name="carblookup_no_item_details">No item details were saved for this meal.</string>
     <string name="carblookup_meal_details">Meal Details</string>
     <string name="carblookup_delete_meal_title">Delete meal?</string>
@@ -2565,7 +2565,14 @@
     <string name="carblookup_button_snack">Snack</string>
     <string name="carblookup_button_meal">Meal</string>
     <string name="carblookup_log_snack">Log a snack</string>
-    <string name="carblookup_snack_carbs_hint">Or just carbs (g)</string>
+    <string name="reminder_more_options">More options</string>
+    <string name="reminder_swap_titles">Swap the titles</string>
+    <string name="carblookup_estimated">Estimated</string>
+    <string name="carblookup_estimated_on">✓ Estimated</string>
+    <string name="carblookup_often_now">Often at this time</string>
+    <string name="carblookup_earlier_snacks">Earlier snacks</string>
+    <string name="carblookup_no_snacks_yet">Snacks you log will be listed here to pick from.</string>
+    <string name="carblookup_remove_other_carbs">Remove other carbs</string>
     <string name="carblookup_other_carbs">Other carbs</string>
     <string name="carblookup_grams">g</string>
     <string name="carblookup_grams_of_carbs">g carbs</string>
@@ -2575,6 +2582,7 @@
     <string name="carblookup_missed_dose_text">Meal time %s</string>
     <string name="carblookup_missed_dose_add">Add dose</string>
     <string name="carblookup_missed_dose_not_needed">Not needed</string>
+    <string name="carblookup_log_entry">Add an entry</string>
     <string name="carblookup_log_insulin">Log insulin</string>
     <string name="carblookup_dose_logged_format">Logged %1$s at %2$s</string>
     <string name="carblookup_dose_not_logged">The insulin was NOT logged. Check the time and try again.</string>

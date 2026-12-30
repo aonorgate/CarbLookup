@@ -7,7 +7,7 @@ import java.util.Locale;
 
 /**
  * Short treatment note for a logged meal, uploaded to Nightscout with the carbs, e.g.
- * "Meal: Breakfast 09:15 | Weetabix 37g 26C; Semi-skimmed milk 150g 7C | GL 12 | with banana".
+ * "Meal: Breakfast 09:15 | Weetabix 37g 26C; Semi-skimmed milk 150g 7C | GL 12 | Estimated | with banana".
  * Items are listed largest carbs first and the note is kept under {@link #MAX_LENGTH}.
  */
 final class MealNote {
@@ -18,14 +18,15 @@ final class MealNote {
     private MealNote() {
     }
 
-    static String build(final String mealName, final List<MealItem> items, final String userNotes) {
+    static String build(final String mealName, final List<MealItem> items, final boolean estimated, final String userNotes) {
         final StringBuilder note = new StringBuilder(PREFIX);
         note.append(clean(mealName).isEmpty() ? "Meal" : clean(mealName));
 
         final String extra = clean(userNotes);
         final String gl = glText(items);
         // what must always fit after the item list
-        final String tail = (gl.isEmpty() ? "" : " | " + gl) + (extra.isEmpty() ? "" : " | " + extra);
+        final String tail = (gl.isEmpty() ? "" : " | " + gl) + (estimated ? " | " + Estimated.WORD : "")
+                + (extra.isEmpty() ? "" : " | " + extra);
 
         if (items != null && !items.isEmpty()) {
             final List<MealItem> sorted = new java.util.ArrayList<>(items);

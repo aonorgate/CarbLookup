@@ -58,8 +58,10 @@ final class ClinicReportLoader {
         for (final Treatments treatment : RapidDoses.treatmentsBetween(since, now)) {
             if (treatment.carbs > 0) {
                 final MealSummary meal = meals.get(treatment.uuid);
-                data.carbs.add(new ClinicReport.Carbs(treatment.timestamp, treatment.carbs,
-                        meal == null ? -1 : MealType.index(meal.mealTime) - 1, meal == null ? null : mainFood(meal)));
+                final ClinicReport.Carbs carbs = new ClinicReport.Carbs(treatment.timestamp, treatment.carbs,
+                        meal == null ? -1 : MealType.index(meal.mealTime) - 1, meal == null ? null : mainFood(meal));
+                carbs.estimated = meal != null ? meal.estimated : Estimated.in(treatment.notes);
+                data.carbs.add(carbs);
             }
             addDoses(data, treatment);
         }

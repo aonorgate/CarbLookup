@@ -78,7 +78,7 @@ public class DoseLogActivityTest extends RobolectricTestWithConfig {
     public void opensEmptyAndNothingIsSavedBeforeLog() {
         final DoseLogActivity activity = open(0);
         assertThat(activity.findViewById(R.id.entryTabs).getVisibility()).isEqualTo(View.GONE);
-        assertThat(activity.findViewById(R.id.timeStepper).getVisibility()).isEqualTo(View.VISIBLE);
+        assertThat(text(activity, R.id.windowTimeButton)).isEqualTo("Now");
         assertThat(activity.findViewById(R.id.entryLogButton).isEnabled()).isFalse();
         enter(activity, "6");
         assertThat(text(activity, R.id.entryLogButton)).startsWith("Log 6 U ");
@@ -105,10 +105,9 @@ public class DoseLogActivityTest extends RobolectricTestWithConfig {
     public void startsAtTheMealTimeAndCanBeChanged() {
         final long mealTime = now - 25 * MINUTE;
         final DoseLogActivity activity = open(mealTime);
-        assertThat(text(activity, R.id.timeStepperValue)).startsWith(ClockTime.format(mealTime));
+        assertThat(text(activity, R.id.windowTimeButton)).startsWith(ClockTime.format(mealTime));
         enter(activity, "6");
-        activity.findViewById(R.id.timeStepperForward).performClick();
-        activity.findViewById(R.id.timeStepperForward).performClick();
+        TimeButtonFixture.step(activity, R.id.timeStepperForward, R.id.timeStepperForward);
         log(activity);
         assertThat(Math.abs(treatments().get(0).timestamp - (now - 15 * MINUTE))).isLessThan(MINUTE);
     }
@@ -128,17 +127,17 @@ public class DoseLogActivityTest extends RobolectricTestWithConfig {
         MealHistoryFixture.dose(logged, 5, RAPID);
         MealHistoryFixture.dose(now - 45 * MINUTE, 3, RAPID);
         final DoseLogActivity activity = open(0);
-        assertThat(activity.findViewById(R.id.alreadyLoggedTextView).getVisibility()).isEqualTo(View.VISIBLE);
-        assertThat(text(activity, R.id.alreadyLoggedTextView)).isEqualTo("Already logged: 5 U at " + ClockTime.format(logged));
+        assertThat(activity.findViewById(R.id.entryCautions).getVisibility()).isEqualTo(View.VISIBLE);
+        assertThat(text(activity, R.id.entryCautions)).isEqualTo("Already logged: 5 U at " + ClockTime.format(logged));
 
         // for a meal, any dose that would count for it
-        assertThat(text(open(now - 20 * MINUTE), R.id.alreadyLoggedTextView)).startsWith("Already logged: 3 U at ");
+        assertThat(text(open(now - 20 * MINUTE), R.id.entryCautions)).startsWith("Already logged: 3 U at ");
     }
 
     @Test
     public void noRecentDose_saysNothing() {
         MealHistoryFixture.dose(now - 31 * MINUTE, 5, RAPID);
-        assertThat(open(0).findViewById(R.id.alreadyLoggedTextView).getVisibility()).isEqualTo(View.GONE);
+        assertThat(open(0).findViewById(R.id.entryCautions).getVisibility()).isEqualTo(View.GONE);
     }
 
     @Test
@@ -147,7 +146,7 @@ public class DoseLogActivityTest extends RobolectricTestWithConfig {
         final ActivityController<DoseLogActivity> first = Robolectric.buildActivity(DoseLogActivity.class,
                 DoseLogActivity.intent(xdrip.getAppContext(), mealTime)).setup();
         enter(first.get(), "6");
-        first.get().findViewById(R.id.timeStepperBack).performClick();
+        TimeButtonFixture.step(first.get(), R.id.timeStepperBack);
         final Bundle state = new Bundle();
         first.saveInstanceState(state);
         final DoseLogActivity activity = Robolectric.buildActivity(DoseLogActivity.class,

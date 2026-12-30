@@ -75,11 +75,11 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
     }
 
     private static View choice(final Activity activity) {
-        return ((ViewGroup) ((ViewGroup) activity.findViewById(R.id.snackChoices)).getChildAt(0)).getChildAt(0);
+        return ((ViewGroup) activity.findViewById(R.id.snackEarlier)).getChildAt(1); // under its heading
     }
 
     private static void pickBiscuit(final Activity activity) {
-        choice(activity).performClick();
+        choice(activity).findViewById(R.id.snackCardHeading).performClick();
     }
 
     private static Button log(final Activity activity) {
@@ -97,12 +97,12 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
     }
 
     @Test
-    public void usualSnackLogsInTwoTapsAndOnlyOnce() {
+    public void earlierSnackLogsInTwoTapsAndOnlyOnce() {
         final TestSnackLogActivity activity = open();
         assertThat(log(activity).isEnabled()).isFalse();
         assertThat(log(activity).getText().toString()).isEqualTo("Choose a snack");
         pickBiscuit(activity);
-        assertThat(log(activity).getText().toString()).isEqualTo("Log 10 g carbs");
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 10 g");
         assertThat(treatments()).isEmpty();
 
         log(activity).performClick();
@@ -126,7 +126,7 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
         amount.setText("");
         assertThat(log(activity).isEnabled()).isFalse();
         amount.setText("30");
-        assertThat(log(activity).getText().toString()).isEqualTo("Log 15 g carbs");
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 15 g");
         log(activity).performClick();
         assertThat(lastSnack().items.get(0).portionGrams).isEqualTo(30.0);
         assertThat(lastSnack().totalCarbs).isEqualTo(15.0);
@@ -137,7 +137,8 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
         final TestSnackLogActivity activity = open();
         pickBiscuit(activity);
         pickBiscuit(activity);
-        assertThat(((ViewGroup) activity.findViewById(R.id.snackItems)).getChildCount()).isEqualTo(0);
+        assertThat(((ViewGroup) choice(activity).findViewById(R.id.snackCardItems)).getChildCount()).isEqualTo(0);
+        assertThat(choice(activity).isSelected()).isFalse();
         assertThat(log(activity).isEnabled()).isFalse();
     }
 
@@ -145,7 +146,7 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
     public void carbsAloneNeedNoFood() {
         final TestSnackLogActivity activity = open();
         ((EditText) activity.findViewById(R.id.snackCarbsEditText)).setText("12.5");
-        activity.findViewById(R.id.timeStepperBackHour).performClick();
+        TimeButtonFixture.step(activity, R.id.timeStepperBackHour);
         log(activity).performClick();
         final AlertDialog question = ShadowAlertDialog.getLatestAlertDialog(); // yesterday, just after midnight
         if (question != null) question.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
@@ -160,7 +161,7 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
         final TestSnackLogActivity activity = open();
         pickBiscuit(activity);
         ((EditText) activity.findViewById(R.id.snackCarbsEditText)).setText("5");
-        assertThat(log(activity).getText().toString()).isEqualTo("Log 15 g carbs");
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 15 g");
         log(activity).performClick();
         double itemCarbs = 0;
         for (final MealItem item : lastSnack().items) itemCarbs += item.carbsForPortion;
@@ -213,8 +214,61 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
         first.saveInstanceState(state);
         final TestSnackLogActivity activity = controller().setup(state).get();
         assertThat(((EditText) activity.findViewById(R.id.snackItemAmount)).getText().toString()).isEqualTo("40");
-        assertThat(log(activity).getText().toString()).isEqualTo("Log 20 g carbs");
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 20 g");
         assertThat(choice(activity).isSelected()).isTrue();
+    }
+
+    @Test
+    public void estimatedCarbsAreMarkedOnTheButtonInTheMealAndInTheNote() {
+        final ActivityController<TestSnackLogActivity> first = controller().setup();
+        pickBiscuit(first.get());
+        first.get().findViewById(R.id.estimatedButton).performClick();
+        assertThat(log(first.get()).getText().toString()).isEqualTo("Log ~10 g");
+        final Bundle state = new Bundle();
+        first.saveInstanceState(state);
+        final TestSnackLogActivity activity = controller().setup(state).get();
+        assertThat(log(activity).getText().toString()).isEqualTo("Log ~10 g");
+        log(activity).performClick();
+        assertThat(lastSnack().estimated).isTrue();
+        assertThat(treatments().get(0).carbs).isEqualTo(10.0); // in full
+        assertThat(Estimated.in(treatments().get(0).notes)).isTrue();
+    }
+
+    @Test
+    public void changingTheAmountShowsOnItsCard() {
+        final MealItem biscuit = MealHistoryFixture.item("Biscuit", 10);
+        biscuit.portionSizeGrams = biscuit.portionGrams;
+        TestSnackLogActivity.repository.saveMeal(MealHistoryFixture.meal("snack", now - 1000, biscuit));
+        final TestSnackLogActivity activity = open();
+        pickBiscuit(activity);
+        activity.findViewById(R.id.portionPlusButton).performClick();
+        assertThat(((TextView) choice(activity).findViewById(R.id.snackCardCarbs)).getText().toString()).isEqualTo("15 g");
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 15 g");
+    }
+
+    @Test
+    public void otherAmountOpensAndIsTakenOffAgain() {
+        final TestSnackLogActivity activity = open();
+        assertThat(activity.findViewById(R.id.snackOtherCard).getVisibility()).isEqualTo(View.GONE);
+        activity.findViewById(R.id.snackOtherButton).performClick();
+        assertThat(activity.findViewById(R.id.snackOtherCard).getVisibility()).isEqualTo(View.VISIBLE);
+        ((EditText) activity.findViewById(R.id.snackCarbsEditText)).setText("12");
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 12 g");
+        activity.findViewById(R.id.snackOtherRemove).performClick();
+        assertThat(activity.findViewById(R.id.snackOtherCard).getVisibility()).isEqualTo(View.GONE);
+        assertThat(log(activity).isEnabled()).isFalse();
+    }
+
+    @Test
+    public void cancelInTheTimeBoxPutsTheTimeBack() {
+        final TestSnackLogActivity activity = open();
+        final AlertDialog box = TimeButtonFixture.open(activity);
+        box.findViewById(R.id.timeStepperBackHour).performClick();
+        assertThat(((TextView) activity.findViewById(R.id.windowTimeButton)).getText().toString()).isNotEqualTo("Now");
+        TimeButtonFixture.close(box, AlertDialog.BUTTON_NEGATIVE);
+        assertThat(((TextView) activity.findViewById(R.id.windowTimeButton)).getText().toString()).isEqualTo("Now");
+        TimeButtonFixture.step(activity, R.id.timeStepperBack); // and it opens again
+        assertThat(((TextView) activity.findViewById(R.id.windowTimeButton)).getText().toString()).isNotEqualTo("Now");
     }
 
     private static Intent food(final String name, final double grams, final double size) {
@@ -225,7 +279,7 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
     }
 
     private static ViewGroup rows(final Activity activity) {
-        return activity.findViewById(R.id.snackItems);
+        return activity.findViewById(R.id.snackAdded);
     }
 
     @Test
@@ -244,7 +298,7 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
         assertThat(rows(activity).getChildCount()).isEqualTo(0);
         activity.onActivityResult(product.requestCode, Activity.RESULT_OK, food("Crisps", 25, 25));
         assertThat(treatments()).isEmpty();
-        assertThat(log(activity).getText().toString()).isEqualTo("Log 12.5 g carbs");
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 12.5 g");
         ((EditText) activity.findViewById(R.id.portionNumberEditText)).setText("2");
         assertThat(((EditText) activity.findViewById(R.id.snackItemAmount)).getText().toString()).isEqualTo("50");
         log(activity).performClick();
@@ -270,24 +324,25 @@ public class SnackLogActivityTest extends RobolectricTestWithConfig {
     }
 
     @Test
-    public void sameFoodTwiceIsTwoRowsBesideAUsualSnackAndTypedCarbs() {
+    public void sameFoodTwiceIsTwoCardsBesideAnEarlierSnackAndTypedCarbs() {
         final ActivityController<TestSnackLogActivity> first = controller().setup();
         pickBiscuit(first.get());
         first.get().onActivityResult(3, Activity.RESULT_OK, food("Crisps", 20, 0));
         first.get().onActivityResult(3, Activity.RESULT_OK, food("Crisps", 20, 0));
-        ((EditText) rows(first.get()).getChildAt(2).findViewById(R.id.snackItemAmount)).setText("40");
+        ((EditText) rows(first.get()).getChildAt(1).findViewById(R.id.snackItemAmount)).setText("40");
         ((EditText) first.get().findViewById(R.id.snackCarbsEditText)).setText("5");
-        assertThat(rows(first.get()).getChildAt(0).findViewById(R.id.snackItemRemove).getVisibility()).isEqualTo(View.GONE);
+        assertThat(choice(first.get()).findViewById(R.id.snackCardRemove).getVisibility()).isEqualTo(View.GONE);
 
         // away in the camera, and the app is closed to free memory
         final Bundle state = new Bundle();
         first.saveInstanceState(state).pause().stop().destroy();
         final TestSnackLogActivity activity = controller().setup(state).get();
-        assertThat(rows(activity).getChildCount()).isEqualTo(3);
-        assertThat(log(activity).getText().toString()).isEqualTo("Log 45 g carbs");
-        rows(activity).getChildAt(1).findViewById(R.id.snackItemRemove).performClick();
         assertThat(rows(activity).getChildCount()).isEqualTo(2);
-        assertThat(log(activity).getText().toString()).isEqualTo("Log 35 g carbs");
+        assertThat(choice(activity).isSelected()).isTrue();
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 45 g");
+        rows(activity).getChildAt(0).findViewById(R.id.snackCardRemove).performClick();
+        assertThat(rows(activity).getChildCount()).isEqualTo(1);
+        assertThat(log(activity).getText().toString()).isEqualTo("Log 35 g");
         log(activity).performClick();
         assertThat(treatments()).hasSize(1);
         assertThat(treatments().get(0).carbs).isEqualTo(35.0);

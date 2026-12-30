@@ -280,12 +280,13 @@ final class MonthlySummaryPdf extends ReportSheet {
             row(at, align, false, text(MEAL_NAMES[m]), String.valueOf(meal.meals), meal.meals == 0 ? "–" : text(R.string.clinic_pdf_grams, whole(meal.averageCarbs)),
                     Double.isNaN(summary.rises[m]) ? "–" : glucose(summary.rises[m]) + " " + unit(),
                     agreedRatios[m] <= 0 ? "–" : text(R.string.clinic_pdf_ratio, number(agreedRatios[m])),
-                    meal.dosed == 0 ? "–" : text(R.string.clinic_pdf_ratio, one(meal.actualRatio)),
+                    meal.rated == 0 ? "–" : text(R.string.clinic_pdf_ratio, one(meal.actualRatio)),
                     ratio != null ? text(R.string.clinic_pdf_ratio, Math.round(ratio.gramsPerUnit))
                             : text(estimate.disagreesWithCorrection ? R.string.clinic_pdf_not_shown : R.string.clinic_pdf_not_enough));
         }
         y += 4;
         paragraph(text(R.string.monthly_pdf_ratio_dates, date(Math.max(summary.ratios.firstDay, summary.ratios.mealsFrom), true), date(summary.ratios.lastDay, true)), SMALL, MUTED);
+        if (month.estimatedMeals > 0) paragraph(text(R.string.clinic_pdf_estimated_note, month.estimatedMeals), SMALL, MUTED);
         if (estimate.disagreesWithCorrection) paragraph(text(R.string.clinic_pdf_correction_note), SMALL, MUTED);
     }
 

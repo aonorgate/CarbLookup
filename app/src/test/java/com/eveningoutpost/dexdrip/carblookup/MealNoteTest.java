@@ -31,20 +31,31 @@ public class MealNoteTest extends RobolectricTestWithConfig {
     public void listsItemsLargestFirst_withGlAndUserNotes() {
         String note = MealNote.build("Breakfast 09:15",
                 Arrays.asList(item("Semi-skimmed milk", 150, 7.2, 2), item("Weetabix", 37.5, 25.7, 10)),
-                "with banana");
+                false, "with banana");
 
         assertThat(note).isEqualTo("Meal: Breakfast 09:15 | Weetabix 38g 25.7C; Semi-skimmed milk 150g 7.2C | GL 12 | with banana");
     }
 
     @Test
     public void noItemsOrNotes_stillNamesTheMeal() {
-        assertThat(MealNote.build("Snack 15:00", Collections.emptyList(), null)).isEqualTo("Meal: Snack 15:00");
-        assertThat(MealNote.build(null, null, "  ")).isEqualTo("Meal: Meal");
+        assertThat(MealNote.build("Snack 15:00", Collections.emptyList(), false, null)).isEqualTo("Meal: Snack 15:00");
+        assertThat(MealNote.build(null, null, false, "  ")).isEqualTo("Meal: Meal");
+    }
+
+    @Test
+    public void estimatedCarbs_areSaidBeforeTheUsersNote_andFoundAgain() {
+        final String note = MealNote.build("Dinner 19:00", Collections.singletonList(item("Pasta", 0, 60, 0)), true, "at a friend's");
+        assertThat(note).isEqualTo("Meal: Dinner 19:00 | Pasta 60C | Estimated | at a friend's");
+        assertThat(Estimated.in(note)).isTrue();
+        assertThat(Estimated.in(MealNote.build("Snack 15:00", null, true, null))).isTrue();
+        assertThat(Estimated.in(MealNote.build("Snack 15:00", null, false, "Estimated by eye"))).isFalse();
+        assertThat(Estimated.in("Estimated")).isFalse();
+        assertThat(Estimated.in(null)).isFalse();
     }
 
     @Test
     public void separatorsAndNewlinesInNames_areCleaned() {
-        String note = MealNote.build("Lunch", Collections.singletonList(item("Ham; cheese | pickle\nsandwich", 0, 30, 0)), "line1\nline2");
+        String note = MealNote.build("Lunch", Collections.singletonList(item("Ham; cheese | pickle\nsandwich", 0, 30, 0)), false, "line1\nline2");
         assertThat(note).isEqualTo("Meal: Lunch | Ham cheese pickle sandwich 30C | line1 line2");
     }
 
@@ -53,7 +64,7 @@ public class MealNoteTest extends RobolectricTestWithConfig {
         List<MealItem> items = new ArrayList<>();
         for (int i = 0; i < 30; i++) items.add(item("Ingredient number " + i, 100, 30 - i, 0));
 
-        String note = MealNote.build("Dinner 19:00", items, "family roast");
+        String note = MealNote.build("Dinner 19:00", items, false, "family roast");
 
         assertThat(note.length()).isAtMost(MealNote.MAX_LENGTH);
         assertThat(note).startsWith("Meal: Dinner 19:00 | Ingredient number 0 100g 30C");

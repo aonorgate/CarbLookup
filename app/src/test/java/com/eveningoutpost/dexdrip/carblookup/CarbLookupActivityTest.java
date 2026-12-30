@@ -698,8 +698,8 @@ public class CarbLookupActivityTest extends RobolectricTestWithConfig {
         }
 
         @Override
-        MealSummary logMeal(String mealName, String title, double totalCarbs, List<MealItem> items, String notes,
-                String mealTime, long timestamp) {
+        MealSummary logMeal(String mealName, String title, double totalCarbs, boolean estimated,
+                List<MealItem> items, String notes, String mealTime, long timestamp) {
             logCalls++;
             loggedTitle = title;
             loggedTimestamp = timestamp;

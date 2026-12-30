@@ -63,10 +63,10 @@ public class PhoneKeypadDoseOnlyTest extends RobolectricTestWithConfig {
     @Test
     public void onlyInsulinIsOffered() {
         final PhoneKeypadInputActivity a = open(doseOnly());
-        for (final int id : new int[]{R.id.entryTabs, R.id.timeStepper, R.id.btnKeypadSpeak}) {
+        for (final int id : new int[]{R.id.entryTabs, R.id.windowTimeButton, R.id.btnKeypadSpeak}) {
             assertThat(a.findViewById(id).getVisibility()).isEqualTo(View.GONE);
         }
-        assertThat(a.findViewById(R.id.entryHeading).getVisibility()).isEqualTo(View.VISIBLE);
+        assertThat(((TextView) a.findViewById(R.id.windowTitle)).getText().toString()).isEqualTo("Insulin with this meal");
     }
 
     @Test

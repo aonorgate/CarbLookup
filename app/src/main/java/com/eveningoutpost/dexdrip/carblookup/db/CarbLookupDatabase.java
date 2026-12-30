@@ -14,7 +14,7 @@ import com.eveningoutpost.dexdrip.models.UserError;
 
 public class CarbLookupDatabase extends SQLiteOpenHelper {
     public static final String DATABASE_NAME = "CarbLookupDatabase.db";
-    private static final int DATABASE_VERSION = 12;
+    private static final int DATABASE_VERSION = 13;
 
     // Singleton instance
     private static volatile CarbLookupDatabase instance;
@@ -77,7 +77,8 @@ public class CarbLookupDatabase extends SQLiteOpenHelper {
             "saved_at INTEGER NOT NULL, " +
             "treatment_uuid TEXT, " +
             "notes TEXT, " +
-            "meal_time TEXT NOT NULL DEFAULT 'any'" +
+            "meal_time TEXT NOT NULL DEFAULT 'any', " +
+            "estimated INTEGER NOT NULL DEFAULT 0" +
                 ")");
 
         db.execSQL("CREATE TABLE saved_meal_items (" +
@@ -251,6 +252,9 @@ public class CarbLookupDatabase extends SQLiteOpenHelper {
         if (oldVersion < 12 && newVersion >= 12) {
             db.execSQL("ALTER TABLE saved_meal_items ADD COLUMN portion_size_grams REAL NOT NULL DEFAULT 0");
             setRecipeTypesFromCreationTime(db);
+        }
+        if (oldVersion < 13 && newVersion >= 13) {
+            db.execSQL("ALTER TABLE saved_meals ADD COLUMN estimated INTEGER NOT NULL DEFAULT 0");
         }
     }
 

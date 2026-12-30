@@ -42,14 +42,15 @@ class MealLogService {
 
     MealSummary logMeal(String mealName, double totalCarbs, List<MealItem> items, String notes,
             String mealTime, long timestamp) {
-        return logMeal(mealName, null, totalCarbs, items, notes, mealTime, timestamp);
+        return logMeal(mealName, null, totalCarbs, false, items, notes, mealTime, timestamp);
     }
 
     /** @param title typed by the user, or null to leave the title to {@link MealTitle} */
-    MealSummary logMeal(String mealName, String title, double totalCarbs, List<MealItem> items, String notes,
-            String mealTime, long timestamp) {
+    MealSummary logMeal(String mealName, String title, double totalCarbs, boolean estimated, List<MealItem> items,
+            String notes, String mealTime, long timestamp) {
         boolean titled = title != null && !title.trim().isEmpty();
         MealSummary meal = buildMeal(titled ? title.trim() : mealName, totalCarbs, timestamp, items, notes, mealTime);
+        meal.estimated = estimated;
         // the nightly report expects the meal type and time first
         return saveLoggedMeal(totalCarbs, timestamp, meal, titled ? mealName + " " + title.trim() : mealName);
     }
@@ -71,8 +72,20 @@ class MealLogService {
 
     /** What was logged, e.g. "40 g carbs + 5 U Novorapid". */
     static String describe(Context context, double carbs, MealDose dose) {
-        String text = context.getString(R.string.carblookup_quick_log_carbs_format, FavoriteQuickLog.number(carbs));
+        return describe(context, carbs, false, dose);
+    }
+
+    static String describe(Context context, double carbs, boolean estimated, MealDose dose) {
+        String text = context.getString(R.string.carblookup_quick_log_carbs_format,
+                Estimated.mark(estimated) + FavoriteQuickLog.number(carbs));
         return dose == null ? text : context.getString(R.string.carblookup_and_dose_format, text, dose.describe());
+    }
+
+    /** The same, short enough for a button, e.g. "~40 g + 5 U". */
+    static String amounts(Context context, double carbs, boolean estimated, MealDose dose) {
+        String text = context.getString(R.string.carblookup_grams_spaced_format,
+                Estimated.mark(estimated) + FavoriteQuickLog.number(carbs));
+        return dose == null ? text : context.getString(R.string.carblookup_and_dose_format, text, dose.describeUnits());
     }
 
     protected Treatments createDose(MealDose dose, long timestamp) {
@@ -85,7 +98,7 @@ class MealLogService {
             return null;
         }
         Treatments treatment = createTreatment(totalCarbs, timestamp,
-                MealNote.build(nameInNote, meal.items, meal.notes));
+                MealNote.build(nameInNote, meal.items, meal.estimated, meal.notes));
         if (treatment == null && totalCarbs > 0) {
             return null;
         }

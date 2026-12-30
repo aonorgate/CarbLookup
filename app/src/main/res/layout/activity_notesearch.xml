@@ -31,16 +31,17 @@
             android:imeOptions="actionSearch"
             android:singleLine="true"
             android:layout_gravity="center_horizontal"
-            android:background="#baefb2"
-            android:textColor="#000000"
+            android:background="@drawable/look_card_outlined"
+            android:minHeight="@dimen/look_touch"
+            android:textColor="@android:color/white"
+            android:textColorHint="@color/look_muted"
             android:cursorVisible="true"
-            android:textCursorDrawable="@null"
-            android:layout_marginLeft="5dp"
-            android:layout_marginTop="0dp"
-            android:layout_marginRight="5dp"
-            android:layout_marginBottom="1dp"
-            android:paddingRight="2sp"
-            android:paddingLeft="5sp"
+            android:layout_marginLeft="12dp"
+            android:layout_marginTop="@dimen/look_gap"
+            android:layout_marginRight="12dp"
+            android:layout_marginBottom="@dimen/look_gap"
+            android:paddingRight="12dp"
+            android:paddingLeft="12dp"
             android:paddingTop="1dp"
             android:paddingBottom="1dp"
             android:selectAllOnFocus="true" />
@@ -58,10 +59,10 @@
                 android:layout_height="wrap_content"
                 android:text="xx.xx.xxxx"
                 android:id="@+id/button_date1"
+                style="@style/LookButton"
                 android:layout_gravity="center_horizontal"
-                android:paddingTop="1dp"
-                android:paddingBottom="1dp"
-                android:minHeight="30sp" />
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -79,10 +80,10 @@
                 android:layout_height="wrap_content"
                 android:text="xx.xx.xxxx"
                 android:id="@+id/button_date2"
+                style="@style/LookButton"
                 android:layout_gravity="center_horizontal"
-                android:paddingTop="1dp"
-                android:paddingBottom="1dp"
-                android:minHeight="30sp" />
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp" />
 
         </LinearLayout>
 

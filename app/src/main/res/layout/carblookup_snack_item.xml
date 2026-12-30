@@ -1,51 +1,106 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- How much of one food: how many portions, when their size is known, beside the grams. See PortionCount -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/look_gap"
-    android:background="@drawable/look_card"
-    android:gravity="center_vertical"
-    android:minHeight="52dp"
-    android:orientation="horizontal"
-    android:paddingStart="12dp"
-    android:paddingEnd="8dp">
+    android:orientation="vertical"
+    android:paddingBottom="6dp">
 
     <TextView
         android:id="@+id/snackItemName"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
         android:ellipsize="end"
-        android:maxLines="2"
-        android:textColor="@android:color/white"
-        android:textSize="16sp" />
-
-    <EditText
-        android:id="@+id/snackItemAmount"
-        android:layout_width="76dp"
-        android:layout_height="wrap_content"
-        android:importantForAutofill="no"
-        android:inputType="numberDecimal"
-        android:maxLength="6"
-        android:minHeight="@dimen/look_touch"
-        android:selectAllOnFocus="true"
-        android:singleLine="true"
-        android:gravity="center"
-        android:textSize="16sp" />
-
-    <TextView
-        android:id="@+id/snackItemUnit"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:maxLines="1"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
         android:textColor="@color/look_muted"
         android:textSize="14sp" />
 
-    <ImageButton
-        android:id="@+id/snackItemRemove"
-        android:layout_width="@dimen/look_touch"
-        android:layout_height="@dimen/look_touch"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:src="@drawable/look_ic_close"
-        android:visibility="gone" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical|end"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/portionCountRow"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <Button
+                android:id="@+id/portionMinusButton"
+                style="@style/LookButton"
+                android:layout_width="@dimen/look_touch"
+                android:layout_height="@dimen/look_touch"
+                android:background="@drawable/look_card_outlined"
+                android:contentDescription="@string/carblookup_fewer"
+                android:text="@string/carblookup_minus"
+                android:textSize="22sp" />
+
+            <EditText
+                android:id="@+id/portionNumberEditText"
+                android:layout_width="48dp"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/carblookup_how_many"
+                android:gravity="center"
+                android:importantForAutofill="no"
+                android:inputType="numberDecimal"
+                android:maxLength="6"
+                android:minHeight="@dimen/look_touch"
+                android:selectAllOnFocus="true"
+                android:singleLine="true"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/portionPlusButton"
+                style="@style/LookButton"
+                android:layout_width="@dimen/look_touch"
+                android:layout_height="@dimen/look_touch"
+                android:background="@drawable/look_card_outlined"
+                android:contentDescription="@string/carblookup_more_portions"
+                android:text="@string/carblookup_plus"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@+id/portionSizeTextView"
+                android:layout_width="0dp"
+                android:layout_height="@dimen/look_touch"
+                android:layout_weight="1"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeMinTextSize="10sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:paddingStart="6dp"
+                android:paddingEnd="2dp"
+                android:textColor="@color/look_muted" />
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/snackItemAmount"
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:importantForAutofill="no"
+            android:inputType="numberDecimal"
+            android:maxLength="7"
+            android:minHeight="@dimen/look_touch"
+            android:selectAllOnFocus="true"
+            android:singleLine="true"
+            android:textSize="16sp" />
+
+        <TextView
+            android:id="@+id/snackItemUnit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/look_muted"
+            android:textSize="14sp" />
+
+    </LinearLayout>
 
 </LinearLayout>

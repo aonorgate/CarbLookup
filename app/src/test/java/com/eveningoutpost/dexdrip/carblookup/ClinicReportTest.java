@@ -194,6 +194,23 @@ public class ClinicReportTest {
     }
 
     @Test
+    public void estimatedMeals_countAsEaten_butNotInTheRatio() {
+        carbs(december(12, 8, 0), 60, BREAKFAST);
+        rapid(december(12, 8, 0), 5);
+        carbs(december(13, 8, 0), 100, BREAKFAST);
+        data.carbs.get(1).estimated = true;
+        rapid(december(13, 8, 0), 5);
+        final ClinicReport report = tenDaysAtSeven();
+        final ClinicReport.Mealtime breakfast = report.mealtimes[BREAKFAST];
+        assertThat(breakfast.meals).isEqualTo(2);
+        assertThat(breakfast.dosed).isEqualTo(2);
+        assertThat(breakfast.averageCarbs).isWithin(0.001).of(80);
+        assertThat(breakfast.rated).isEqualTo(1);
+        assertThat(breakfast.actualRatio).isWithin(0.001).of(12);
+        assertThat(report.estimatedMeals).isEqualTo(1);
+    }
+
+    @Test
     public void fewDosedMeals_orOneStartedHigh_mayMislead() {
         carbs(december(15, 8, 0), 40, BREAKFAST);
         rapid(december(15, 8, 0), 4);

@@ -136,6 +136,20 @@
         <item name="android:autoSizeMaxTextSize">24sp</item>
     </style>
 
+    <!-- one of a few in a row, as a radio button or a checkbox -->
+    <style name="LookChoice" parent="LookRowButton">
+        <item name="android:background">@drawable/look_choice</item>
+        <item name="android:button">@null</item>
+        <item name="android:autoSizeMaxTextSize">16sp</item>
+    </style>
+
+    <style name="LookCheck" parent="Widget.AppCompat.CompoundButton.CheckBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/look_touch</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
     <style name="LookLogButton" parent="LookFixedButton">
         <item name="android:background">@drawable/look_log_button</item>
         <item name="android:minHeight">@dimen/look_log_height</item>
@@ -160,7 +174,7 @@
 
     <!-- pop-ups: the same dark card and rounded corners as the entry window -->
     <style name="LookDialog" parent="Theme.AppCompat.Dialog.Alert">
-        <item name="colorAccent">@color/look_insulin</item>
+        <item name="colorAccent">@color/look_carbs</item>
         <item name="android:windowBackground">@drawable/look_dialog</item>
         <item name="android:textColorPrimary">@android:color/white</item>
         <item name="android:textColorSecondary">@color/look_muted</item>
@@ -190,7 +204,7 @@
         <item name="android:windowCloseOnTouchOutside">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:textColor">@android:color/white</item>
-        <item name="colorAccent">@color/look_insulin</item>
+        <item name="colorAccent">@color/look_carbs</item>
         <item name="alertDialogTheme">@style/LookDialog</item>
         <item name="android:alertDialogTheme">@style/LookDialog</item>
     </style>

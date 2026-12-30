@@ -70,6 +70,7 @@ import android.widget.RadioButton;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
 
+import com.eveningoutpost.dexdrip.carblookup.Look;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.Reminder;
 import com.eveningoutpost.dexdrip.models.Treatments;
@@ -404,6 +405,9 @@ public class Reminders extends ActivityWithRecycler implements SensorEventListen
                 }
             });
 
+            itemView.findViewById(R.id.reminderEditButton).setOnClickListener(v ->
+                    showReminderDialog(null, reminders.get(holder.getAdapterPosition()), 0));
+
             return holder;
         }
 
@@ -435,10 +439,10 @@ public class Reminders extends ActivityWithRecycler implements SensorEventListen
                     nextDetails += dstring.substring(0, dstring.length() - 3); // remove seconds
                 }
             }
-            holder.small_text.setText(lastDetails + " " + nextDetails);
+            holder.small_text.setText((lastDetails + " " + nextDetails).trim());
 
             final long duein = Math.max(JoH.msTill(reminder_item.next_due), JoH.msTill(reminder_item.snoozed_till));
-            holder.wholeBlock.setBackgroundColor(Color.TRANSPARENT);
+            Look.outline(holder.wholeBlock, false, R.color.look_carbs);
             String firstpart = "";
             if (reminder_item.enabled) {
                 holder.wholeBlock.setAlpha(1.0f);
@@ -453,7 +457,7 @@ public class Reminders extends ActivityWithRecycler implements SensorEventListen
                         firstpart = xdrip.getAppContext().getString(R.string.due) +" " + natural_due;
                     } else {
                         firstpart = xdrip.getAppContext().getString(R.string.due_uppercase) + " " + JoH.hourMinuteString(reminder_item.next_due);
-                        holder.wholeBlock.setBackgroundColor(Color.parseColor("#660066"));
+                        Look.outline(holder.wholeBlock, true, R.color.look_carbs);
                         highlighted++;
                     }
                 }
@@ -960,6 +964,7 @@ public class Reminders extends ActivityWithRecycler implements SensorEventListen
         final EditText alternateEditText = (EditText) dialogView.findViewById(R.id.reminder_edit_alt_title);
 
         final RadioButton rbday = (RadioButton) dialogView.findViewById(R.id.reminderDayButton);
+        rbday.setText(JoH.ucFirst(getString(R.string.days))); // "days" elsewhere follows a number
         final RadioButton rbhour = (RadioButton) dialogView.findViewById(R.id.reminderHourButton);
         final RadioButton rbweek = (RadioButton) dialogView.findViewById(R.id.reminderWeekButton);
 
@@ -1115,6 +1120,19 @@ public class Reminders extends ActivityWithRecycler implements SensorEventListen
                 JoH.static_toast_long(xdrip.getAppContext().getString(R.string.reminder_will) + " " + insert);
             }
         });
+
+        // the less used options stay folded away until one of them is in use
+        final View moreButton = dialogView.findViewById(R.id.reminderMoreButton);
+        final View moreSection = dialogView.findViewById(R.id.reminderMoreSection);
+        final Runnable showMore = () -> {
+            moreButton.setVisibility(View.GONE);
+            moreSection.setVisibility(View.VISIBLE);
+        };
+        moreButton.setOnClickListener(v -> showMore.run());
+        if (chimeOnlyCheckbox.isChecked() || alternatingCheckbox.isChecked() || speechCheckbox.isChecked()
+                || graphIconCheckbox.isChecked() || homeOnlyCheckbox.isChecked() || megapriorityCheckbox.isChecked()) {
+            showMore.run();
+        }
 
         alternateEditText.setVisibility(alternatingCheckbox.isChecked() ? View.VISIBLE : View.GONE);
         swapButton.setVisibility(alternatingCheckbox.isChecked() ? View.VISIBLE : View.GONE);

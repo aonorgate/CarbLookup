@@ -1,74 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:card_view="http://schemas.android.com/tools"
-    android:id="@+id/language_list_block"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:paddingStart="12dp"
+    android:paddingTop="@dimen/look_gap"
+    android:paddingEnd="12dp">
 
-    <androidx.cardview.widget.CardView
+    <RelativeLayout
+        android:id="@+id/reminder_whole_row_block"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/look_gap"
-        android:layout_marginTop="@dimen/look_gap"
-        android:layout_marginEnd="@dimen/look_gap"
-        card_view:cardElevation="4dp"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentStart="true"
-        app:cardBackgroundColor="@color/look_card"
-        app:cardCornerRadius="@dimen/look_corner"
-        android:animateLayoutChanges="true">
+        android:background="@drawable/look_card"
+        android:paddingStart="12dp"
+        android:paddingTop="4dp">
 
-        <RelativeLayout
-            android:id="@+id/reminder_whole_row_block"
+        <ImageButton
+            android:id="@+id/reminderEditButton"
+            android:layout_width="@dimen/look_touch"
+            android:layout_height="@dimen/look_touch"
+            android:layout_alignParentTop="true"
+            android:layout_alignParentEnd="true"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/title_edit_reminder"
+            android:src="@drawable/look_ic_edit" />
+
+        <EditText
+            android:id="@+id/reminder_title_text"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:layout_toStartOf="@+id/reminderEditButton"
+            android:background="@null"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
+            android:inputType="text|textNoSuggestions"
+            android:minHeight="@dimen/look_touch"
+            android:textColor="@android:color/white"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            tools:text="Evening insulin" />
 
-            <EditText
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:text="@+id/reminder_title"
-                android:inputType="text|textNoSuggestions"
-                android:imeOptions="actionDone"
-                android:id="@+id/reminder_title_text"
-                android:layout_below="@+id/reminder_small_top_text"
-                android:layout_alignParentStart="true"
-                android:layout_alignParentEnd="true"
-                android:textColor="@android:color/white"
-                android:layout_marginLeft="5dp"
-                android:textSize="18sp" />
+        <TextView
+            android:id="@+id/reminders_next_due_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/reminder_title_text"
+            android:paddingEnd="12dp"
+            android:textColor="@android:color/white"
+            android:textSize="15sp"
+            tools:text="@string/reminder_period" />
 
-            <TextView
-                android:id="@+id/reminders_next_due_text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:layout_alignParentStart="true"
-                android:layout_below="@+id/reminder_title_text"
-                android:layout_marginBottom="6dp"
-                android:layout_marginLeft="10dp"
-                android:layout_marginTop="0dp"
-                android:text="@string/reminder_period"
-                android:textAppearance="?android:attr/textAppearanceSmall"
-                android:textColor="@color/look_muted"
-                android:textIsSelectable="false" />
+        <!-- a tap changes the time -->
+        <TextView
+            android:id="@+id/reminder_small_top_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/reminders_next_due_text"
+            android:gravity="center_vertical"
+            android:minHeight="40dp"
+            android:paddingEnd="12dp"
+            android:textColor="@color/look_carbs"
+            android:textSize="14sp"
+            tools:text="@string/id_reference" />
+    </RelativeLayout>
 
-            <TextView
-                android:id="@+id/reminder_small_top_text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:layout_alignParentTop="true"
-                android:layout_marginBottom="-5dp"
-                android:layout_marginEnd="11dp"
-                android:text="@string/id_reference"
-                android:textAlignment="textEnd"
-                android:textColor="#b3ffffff"
-                android:textIsSelectable="false"
-                android:textSize="9sp" />
-        </RelativeLayout>
-
-    </androidx.cardview.widget.CardView>
-
-</RelativeLayout>
+</FrameLayout>

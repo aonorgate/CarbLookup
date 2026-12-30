@@ -17,6 +17,7 @@ import android.widget.Toast;
 import com.eveningoutpost.dexdrip.AddCalibration;
 import com.eveningoutpost.dexdrip.GcmActivity;
 import com.eveningoutpost.dexdrip.Home;
+import com.eveningoutpost.dexdrip.carblookup.Estimated;
 import com.eveningoutpost.dexdrip.models.APStatus;
 import com.eveningoutpost.dexdrip.models.BgReading;
 import com.eveningoutpost.dexdrip.models.BloodTest;
@@ -1269,6 +1270,11 @@ public class BgGraphBuilder {
         }
     }
 
+    /** e.g. "40g", or "~40g" when the carbs were a guess (fork) */
+    private static String carbLabel(final Treatments treatment) {
+        return Estimated.mark(Estimated.in(treatment.notes)) + (JoH.qs(treatment.carbs, 1) + "g").replace(".0g", "g");
+    }
+
     /** Adds a point, joining its label to the one before when they are too close to read apart. */
     private static void addLabelled(final List<PointValue> points, final PointValue point, final String label) {
         point.setLabel(label);
@@ -1886,7 +1892,7 @@ public class BgGraphBuilder {
                         if (treatment.carbs > 0) {
                             if (mylabel.length() > 0)
                                 mylabel = mylabel + System.getProperty("line.separator");
-                            mylabel = mylabel + (JoH.qs(treatment.carbs, 1) + "g").replace(".0g", "g");
+                            mylabel = mylabel + carbLabel(treatment);
                         }
                         pv.setLabel(mylabel); // standard label
 
@@ -1934,7 +1940,7 @@ public class BgGraphBuilder {
                             if (treatment.carbs <= 0) continue;
                         }
                         if (treatment.carbs > 0) carbValues.add(pv);
-                        addLabelled(treatmentValues, pv, treatment.carbs > 0 ? (JoH.qs(treatment.carbs, 1) + "g").replace(".0g", "g") : "");
+                        addLabelled(treatmentValues, pv, treatment.carbs > 0 ? carbLabel(treatment) : "");
                         if (d)
                             Log.d(TAG, "Treatment total record: " + Double.toString(height) + " " + " timestamp: " + Long.toString(treatment.timestamp));
                     }

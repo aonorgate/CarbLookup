@@ -64,7 +64,7 @@
         android:inputType="numberDecimal"
         android:singleLine="true"
         android:text="123"
-        android:textColor="@color/year"
+        android:textColor="@android:color/white"
         android:textSize="14sp" />
 
     <TextView
@@ -101,7 +101,7 @@
         android:inputType="numberDecimal"
         android:singleLine="true"
         android:text="123"
-        android:textColor="@color/year"
+        android:textColor="@android:color/white"
 
         android:textSize="14sp" />
 
@@ -125,7 +125,7 @@
         android:imeOptions="actionDone"
         android:inputType="numberDecimal"
         android:singleLine="true"
-        android:textColor="@color/year"
+        android:textColor="@android:color/white"
         android:textSize="14sp" />
 
     <TextView

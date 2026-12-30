@@ -37,8 +37,8 @@ final class MealLogging {
      *
      * @param yesterday the time of day, if it is to be logged for yesterday, or null
      */
-    static void confirm(final Activity activity, final double carbs, final MealDose dose, final String yesterday,
-                        final Runnable log) {
+    static void confirm(final Activity activity, final double carbs, final boolean estimated, final MealDose dose,
+                        final String yesterday, final Runnable log) {
         if (tooLarge(activity, carbs)) return;
         final List<String> questions = new ArrayList<>();
         if (yesterday != null) questions.add(activity.getString(R.string.carblookup_confirm_log_yesterday, yesterday));
@@ -51,7 +51,7 @@ final class MealLogging {
         }
         new AlertDialog.Builder(activity)
                 .setTitle(activity.getString(R.string.carblookup_log_question_format,
-                        MealLogService.describe(activity, carbs, dose)))
+                        MealLogService.describe(activity, carbs, estimated, dose)))
                 .setMessage(TextUtils.join("\n\n", questions))
                 .setPositiveButton(R.string.carblookup_log, (dialog, which) -> log.run())
                 .setNegativeButton(R.string.carblookup_cancel, null)
@@ -74,7 +74,7 @@ final class MealLogging {
         final String doseUuid = dose != null ? service.logDose(dose, timestamp) : null;
         final boolean doseFailed = dose != null && doseUuid == null;
         if (original != null) original.removeOriginal(!doseFailed);
-        UndoLogged.offer(meal, doseUuid, MealLogService.describe(context, carbs, doseUuid != null ? dose : null), timestamp);
+        UndoLogged.offer(meal, doseUuid, MealLogService.describe(context, carbs, meal.estimated, doseUuid != null ? dose : null), timestamp);
         if (dose == null) return done;
         if (!doseFailed) return done + " + " + dose.describe();
         return original != null && original.dose != null ? context.getString(R.string.carblookup_dose_change_failed)

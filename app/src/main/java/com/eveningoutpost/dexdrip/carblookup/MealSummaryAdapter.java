@@ -47,7 +47,7 @@ public class MealSummaryAdapter extends ArrayAdapter<MealSummary> {
             detail.append(" · ").append(meal.notes.trim());
         }
         detailTextView.setText(detail);
-        carbsTextView.setText(getContext().getString(R.string.carblookup_grams_spaced_format, FavoriteQuickLog.number(meal.totalCarbs)));
+        carbsTextView.setText(getContext().getString(R.string.carblookup_grams_spaced_format, meal.carbsText()));
 
         return convertView;
     }

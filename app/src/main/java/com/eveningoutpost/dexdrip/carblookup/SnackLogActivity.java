@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Rect;
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
@@ -13,6 +14,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.eveningoutpost.dexdrip.R;
@@ -31,8 +33,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Logs a snack over whatever app is open: usual snacks in one tap, or just grams of carbs, with
- * insulin if wanted. Nothing is saved until Log is tapped.
+ * Logs a snack over whatever app is open: picked from the ones logged before, searched for, scanned,
+ * or just grams of carbs, with insulin if wanted. Nothing is saved until Log is tapped.
  */
 public class SnackLogActivity extends AppCompatActivity {
 
@@ -40,6 +42,8 @@ public class SnackLogActivity extends AppCompatActivity {
     private static final String STATE_CHOSEN = "snack_chosen";
     private static final String STATE_INSULINS = "snack_insulins";
     private static final String STATE_UNITS = "snack_units";
+    private static final String STATE_ESTIMATED = "snack_estimated";
+    private static final String STATE_OTHER = "snack_other_shown";
     private static final int REQUEST_DOSE = 1;
     private static final int REQUEST_SEARCH = 2;
     private static final int REQUEST_FOOD = 3;
@@ -47,7 +51,7 @@ public class SnackLogActivity extends AppCompatActivity {
     /** In place of a meal, for a food that was searched for or scanned. */
     private static final long ADDED = -1;
 
-    /** A usual snack that has been picked, or one food that was added, with its portions as edited here. */
+    /** An earlier snack that has been picked, or one food that was added, with its portions as edited here. */
     private static final class Chosen {
         long mealId;
         List<MealItem> items;
@@ -56,15 +60,16 @@ public class SnackLogActivity extends AppCompatActivity {
     private final List<Chosen> chosen = new ArrayList<>();
     private final FoodScanner scanner = new FoodScanner(this, R.string.carblookup_scan_food_prompt, true);
     private MealRepository mealRepository;
-    private TimeStepper time;
-    private List<UsualFood> usual = Collections.emptyList();
-    private TextView totalView;
-    private LinearLayout choicesView;
-    private LinearLayout itemsView;
+    private TimeButton time;
+    private List<EarlierSnack> earlier = Collections.emptyList();
+    private LinearLayout addedView;
+    private LinearLayout earlierView;
+    private View otherCard;
     private EditText carbsEditText;
     private Button insulinButton;
     private Button logButton;
     private MealDose dose;
+    private boolean estimated;
     private boolean logged;
 
     static Intent intent(final Context context) {
@@ -78,24 +83,28 @@ public class SnackLogActivity extends AppCompatActivity {
         setContentView(R.layout.activity_snack_log);
         Look.placeWindow(this, 660);
         mealRepository = createMealRepository();
-        choicesView = findViewById(R.id.snackChoices);
-        itemsView = findViewById(R.id.snackItems);
+        addedView = findViewById(R.id.snackAdded);
+        earlierView = findViewById(R.id.snackEarlier);
+        otherCard = findViewById(R.id.snackOtherCard);
         carbsEditText = findViewById(R.id.snackCarbsEditText);
         insulinButton = findViewById(R.id.snackInsulinButton);
         logButton = findViewById(R.id.snackLogButton);
-        totalView = findViewById(R.id.snackTotal);
-        makeRoomForKeyboard();
         findViewById(R.id.snackSearchButton).setOnClickListener(v ->
                 startActivityForResult(new Intent(this, FoodSearchActivity.class)
                         .putExtra(FoodSearchActivity.EXTRA_WITH_COMMON_FOODS, true), REQUEST_SEARCH));
         findViewById(R.id.snackScanButton).setOnClickListener(v -> scanner.scan());
         findViewById(R.id.snackOtherButton).setOnClickListener(v -> {
-            showOtherAmount();
+            otherCard.setVisibility(View.VISIBLE);
             carbsEditText.requestFocus();
+            carbsEditText.post(() -> scrollTo(otherCard));
             ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE))
                     .showSoftInput(carbsEditText, InputMethodManager.SHOW_IMPLICIT);
         });
-        findViewById(R.id.snackCancelButton).setOnClickListener(v -> finishAndRemoveTask());
+        findViewById(R.id.snackOtherRemove).setOnClickListener(v -> {
+            carbsEditText.setText("");
+            otherCard.setVisibility(View.GONE);
+        });
+        findViewById(R.id.estimatedButton).setOnClickListener(v -> setEstimated(!estimated));
         insulinButton.setOnClickListener(v -> onInsulinButton());
         logButton.setOnClickListener(v -> confirmAndLog());
         TextChange.listen(carbsEditText, this::showTotal);
@@ -105,41 +114,16 @@ public class SnackLogActivity extends AppCompatActivity {
             if (saved != null) chosen.addAll(Arrays.asList(saved));
             dose = MealDose.fromArrays(savedInstanceState.getStringArray(STATE_INSULINS),
                     savedInstanceState.getDoubleArray(STATE_UNITS));
+            estimated = savedInstanceState.getBoolean(STATE_ESTIMATED);
+            if (savedInstanceState.getBoolean(STATE_OTHER)) otherCard.setVisibility(View.VISIBLE);
         }
-        time = new TimeStepper(this, savedInstanceState, this::showTotal);
-        showItems();
+        time = TimeButton.inHeader(this, R.string.carblookup_filter_snack, this::finishAndRemoveTask,
+                savedInstanceState, () -> { });
+        setEstimated(estimated);
+        showSnacks();
         showDose();
         AlreadyLogged.show(this, findViewById(R.id.alreadyLoggedTextView), 0);
-        loadUsualSnacks();
-    }
-
-    /** The time buttons give way to the amount being typed while the keyboard is open. */
-    private void makeRoomForKeyboard() {
-        final View times = findViewById(R.id.timeStepper);
-        final int keyboard = Math.round(100 * getResources().getDisplayMetrics().density); // at least
-        final View window = findViewById(android.R.id.content);
-        window.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-            final int visibility = bottom - top < getWindow().getAttributes().height - keyboard ? View.GONE : View.VISIBLE;
-            if (times.getVisibility() == visibility) return;
-            times.post(() -> {
-                times.setVisibility(visibility);
-                final View typing = getCurrentFocus();
-                if (typing != null) typing.post(() -> typing.requestRectangleOnScreen(
-                        new Rect(0, 0, typing.getWidth(), typing.getHeight())));
-            });
-        });
-    }
-
-    private void showOtherAmount() {
-        findViewById(R.id.snackOtherButton).setVisibility(View.GONE);
-        carbsEditText.setVisibility(View.VISIBLE);
-    }
-
-    /** Typed carbs come back after onCreate. */
-    @Override
-    protected void onRestoreInstanceState(@NonNull final Bundle state) {
-        super.onRestoreInstanceState(state);
-        if (carbsEditText.length() > 0) showOtherAmount();
+        loadEarlierSnacks();
     }
 
     protected MealRepository createMealRepository() {
@@ -150,6 +134,8 @@ public class SnackLogActivity extends AppCompatActivity {
     protected void onSaveInstanceState(@NonNull final Bundle outState) {
         super.onSaveInstanceState(outState);
         time.save(outState);
+        outState.putBoolean(STATE_ESTIMATED, estimated);
+        outState.putBoolean(STATE_OTHER, otherCard.getVisibility() == View.VISIBLE);
         outState.putString(STATE_CHOSEN, new Gson().toJson(chosen.toArray(new Chosen[0])));
         if (dose != null) {
             outState.putStringArray(STATE_INSULINS, dose.insulinNames());
@@ -157,19 +143,22 @@ public class SnackLogActivity extends AppCompatActivity {
         }
     }
 
-    private void loadUsualSnacks() {
+    private void loadEarlierSnacks() {
         final long now = System.currentTimeMillis();
         Background.run(() -> {
-            final List<UsualFood> found = UsualFood.find(mealRepository, SNACK, now);
+            final List<EarlierSnack> found = EarlierSnack.find(mealRepository, now);
             runOnUiThread(() -> {
-                usual = found;
-                showChoices();
+                earlier = found;
+                findViewById(R.id.snackNoneYet).setVisibility(found.isEmpty() ? View.VISIBLE : View.GONE);
+                showSnacks();
             });
         });
     }
 
-    private void showChoices() {
-        UsualFoodGrid.show(this, choicesView, usual, food -> find(food.lastMeal.id) != null, this::toggle);
+    private void setEstimated(final boolean on) {
+        estimated = on;
+        Estimated.show(findViewById(R.id.estimatedButton), on);
+        showTotal();
     }
 
     private Chosen find(final long mealId) {
@@ -180,51 +169,109 @@ public class SnackLogActivity extends AppCompatActivity {
     }
 
     /** Adds the snack, or takes it off again. */
-    private void toggle(final UsualFood food) {
-        final Chosen existing = find(food.lastMeal.id);
+    private void toggle(final EarlierSnack snack) {
+        final Chosen existing = find(snack.last.id);
         if (existing != null) {
             chosen.remove(existing);
         } else {
             final Chosen choice = new Chosen();
-            choice.mealId = food.lastMeal.id;
-            choice.items = new MealItemFactory().copyMealItems(food.lastMeal.items);
+            choice.mealId = snack.last.id;
+            choice.items = new MealItemFactory().copyMealItems(snack.last.items);
             chosen.add(choice);
         }
-        showChoices();
-        showItems();
+        showSnacks();
     }
 
-    private void showItems() {
-        itemsView.removeAllViews();
-        for (final Chosen choice : chosen) {
-            for (final MealItem item : choice.items) addItemRow(choice, item);
+    /** What was added here, then the earlier snacks, with the picked ones open. */
+    private void showSnacks() {
+        addedView.removeAllViews();
+        earlierView.removeAllViews();
+        final List<Chosen> added = new ArrayList<>(chosen);
+        for (final EarlierSnack snack : earlier) {
+            if (earlierView.getChildCount() == 0 || (!snack.often && wasOften(snack))) {
+                addHeading(snack.often ? R.string.carblookup_often_now : R.string.carblookup_earlier_snacks);
+            }
+            final Chosen choice = find(snack.last.id);
+            added.remove(choice);
+            addCard(earlierView, snack.last.items, choice, v -> toggle(snack));
         }
+        for (final Chosen choice : added) addCard(addedView, choice.items, choice, null);
         showTotal();
     }
 
-    /** Usual snacks are taken off by tapping them again, foods added here with their own button. */
-    private void addItemRow(final Chosen choice, final MealItem item) {
-        final boolean countable = item.carbsPer100g > 0 && item.portionGrams > 0 && item.portionSizeGrams > 0;
-        final View row = getLayoutInflater().inflate(
-                countable ? R.layout.carblookup_snack_item_portions : R.layout.carblookup_snack_item, itemsView, false);
-        final View remove = row.findViewById(R.id.snackItemRemove);
-        remove.setVisibility(choice.mealId == ADDED ? View.VISIBLE : View.GONE);
-        remove.setContentDescription(getString(R.string.carblookup_remove_food_format, item.productName));
-        remove.setOnClickListener(v -> {
-            chosen.remove(choice);
-            showItems();
-        });
+    private boolean wasOften(final EarlierSnack snack) {
+        return earlier.get(earlier.indexOf(snack) - 1).often;
+    }
+
+    private void addHeading(@StringRes final int text) {
+        final TextView heading = new TextView(this, null, 0, R.style.LookHeading);
+        heading.setText(text);
+        earlierView.addView(heading);
+    }
+
+    /**
+     * Earlier snacks are picked and taken off again by tapping them; foods added here have a button for that.
+     *
+     * @param choice the snack as picked, or null
+     * @param onTap  null for a food added here
+     */
+    private void addCard(final LinearLayout list, final List<MealItem> last, final Chosen choice, final View.OnClickListener onTap) {
+        final View card = getLayoutInflater().inflate(R.layout.carblookup_snack_card, list, false);
+        Look.outline(card, choice != null, R.color.look_carbs);
+        final List<MealItem> items = choice != null ? choice.items : last;
+        final List<String> names = new ArrayList<>(), portions = new ArrayList<>();
+        for (final MealItem item : items) {
+            names.add(item.productName);
+            if (item.portionGrams <= 0) continue;
+            final String portion = PortionCount.describe(this, item.portionGrams, item.portionSizeGrams);
+            portions.add(portion != null ? portion
+                    : getString(R.string.carblookup_grams_spaced_format, PortionCount.text(item.portionGrams)));
+        }
+        final String name = TextUtils.join(" + ", names);
+        ((TextView) card.findViewById(R.id.snackCardName)).setText(name);
+        // once open, the boxes under it say how much
+        Look.showOrHide(card.findViewById(R.id.snackCardPortion), choice != null ? "" : TextUtils.join(" + ", portions));
+        showCarbs(card, items);
+        if (onTap != null) {
+            card.findViewById(R.id.snackCardHeading).setOnClickListener(onTap);
+        } else {
+            final View remove = card.findViewById(R.id.snackCardRemove);
+            remove.setVisibility(View.VISIBLE);
+            remove.setContentDescription(getString(R.string.carblookup_remove_food_format, name));
+            remove.setOnClickListener(v -> {
+                chosen.remove(choice);
+                showSnacks();
+            });
+        }
+        if (choice != null) {
+            for (final MealItem item : items) addItem(card, items, item);
+        }
+        list.addView(card);
+    }
+
+    private void showCarbs(final View card, final List<MealItem> items) {
+        double carbs = 0;
+        for (final MealItem item : items) carbs += Math.max(0, item.carbsForPortion);
+        ((TextView) card.findViewById(R.id.snackCardCarbs)).setText(
+                getString(R.string.carblookup_grams_spaced_format, FavoriteQuickLog.number(carbs)));
+    }
+
+    /** How much of one food in a picked snack. */
+    private void addItem(final View card, final List<MealItem> items, final MealItem item) {
+        final LinearLayout list = card.findViewById(R.id.snackCardItems);
+        final View row = getLayoutInflater().inflate(R.layout.carblookup_snack_item, list, false);
         // a food without a portion only has its carbs to change
         final boolean byPortion = item.carbsPer100g > 0 && item.portionGrams > 0;
-        ((TextView) row.findViewById(R.id.snackItemName)).setText(item.productName);
+        Look.showOrHide(row.findViewById(R.id.snackItemName), items.size() > 1 ? item.productName : "");
         ((TextView) row.findViewById(R.id.snackItemUnit)).setText(
                 byPortion ? R.string.carblookup_grams : R.string.carblookup_grams_of_carbs);
         final EditText amount = row.findViewById(R.id.snackItemAmount);
         amount.setSaveEnabled(false); // the rows share an id; their values are saved with the items
+        amount.setContentDescription(item.productName);
         if (item.carbsForPortion != INVALID) {
             amount.setText(PortionCount.text(byPortion ? item.portionGrams : item.carbsForPortion));
         }
-        if (countable) {
+        if (byPortion && item.portionSizeGrams > 0) {
             row.findViewById(R.id.portionNumberEditText).setSaveEnabled(false);
             new PortionCount(row.findViewById(R.id.portionCountRow), amount).showSize(item.portionSizeGrams);
         }
@@ -241,9 +288,10 @@ public class SnackLogActivity extends AppCompatActivity {
             if (item.giEstimate > 0 && item.carbsForPortion >= 0) {
                 item.glEstimate = item.giEstimate * item.carbsForPortion / 100.0;
             }
+            showCarbs(card, items);
             showTotal();
         });
-        itemsView.addView(row);
+        list.addView(row);
     }
 
     /** Grams of carbs; {@link #INVALID} when it isn't a number that makes sense. */
@@ -287,11 +335,9 @@ public class SnackLogActivity extends AppCompatActivity {
 
     private void showTotal() {
         final double total = totalCarbs();
-        totalView.setText(Look.amount(getString(R.string.carblookup_quick_log_carbs_format,
-                FavoriteQuickLog.number(total == INVALID ? 0 : total))));
         logButton.setEnabled(total != INVALID);
         logButton.setText(total == INVALID ? getString(R.string.carblookup_choose_a_snack)
-                : getString(R.string.carblookup_log_format, MealLogService.describe(this, total, dose)));
+                : getString(R.string.carblookup_log_format, MealLogService.amounts(this, total, estimated, dose)));
         // a stray tap must not lose what was entered
         setFinishOnTouchOutside(chosen.isEmpty() && carbsEditText.length() == 0 && dose == null);
     }
@@ -353,16 +399,20 @@ public class SnackLogActivity extends AppCompatActivity {
         choice.mealId = ADDED;
         choice.items = new ArrayList<>(Collections.singletonList(item));
         chosen.add(choice);
-        showItems();
-        final View row = itemsView.getChildAt(itemsView.getChildCount() - 1);
+        showSnacks();
+        final View row = addedView.getChildAt(addedView.getChildCount() - 1);
         row.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             @Override
             public void onLayoutChange(final View v, final int left, final int top, final int right, final int bottom,
                                        final int oldLeft, final int oldTop, final int oldRight, final int oldBottom) {
                 row.removeOnLayoutChangeListener(this);
-                row.post(() -> row.requestRectangleOnScreen(new Rect(0, 0, row.getWidth(), row.getHeight())));
+                row.post(() -> scrollTo(row));
             }
         });
+    }
+
+    private static void scrollTo(final View view) {
+        view.requestRectangleOnScreen(new Rect(0, 0, view.getWidth(), view.getHeight()));
     }
 
     @Override
@@ -381,7 +431,8 @@ public class SnackLogActivity extends AppCompatActivity {
     private void confirmAndLog() {
         final double total = totalCarbs();
         if (total == INVALID) return;
-        MealLogging.confirm(this, total, dose, time.isYesterday() ? ClockTime.format(time.timestamp()) : null, () -> log(total));
+        MealLogging.confirm(this, total, estimated, dose,
+                time.isYesterday() ? ClockTime.format(time.timestamp()) : null, () -> log(total));
     }
 
     private void log(final double total) {
@@ -390,15 +441,15 @@ public class SnackLogActivity extends AppCompatActivity {
         if (MealLogging.doseTooFarAhead(this, dose, timestamp, System.currentTimeMillis())) return;
         logged = true; // a second tap must not log it twice
         final MealLogService service = new MealLogService(mealRepository);
-        final MealSummary meal = service.logMeal(MealTitle.clockName(this, SNACK, timestamp), total, items(), null,
-                SNACK, timestamp);
+        final MealSummary meal = service.logMeal(MealTitle.clockName(this, SNACK, timestamp), null, total, estimated,
+                items(), null, SNACK, timestamp);
         if (meal == null) {
             logged = false;
             MealLogging.sayNotLogged(this);
             return;
         }
         final String done = MealLogging.finish(this, service, null, meal, total, dose, timestamp,
-                getString(R.string.carblookup_quick_log_done_format, MealTitle.of(this, meal), FavoriteQuickLog.number(total)));
+                getString(R.string.carblookup_quick_log_done_format, MealTitle.of(this, meal), meal.carbsText()));
         Toast.makeText(getApplicationContext(), done, Toast.LENGTH_LONG).show();
         finishAndRemoveTask(); // back to the app that was open
     }

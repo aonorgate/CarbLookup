@@ -37,13 +37,13 @@ All readings, meals and names in these pictures are made up.
 
 | Chart | Home screen widget | Building a meal |
 |:---:|:---:|:---:|
-| <img src="Documentation/images/personal/chart.png" width="250" alt="Glucose chart with a dose of 8 units on the insulin line and 93 g of carbs labelled separately"> | <img src="Documentation/images/personal/widget.png" width="250" alt="Widget with a large clock, glucose, 7 and 30 day averages, chart, next reminder and quick log buttons"> | <img src="Documentation/images/personal/meal.png" width="250" alt="Meal page with two foods, a total of 45.5 g of carbs and a Log button"> |
-| A dose sits on the insulin line, with its carbs labelled separately | Clock, glucose, averages, next reminder and quick log buttons | Foods, running total, and what happened after a similar snack |
+| <img src="Documentation/images/personal/chart.png" width="250" alt="Glucose chart with a dose of 8 units on the insulin line and 93 g of carbs labelled separately"> | <img src="Documentation/images/personal/widget.png" width="250" alt="Widget with a large clock, glucose, 7 and 30 day averages, chart, next reminder and quick log buttons"> | <img src="Documentation/images/personal/meal.png" width="250" alt="Meal page with two foods, marked as estimated, and a Log button showing about 69.2 g"> |
+| A dose sits on the insulin line, with its carbs labelled separately | Clock, glucose, averages, next reminder and quick log buttons | Foods, running total, and a mark for carbs that are a guess |
 
-| Favourites | Daily patterns |
-|:---:|:---:|
-| <img src="Documentation/images/personal/favourites.png" width="250" alt="Favourites list with carbs per portion and buttons to log, edit and delete"> | <img src="Documentation/images/personal/daily-patterns.png" width="250" alt="Median glucose through the day with bands for the middle 50 and 80 percent of readings"> |
-| Log a usual food in a few taps | How glucose usually runs through the day |
+| Snacks | Favourites | Daily patterns |
+|:---:|:---:|:---:|
+| <img src="Documentation/images/personal/snack.png" width="250" alt="Snack window with earlier snacks to pick from, one open to change how many and the grams"> | <img src="Documentation/images/personal/favourites.png" width="250" alt="Favourites list with carbs per portion and buttons to log, edit and delete"> | <img src="Documentation/images/personal/daily-patterns.png" width="250" alt="Median glucose through the day with bands for the middle 50 and 80 percent of readings"> |
+| Pick from earlier snacks and change the amount | Log a usual food in a few taps | How glucose usually runs through the day |
 
 ## What this branch changes
 
@@ -182,7 +182,7 @@ It's logged straight away, and a notification offers **Undo** and **Edit** for t
 
 **To correct a meal:** tap **Edit** on that notification, or later open the meal in **More** → **Meal History** and tap **Edit this meal**. Everything you entered is there to change, including the insulin.
 
-**For something quicker:** **Snack** logs usual snacks or just the grams of carbs, and **Favourites** logs a saved food with its usual portion.
+**For something quicker:** **Snack** lists earlier snacks to pick from, or takes just the grams of carbs, and **Favourites** logs a saved food with its usual portion.
 
 Choose your country's food database in xDrip's settings: **Predictive simulations** → **Carb lookup food database**.
 

@@ -59,7 +59,7 @@ public class MealRepository {
         List<MealSummary> meals = new ArrayList<>();
         SQLiteDatabase database = db.getReadableDatabase();
         String sql = "SELECT m.id, m.name, m.total_carbs_g, m.saved_at, m.treatment_uuid, " +
-                "m.notes, m.meal_time, COUNT(i.id) AS item_count " +
+                "m.notes, m.meal_time, m.estimated, COUNT(i.id) AS item_count " +
                 "FROM saved_meals m " +
                 "LEFT JOIN saved_meal_items i ON m.id = i.meal_id " +
                 (whereClause != null ? "WHERE " + whereClause + " " : "") +
@@ -120,6 +120,7 @@ public class MealRepository {
             values.put("treatment_uuid", meal.treatmentUuid);
             values.put("notes", meal.notes);
             values.put("meal_time", normalizeMealTime(meal.mealTime));
+            values.put("estimated", meal.estimated ? 1 : 0);
             long mealId = database.insertOrThrow("saved_meals", null, values);
             meal.id = mealId;
 
@@ -191,6 +192,7 @@ public class MealRepository {
         int mealTimeIndex = cursor.getColumnIndex("meal_time");
         meal.mealTime = mealTimeIndex != -1 && !cursor.isNull(mealTimeIndex)
             ? cursor.getString(mealTimeIndex) : "any";
+        meal.estimated = cursor.getInt(cursor.getColumnIndexOrThrow("estimated")) != 0;
         int itemCountIndex = cursor.getColumnIndex("item_count");
         if (itemCountIndex != -1) {
             meal.itemCount = cursor.getInt(itemCountIndex);

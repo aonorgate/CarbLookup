@@ -15,15 +15,14 @@
         android:layout_weight="1"
         android:orientation="vertical">
 
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="64dp">
+        <include layout="@layout/carblookup_window_header" />
 
-            <LinearLayout
-                android:id="@+id/entryTabs"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="horizontal">
+        <LinearLayout
+            android:id="@+id/entryTabs"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/insulintabbutton"
@@ -143,43 +142,7 @@
                     android:maxLines="1"
                     android:textColor="@color/look_muted" />
             </LinearLayout>
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/entryHeading"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center_vertical"
-                android:orientation="vertical"
-                android:paddingStart="4dp"
-                android:paddingEnd="4dp"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/entryTitle"
-                    android:layout_width="match_parent"
-                    android:layout_height="28dp"
-                    android:autoSizeMaxTextSize="19sp"
-                    android:autoSizeMinTextSize="11sp"
-                    android:autoSizeTextType="uniform"
-                    android:gravity="center_vertical"
-                    android:maxLines="1"
-                    android:textColor="@android:color/white"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/alreadyLoggedTextView"
-                    android:layout_width="match_parent"
-                    android:layout_height="32dp"
-                    android:autoSizeMaxTextSize="15sp"
-                    android:autoSizeMinTextSize="9sp"
-                    android:autoSizeTextType="uniform"
-                    android:gravity="center_vertical"
-                    android:maxLines="2"
-                    android:textColor="@color/look_carbs"
-                    android:visibility="gone" />
-            </LinearLayout>
-        </FrameLayout>
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/entrySecondRow"
@@ -237,12 +200,6 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1" />
-
-        <include
-            layout="@layout/carblookup_time_stepper"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/look_gap" />
 
         <Button
             android:id="@+id/entryLogButton"
