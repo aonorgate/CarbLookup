@@ -1,7 +1,5 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
-import static com.eveningoutpost.dexdrip.utilitymodels.ColorCache.getCol;
-
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
@@ -22,20 +20,14 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 
-import com.eveningoutpost.dexdrip.BestGlucose;
 import com.eveningoutpost.dexdrip.Home;
 import com.eveningoutpost.dexdrip.R;
-import com.eveningoutpost.dexdrip.WidgetUpdateService;
-import com.eveningoutpost.dexdrip.models.BgReading;
+import com.eveningoutpost.dexdrip.carblookup.link.GlucoseDisplay;
+import com.eveningoutpost.dexdrip.carblookup.link.XdripData;
 import com.eveningoutpost.dexdrip.models.JoH;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.ui.ReadingAge;
-import com.eveningoutpost.dexdrip.utilitymodels.BgGraphBuilder;
-import com.eveningoutpost.dexdrip.utilitymodels.BgSparklineBuilder;
-import com.eveningoutpost.dexdrip.utilitymodels.ColorCache.X;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
-import com.eveningoutpost.dexdrip.utilitymodels.GlucoseAverages;
-import com.eveningoutpost.dexdrip.utilitymodels.Notifications;
 import com.eveningoutpost.dexdrip.utilitymodels.Pref;
 import com.eveningoutpost.dexdrip.utilitymodels.Unitized;
 
@@ -51,17 +43,16 @@ public class GlucoseWidget extends AppWidgetProvider {
     private static final String NO_AVERAGE = "--";
     private static final String TAG = "GlucoseWidget";
     private static final long AGE_WARNING = 15 * Constants.MINUTE_IN_MS;
-    private static final long CHART_SPAN = Notifications.NOTIFICATION_CHART_HOURS * Constants.HOUR_IN_MS;
     private static final int AXIS_TEXT_SIZE = 9;
 
     @Override
     public void onEnabled(final Context context) {
-        WidgetUpdateService.staticRefreshWidgets();
+        XdripData.refreshWidgets();
     }
 
     @Override
     public void onUpdate(final Context context, final AppWidgetManager manager, final int[] ids) {
-        WidgetUpdateService.keepRunning();
+        XdripData.keepWidgetsRefreshed();
         final PowerManager.WakeLock wakeLock = JoH.getWakeLock("xdrip-glucose-widget", 20000);
         try {
             for (final int id : ids) update(context, manager, id, manager.getAppWidgetOptions(id));
@@ -102,9 +93,9 @@ public class GlucoseWidget extends AppWidgetProvider {
         views.setViewVisibility(R.id.glucoseWidgetLargeClockArea, size.hasLargeClock() ? View.VISIBLE : View.GONE);
         views.setViewVisibility(R.id.glucoseWidgetClockArea, size.hasLargeClock() ? View.GONE : View.VISIBLE);
 
-        final BgGraphBuilder graph = new BgGraphBuilder(context, now - CHART_SPAN, now + 5 * Constants.MINUTE_IN_MS);
+        final GlucoseDisplay glucose = new GlucoseDisplay(context, now);
         try {
-            showReading(context, views, graph, now);
+            showReading(context, views, glucose.latest());
         } catch (RuntimeException e) {
             UserError.Log.e(TAG, "Could not show the reading: " + e);
             showNoReading(context, views); // never leave an old number looking current
@@ -115,7 +106,7 @@ public class GlucoseWidget extends AppWidgetProvider {
         show(views, R.id.glucoseWidgetReminder, size.hasLargeClock() ? null : reminder);
         show(views, R.id.glucoseWidgetReminderBelow, size.hasLargeClock() ? reminder : null);
         views.setViewVisibility(R.id.glucoseWidgetAveragesArea, size.hasLargeClock() ? View.VISIBLE : View.GONE);
-        final String week = size.hasAverages() ? average(graph, 7, now) : null, month = size.hasAverages() ? average(graph, 30, now) : null;
+        final String week = size.hasAverages() ? average(glucose, 7) : null, month = size.hasAverages() ? average(glucose, 30) : null;
         if (size.hasLargeClock()) {
             views.setTextViewText(R.id.glucoseWidgetAverage7, withUnit(week));
             views.setTextViewText(R.id.glucoseWidgetAverage30, withUnit(month));
@@ -123,7 +114,7 @@ public class GlucoseWidget extends AppWidgetProvider {
         show(views, R.id.glucoseWidgetAverages, size.hasAverages() && !size.hasLargeClock()
                 ? context.getString(R.string.glucose_widget_averages, week, month) : null);
 
-        final Bitmap chart = chart(context, graph, size.chartWidth(), size.chartHeight(reminder != null), now);
+        final Bitmap chart = chart(context, glucose, size.chartWidth(), size.chartHeight(reminder != null));
         views.setImageViewBitmap(R.id.glucoseWidgetChart, chart);
         views.setViewVisibility(R.id.glucoseWidgetChart, chart != null ? View.VISIBLE : View.INVISIBLE);
         return views;
@@ -134,24 +125,20 @@ public class GlucoseWidget extends AppWidgetProvider {
         return Math.round(255 * (100 - transparency) / 100f);
     }
 
-    private static void showReading(final Context context, final RemoteViews views, final BgGraphBuilder graph, final long now) {
-        final BgReading last = BgReading.lastNoSenssor();
-        final BestGlucose.DisplayGlucose best = last != null ? BestGlucose.getDisplayGlucose() : null;
-        if (best == null) {
+    private static void showReading(final Context context, final RemoteViews views, final GlucoseDisplay.Latest latest) {
+        if (latest == null) {
             showNoReading(context, views);
             return;
         }
-        final long age = now - last.timestamp;
-        final boolean stale = age > Home.stale_data_millis();
-        final int colour = stale ? context.getColor(R.color.look_disabled_text) : rangeColour(graph, best.mgdl);
+        final int colour = latest.stale ? context.getColor(R.color.look_disabled_text) : latest.colour;
 
-        views.setTextViewText(R.id.glucoseWidgetValue, value(graph.unitized_string(best.mgdl), stale));
+        views.setTextViewText(R.id.glucoseWidgetValue, value(latest.value, latest.stale));
         views.setTextColor(R.id.glucoseWidgetValue, colour);
-        views.setTextViewText(R.id.glucoseWidgetArrow, stale || last.hide_slope || best.warning > 1 ? "--" : best.delta_arrow);
+        views.setTextViewText(R.id.glucoseWidgetArrow, latest.arrow);
         views.setTextColor(R.id.glucoseWidgetArrow, colour);
-        views.setTextViewText(R.id.glucoseWidgetAge, ReadingAge.text(context.getResources(), age));
-        views.setTextColor(R.id.glucoseWidgetAge, context.getColor(age > AGE_WARNING ? R.color.look_carbs : R.color.look_muted));
-        views.setTextViewText(R.id.glucoseWidgetChange, stale ? "" : ReadingAge.change(best.unitized_delta));
+        views.setTextViewText(R.id.glucoseWidgetAge, ReadingAge.text(context.getResources(), latest.age));
+        views.setTextColor(R.id.glucoseWidgetAge, context.getColor(latest.age > AGE_WARNING ? R.color.look_carbs : R.color.look_muted));
+        views.setTextViewText(R.id.glucoseWidgetChange, latest.stale ? "" : ReadingAge.change(latest.change));
     }
 
     private static void showNoReading(final Context context, final RemoteViews views) {
@@ -171,12 +158,6 @@ public class GlucoseWidget extends AppWidgetProvider {
         return value;
     }
 
-    private static int rangeColour(final BgGraphBuilder graph, final double mgdl) {
-        final double value = graph.unitized(mgdl);
-        return getCol(value <= graph.lowMark ? X.color_low_bg_values
-                : value >= graph.highMark ? X.color_high_bg_values : X.color_inrange_bg_values);
-    }
-
     private static String reminder(final Context context, final long now) {
         try {
             return NextReminder.text(context, now);
@@ -186,9 +167,9 @@ public class GlucoseWidget extends AppWidgetProvider {
         }
     }
 
-    private static String average(final BgGraphBuilder graph, final int days, final long now) {
-        final double average = GlucoseAverages.lastDays(days, now);
-        return average > 0 ? graph.unitized_string(average) : NO_AVERAGE;
+    private static String average(final GlucoseDisplay glucose, final int days) {
+        final String average = glucose.average(days);
+        return average != null ? average : NO_AVERAGE;
     }
 
     /** The unit is small, after the figure, and left out while there is none. */
@@ -200,7 +181,7 @@ public class GlucoseWidget extends AppWidgetProvider {
     }
 
     /** @return null if there is no room for it or it could not be drawn */
-    private static Bitmap chart(final Context context, final BgGraphBuilder graph, final int widthDp, final int heightDp, final long now) {
+    private static Bitmap chart(final Context context, final GlucoseDisplay glucose, final int widthDp, final int heightDp) {
         if (widthDp <= 0 || heightDp <= 0) return null;
         final DisplayMetrics screen = context.getResources().getDisplayMetrics();
         float width = widthDp * screen.density;
@@ -209,18 +190,7 @@ public class GlucoseWidget extends AppWidgetProvider {
         final double most = screen.widthPixels * (double) screen.heightPixels * 0.8;
         final double shrink = Math.min(1, Math.sqrt(most / (width * height)));
         try {
-            return new BgSparklineBuilder(context)
-                    .setBgGraphBuilder(graph)
-                    .setWidthPx((int) (width * shrink))
-                    .setHeightPx((int) (height * shrink))
-                    .setStart(now - CHART_SPAN)
-                    .showHighLine()
-                    .showLowLine()
-                    .showAxes()
-                    .setAxisTextSize(AXIS_TEXT_SIZE)
-                    .alwaysGlucoseLine()
-                    .showTreatments()
-                    .build();
+            return glucose.chart((int) (width * shrink), (int) (height * shrink), AXIS_TEXT_SIZE);
         } catch (RuntimeException e) {
             UserError.Log.e(TAG, "Could not draw the chart: " + e);
             return null;

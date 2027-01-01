@@ -4,6 +4,16 @@ For how to use it, see the [Carb Lookup guide](../Carb_Lookup_Guide.md).
 
 Carb Lookup is an Activity-based Java feature under `com.eveningoutpost.dexdrip.carblookup`. It uses a separate `SQLiteOpenHelper` database, `CarbLookupDatabase`, rather than the main xDrip ActiveAndroid database.
 
+## The link to xDrip
+
+Carb Lookup reads and changes what xDrip has recorded only through the `carblookup/link` package:
+
+- `XdripData` has the carbs, insulin, notes, readings, sensors and next reminder, with logging, deleting and undo.
+- `LoggedEntry` is a copy of something logged. Changing xDrip's own record is only possible through `XdripData`.
+- `GlucoseDisplay` has the latest reading, averages and small chart for the widget.
+
+Everything goes in and comes out as plain values, so a change in xDrip's own classes only has to be dealt with there. xDrip's tools, such as `Pref`, `JoH` and `Unitized`, are used directly. `LinkTest` fails when a class outside the package uses anything of xDrip's that isn't on its short list.
+
 ## Barcode Food Database
 
 Barcode lookup uses `OpenFoodFactsClient` and the selected `FoodDbSource`. The setting key is `carblookup_food_db_source`; the default is world Open Food Facts.
@@ -154,7 +164,7 @@ Meal History is filtered by a persisted retention-window setting, `carblookup_hi
 
 ## Looking Back at Earlier Meals
 
-`RapidDoses` finds the rapid insulin in a time window. It adds up the injections that aren't basal, so a treatment holding both kinds counts only its rapid part. Insulin with no name, or one xDrip has no profile for, counts as rapid. Everything that uses it runs through `Background`, off the main thread.
+`RapidDoses` finds the rapid insulin in a time window. It adds up the injections that aren't basal (`LoggedEntry.rapidUnits`), so an entry holding both kinds counts only its rapid part. Insulin with no name, or one xDrip has no profile for, counts as rapid. Everything that uses it runs through `Background`, off the main thread.
 
 `SimilarMeal` finds the last similar meal for the line above **Add insulin**. It needs a rapid dose from 30 minutes before to 60 minutes after the meal, and readings within 15 minutes of both the start and four hours later. Meals whose dose was read from an insulin pen (`enteredBy` starts with "xDrip NFC scan") are skipped, because those reads can be wrong. It reports facts only: don't add a ratio or a suggested dose.
 

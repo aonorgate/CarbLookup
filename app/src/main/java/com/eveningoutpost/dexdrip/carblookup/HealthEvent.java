@@ -6,10 +6,10 @@ import android.widget.TextView;
 
 import androidx.annotation.StringRes;
 
-import com.activeandroid.query.Select;
 import com.eveningoutpost.dexdrip.R;
+import com.eveningoutpost.dexdrip.carblookup.link.LoggedEntry;
+import com.eveningoutpost.dexdrip.carblookup.link.XdripData;
 import com.eveningoutpost.dexdrip.models.JoH;
-import com.eveningoutpost.dexdrip.models.Treatments;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 
 import java.util.ArrayList;
@@ -135,21 +135,16 @@ public final class HealthEvent {
     }
 
     /** Its own entry, or null if it could not be saved. */
-    Treatments save() {
-        return Treatments.create_event(note(), start);
+    LoggedEntry save() {
+        return XdripData.logNote(note(), start);
     }
 
     /** The events that affect any of this time, oldest first. */
     static List<HealthEvent> affecting(final long from, final long to) {
-        final List<Treatments> notes = new Select().from(Treatments.class)
-                .where("timestamp >= ? and timestamp < ?", from - LONGEST_MS, to)
-                .where("(notes like '%" + Type.EXERCISE.word + ": %' or notes like '%" + Type.ILLNESS.word
-                        + ": %' or notes like '%" + Type.ALCOHOL.word + ": %')")
-                .orderBy("timestamp asc").execute();
         final List<HealthEvent> events = new ArrayList<>();
-        if (notes == null) return events;
-        for (final Treatments note : notes) {
-            final HealthEvent event = parse(note.notes, note.timestamp);
+        for (final LoggedEntry entry : XdripData.entriesNoting(from - LONGEST_MS, to,
+                Type.EXERCISE.word + ": ", Type.ILLNESS.word + ": ", Type.ALCOHOL.word + ": ")) {
+            final HealthEvent event = parse(entry.notes, entry.timestamp);
             if (event != null && event.affects(from, to)) events.add(event);
         }
         return events;

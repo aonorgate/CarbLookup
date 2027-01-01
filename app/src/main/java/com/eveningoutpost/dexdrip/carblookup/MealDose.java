@@ -4,16 +4,9 @@ import android.content.Context;
 import android.content.Intent;
 
 import com.eveningoutpost.dexdrip.PhoneKeypadInputActivity;
-import com.eveningoutpost.dexdrip.insulin.Insulin;
-import com.eveningoutpost.dexdrip.insulin.InsulinManager;
-import com.eveningoutpost.dexdrip.insulin.MultipleInsulins;
+import com.eveningoutpost.dexdrip.carblookup.link.LoggedEntry;
+import com.eveningoutpost.dexdrip.carblookup.link.XdripData;
 import com.eveningoutpost.dexdrip.insulin.reminder.ReminderDoseLogger;
-import com.eveningoutpost.dexdrip.models.InsulinInjection;
-import com.eveningoutpost.dexdrip.models.Treatments;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 /**
  * An insulin dose entered on the meal page. It only lives in memory until the meal is logged:
@@ -58,18 +51,15 @@ class MealDose {
         return new MealDose(insulins, units);
     }
 
-    /** The dose in a treatment, or null when it has none that could be logged again. */
-    static MealDose fromTreatment(final Treatments treatment) {
-        List<InsulinInjection> injections = treatment.getInsulinInjections();
-        if (injections == null || injections.isEmpty()) {
-            injections = Collections.singletonList(new InsulinInjection(InsulinManager.getBolusProfile(), treatment.insulin));
-        }
-        final String[] insulins = new String[injections.size()];
-        final double[] units = new double[injections.size()];
+    /** The dose in an entry, or null when it has none that could be logged again. */
+    static MealDose fromEntry(final LoggedEntry entry) {
+        final boolean named = !entry.injections.isEmpty();
+        final String[] insulins = new String[named ? entry.injections.size() : 1];
+        final double[] units = new double[insulins.length];
         for (int i = 0; i < units.length; i++) {
-            insulins[i] = injections.get(i).getInsulin();
-            units[i] = injections.get(i).getUnits();
-            if (insulins[i] == null || InsulinManager.getProfile(insulins[i]) == null) return null;
+            insulins[i] = named ? entry.injections.get(i).insulin : XdripData.usualInsulin();
+            units[i] = named ? entry.injections.get(i).units : entry.insulin;
+            if (!XdripData.knowsInsulin(insulins[i])) return null;
         }
         return fromArrays(insulins, units);
     }
@@ -88,15 +78,9 @@ class MealDose {
         return total;
     }
 
-    /** One injection per insulin, or null when xDrip isn't tracking separate insulin types. */
-    List<InsulinInjection> injections() {
-        if (!MultipleInsulins.isEnabled()) return null;
-        final List<InsulinInjection> injections = new ArrayList<>();
-        for (int i = 0; i < units.length; i++) {
-            final Insulin profile = InsulinManager.getProfile(insulins[i]);
-            injections.add(new InsulinInjection(profile, units[i]));
-        }
-        return injections;
+    /** Null when it could not be logged. */
+    LoggedEntry log(final long timestamp) {
+        return XdripData.logInsulin(insulins, units, timestamp);
     }
 
     /** e.g. "6 U Novorapid", or "6 U Novorapid + 14 U Semglee". */
@@ -110,7 +94,7 @@ class MealDose {
     }
 
     private String describe(final boolean named) {
-        if (!MultipleInsulins.isEnabled()) return amount(totalUnits());
+        if (!XdripData.hasSeparateInsulins()) return amount(totalUnits());
         final StringBuilder text = new StringBuilder();
         for (int i = 0; i < units.length; i++) {
             if (text.length() > 0) text.append(" + ");

@@ -3,7 +3,6 @@ package com.eveningoutpost.dexdrip.carblookup;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
 import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
-import com.eveningoutpost.dexdrip.models.Treatments;
 
 import org.junit.Test;
 import org.mockito.ArgumentCaptor;
@@ -118,16 +117,14 @@ public class MealLogServiceTest extends RobolectricTestWithConfig {
         }
 
         @Override
-        protected Treatments createTreatment(double carbs, long timestamp, String note) {
+        protected String logCarbs(double carbs, long timestamp, String note) {
             treatmentCalls++;
             lastTreatmentTimestamp = timestamp;
             lastNote = note;
             if (refuseTreatment) {
                 return null;
             }
-            Treatments treatment = new Treatments();
-            treatment.uuid = "test-uuid";
-            return treatment;
+            return "test-uuid";
         }
 
         @Override

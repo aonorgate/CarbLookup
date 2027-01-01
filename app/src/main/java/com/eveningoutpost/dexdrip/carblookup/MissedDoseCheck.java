@@ -9,8 +9,8 @@ import androidx.core.app.NotificationCompat;
 
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
+import com.eveningoutpost.dexdrip.carblookup.link.XdripData;
 import com.eveningoutpost.dexdrip.models.JoH;
-import com.eveningoutpost.dexdrip.models.Treatments;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.NotificationChannels;
 import com.eveningoutpost.dexdrip.utilitymodels.PersistentStore;
@@ -104,7 +104,7 @@ public final class MissedDoseCheck {
     }
 
     private static boolean isTreatmentDeleted(final MealSummary meal) {
-        return meal.treatmentUuid != null && Treatments.byuuid(meal.treatmentUuid) == null;
+        return meal.treatmentUuid != null && XdripData.entry(meal.treatmentUuid) == null;
     }
 
     private static boolean hasDose(final MealSummary meal, final long now) {

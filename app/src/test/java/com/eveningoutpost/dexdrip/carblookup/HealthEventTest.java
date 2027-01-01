@@ -16,6 +16,7 @@ import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.RobolectricTestWithConfig;
 import com.eveningoutpost.dexdrip.carblookup.HealthEvent.Effort;
 import com.eveningoutpost.dexdrip.models.JoH;
+import com.eveningoutpost.dexdrip.carblookup.link.LoggedEntry;
 import com.eveningoutpost.dexdrip.models.Treatments;
 import com.eveningoutpost.dexdrip.utilitymodels.UndoRedo;
 
@@ -76,7 +77,7 @@ public class HealthEventTest extends RobolectricTestWithConfig {
     @Test
     public void anEvent_isAnEntryOfItsOwn_evenBesideADose() {
         final Treatments dose = MealHistoryFixture.dose(now - MINUTE, 5, MealHistoryFixture.RAPID);
-        final Treatments saved = HealthEvent.alcohol(2, now).save();
+        final LoggedEntry saved = HealthEvent.alcohol(2, now).save();
         assertThat(saved.uuid).isNotEqualTo(dose.uuid);
         assertThat(Treatments.byuuid(dose.uuid).notes).isNull();
         assertThat(HealthEvent.affecting(now, now + 1)).hasSize(1);

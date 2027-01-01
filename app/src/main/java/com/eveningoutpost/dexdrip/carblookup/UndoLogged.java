@@ -12,10 +12,10 @@ import androidx.core.app.NotificationCompat;
 import com.eveningoutpost.dexdrip.Home;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
+import com.eveningoutpost.dexdrip.carblookup.link.XdripData;
 import com.eveningoutpost.dexdrip.models.UserError;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.NotificationChannels;
-import com.eveningoutpost.dexdrip.utilitymodels.UndoRedo;
 import com.eveningoutpost.dexdrip.xdrip;
 
 import java.util.HashMap;
@@ -49,7 +49,7 @@ public final class UndoLogged {
      */
     static void offer(final MealSummary meal, final String doseUuid, final String what, final long timestamp) {
         final String mealUuid = meal != null ? meal.treatmentUuid : null;
-        if (mealUuid != null && doseUuid != null) UndoRedo.groupTreatments(mealUuid, doseUuid);
+        if (mealUuid != null && doseUuid != null) XdripData.undoTogether(mealUuid, doseUuid);
 
         final Context context = xdrip.getAppContext();
         final String tag = tag(meal, doseUuid);
@@ -97,7 +97,7 @@ public final class UndoLogged {
         final String[] treatments = intent.getStringArrayExtra(EXTRA_TREATMENTS);
         if (treatments != null) {
             for (final String uuid : treatments) {
-                if (uuid != null) removed |= UndoRedo.undoTreatment(uuid);
+                if (uuid != null) removed |= XdripData.undo(uuid);
             }
         }
         // a meal with no carbs has no treatment to find it by

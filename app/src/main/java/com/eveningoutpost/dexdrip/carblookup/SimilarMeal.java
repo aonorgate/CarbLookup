@@ -4,9 +4,10 @@ import android.content.Context;
 
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
+import com.eveningoutpost.dexdrip.carblookup.link.LoggedEntry;
+import com.eveningoutpost.dexdrip.carblookup.link.XdripData;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
-import com.eveningoutpost.dexdrip.models.BgReading;
-import com.eveningoutpost.dexdrip.models.Treatments;
+import com.eveningoutpost.dexdrip.stats.BgReadingStats;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
 import com.eveningoutpost.dexdrip.utilitymodels.Unitized;
 import com.eveningoutpost.dexdrip.insulin.reminder.ReminderDoseLogger;
@@ -35,7 +36,6 @@ final class SimilarMeal {
     private static final long READING_SLACK_MS = 15 * MINUTE;
     private static final double CARB_TOLERANCE = 0.25;
     private static final double LOW_MGDL = 3.9 * Constants.MMOLL_TO_MGDL;
-    private static final int MAX_READINGS = 10_000;
 
     final MealSummary meal;
     final double units;
@@ -109,10 +109,10 @@ final class SimilarMeal {
     /** Null when the meal's dose or glucose isn't known well enough to be worth showing. */
     private static SimilarMeal outcome(final MealSummary meal) {
         final long ate = meal.savedAt;
-        final List<Treatments> treatments = RapidDoses.treatmentsBetween(ate - DOSE_BEFORE_MS, ate + OUTCOME_MS);
+        final List<LoggedEntry> entries = XdripData.entries(ate - DOSE_BEFORE_MS, ate + OUTCOME_MS);
         double units = 0;
         boolean extraDose = false;
-        for (final RapidDoses.Dose dose : RapidDoses.in(treatments)) {
+        for (final RapidDoses.Dose dose : RapidDoses.in(entries)) {
             if (dose.timestamp > ate + DOSE_AFTER_MS) {
                 extraDose = true;
             } else if (dose.fromPenScan) {
@@ -124,15 +124,14 @@ final class SimilarMeal {
         if (!(units > 0)) return null;
 
         final SimilarMeal result = new SimilarMeal(meal, units);
-        if (!result.readGlucose(BgReading.latestForGraph(MAX_READINGS,
-                ate - READING_SLACK_MS, ate + OUTCOME_MS + READING_SLACK_MS))) {
+        if (!result.readGlucose(XdripData.chartReadings(ate - READING_SLACK_MS, ate + OUTCOME_MS + READING_SLACK_MS))) {
             return null;
         }
         result.extraDoseLater = extraDose;
         result.events = HealthEvent.affecting(ate, ate + OUTCOME_MS);
-        for (final Treatments treatment : treatments) {
-            if (treatment.carbs > 0 && treatment.timestamp > ate
-                    && (treatment.uuid == null || !treatment.uuid.equals(meal.treatmentUuid))) {
+        for (final LoggedEntry entry : entries) {
+            if (entry.carbs > 0 && entry.timestamp > ate
+                    && (entry.uuid == null || !entry.uuid.equals(meal.treatmentUuid))) {
                 result.moreFoodLater = true;
             }
         }
@@ -140,16 +139,15 @@ final class SimilarMeal {
     }
 
     /** False unless there are readings close to both the start and four hours after it. */
-    private boolean readGlucose(final List<BgReading> readings) {
-        if (readings == null) return false;
-        final BgReading first = nearest(readings, meal.savedAt);
-        final BgReading last = nearest(readings, meal.savedAt + OUTCOME_MS);
+    private boolean readGlucose(final List<BgReadingStats> readings) {
+        final BgReadingStats first = nearest(readings, meal.savedAt);
+        final BgReadingStats last = nearest(readings, meal.savedAt + OUTCOME_MS);
         if (first == null || last == null) return false;
         start = first.calculated_value;
         end = last.calculated_value;
         peak = Math.max(start, end);
         wentLow = Math.min(start, end) < LOW_MGDL;
-        for (final BgReading reading : readings) {
+        for (final BgReadingStats reading : readings) {
             if (reading.timestamp < meal.savedAt || reading.timestamp > meal.savedAt + OUTCOME_MS) continue;
             peak = Math.max(peak, reading.calculated_value);
             if (reading.calculated_value < LOW_MGDL) wentLow = true;
@@ -157,9 +155,9 @@ final class SimilarMeal {
         return true;
     }
 
-    private static BgReading nearest(final List<BgReading> readings, final long time) {
-        BgReading best = null;
-        for (final BgReading reading : readings) {
+    private static BgReadingStats nearest(final List<BgReadingStats> readings, final long time) {
+        BgReadingStats best = null;
+        for (final BgReadingStats reading : readings) {
             final long distance = Math.abs(reading.timestamp - time);
             if (distance <= READING_SLACK_MS && (best == null || distance < Math.abs(best.timestamp - time))) {
                 best = reading;

@@ -2,14 +2,13 @@ package com.eveningoutpost.dexdrip.carblookup;
 
 import android.content.Context;
 
-import com.eveningoutpost.dexdrip.Home;
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
+import com.eveningoutpost.dexdrip.carblookup.link.LoggedEntry;
+import com.eveningoutpost.dexdrip.carblookup.link.XdripData;
 import com.eveningoutpost.dexdrip.carblookup.model.MealItem;
-import com.eveningoutpost.dexdrip.models.Treatments;
 
 import java.util.List;
-import java.util.UUID;
 
 class MealLogService {
     // keeps the meal and its dose apart for anything that tells treatments apart by time
@@ -62,12 +61,12 @@ class MealLogService {
      * @return the treatment's uuid, or null when it could not be logged
      */
     String logDose(MealDose dose, long mealTimestamp) {
-        Treatments treatment = createDose(dose, mealTimestamp + DOSE_OFFSET_MS);
+        LoggedEntry logged = dose.log(mealTimestamp + DOSE_OFFSET_MS);
         refreshCharts();
-        if (treatment != null && RapidDoses.rapidUnits(treatment) > 0) {
+        if (logged != null && logged.rapidUnits() > 0) {
             MissedDoseCheck.doseLogged();
         }
-        return treatment != null ? treatment.uuid : null;
+        return logged != null ? logged.uuid : null;
     }
 
     /** What was logged, e.g. "40 g carbs + 5 U Novorapid". */
@@ -88,21 +87,17 @@ class MealLogService {
         return dose == null ? text : context.getString(R.string.carblookup_and_dose_format, text, dose.describeUnits());
     }
 
-    protected Treatments createDose(MealDose dose, long timestamp) {
-        return Treatments.create(0, dose.totalUnits(), dose.injections(), timestamp, UUID.randomUUID().toString());
-    }
-
     /** Returns null, saving nothing, when the carbs could not be logged as a treatment. */
     private MealSummary saveLoggedMeal(double totalCarbs, long timestamp, MealSummary meal, String nameInNote) {
         if (isTooLarge(totalCarbs) || Double.isNaN(totalCarbs)) {
             return null;
         }
-        Treatments treatment = createTreatment(totalCarbs, timestamp,
+        String uuid = logCarbs(totalCarbs, timestamp,
                 MealNote.build(nameInNote, meal.items, meal.estimated, meal.notes));
-        if (treatment == null && totalCarbs > 0) {
+        if (uuid == null && totalCarbs > 0) {
             return null;
         }
-        meal.treatmentUuid = treatment != null ? treatment.uuid : null;
+        meal.treatmentUuid = uuid;
         mealRepository.saveMeal(meal);
         MissedDoseCheck.mealLogged(meal, System.currentTimeMillis());
         refreshCharts();
@@ -120,12 +115,13 @@ class MealLogService {
         return meal;
     }
 
-    // carbs plus a short meal description, so Nightscout keeps what was eaten
-    protected Treatments createTreatment(double carbs, long timestamp, String note) {
-        return Treatments.createWithNote(carbs, timestamp, UUID.randomUUID().toString(), note);
+    /** Returns the entry's uuid, or null when nothing was logged. */
+    protected String logCarbs(double carbs, long timestamp, String note) {
+        LoggedEntry logged = XdripData.logCarbs(carbs, timestamp, note);
+        return logged != null ? logged.uuid : null;
     }
 
     protected void refreshCharts() {
-        Home.staticRefreshBGCharts();
+        XdripData.refreshCharts();
     }
 }

@@ -1,9 +1,9 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
 import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
-import com.eveningoutpost.dexdrip.models.Treatments;
+import com.eveningoutpost.dexdrip.carblookup.link.LoggedEntry;
+import com.eveningoutpost.dexdrip.carblookup.link.XdripData;
 import com.eveningoutpost.dexdrip.utilitymodels.Constants;
-import com.eveningoutpost.dexdrip.utilitymodels.UndoRedo;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,8 +29,8 @@ final class MealEdit {
     private MealEdit(final MealRepository repository, final MealSummary meal) {
         this.repository = repository;
         this.meal = meal;
-        final Treatments logged = doseLoggedWith(meal);
-        dose = logged != null ? MealDose.fromTreatment(logged) : null;
+        final LoggedEntry logged = doseLoggedWith(meal);
+        dose = logged != null ? MealDose.fromEntry(logged) : null;
         doseUuid = dose != null ? logged.uuid : null;
         otherUnits = dose != null ? 0
                 : RapidDoses.total(RapidDoses.between(meal.savedAt - AROUND_MS, meal.savedAt + AROUND_MS));
@@ -56,23 +56,21 @@ final class MealEdit {
     }
 
     private static void remove(final String uuid) {
-        if (uuid == null || uuid.isEmpty()) return;
-        UndoRedo.forgetTreatment(uuid);
-        Treatments.delete_by_uuid(uuid, true);
+        if (uuid != null && !uuid.isEmpty()) XdripData.deleteForGood(uuid);
     }
 
     /**
      * A dose logged with a meal is always {@link MealLogService#DOSE_OFFSET_MS} after it. Null when
      * there are two, as either could belong to another meal logged for the same minute.
      */
-    private static Treatments doseLoggedWith(final MealSummary meal) {
-        final Treatments carbs = Treatments.byuuid(meal.treatmentUuid);
+    private static LoggedEntry doseLoggedWith(final MealSummary meal) {
+        final LoggedEntry carbs = XdripData.entry(meal.treatmentUuid);
         if (carbs != null && carbs.insulin > 0) return carbs; // a sync has merged the dose into the meal
         final long expected = meal.savedAt + MealLogService.DOSE_OFFSET_MS;
         final long tolerance = MealLogService.DOSE_OFFSET_MS - 1;
-        final List<Treatments> doses = new ArrayList<>();
-        for (final Treatments treatment : RapidDoses.treatmentsBetween(expected - tolerance, expected + tolerance)) {
-            if (treatment.insulin > 0 && treatment.carbs == 0) doses.add(treatment);
+        final List<LoggedEntry> doses = new ArrayList<>();
+        for (final LoggedEntry entry : XdripData.entries(expected - tolerance, expected + tolerance)) {
+            if (entry.insulin > 0 && entry.carbs == 0) doses.add(entry);
         }
         return doses.size() == 1 ? doses.get(0) : null;
     }

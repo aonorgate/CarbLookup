@@ -9,11 +9,11 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.eveningoutpost.dexdrip.Home;
 import com.eveningoutpost.dexdrip.R;
+import com.eveningoutpost.dexdrip.carblookup.link.LoggedEntry;
+import com.eveningoutpost.dexdrip.carblookup.link.XdripData;
 import com.eveningoutpost.dexdrip.carblookup.HealthEvent.Effort;
 import com.eveningoutpost.dexdrip.carblookup.HealthEvent.Type;
-import com.eveningoutpost.dexdrip.models.Treatments;
 
 /** Logs exercise, illness or alcohol. Nothing is saved until Log is tapped. */
 public class HealthEventActivity extends AppCompatActivity {
@@ -112,14 +112,14 @@ public class HealthEventActivity extends AppCompatActivity {
         if (logged || amount < 0) return;
         logged = true; // a second tap must not log it twice
         final HealthEvent event = chosen(time.timestamp());
-        final Treatments saved = event.save();
+        final LoggedEntry saved = event.save();
         if (saved == null) {
             logged = false;
             MealLogging.sayNotLogged(this);
             return;
         }
         UndoLogged.offer(null, saved.uuid, event.note(), event.start);
-        Home.staticRefreshBGCharts();
+        XdripData.refreshCharts();
         Toast.makeText(getApplicationContext(), getString(R.string.health_event_logged, event.note()), Toast.LENGTH_LONG).show();
         finish();
     }

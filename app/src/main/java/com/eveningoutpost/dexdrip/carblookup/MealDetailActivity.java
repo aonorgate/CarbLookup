@@ -17,8 +17,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.eveningoutpost.dexdrip.R;
 import com.eveningoutpost.dexdrip.carblookup.db.MealRepository;
+import com.eveningoutpost.dexdrip.carblookup.link.XdripData;
 import com.eveningoutpost.dexdrip.models.JoH;
-import com.eveningoutpost.dexdrip.models.Treatments;
 
 import java.text.DateFormat;
 import java.util.Locale;
@@ -189,7 +189,7 @@ public class MealDetailActivity extends AppCompatActivity {
      */
     static void deleteLinkedTreatment(MealSummary meal) {
         if (meal.treatmentUuid != null && !meal.treatmentUuid.isEmpty()) {
-            Treatments.delete_by_uuid(meal.treatmentUuid, true);
+            XdripData.delete(meal.treatmentUuid);
         }
     }
 }
