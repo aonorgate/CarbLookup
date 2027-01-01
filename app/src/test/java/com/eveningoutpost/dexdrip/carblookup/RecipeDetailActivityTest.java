@@ -243,7 +243,9 @@ public class RecipeDetailActivityTest extends RobolectricTestWithConfig {
     public void loggingRecipe_returnsToChart() {
         RecipeRepository recipeRepository = mock(RecipeRepository.class);
         MealRepository mealRepository = mock(MealRepository.class);
-        when(recipeRepository.getRecipeById(42L)).thenReturn(buildRecipe());
+        Recipe recipe = buildRecipe();
+        recipe.mealTime = "breakfast";
+        when(recipeRepository.getRecipeById(42L)).thenReturn(recipe);
         when(recipeRepository.getCarbsBreakdownForPortions(eq(42L), eq(1.0)))
                 .thenReturn(buildResult(42L, 1.0, 25.7, 10.0, false));
 
@@ -263,6 +265,7 @@ public class RecipeDetailActivityTest extends RobolectricTestWithConfig {
         ShadowLooper.idleMainLooper();
 
         assertEquals(1, TestRecipeDetailActivity.logCalls);
+        assertEquals("breakfast", TestRecipeDetailActivity.loggedMealTime); // whatever the time of day
         assertTrue(activity.isFinishing());
         Intent next = org.robolectric.Shadows.shadowOf(activity).getNextStartedActivity();
         assertNotNull(next);
@@ -347,6 +350,7 @@ public class RecipeDetailActivityTest extends RobolectricTestWithConfig {
         static RecipeRepository recipeRepositoryOverride;
         static MealRepository mealRepositoryOverride;
         static int logCalls;
+        static String loggedMealTime;
 
         @Override
         protected RecipeRepository createRecipeRepository() {
@@ -362,9 +366,11 @@ public class RecipeDetailActivityTest extends RobolectricTestWithConfig {
         protected MealLogService createMealLogService(MealRepository mealRepository) {
             return new MealLogService(mealRepository) {
                 @Override
-                MealSummary logMeal(String mealName, double totalCarbs, List<com.eveningoutpost.dexdrip.carblookup.model.MealItem> items) {
+                MealSummary logMeal(String mealName, double totalCarbs, List<com.eveningoutpost.dexdrip.carblookup.model.MealItem> items,
+                        String notes, String mealTime) {
                     logCalls++;
-                    return buildMeal(mealName, totalCarbs, System.currentTimeMillis(), items);
+                    loggedMealTime = mealTime;
+                    return buildMeal(mealName, totalCarbs, System.currentTimeMillis(), items, notes, mealTime);
                 }
             };
         }

@@ -250,7 +250,8 @@ public class RecipeDetailActivity extends AppCompatActivity {
 
         double carbs = currentResult.getTotalCarbsGrams();
         logged = true; // a second tap must not log it twice
-        MealSummary meal = mealLogService.logMeal(buildLoggedMealName(), carbs, buildMealItems());
+        MealSummary meal = mealLogService.logMeal(buildLoggedMealName(), carbs, buildMealItems(), null,
+                recipeData != null ? recipeData.mealTime : null);
         if (meal == null) {
             logged = false;
             Toast.makeText(this, R.string.carblookup_meal_not_logged, Toast.LENGTH_LONG).show();

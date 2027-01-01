@@ -158,7 +158,7 @@ Meal History is filtered by a persisted retention-window setting, `carblookup_hi
 
 `SimilarMeal` finds the last similar meal for the line above **Add insulin**. It needs a rapid dose from 30 minutes before to 60 minutes after the meal, and readings within 15 minutes of both the start and four hours later. Meals whose dose was read from an insulin pen (`enteredBy` starts with "xDrip NFC scan") are skipped, because those reads can be wrong. It reports facts only: don't add a ratio or a suggested dose.
 
-`UsualFood` picks the usual snacks offered in the Snack box. It ranks the sets of foods logged at one meal type over 60 days. Meals saved as `any`, such as recipes, go by their time of day.
+`UsualFood` picks the usual snacks offered in the Snack box. It ranks the sets of foods logged at one meal type over 60 days. Meals saved as `any`, such as recipes with no meal type, go by their time of day.
 
 ## Missed Insulin Reminder
 
