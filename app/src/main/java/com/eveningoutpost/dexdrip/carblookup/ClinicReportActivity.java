@@ -218,10 +218,15 @@ public class ClinicReportActivity extends AppCompatActivity {
             pdf.write(out);
         }
         if (!pdf.fits()) UserError.Log.e("ClinicReport", "The second page is too full");
-        deleteReports(context, draft);
         final File file = new File(folder, "Clinic report " + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(now)) + ".pdf");
-        if (!draft.renameTo(file)) throw new IOException("Not renamed");
+        putInPlace(context, draft, file);
         return file;
+    }
+
+    /** Earlier reports are only removed once the new one is there. */
+    static void putInPlace(final Context context, final File draft, final File file) throws IOException {
+        if (!draft.renameTo(file)) throw new IOException("Not renamed");
+        deleteReports(context, file);
     }
 
     private static void deleteReports(final Context context, final File except) {

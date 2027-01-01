@@ -1,6 +1,7 @@
 package com.eveningoutpost.dexdrip.carblookup;
 
 import static com.google.common.truth.Truth.assertThat;
+import static org.junit.Assert.assertThrows;
 
 import android.content.Context;
 import android.content.res.Configuration;
@@ -24,6 +25,8 @@ import org.robolectric.Robolectric;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.android.controller.ActivityController;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.Arrays;
 
 public class ClinicReportActivityTest extends RobolectricTestWithConfig {
@@ -111,6 +114,25 @@ public class ClinicReportActivityTest extends RobolectricTestWithConfig {
         turned.screenHeightDp = before.getResources().getConfiguration().screenWidthDp;
         page.configurationChange(turned);
         assertThat(page.get()).isSameInstanceAs(before);
+    }
+
+    @Test
+    public void earlierReport_isKeptUntilTheNewOneIsInPlace() throws Exception {
+        final File folder = new File(context.getFilesDir(), "clinic_report");
+        final File earlier = new File(folder, "Clinic report 2026-01-01.pdf");
+        final File draft = new File(folder, "draft");
+        final File report = new File(folder, "Clinic report 2026-01-02.pdf");
+        assertThat(folder.mkdirs() && earlier.createNewFile() && draft.createNewFile()).isTrue();
+
+        // a folder with something in it can't be replaced by the new report
+        final File inside = new File(report, "x");
+        assertThat(inside.mkdirs()).isTrue();
+        assertThrows(IOException.class, () -> ClinicReportActivity.putInPlace(context, draft, report));
+        assertThat(earlier.isFile()).isTrue();
+
+        assertThat(inside.delete() && report.delete()).isTrue();
+        ClinicReportActivity.putInPlace(context, draft, report);
+        assertThat(folder.listFiles()).asList().containsExactly(report);
     }
 
     @Test
