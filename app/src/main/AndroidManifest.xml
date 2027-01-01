@@ -249,6 +249,7 @@
 
         <activity
             android:name=".carblookup.ClinicReportActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:label="@string/clinic_report"
             android:exported="false"
             android:theme="@style/LookPage"

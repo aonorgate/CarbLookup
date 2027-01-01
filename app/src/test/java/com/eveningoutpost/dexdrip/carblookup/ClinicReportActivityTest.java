@@ -3,6 +3,7 @@ package com.eveningoutpost.dexdrip.carblookup;
 import static com.google.common.truth.Truth.assertThat;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.widget.EditText;
 import android.widget.TextView;
 
@@ -98,6 +99,18 @@ public class ClinicReportActivityTest extends RobolectricTestWithConfig {
     public void withoutReadings_thereIsNoReport() throws Exception {
         assertThat(ClinicReportActivity.make(context, new ClinicDetails(), now)).isNull();
         assertThat(ClinicReportActivity.last(context)).isNull();
+    }
+
+    @Test
+    public void turningThePhone_doesNotRestartThePage() {
+        final ActivityController<ClinicReportActivity> page = Robolectric.buildActivity(ClinicReportActivity.class).setup();
+        final ClinicReportActivity before = page.get();
+        final Configuration turned = new Configuration(before.getResources().getConfiguration());
+        turned.orientation = Configuration.ORIENTATION_LANDSCAPE;
+        turned.screenWidthDp = before.getResources().getConfiguration().screenHeightDp;
+        turned.screenHeightDp = before.getResources().getConfiguration().screenWidthDp;
+        page.configurationChange(turned);
+        assertThat(page.get()).isSameInstanceAs(before);
     }
 
     @Test
