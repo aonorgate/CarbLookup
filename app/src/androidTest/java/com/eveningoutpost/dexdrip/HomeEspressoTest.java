@@ -6,6 +6,7 @@ package com.eveningoutpost.dexdrip;
 
 
 import static androidx.test.espresso.Espresso.onView;
+import static androidx.test.espresso.Espresso.openActionBarOverflowOrOptionsMenu;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.RootMatchers.isDialog;
@@ -119,7 +120,8 @@ public class HomeEspressoTest {
     @AllowFlaky(attempts = 5)
     public void C1_checkNoteDialogAppears() {
         // check the add note dialog appears
-        onView(withId(R.id.btnNote)).perform(click());
+        openActionBarOverflowOrOptionsMenu(mActivityRule.getActivity());
+        onView(withText(R.string.home_add_note)).perform(click());
         onView(withId(R.id.default_to_voice_input)).check(matches(withText(R.string.default_to_voice_input_next_time)));
     }
 
